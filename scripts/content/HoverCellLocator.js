@@ -1,0 +1,245 @@
+// @ts-check
+/// <reference path="./types.js" />
+/// <reference path="./SheetGeometry.js" />
+
+class HoverCellLocator {
+  /** @param {ActiveCellLocator} locator */
+  constructor(locator) {
+    this.locator = locator
+    this.sampleCanvas = document.createElement('canvas')
+    this.columnSampleCanvas = document.createElement('canvas')
+  }
+
+  /**
+   * @param {{ x: number, y: number }} point Viewport coordinates.
+   * @param {{ row?: boolean, column?: boolean }} [axes]
+   * @returns {Array<HighlightRect>}
+   */
+  getHighlightRectList(point, axes = {}) {
+    const sheet = this.locator.getSheetContainer()
+    const target = document.elementFromPoint(point.x, point.y)
+
+    if (!sheet || !target || !sheet.contains(target)) {
+      return []
+    }
+
+    const sheetRect = SheetGeometry.rect(sheet)
+    const viewport = SheetGeometry.viewport(sheet)
+
+    if (
+      point.x < sheetRect.left + viewport.x ||
+      sheetRect.left + viewport.x + viewport.width <= point.x ||
+      point.y < sheetRect.top + viewport.y ||
+      sheetRect.top + viewport.y + viewport.height <= point.y ||
+      target.closest(
+        'input, textarea, select, button, [contenteditable="true"], ' +
+          '[role="dialog"], [role="menu"], [role="rowheader"], ' +
+          '[role="columnheader"], .row-headers-background, ' +
+          '.column-headers-background'
+      )
+    ) {
+      return []
+    }
+
+    const cell = target.closest('[role="gridcell"], td')
+
+    if (cell && sheet.contains(cell)) {
+      const rect = SheetGeometry.rect(cell)
+
+      if (rect.width > 0 && rect.height > 0) {
+        return [
+          {
+            x: rect.x - sheetRect.x,
+            y: rect.y - sheetRect.y,
+            width: rect.width,
+            height: rect.height,
+            clip: this.locator.getClipRect?.(cell) ?? SheetGeometry.clipRect(cell, sheet),
+          },
+        ]
+      }
+    }
+
+    const rowHeader = sheet.querySelector('.row-headers-background')
+    const columnHeader = sheet.querySelector('.column-headers-background')
+    const rowHeaderRect = rowHeader && SheetGeometry.rect(rowHeader)
+    const columnHeaderRect = columnHeader && SheetGeometry.rect(columnHeader)
+
+    if (
+      [rowHeaderRect, columnHeaderRect].some(
+        (rect) => rect && this._containsPoint(rect, point)
+      )
+    ) {
+      return []
+    }
+
+    for (const canvas of sheet.querySelectorAll('canvas')) {
+      const canvasRect = SheetGeometry.rect(canvas)
+      if (!this._containsPoint(canvasRect, point)) continue
+
+      // Read rendered grid lines, not the selection outline. That outline
+      // includes extra border pixels and may span resized or merged cells.
+      const row = axes.row === false ? undefined
+        : this._getCanvasBand(canvas, point.y, 'y', rowHeaderRect ?? undefined)
+      const column = axes.column === false ? undefined
+        : this._getCanvasBand(canvas, point.x, 'x', columnHeaderRect ?? undefined)
+
+      if (row || column) {
+        return [
+          {
+            x: column ? column.start - sheetRect.x : 0,
+            y: row ? row.start - sheetRect.y : 0,
+            width: column?.size ?? 0,
+            height: row?.size ?? 0,
+            clip: this.locator.getClipRect?.(target) ?? SheetGeometry.clipRect(target, sheet),
+          },
+        ]
+      }
+    }
+
+    return []
+  }
+
+  /**
+   * @param {DOMRect} rect
+   * @param {{ x: number, y: number }} point
+   */
+  _containsPoint(rect, point) {
+    return (
+      rect.left <= point.x &&
+      point.x < rect.right &&
+      rect.top <= point.y &&
+      point.y < rect.bottom
+    )
+  }
+
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {number} coordinate Viewport coordinate along the requested axis.
+   * @param {'x' | 'y'} axis
+   * @param {DOMRect | undefined} headerRect
+   * @returns {{ start: number, size: number } | undefined}
+   */
+  _getCanvasBand(canvas, coordinate, axis, headerRect) {
+    const rect = SheetGeometry.rect(canvas)
+    const vertical = axis === 'y'
+    const extent = vertical ? canvas.height : canvas.width
+    const crossExtent = vertical ? canvas.width : canvas.height
+    const size = vertical ? rect.height : rect.width
+    const crossSize = vertical ? rect.width : rect.height
+    if (!extent || !crossExtent || !size || !crossSize) return
+
+    const scale = extent / size
+    const crossScale = crossExtent / crossSize
+    const origin = vertical ? rect.top : rect.left
+    const crossOrigin = vertical ? rect.left : rect.top
+    const headerStart = headerRect
+      ? vertical ? headerRect.left : headerRect.top
+      : crossOrigin
+    const headerSize = headerRect
+      ? vertical ? headerRect.width : headerRect.height
+      : 0
+    const useHeader =
+      headerSize > 0 && crossOrigin <= headerStart &&
+      headerStart + headerSize <= crossOrigin + crossSize
+    const samples = useHeader ? 5 : 11
+    const sampleStart = useHeader ? (headerStart - crossOrigin) * crossScale : 0
+    // Sample the blank margin of headers, avoiding their row/column labels.
+    const sampleSize = useHeader
+      ? Math.min(8, headerSize / 4) * crossScale
+      : crossExtent
+
+    // Copy narrow strips into our own canvas. This also supports source
+    // canvases that use WebGL, without changing the spreadsheet's context.
+    const sampleCanvas = vertical ? this.sampleCanvas : this.columnSampleCanvas
+    const width = vertical ? samples : extent
+    const height = vertical ? extent : samples
+    if (sampleCanvas.width !== width) sampleCanvas.width = width
+    if (sampleCanvas.height !== height) sampleCanvas.height = height
+    const context = sampleCanvas.getContext('2d', {
+      willReadFrequently: true,
+    })
+    if (!context) return
+
+    try {
+      context.clearRect(0, 0, width, height)
+      for (let sample = 0; sample < samples; sample++) {
+        const offset = Math.min(
+          crossExtent - 1,
+          Math.floor(sampleStart + (sampleSize * (sample + 0.5)) / samples)
+        )
+        context.drawImage(
+          canvas,
+          vertical ? offset : 0,
+          vertical ? 0 : offset,
+          vertical ? 1 : extent,
+          vertical ? extent : 1,
+          vertical ? sample : 0,
+          vertical ? 0 : sample,
+          vertical ? 1 : extent,
+          vertical ? extent : 1
+        )
+      }
+      const { data } = context.getImageData(
+        0,
+        0,
+        width,
+        height
+      )
+      /** @type {Array<{ start: number, end: number }>} */
+      const lines = []
+      for (let position = 0; position < extent; position++) {
+        const first = (vertical ? position * samples : position) * 4
+        let votes = 0
+        for (let sample = 0; sample < samples; sample++) {
+          const index =
+            (vertical
+              ? position * samples + sample
+              : sample * extent + position) * 4
+          const r = data[index]
+          const g = data[index + 1]
+          const b = data[index + 2]
+          if (
+            data[index + 3] >= 128 &&
+            Math.max(r, g, b) < 240 &&
+            Math.max(r, g, b) - Math.min(r, g, b) < 24 &&
+            Math.max(
+              Math.abs(r - data[first]),
+              Math.abs(g - data[first + 1]),
+              Math.abs(b - data[first + 2])
+            ) < 16
+          ) {
+            votes++
+          }
+        }
+        if (votes < Math.ceil(samples * 0.8)) continue
+        const previous = lines[lines.length - 1]
+        if (previous?.end === position) previous.end++
+        else lines.push({ start: position, end: position + 1 })
+      }
+      // Wide solid fills are not grid lines. Thick frozen-pane separators are.
+      const boundaries = lines.filter(
+        (line) => line.end - line.start <= 8 * scale
+      )
+      if (boundaries.length < 2) return
+      const lineWidth = Math.min(
+        ...boundaries.map((line) => line.end - line.start)
+      )
+      boundaries.unshift({ start: -lineWidth, end: 0 })
+      boundaries.push({ start: extent, end: extent })
+      const position = (coordinate - origin) * scale
+      for (let index = 1; index < boundaries.length; index++) {
+        const start = boundaries[index - 1].end
+        const end = Math.min(extent, boundaries[index].start + lineWidth)
+        if (start <= position && position < end) {
+          return { start: origin + start / scale, size: (end - start) / scale }
+        }
+      }
+    } catch {
+      // Resizing clears a tainted buffer so it can be reused on a readable
+      // canvas after changing spreadsheets.
+      sampleCanvas.width = width
+      // Unreadable (for example cross-origin) canvases keep the active
+      // highlight; do not fall back to a grid size that can drift.
+    }
+  }
+}

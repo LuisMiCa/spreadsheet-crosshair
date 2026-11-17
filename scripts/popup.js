@@ -15,6 +15,7 @@ window.addEventListener('load', async () => {
   const opacityInput = document.getElementById('opacity')
   const rowInput = document.getElementById('row')
   const columnInput = document.getElementById('column')
+  const hoverInput = document.getElementById('hover')
   const autoInput = document.getElementById('auto')
   const resetButton = document.getElementById('reset')
 
@@ -22,6 +23,7 @@ window.addEventListener('load', async () => {
   const defaultOpacity = '0.1'
   const defaultRow = true
   const defaultColumn = false
+  const defaultHover = false
   const defaultAuto = false
 
   const hueb = new Huebee('#color', {
@@ -46,6 +48,7 @@ window.addEventListener('load', async () => {
     const opacity = Math.min(Math.max(opacityInput.value, 0.01), 0.5)
     const row = rowInput.checked
     const column = columnInput.checked
+    const hover = hoverInput.checked
     const auto = autoInput.checked
 
     chrome.storage.local.get(['sheetSettingsMap'], ({ sheetSettingsMap }) => {
@@ -57,6 +60,7 @@ window.addEventListener('load', async () => {
           opacity,
           row,
           column,
+          hover,
           lastAccess: Date.now(),
         }
       }
@@ -78,6 +82,7 @@ window.addEventListener('load', async () => {
         opacity,
         row,
         column,
+        hover,
         auto,
         sheetSettingsMap,
       })
@@ -92,6 +97,7 @@ window.addEventListener('load', async () => {
     opacityInput.value = defaultOpacity
     rowInput.checked = defaultRow
     columnInput.checked = defaultColumn
+    hoverInput.checked = defaultHover
     autoInput.checked = defaultAuto
 
     chrome.storage.local.set({
@@ -99,6 +105,7 @@ window.addEventListener('load', async () => {
       opacity: defaultOpacity,
       row: defaultRow,
       column: defaultColumn,
+      hover: defaultHover,
       auto: defaultAuto,
       sheetSettingsMap: {},
     })
@@ -108,15 +115,16 @@ window.addEventListener('load', async () => {
 
   // 設定読み込み
   chrome.storage.local.get(
-    ['color', 'opacity', 'row', 'column', 'auto', 'sheetSettingsMap'],
+    ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap'],
     (items) => {
-      const { color, opacity, row, column } =
+      const { color, opacity, row, column, hover } =
         (sheetKey && items.auto && items.sheetSettingsMap?.[sheetKey]) || items
 
       hueb.setColor(color ?? defaultColor)
       opacityInput.value = opacity ?? defaultOpacity
       rowInput.checked = row ?? defaultRow
       columnInput.checked = column ?? defaultColumn
+      hoverInput.checked = hover ?? items.hover ?? defaultHover
       autoInput.checked = items.auto ?? defaultAuto
 
       // 値が変更されたときに保存
@@ -124,6 +132,7 @@ window.addEventListener('load', async () => {
       opacityInput.addEventListener('change', save)
       rowInput.addEventListener('change', save)
       columnInput.addEventListener('change', save)
+      hoverInput.addEventListener('change', save)
       autoInput.addEventListener('change', save)
     }
   )

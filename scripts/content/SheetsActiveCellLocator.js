@@ -1,5 +1,6 @@
 // @ts-check
 /// <reference path="./types.js" />
+/// <reference path="./SheetGeometry.js" />
 
 /** @implements {ActiveCellLocator} */
 class SheetsActiveCellLocator {
@@ -37,12 +38,13 @@ class SheetsActiveCellLocator {
 
     /** @type {Array<HighlightRect>} */
     const activeSelectionRectList = activeSelectionList.map((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect()
+      const { x, y, width, height } = SheetGeometry.rect(element)
       return {
         x: Math.ceil(x - sheetRect.x),
         y: Math.ceil(y - sheetRect.y),
         width: Math.ceil(width),
         height: Math.ceil(height),
+        clip: SheetGeometry.clipRect(element, this.getSheetContainer()),
       }
     })
 
@@ -72,8 +74,8 @@ class SheetsActiveCellLocator {
       return []
     }
 
-    const topBorderRect = activeBorderList[0].getBoundingClientRect()
-    const leftBorderRect = activeBorderList[3].getBoundingClientRect()
+    const topBorderRect = SheetGeometry.rect(activeBorderList[0])
+    const leftBorderRect = SheetGeometry.rect(activeBorderList[3])
 
     return [
       {
@@ -81,14 +83,20 @@ class SheetsActiveCellLocator {
         y: topBorderRect.y - sheetRect.y,
         width: topBorderRect.width,
         height: leftBorderRect.height,
+        clip: SheetGeometry.clipRect(
+          activeBorderList[0], this.getSheetContainer()
+        ),
       },
     ]
   }
 
   _getSheetContainerRect() {
-    return document
-      .getElementById(this._sheetContainerId)
-      ?.getBoundingClientRect()
+    const sheet = this.getSheetContainer()
+    return sheet ? SheetGeometry.rect(sheet) : undefined
+  }
+
+  getSheetContainer() {
+    return document.getElementById(this._sheetContainerId)
   }
 
   getSheetContainerStyle() {

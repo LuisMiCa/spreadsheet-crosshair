@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Mouse-over highlighting tests</title>
+    <style>
+      #waffle-grid-container {
+        position: absolute;
+        left: 40px;
+        top: 60px;
+        width: 600px;
+        height: 300px;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+      #selected {
+        position: absolute;
+        left: 100px;
+        top: 40px;
+        width: 80px;
+        height: 20px;
+        pointer-events: none;
+      }
+      [role='gridcell'] {
+        position: absolute;
+        left: 260px;
+        top: 90px;
+        width: 140px;
+        height: 45px;
+      }
+      .row-headers-background,
+      .column-headers-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      .row-headers-background {
+        width: 30px;
+        height: 300px;
+      }
+      .column-headers-background {
+        width: 600px;
+        height: 20px;
+      }
+      #results {
+        position: absolute;
+        top: 400px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="waffle-grid-container" class="ewa-grid-ltr">
+      <canvas width="600" height="300"></canvas>
+      <div class="row-headers-background"></div>
+      <div class="column-headers-background"></div>
+      <div id="selected" class="ewr-cell-selection-highlight-all"></div>
+      <div role="gridcell"><span>Variable-size cell</span></div>
+    </div>
+    <pre id="results">Running…</pre>
+    <script>
+      const settings = { row: true, column: true, hover: false }
+      const storageListeners = []
+      // Drain scheduled renders explicitly so this page also runs under
+      // headless browsers whose background animation frames are throttled.
+      const frameCallbacks = []
+      window.requestAnimationFrame = (callback) => frameCallbacks.push(callback)
+      Object.assign((window.chrome ??= {}), {
+        storage: {
+          local: {
+            get(_keys, callback) {
+              callback(structuredClone(settings))
+            },
+            set(items) {
+              Object.assign(settings, structuredClone(items))
+              storageListeners.forEach((listener) => listener({}, 'local'))
+            },
+          },
+          onChanged: {
+            addListener(listener) {
+              storageListeners.push(listener)
+            },
+          },
+        },
+        runtime: { onMessage: { addListener() {} } },
+      })
+    </script>
+    <script src="../scripts/content/SheetGeometry.js"></script>
+    <script src="../scripts/content/SheetsActiveCellLocator.js"></script>
+    <script src="../scripts/content/ExcelActiveCellLocator.js"></script>
+    <script src="../scripts/content/HoverCellLocator.js"></script>
+    <script src="../scripts/content/RowHighlighterApp.js"></script>
+    <script src="../scripts/content/HighlightScheduler.js"></script>
+    <script>
+      ExcelActiveCellLocator.prototype.getSheetKey = () => 'test-sheet'
+    </script>
+    <script src="../scripts/content/main.js"></script>
+    <script src="./scheduler.js"></script>
+    <script src="./excel-panes.js"></script>
+    <script src="./hover.js"></script>
+  </body>
+</html>

@@ -16,7 +16,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   )
 
   chrome.storage.local.get(
-    ['color', 'opacity', 'row', 'column', 'auto', 'sheetSettingsMap'],
+    ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap'],
     (items) => {
       let row = items.row ?? defaultRow
       let column = items.column ?? defaultColumn
@@ -45,13 +45,14 @@ chrome.commands.onCommand.addListener(async (command) => {
       }
 
       if (sheetKey && items.auto) {
-        const { color, opacity } = sheetSettingsMap[sheetKey] || items
+        const { color, opacity, hover } = sheetSettingsMap[sheetKey] || items
 
         sheetSettingsMap[sheetKey] = {
           color,
           opacity,
           row,
           column,
+          hover: hover ?? items.hover ?? false,
           lastAccess: Date.now(),
         }
 
