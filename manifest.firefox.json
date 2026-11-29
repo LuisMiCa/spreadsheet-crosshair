@@ -1,6 +1,6 @@
 {
-  "name": "Spreadsheet Hover",
-  "short_name": "Sheet Hover",
+  "name": "Spreadsheet Crosshair",
+  "short_name": "Crosshair",
   "version": "1.0.0",
   "manifest_version": 3,
   "default_locale": "en",

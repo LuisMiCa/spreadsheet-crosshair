@@ -1,4 +1,4 @@
-# Spreadsheet Hover
+# Spreadsheet Crosshair
 
 Row and column guides for **Google Sheets** and **Microsoft Excel Online**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.

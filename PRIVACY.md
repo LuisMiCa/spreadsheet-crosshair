@@ -1,10 +1,10 @@
-# Spreadsheet Hover privacy policy
+# Spreadsheet Crosshair privacy policy
 
 Last updated: 29 November 2026
 
 Maintainer: Luis Carvalho
 
-Spreadsheet Hover processes information on your device to draw guides in Google
+Spreadsheet Crosshair processes information on your device to draw guides in Google
 Sheets and Microsoft Excel Online. The extension contains no analytics, advertising,
 telemetry, accounts, or remote code, and makes no network requests of its own.
 It does not transmit data to the maintainer or other third parties.
