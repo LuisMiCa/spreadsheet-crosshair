@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Google スプレッドシートと Microsoft Excel Online でカレントセルの行(列)をハイライトします。",
+    "message": "Google スプレッドシートと Microsoft Excel Online で、マウスを重ねたセルや選択したセルの行と列を強調表示します。",
     "description": "Description of the extension."
   },
   "toggleRowDescription": {

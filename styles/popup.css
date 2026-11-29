@@ -5,6 +5,7 @@ html {
 
 body {
   margin: 0.5rem;
+  min-width: 230px;
 }
 
 table,
@@ -45,4 +46,21 @@ p {
 
 .huebee__close-button {
   display: none;
+}
+
+table {
+  width: 100%;
+}
+
+footer {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  color: #5f6368;
+  font-size: 11px;
+  text-align: center;
+}
+
+footer a {
+  color: #0b57d0;
 }

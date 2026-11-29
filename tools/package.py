@@ -1,0 +1,74 @@
+"""Build extension ZIPs from an explicit list of runtime files. Python 3.10+."""
+
+import argparse
+import json
+import re
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def build(browser, tag=None, output_dir=None):
+    manifest_file = "manifest.json" if browser == "chrome" else "manifest.firefox.json"
+    manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
+    version = manifest["version"]
+    if tag is not None and tag != f"v{version}":
+        raise ValueError(f"Tag {tag!r} does not match {manifest_file} version {version}")
+
+    # Only shipped assets belong here. Tests, tooling, Git files, and past ZIPs
+    # cannot enter a release just because someone added a file to the repository.
+    files = ["LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"]
+    for pattern in (
+        "_locales/*/messages.json",
+        "images/icon*.png",
+        "pages/*.html",
+        "styles/*.css",
+        "scripts/*.js",
+        "scripts/content/*.js",
+        "libraries/huebee@2.1.0/*.js",
+        "libraries/huebee@2.1.0/*.css",
+    ):
+        files.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern))
+
+    payload = {"manifest.json": (ROOT / manifest_file).read_bytes()}
+    for name in sorted(set(files)):
+        source = ROOT / name
+        if source.is_symlink():
+            raise ValueError(f"Refusing to package a symbolic link: {name}")
+        payload[name] = source.read_bytes()
+
+    references = list(manifest["icons"].values()) + [manifest["action"]["default_popup"]]
+    for content_script in manifest["content_scripts"]:
+        references.extend(content_script.get("js", []))
+        references.extend(content_script.get("css", []))
+    background = manifest["background"]
+    references.extend(background.get("scripts", []))
+    if "service_worker" in background:
+        references.append(background["service_worker"])
+    for name in references:
+        if name not in payload:
+            raise ValueError(f"Manifest references an unpackaged file: {name}")
+
+    slug = re.sub(r"[^a-z0-9]+", "-", manifest["name"].lower()).strip("-")
+    destination = Path(output_dir or ROOT / "dist") / f"{slug}-{version}-{browser}.zip"
+    destination.parent.mkdir(exist_ok=True)
+    with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
+        for name, data in sorted(payload.items()):
+            # Fixed metadata makes repeated builds byte-for-byte reproducible.
+            info = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+    print(f"Built {destination.name}: {len(payload)} files")
+    return destination
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", choices=("chrome", "firefox", "all"), default="chrome")
+    parser.add_argument("--tag", help="Require a release tag matching the manifest version")
+    args = parser.parse_args()
+    browsers = ("chrome", "firefox") if args.browser == "all" else (args.browser,)
+    for browser in browsers:
+        build(browser, args.tag)

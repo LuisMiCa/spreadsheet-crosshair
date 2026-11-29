@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Highlight a row (and column) of current cell in Google Sheets and Microsoft Excel Online.",
+    "message": "Follow hovered and selected cells with row and column guides in Google Sheets and Microsoft Excel Online.",
     "description": "Description of the extension."
   },
   "toggleRowDescription": {

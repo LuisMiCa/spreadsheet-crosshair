@@ -1,0 +1,74 @@
+"""Check shipped archives, manifest separation, and release reproducibility."""
+
+import hashlib
+import importlib.util
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("package", ROOT / "tools/package.py")
+package = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(package)
+
+
+class PackageTests(unittest.TestCase):
+    def test_archives_are_complete_and_browser_specific(self):
+        original = (ROOT / "manifest.json").read_bytes()
+        manifests = []
+        with tempfile.TemporaryDirectory() as directory:
+            for browser in ("chrome", "firefox"):
+                with self.subTest(browser=browser):
+                    archive_path = package.build(browser, output_dir=directory)
+                    with ZipFile(archive_path) as archive:
+                        names = set(archive.namelist())
+                        self.assertEqual(archive.testzip(), None)
+                        self.assertTrue({"LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"} <= names)
+                        self.assertFalse(any(name.startswith(("tests/", "tools/", ".git", "dist/")) for name in names))
+                        self.assertNotIn("manifest.firefox.json", names)
+                        manifest = json.loads(archive.read("manifest.json"))
+                        manifests.append(manifest)
+                        self.assertEqual(manifest["permissions"], ["storage"])
+                        if browser == "chrome":
+                            self.assertIn("service_worker", manifest["background"])
+                            self.assertNotIn("browser_specific_settings", manifest)
+                        else:
+                            self.assertIn("scripts", manifest["background"])
+                            self.assertNotEqual(manifest["browser_specific_settings"]["gecko"]["id"], "{669962c5-0a3b-4e48-a7e1-020aa9c012c8}")
+
+                        for name in names:
+                            if not name.endswith((".html", ".css")):
+                                continue
+                            text = archive.read(name).decode("utf-8")
+                            references = re.findall(r'(?:src|href)="([^"#]+)"', text)
+                            references += re.findall(r'url\([\'"]?([^\)\'"\s]+)', text)
+                            for reference in references:
+                                if ":" in reference or reference.startswith("#"):
+                                    continue
+                                target = (ROOT / name).parent / reference
+                                normalized = target.resolve().relative_to(ROOT).as_posix()
+                                self.assertIn(normalized, names, f"Broken link in {name}: {reference}")
+
+        self.assertEqual(manifests[0]["name"], manifests[1]["name"])
+        self.assertEqual(manifests[0]["version"], manifests[1]["version"])
+        self.assertEqual((ROOT / "manifest.json").read_bytes(), original)
+
+    def test_repeated_builds_have_identical_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = package.build("chrome", output_dir=directory)
+            first = hashlib.sha256(archive.read_bytes()).digest()
+            package.build("chrome", output_dir=directory)
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).digest(), first)
+
+    def test_mismatched_release_tag_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                package.build("chrome", tag="v999.0.0", output_dir=directory)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

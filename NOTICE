@@ -1,0 +1,17 @@
+Spreadsheet Hover is an independent fork maintained by Luis Carvalho.
+
+Based on Sheets Row Highlighter 2.1.0 by matsu7089.
+Original source: https://github.com/matsu7089/sheets-row-highlighter
+Original author: https://addons.mozilla.org/ja/firefox/user/16565021/
+
+Copyright (c) 2024 matsu7089
+Copyright (c) 2026 Luis Carvalho (modifications)
+
+Distributed under the MIT License; see LICENSE.
+This is not an official release from the original author.
+
+Modifications include optional mouse-hover row and column markers,
+viewport and frozen-pane clipping fixes, highlight scheduling and rendering
+improvements, local regression fixtures, and publication preparation.
+
+Bundled third-party software is documented in THIRD_PARTY_NOTICES.md.

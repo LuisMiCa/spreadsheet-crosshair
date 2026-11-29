@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Row Highlighter</title>
+    <title>Spreadsheet Hover</title>
     <link rel="stylesheet" href="../libraries/huebee@2.1.0/huebee.css" />
     <link rel="stylesheet" href="../styles/popup.css" />
     <script src="../libraries/huebee@2.1.0/huebee.pkgd.js"></script>
@@ -22,13 +22,13 @@
           <tr>
             <th>1</th>
             <td colspan="2" class="center">
-              <p class="m-1">Row Highlighter</p>
+              <p class="m-1">Spreadsheet Hover</p>
             </td>
           </tr>
           <tr>
             <th>2</th>
             <td>
-              <p class="m-1">Color</p>
+              <label class="m-1" for="color">Color</label>
             </td>
             <td>
               <input class="input m-1" id="color" />
@@ -37,7 +37,7 @@
           <tr>
             <th>3</th>
             <td>
-              <p class="m-1">Opacity</p>
+              <label class="m-1" for="opacity">Opacity</label>
             </td>
             <td>
               <input
@@ -53,7 +53,7 @@
           <tr>
             <th>4</th>
             <td>
-              <p class="m-1">Row</p>
+              <label class="m-1" for="row">Row</label>
             </td>
             <td class="center">
               <input type="checkbox" class="m-1" id="row" />
@@ -62,7 +62,7 @@
           <tr>
             <th>5</th>
             <td>
-              <p class="m-1">Column</p>
+              <label class="m-1" for="column">Column</label>
             </td>
             <td class="center">
               <input type="checkbox" class="m-1" id="column" />
@@ -85,7 +85,11 @@
           <tr>
             <th>7</th>
             <td>
-              <p class="m-1">Auto</p>
+              <label
+                class="m-1"
+                for="auto"
+                title="Remember highlight settings for each spreadsheet"
+              >Auto</label>
             </td>
             <td class="center">
               <input type="checkbox" class="m-1" id="auto" />
@@ -100,5 +104,9 @@
         </tbody>
       </table>
     </form>
+    <footer>
+      <span>By Luis Carvalho</span>
+      <a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a>
+    </footer>
   </body>
 </html>

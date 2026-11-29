@@ -1,60 +1,105 @@
-# Sheets Row Highlighter
+# Spreadsheet Hover
 
-Google スプレッドシートと Microsoft Excel Online で  
-カレントセルの行（列）をハイライトするブラウザ拡張機能
+Row and column guides for **Google Sheets** and **Microsoft Excel Online**, with
+optional mouse-hover markers that work alongside selected-cell highlighting.
 
-[Chrome ウェブストア](https://chrome.google.com/webstore/detail/cejijldbedfmdehondfmoadlkhgjcmkd)
+Maintained by **Luis Carvalho**. This is an independent fork of
+[Sheets Row Highlighter](https://github.com/matsu7089/sheets-row-highlighter)
+by [matsu7089](https://addons.mozilla.org/ja/firefox/user/16565021/).
+See [NOTICE](NOTICE) for attribution and a description of the changes.
 
-[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/sheets-row-highlighter/)
+This fork is being prepared for its first release. It has no published store
+listing yet.
 
-## Mouse-over highlighting
+## Features
 
-Enable **Mouse over** in the extension popup to mark the bottom border of the
-pointed row with a one-pixel line. When **Column** is enabled, a one-pixel line
-also marks the pointed column's left border. The selected row and column keep
-their filled highlights independently. The existing **Row**, **Column**, color,
-and opacity settings apply to both. Moving outside the grid, dragging, or using
-the keyboard clears only the hover markers.
-Mouse-over highlighting is off by default, can be saved per spreadsheet with
-**Auto**, and is turned off by **Reset**.
+- Filled highlights for the selected cell's row and/or column.
+- Optional one-pixel guides at the hovered row's bottom edge and column's left edge.
+- Adjustable highlight color and opacity.
+- Auto mode remembers preferences for each spreadsheet document.
+- Keyboard commands toggle the row, column, or both highlights.
+- Improved clipping around frozen panes, headers, and scrollbars, with rendering
+  scheduled around selection and scroll updates.
+- Local processing and settings storage. No analytics or data uploads.
 
-Where the spreadsheet exposes cell elements, the hover highlight uses their
-actual bounds. For canvas-based grids, it reads the visible row and column
-separators, preferring the headers to avoid cell text and formatting. It does not
-repeat the selected-cell outline's size, so extra selection-border pixels,
-different row heights, and frozen separators do not cause accumulating drift.
-If a canvas cannot be read or an axis has no detectable separators, hover is
-omitted for that axis while the selected-cell highlight remains visible.
+## Install locally in Chrome
 
-Highlights stay inside the visible cell area and exclude scrollbars and header
-strips. Selected cells in a scrolling pane are clipped at that pane's edges, so
-their row highlights do not spill over frozen rows and their column highlights
-do not spill over frozen columns. Selections inside a frozen pane still work.
-Excel's native-scroll mode uses sticky sibling panes; their visible boundaries
-are also used to clip selections that scroll behind them.
+1. Open chrome://extensions and enable **Developer mode**.
+2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
+3. Open or reload a Google Sheets or Excel Online document.
+4. Open the extension popup to configure the guides.
 
-Google Sheets updates its selection after native scrollbar events. The extension
-tracks those selection changes before paint and follows the final scroll updates
-briefly, then stops. Layout measurements are reused within each render, hover
-reads only enabled axes, canvas sampling buffers are reused, and unchanged
-overlay styles are left alone.
+After changing or updating the extension, reload it on the extensions page and
+reload the spreadsheet tab so the new content scripts are loaded.
 
-After updating an unpacked extension, reload the extension and the spreadsheet
-tab to load the new content scripts.
+A separate installation has its own local preferences. Settings from the original
+extension do not transfer automatically. Running both extensions on the same page
+may cause overlapping highlights; disable the original when trying this fork.
 
-To check the behavior with local spreadsheet fixtures, open
-[`tests/hover.html`](tests/hover.html) in a browser. It reports passing assertions
-or the first failure. These fixtures do not verify the live Google Sheets or
-Excel Online interfaces.
-They cover delayed selection paints during dragging, scroll settling, frozen
-sticky panes, scrollbar exclusion, zoom, and independent hover borders.
+## Controls
 
-## 動作イメージ
+| Control | Effect |
+| --- | --- |
+| Color | Sets the color of selected-cell highlights and hover guides. |
+| Opacity | Sets their opacity, from 0.01 to 0.5. |
+| Row / Column | Enables each axis for both selected-cell highlights and hover guides. |
+| Mouse over | Adds thin guides under the pointer; off by default. |
+| Auto | Saves and applies preferences per spreadsheet document. |
+| Reset | Restores defaults and clears all saved document preferences. |
 
-![](https://user-images.githubusercontent.com/32781959/103460310-7d533d00-4d58-11eb-8f86-55bd93330d43.jpg)
+Selected-cell highlights remain visible while the mouse moves. Moving outside the
+grid, dragging, or using the keyboard clears only the hover guides. Configure
+keyboard shortcuts at chrome://extensions/shortcuts.
 
-![](https://user-images.githubusercontent.com/32781959/104900953-17092400-59c0-11eb-9471-83c91f8f3192.jpg)
+## Privacy and permissions
 
-## ライセンス
+Preferences are stored in chrome.storage.local. Auto mode additionally saves
+document identifiers or URLs and last-access timestamps for up to 250 documents.
+Turning off Auto keeps existing saved entries; Reset removes them.
 
-MIT
+Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
+officeapps.live.com/x/ pages, including matching embedded frames. They inspect
+visible layout and may sample visible canvas pixels to locate grid lines. No
+spreadsheet values or formatting are changed, and no data is transmitted by the
+extension. The only API permission requested is storage.
+
+See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
+available from **About, credits & privacy** in the popup.
+
+## Development and checks
+
+The extension uses plain JavaScript and bundled local assets; no compilation or
+dependency installation is required.
+
+Open [tests/hover.html](tests/hover.html) in a browser to run the existing
+spreadsheet fixtures. The page reports its assertion count or the first failure.
+It covers hover borders, variable cell sizes, zoom, scrollbar exclusion, frozen
+panes, delayed selection paints, scroll settling, and scheduling.
+
+Run the release-package checks with Python 3.10 or later:
+
+    python -m unittest discover -s tests -p "test_*.py"
+
+These checks do not verify current live Google Sheets or Excel Online interfaces.
+Canvas hover detection depends on detectable grid separators. If a canvas cannot
+be read, or an axis has no detectable separators, that hover axis is omitted while
+selected-cell highlighting remains available.
+
+## Packaging and publication
+
+    python tools/package.py
+    python tools/package.py --browser all
+
+Packages appear in dist/. Each contains only runtime assets, privacy information,
+and licence notices. The Firefox build uses its own manifest and extension ID.
+See [PUBLISHING.md](PUBLISHING.md) for release steps, remaining publication tasks,
+and a draft store description.
+
+## Licence and credits
+
+[MIT License](LICENSE). Copyright &copy; 2024 matsu7089; modifications copyright
+&copy; 2026 Luis Carvalho. The original licence and attribution are retained.
+
+The bundled color picker is Huebee by Metafizzy; see
+[third-party notices](THIRD_PARTY_NOTICES.md). Existing extension icons come from
+the original project. This fork is maintained independently of the original author.

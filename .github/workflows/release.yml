@@ -1,4 +1,4 @@
-name: release
+name: Draft release
 
 on:
   push:
@@ -8,23 +8,23 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: checkout
         uses: actions/checkout@v4
 
-      - name: build chrome extension
-        run: |
-          zip -r chrome-extension.zip . -x '.git/*' '.github/*' '.prettier*' 'manifest.firefox.json'
+      - name: Validate release packaging
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
 
-      - name: build firefox extension
-        run: |
-          \cp -f manifest.firefox.json manifest.json
-          zip -r firefox-extension.zip . -x '.git/*' '.github/*' '.prettier*' 'manifest.firefox.json' 'chrome-extension.zip'
+      - name: Build Chrome and Firefox packages
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 tools/package.py --browser all --tag "$RELEASE_TAG"
 
-      - uses: softprops/action-gh-release@v1
-        with:
-          draft: true
-          files: |
-            chrome-extension.zip
-            firefox-extension.zip
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" dist/*.zip --draft --verify-tag --generate-notes
