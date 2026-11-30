@@ -101,5 +101,6 @@ and a draft store description.
 &copy; 2026 Luis Carvalho. The original licence and attribution are retained.
 
 The bundled color picker is Huebee by Metafizzy; see
-[third-party notices](THIRD_PARTY_NOTICES.md). Existing extension icons come from
-the original project. This fork is maintained independently of the original author.
+[third-party notices](THIRD_PARTY_NOTICES.md). The Pointer Guides icon was created
+for this fork; its [source artwork and generation prompt](images/source/README.md)
+are included. This fork is maintained independently of the original author.
