@@ -1,3 +1,4 @@
+.DEV/
 dist/
 __pycache__/
 *.pyc
