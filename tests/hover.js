@@ -92,6 +92,11 @@ const drawGrid = (scroll = 0, density = 1) => {
   chrome.storage.local.set({ hover: true })
   await flush()
   withDomHover()
+  visibleBands().forEach(element => {
+    assert(Number(element.style.opacity) ===
+      (element.dataset.source === 'hover' ? 0.5 : 0.1),
+      'Thin hover guides stay visible alongside translucent selection fills')
+  })
   assert(selected.style.top === '', 'Hover does not move the selection')
   assert(
     appContainer.style.pointerEvents === 'none',
@@ -132,6 +137,53 @@ const drawGrid = (scroll = 0, density = 1) => {
       expectHighlights([[40, 23]], [[100, 80]], [[top + 20, 1]], [[100, 1]])
     }
   }
+
+  // Header backgrounds can be separate DOM layers, leaving their canvas
+  // strips blank even though the body has perfectly readable grid lines.
+  drawGrid()
+  canvas.getContext('2d').clearRect(0, 0, 30, 300)
+  canvas.getContext('2d').clearRect(0, 0, 600, 20)
+  pointer(150, 245)
+  await flush()
+  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+
+  // Transparent separators are visible against the sheet's white backing.
+  for (const density of [1, 2]) {
+    drawGrid(0, density)
+    const context = canvas.getContext('2d')
+    context.clearRect(0, 0, 600, 300)
+    context.fillStyle = 'rgba(0, 0, 0, 0.2)'
+    rowEnds.forEach(end => context.fillRect(0, end - 1, 600, 1))
+    columnEnds.forEach(end => context.fillRect(end - 1, 0, 1, 300))
+    pointer(150 + density, 245)
+    await flush()
+    expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+  }
+
+  // Row and column separators can be painted in different canvas layers.
+  drawGrid()
+  const context = canvas.getContext('2d')
+  context.clearRect(0, 0, 600, 300)
+  context.fillStyle = '#c4c7c5'
+  rowEnds.forEach(end => context.fillRect(0, end - 1, 600, 1))
+  const columnLayer = document.createElement('canvas')
+  columnLayer.width = 600
+  columnLayer.height = 300
+  Object.assign(columnLayer.style, {
+    position: 'absolute', top: '0px', left: '0px', pointerEvents: 'none',
+  })
+  const columnContext = columnLayer.getContext('2d')
+  columnContext.fillStyle = '#c4c7c5'
+  columnEnds.forEach(end => columnContext.fillRect(end - 1, 0, 1, 300))
+  sheet.appendChild(columnLayer)
+  pointer(150, 245)
+  await flush()
+  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+  columnLayer.remove()
+  drawGrid()
+  pointer(150, 340)
+  await flush()
+
   // Scrolling repaints the grid while the pointer remains stationary.
   drawGrid(7)
   selected.style.top = '33px'

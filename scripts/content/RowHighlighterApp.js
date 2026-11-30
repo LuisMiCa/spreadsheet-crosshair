@@ -90,7 +90,11 @@ class RowHighlighterApp {
 
     highlightTaskList.forEach(({ rect, axis, source }, index) => {
       const element = this.elementPool[index]
-      const key = JSON.stringify([rect, axis, source, this.backgroundColor, this.opacity])
+      // One-pixel guides disappear at the low opacity used for filled bands.
+      const opacity = source === 'hover'
+        ? Math.min(1, Math.max(0.5, Number(this.opacity) * 2))
+        : this.opacity
+      const key = JSON.stringify([rect, axis, source, this.backgroundColor, opacity])
       if (this.renderKeys[index] === key) return
       this.renderKeys[index] = key
       element.dataset.axis = axis
@@ -101,7 +105,7 @@ class RowHighlighterApp {
         pointerEvents: 'none',
         display: 'block',
         backgroundColor: this.backgroundColor,
-        opacity: this.opacity,
+        opacity: String(opacity),
         left: `${rect.x}px`,
         top: `${rect.y}px`,
         width: `${rect.width}px`,

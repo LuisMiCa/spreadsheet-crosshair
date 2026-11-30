@@ -41,7 +41,7 @@ may cause overlapping highlights; disable the original when trying this fork.
 | Control | Effect |
 | --- | --- |
 | Color | Sets the color of selected-cell highlights and hover guides. |
-| Opacity | Sets their opacity, from 0.01 to 0.5. |
+| Opacity | Sets selected-cell fill opacity, from 0.01 to 0.5. Thin hover guides use higher opacity to stay visible. |
 | Row / Column | Enables each axis for both selected-cell highlights and hover guides. |
 | Mouse over | Adds thin guides under the pointer; off by default. |
 | Auto | Saves and applies preferences per spreadsheet document. |
@@ -73,8 +73,9 @@ dependency installation is required.
 
 Open [tests/hover.html](tests/hover.html) in a browser to run the existing
 spreadsheet fixtures. The page reports its assertion count or the first failure.
-It covers hover borders, variable cell sizes, zoom, scrollbar exclusion, frozen
-panes, delayed selection paints, scroll settling, and scheduling.
+It covers hover borders, separate canvas layers and headers, transparent grid
+lines, variable cell sizes, zoom, scrollbar exclusion, frozen panes, delayed
+selection paints, scroll settling, and scheduling.
 
 Run the release-package checks with Python 3.10 or later:
 

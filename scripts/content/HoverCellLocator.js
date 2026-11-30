@@ -72,31 +72,36 @@ class HoverCellLocator {
       return []
     }
 
+    /** @type {Array<HighlightRect>} */
+    const rects = []
+    let needsRow = axes.row !== false
+    let needsColumn = axes.column !== false
     for (const canvas of sheet.querySelectorAll('canvas')) {
       const canvasRect = SheetGeometry.rect(canvas)
       if (!this._containsPoint(canvasRect, point)) continue
 
       // Read rendered grid lines, not the selection outline. That outline
       // includes extra border pixels and may span resized or merged cells.
-      const row = axes.row === false ? undefined
+      const row = !needsRow ? undefined
         : this._getCanvasBand(canvas, point.y, 'y', rowHeaderRect ?? undefined)
-      const column = axes.column === false ? undefined
+      const column = !needsColumn ? undefined
         : this._getCanvasBand(canvas, point.x, 'x', columnHeaderRect ?? undefined)
 
       if (row || column) {
-        return [
-          {
-            x: column ? column.start - sheetRect.x : 0,
-            y: row ? row.start - sheetRect.y : 0,
-            width: column?.size ?? 0,
-            height: row?.size ?? 0,
-            clip: this.locator.getClipRect?.(target) ?? SheetGeometry.clipRect(target, sheet),
-          },
-        ]
+        rects.push({
+          x: column ? column.start - sheetRect.x : 0,
+          y: row ? row.start - sheetRect.y : 0,
+          width: column?.size ?? 0,
+          height: row?.size ?? 0,
+          clip: this.locator.getClipRect?.(target) ?? SheetGeometry.clipRect(target, sheet),
+        })
+        if (row) needsRow = false
+        if (column) needsColumn = false
+        if (!needsRow && !needsColumn) break
       }
     }
 
-    return []
+    return rects
   }
 
   /**
@@ -141,27 +146,30 @@ class HoverCellLocator {
     const useHeader =
       headerSize > 0 && crossOrigin <= headerStart &&
       headerStart + headerSize <= crossOrigin + crossSize
-    const samples = useHeader ? 5 : 11
-    const sampleStart = useHeader ? (headerStart - crossOrigin) * crossScale : 0
-    // Sample the blank margin of headers, avoiding their row/column labels.
-    const sampleSize = useHeader
-      ? Math.min(8, headerSize / 4) * crossScale
-      : crossExtent
 
     // Copy narrow strips into our own canvas. This also supports source
     // canvases that use WebGL, without changing the spreadsheet's context.
     const sampleCanvas = vertical ? this.sampleCanvas : this.columnSampleCanvas
-    const width = vertical ? samples : extent
-    const height = vertical ? extent : samples
-    if (sampleCanvas.width !== width) sampleCanvas.width = width
-    if (sampleCanvas.height !== height) sampleCanvas.height = height
-    const context = sampleCanvas.getContext('2d', {
-      willReadFrequently: true,
-    })
-    if (!context) return
 
-    try {
-      context.clearRect(0, 0, width, height)
+    /**
+     * @param {number} sampleStart
+     * @param {number} sampleSize
+     * @param {number} samples
+     */
+    const sampleBand = (sampleStart, sampleSize, samples) => {
+      if (sampleSize <= 0) return
+      const width = vertical ? samples : extent
+      const height = vertical ? extent : samples
+      if (sampleCanvas.width !== width) sampleCanvas.width = width
+      if (sampleCanvas.height !== height) sampleCanvas.height = height
+      const context = sampleCanvas.getContext('2d', {
+        willReadFrequently: true,
+      })
+      if (!context) return
+
+      // Grid separators may be translucent over a white sheet background.
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, width, height)
       for (let sample = 0; sample < samples; sample++) {
         const offset = Math.min(
           crossExtent - 1,
@@ -234,10 +242,30 @@ class HoverCellLocator {
           return { start: origin + start / scale, size: (end - start) / scale }
         }
       }
+    }
+
+    try {
+      if (useHeader) {
+        // Prefer the blank header margin, avoiding row/column labels and
+        // cell formatting. Some renderers leave this part of the canvas empty.
+        const band = sampleBand(
+          (headerStart - crossOrigin) * crossScale,
+          Math.min(8, headerSize / 4) * crossScale,
+          5
+        )
+        if (band) return band
+      }
+
+      // Retry the body when the headers are a separate layer or have no
+      // separators. Exclude the header strip from these distributed samples.
+      const start = useHeader
+        ? (headerStart + headerSize - crossOrigin) * crossScale
+        : 0
+      return sampleBand(start, crossExtent - start, 11)
     } catch {
       // Resizing clears a tainted buffer so it can be reused on a readable
       // canvas after changing spreadsheets.
-      sampleCanvas.width = width
+      sampleCanvas.width = 0
       // Unreadable (for example cross-origin) canvases keep the active
       // highlight; do not fall back to a grid size that can drift.
     }
