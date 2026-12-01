@@ -74,18 +74,42 @@ class HoverCellLocator {
 
     /** @type {Array<HighlightRect>} */
     const rects = []
+    const canvases = Array.from(sheet.querySelectorAll('canvas'))
+    const rowHeaderCanvases = canvases.filter(canvas =>
+      canvas.closest('.ewr-rowhdrcontainer'))
+    const columnHeaderCanvases = canvases.filter(canvas =>
+      canvas.closest('.ewr-colhdrcontainer'))
     let needsRow = axes.row !== false
     let needsColumn = axes.column !== false
-    for (const canvas of sheet.querySelectorAll('canvas')) {
+    for (const canvas of canvases) {
+      // Excel retains full header bitmaps inside narrow clipping containers
+      // when headings are hidden. Their DOM bounds can overlap the body.
+      if (canvas.closest('.ewr-rowhdrcontainer, .ewr-colhdrcontainer')) continue
       const canvasRect = SheetGeometry.rect(canvas)
       if (!this._containsPoint(canvasRect, point)) continue
+      const clip = this.locator.getClipRect?.(canvas) ?? SheetGeometry.clipRect(canvas, sheet)
+      const x = point.x - sheetRect.x
+      const y = point.y - sheetRect.y
+      if (
+        x < clip.x || clip.x + clip.width <= x ||
+        y < clip.y || clip.y + clip.height <= y
+      ) continue
+      const nativeRect = this.locator.getHoverCanvasRect?.(canvas, point, {
+        row: needsRow, column: needsColumn,
+      })
 
-      // Read rendered grid lines, not the selection outline. That outline
-      // includes extra border pixels and may span resized or merged cells.
+      // Prefer native geometry, then rendered separators. Selection outlines
+      // include extra border pixels and can span resized or merged cells.
       const row = !needsRow ? undefined
-        : this._getCanvasBand(canvas, point.y, 'y', rowHeaderRect ?? undefined)
+        : nativeRect && nativeRect.height > 0
+          ? { start: nativeRect.y, size: nativeRect.height }
+          : this._getHeaderCanvasBand(rowHeaderCanvases, canvasRect, point.y, 'y') ??
+          this._getCanvasBand(canvas, point.y, 'y', rowHeaderRect ?? undefined)
       const column = !needsColumn ? undefined
-        : this._getCanvasBand(canvas, point.x, 'x', columnHeaderRect ?? undefined)
+        : nativeRect && nativeRect.width > 0
+          ? { start: nativeRect.x, size: nativeRect.width }
+          : this._getHeaderCanvasBand(columnHeaderCanvases, canvasRect, point.x, 'x') ??
+          this._getCanvasBand(canvas, point.x, 'x', columnHeaderRect ?? undefined)
 
       if (row || column) {
         rects.push({
@@ -93,7 +117,7 @@ class HoverCellLocator {
           y: row ? row.start - sheetRect.y : 0,
           width: column?.size ?? 0,
           height: row?.size ?? 0,
-          clip: this.locator.getClipRect?.(target) ?? SheetGeometry.clipRect(target, sheet),
+          clip,
         })
         if (row) needsRow = false
         if (column) needsColumn = false
@@ -102,6 +126,34 @@ class HoverCellLocator {
     }
 
     return rects
+  }
+
+  /**
+   * Excel's separate header bitmaps can supply boundaries when worksheet
+   * gridlines are hidden. Match the body tile along the sampled
+   * axis so frozen panes and scrolled tiles use their own header coordinates.
+   * @param {Array<HTMLCanvasElement>} canvases
+   * @param {DOMRect} bodyRect
+   * @param {number} coordinate
+   * @param {'x' | 'y'} axis
+   */
+  _getHeaderCanvasBand(canvases, bodyRect, coordinate, axis) {
+    const origin = axis === 'y' ? 'top' : 'left'
+    const size = axis === 'y' ? 'height' : 'width'
+    for (const canvas of canvases) {
+      const rect = SheetGeometry.rect(canvas)
+      if (
+        rect[size] <= 0 ||
+        Math.abs(rect[origin] - bodyRect[origin]) > 1 ||
+        Math.abs(rect[size] - bodyRect[size]) > 1
+      ) continue
+      // Sample the bitmap's full margin, even if its container clips the
+      // visible heading to a two-pixel strip.
+      // A frozen pane can contain just one row or column. Its bitmap edges
+      // already bound that cell, so a single separator is sufficient here.
+      const band = this._getCanvasBand(canvas, coordinate, axis, rect, 1)
+      if (band) return band
+    }
   }
 
   /**
@@ -122,9 +174,10 @@ class HoverCellLocator {
    * @param {number} coordinate Viewport coordinate along the requested axis.
    * @param {'x' | 'y'} axis
    * @param {DOMRect | undefined} headerRect
+   * @param {number} [minimumLines]
    * @returns {{ start: number, size: number } | undefined}
    */
-  _getCanvasBand(canvas, coordinate, axis, headerRect) {
+  _getCanvasBand(canvas, coordinate, axis, headerRect, minimumLines = 2) {
     const rect = SheetGeometry.rect(canvas)
     const vertical = axis === 'y'
     const extent = vertical ? canvas.height : canvas.width
@@ -228,7 +281,7 @@ class HoverCellLocator {
       const boundaries = lines.filter(
         (line) => line.end - line.start <= 8 * scale
       )
-      if (boundaries.length < 2) return
+      if (boundaries.length < minimumLines) return
       const lineWidth = Math.min(
         ...boundaries.map((line) => line.end - line.start)
       )

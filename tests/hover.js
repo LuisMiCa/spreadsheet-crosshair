@@ -381,6 +381,7 @@ const drawGrid = (scroll = 0, density = 1) => {
 
   await runSchedulerTests()
   await runExcelPaneTests()
+  await runExcelHoverTests()
   results.textContent = `PASS: ${assertions} assertions`
   document.title = 'PASS'
 })().catch((error) => {

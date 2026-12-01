@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 29 November 2026
+Last updated: 30 November 2026
 
 Maintainer: Luis Carvalho
 
@@ -11,10 +11,12 @@ It does not transmit data to the maintainer or other third parties.
 
 ## Information used
 
-- **Visible spreadsheet layout:** the extension reads selection elements, cell
-  bounds, and, where needed, pixels from visible grid canvases to locate rows and
-  columns. Canvas pixels can include visible cell content. These measurements and
-  samples are used temporarily to position guides; they are not saved or sent away.
+- **Spreadsheet layout:** the extension reads selection elements, cell bounds,
+  and Excel's rendered row heights and column widths, even when gridlines and
+  headings are hidden. Where needed, it samples grid and header canvas pixels,
+  which can include visible cell content. Measurements and samples are used
+  temporarily to position guides; they are not saved or sent away. The Excel
+  geometry bridge passes only numeric boundaries to the extension.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** color, opacity, row, column, hover, and Auto settings are saved
   in the browser's local extension storage, not its sync storage.

@@ -14,6 +14,7 @@
  * @property {() => Array<HighlightRect>} getHighlightRectList
  * @property {() => HTMLElement | undefined | null} getSheetContainer
  * @property {(element: Element) => HighlightRect} [getClipRect]
+ * @property {(canvas: HTMLCanvasElement, point: { x: number, y: number }, axes: { row?: boolean, column?: boolean }) => HighlightRect | undefined} [getHoverCanvasRect]
  * @property {() => Partial<CSSStyleDeclaration>} getSheetContainerStyle
  * @property {() => string} getSheetKey
  */

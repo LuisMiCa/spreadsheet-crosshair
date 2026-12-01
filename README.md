@@ -59,9 +59,10 @@ Turning off Auto keeps existing saved entries; Reset removes them.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 officeapps.live.com/x/ pages, including matching embedded frames. They inspect
-visible layout and may sample visible canvas pixels to locate grid lines. No
-spreadsheet values or formatting are changed, and no data is transmitted by the
-extension. The only API permission requested is storage.
+spreadsheet layout, including Excel's row and column size data, and may sample
+rendered canvas pixels to locate cell boundaries. No spreadsheet values or
+formatting are changed, and no data is transmitted by the extension. The only
+API permission requested is storage.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
 available from **About, credits & privacy** in the popup.
@@ -73,18 +74,20 @@ dependency installation is required.
 
 Open [tests/hover.html](tests/hover.html) in a browser to run the existing
 spreadsheet fixtures. The page reports its assertion count or the first failure.
-It covers hover borders, separate canvas layers and headers, transparent grid
-lines, variable cell sizes, zoom, scrollbar exclusion, frozen panes, delayed
-selection paints, scroll settling, and scheduling.
+It covers hover borders, Excel with gridlines and headings hidden, separate
+canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
+scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
+and scheduling.
 
 Run the release-package checks with Python 3.10 or later:
 
     python -m unittest discover -s tests -p "test_*.py"
 
 These checks do not verify current live Google Sheets or Excel Online interfaces.
-Canvas hover detection depends on detectable grid separators. If a canvas cannot
-be read, or an axis has no detectable separators, that hover axis is omitted while
-selected-cell highlighting remains available.
+Excel hover detection uses its rendered tiles' row and column geometry, including
+when gridlines and headings are hidden. Other canvas detection paths need readable
+pixels and detectable separators. If neither source is available for an axis,
+that hover axis is omitted while selected-cell highlighting remains available.
 
 ## Packaging and publication
 

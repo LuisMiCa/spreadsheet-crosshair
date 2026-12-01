@@ -20,6 +20,59 @@ class ExcelActiveCellLocator {
   _sheetContainerClass = 'ewa-grid-ltr'
   /** @readonly */
   _hiddenClass = 'ewa-hidden'
+  _geometryRequestId = 0
+
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {{ x: number, y: number }} point
+   * @param {{ row?: boolean, column?: boolean }} axes
+   * @returns {HighlightRect | undefined} Viewport coordinates.
+   */
+  getHoverCanvasRect(canvas, point, axes) {
+    const block = canvas.closest('.ewr-grdblk')
+    if (!block?.id) return
+    const id = ++this._geometryRequestId
+    const bounds = SheetGeometry.rect(canvas)
+    /** @type {HighlightRect | undefined} */
+    let result
+    /** @param {Event} event */
+    const receive = (event) => {
+      try {
+        const detail = /** @type {CustomEvent} */ (event).detail
+        if (typeof detail !== 'string' || detail.length > 1024) return
+        const data = JSON.parse(detail)
+        if (data.id !== id || data.blockId !== block.id) return
+        /**
+         * @param {{ start: number, size: number } | null | undefined} band
+         * @param {number} coordinate
+         * @param {number} start
+         * @param {number} end
+         */
+        const valid = (band, coordinate, start, end) => band &&
+          Number.isFinite(band.start) && Number.isFinite(band.size) &&
+          band.size > 0 && band.start >= start - 1 &&
+          band.start + band.size <= end + 1 &&
+          band.start <= coordinate && coordinate < band.start + band.size
+        const row = axes.row !== false &&
+          valid(data.row, point.y, bounds.top, bounds.bottom) ? data.row : undefined
+        const column = axes.column !== false &&
+          valid(data.column, point.x, bounds.left, bounds.right) ? data.column : undefined
+        if (row || column) result = {
+          x: column?.start ?? point.x, y: row?.start ?? point.y,
+          width: column?.size ?? 0, height: row?.size ?? 0,
+        }
+      } catch { /* Ignore malformed page messages. */ }
+    }
+    document.addEventListener('spreadsheet-crosshair:excel-geometry-response', receive)
+    try {
+      document.dispatchEvent(new CustomEvent('spreadsheet-crosshair:excel-geometry-request', {
+        detail: JSON.stringify({ id, blockId: block.id, x: point.x, y: point.y, ...axes }),
+      }))
+    } finally {
+      document.removeEventListener('spreadsheet-crosshair:excel-geometry-response', receive)
+    }
+    return result
+  }
 
   getHighlightRectList() {
     const sheet = this.getSheetContainer()

@@ -13,6 +13,13 @@
   },
   "content_scripts": [
     {
+      "matches": ["https://*.officeapps.live.com/x/*"],
+      "js": ["scripts/content/ExcelGeometryBridge.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "matches": [
         "https://docs.google.com/spreadsheets/d/*",
         "https://*.officeapps.live.com/x/*"
