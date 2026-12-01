@@ -19,7 +19,7 @@ It does not transmit data to the maintainer or other third parties.
   geometry bridge passes only numeric boundaries to the extension.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
-  colours, transparency, and line thickness are saved in the browser's local
+  colours, opacity, and line thickness are saved in the browser's local
   extension storage, not its sync storage. Settings can be global or overridden
   for a book or worksheet.
 - **Document and worksheet identifiers:** custom settings identify a book using its

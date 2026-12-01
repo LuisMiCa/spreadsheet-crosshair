@@ -53,13 +53,13 @@ function runGuideStyleTests() {
     expect(intervals('hover', 'column'), [[260, 3], [397, 3]], 'Hovered box uses both column edges')
     assert(visible('active')[0].style.backgroundColor === 'rgb(14, 236, 36)', 'Selected colour remains independent')
     assert(visible('hover')[0].style.backgroundColor === 'rgb(236, 14, 47)', 'Hovered colour remains independent')
-    assert(container.querySelector('[data-layer="active"]').style.opacity === '0.2', 'Selected transparency applies to the complete guide')
-    assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Hovered transparency remains independent')
+    assert(container.querySelector('[data-layer="active"]').style.opacity === '0.2', 'Selected opacity applies to the complete guide')
+    assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Hovered opacity remains independent')
     renderer.options.hovered.colorMode = 'invert'
     renderer.update()
     assert(container.querySelector('[data-layer="hover"]').style.mixBlendMode === 'difference', 'Invert uses the underlying spreadsheet colours')
     assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(255, 255, 255)'), 'Invert uses a white difference layer')
-    assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Invert still respects transparency')
+    assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Invert still respects opacity')
     renderer.options.selected = { ...renderer.options.selected, mode: 'crosshair', style: 'box', thickness: 3 }
     renderer.options.hovered.mode = 'none'
     clip = { x: 120, y: 50, width: 480, height: 250 }

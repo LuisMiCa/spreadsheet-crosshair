@@ -115,8 +115,8 @@ function installSidebarContextMock(seed) {
           `${label}: ${mode} style follows the worksheet`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
-        assert(Number(card.querySelector('[data-field="transparency"]').value) === Math.round((1 - profile.opacity) * 100),
-          `${label}: ${mode} transparency follows the worksheet`)
+        assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
+          `${label}: ${mode} opacity follows the worksheet`)
       }
     }
     const switchTo = async (context, tabId) => {

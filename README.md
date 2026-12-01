@@ -17,7 +17,7 @@ listing yet.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
 - Line above, Line below, Box borders, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
-- Independent transparency and line thickness for each guide mode.
+- Independent opacity and line thickness for each guide mode.
 - Global defaults with optional book and worksheet overrides.
 - Keyboard commands toggle the selected row, column, or both.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
@@ -80,16 +80,16 @@ Selected and Hovered each have their own controls:
 | Box | Both edges of the chosen row and/or column. |
 | Highlight | Fill the chosen row and/or column. |
 | Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
-| Transparency | 0% is opaque; 100% is invisible. This also applies to inversion. |
+| Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
 | Line thickness | 1–12 viewport pixels, available for lines and boxes. |
 | Reset all settings | Restore defaults and remove all book and worksheet overrides. |
 
-Defaults are a blue selected-row highlight with 90% transparency and Hovered set
+Defaults are a blue selected-row highlight with 10% opacity and Hovered set
 to None. Existing global preferences and Auto book settings migrate on upgrade.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid, dragging, or using the keyboard clears only the hover guides. While editing
-the sidebar, Hovered can stay on the last hovered cell so colour, transparency,
+the sidebar, Hovered can stay on the last hovered cell so colour, opacity,
 and style changes can be judged without moving the pointer back into the grid.
 Returning to the grid resumes normal hover tracking. Shortcuts
 change Selected in the currently effective scope and leave Hovered unchanged. Configure
@@ -125,7 +125,7 @@ canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
 They also cover scope inheritance, legacy settings migration, independent guide
-styles, thickness, transparency, inversion layers, and live sidebar hover previews.
+styles, thickness, opacity, inversion layers, and live sidebar hover previews.
 Frozen-pane selection checks include Excel's repeated overlays for the active
 cell in the top, left, corner, and scrolling panes, before and after scrolling.
 

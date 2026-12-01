@@ -69,10 +69,10 @@ const render = (force = false) => {
       for (const radio of card.element.querySelectorAll('[data-field="mode"]')) {
         radio.checked = radio.value === profile.mode
       }
-      for (const field of ['style', 'colorMode', 'transparency', 'thickness']) {
+      for (const field of ['style', 'colorMode', 'opacity', 'thickness']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
-          input.value = field === 'transparency' ? Math.round((1 - profile.opacity) * 100) : profile[field]
+          input.value = field === 'opacity' ? Math.round(profile.opacity * 100) : profile[field]
         }
       }
       if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
@@ -80,7 +80,7 @@ const render = (force = false) => {
       card.element.querySelector('.custom-color').hidden = profile.colorMode !== 'custom'
       card.element.querySelector('.invert-hint').hidden = profile.colorMode !== 'invert'
       card.element.querySelector('.thickness-field').hidden = profile.style === 'highlight'
-      card.element.querySelector('[data-output="transparency"]').textContent = `${Math.round((1 - profile.opacity) * 100)}%`
+      card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(profile.opacity * 100)}%`
       card.element.querySelector('[data-output="thickness"]').textContent = `${profile.thickness} px`
       card.element.querySelector('[data-hint="style"]').textContent = {
         'line-above': 'Top edge of rows; left edge of columns.',
@@ -124,7 +124,7 @@ const persist = async (message, apply) => {
 const updateField = (mode, field, value) => {
   if (rendering) return
   previewHover(true)
-  const patch = field === 'transparency' ? { opacity: 1 - Number(value) / 100 }
+  const patch = field === 'opacity' ? { opacity: Number(value) / 100 }
     : { [field]: field === 'thickness' ? Number(value) : value }
   const targetScope = scope
   const targetContext = context && { ...context }
