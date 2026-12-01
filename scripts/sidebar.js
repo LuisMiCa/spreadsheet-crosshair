@@ -29,7 +29,7 @@ const previewHover = (active) => {
   send({ type: 'preview:hover', tabId: activeTabId, context, active }).catch(() => {})
 }
 
-const render = () => {
+const render = (force = false) => {
   rendering = true
   try {
     const effective = CrosshairSettings.resolve(state, context)
@@ -71,11 +71,11 @@ const render = () => {
       }
       for (const field of ['style', 'colorMode', 'transparency', 'thickness']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
-        if (document.activeElement !== input || pendingWrites === 0) {
+        if (force || document.activeElement !== input || pendingWrites === 0) {
           input.value = field === 'transparency' ? Math.round((1 - profile.opacity) * 100) : profile[field]
         }
       }
-      if (document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
+      if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
       if (inherited || profile.mode === 'none' || profile.colorMode !== 'custom') card.picker.close()
       card.element.querySelector('.custom-color').hidden = profile.colorMode !== 'custom'
       card.element.querySelector('.invert-hint').hidden = profile.colorMode !== 'invert'
@@ -194,11 +194,20 @@ const refreshContext = async () => {
     const [tab] = await extension.tabs.query({ active: true, currentWindow: true })
     const response = tab ? await send({ type: 'context:get', tabId: tab.id }) : { context: null }
     if (request !== contextRequest) return
-    activeTabId = tab?.id ?? null
-    context = response.context
+    const nextTabId = tab?.id ?? null
+    const nextContext = response.context ?? null
+    const changed = activeTabId !== nextTabId || context?.bookKey !== nextContext?.bookKey ||
+      context?.tabKey !== nextContext?.tabKey
+    activeTabId = nextTabId
+    context = nextContext
     if (context && tab?.title) context.bookName = tab.title.replace(/\s*[-–]\s*(Google Sheets|Excel(?: Online| for the web)?)\s*$/i, '').trim()
+    if (changed) {
+      scope = CrosshairSettings.resolve(state, context).scope
+      for (const card of cards.values()) card.picker.close()
+    }
     if (!context?.bookKey || (scope === 'tab' && !context.tabKey)) scope = 'global'
-    render()
+    // A previous worksheet's focused control may still have a save in flight.
+    render(changed)
     if (document.hasFocus()) previewHover(true)
   } catch (error) { showError(error) }
 }
