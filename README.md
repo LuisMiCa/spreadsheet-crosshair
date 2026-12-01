@@ -32,6 +32,13 @@ listing yet.
 After changing or updating the extension, reload it on the extensions page and
 reload the spreadsheet tab so the new content scripts are loaded.
 
+For Firefox, run `python tools/package.py --browser firefox`, then use **Load
+Temporary Add-on** at about:debugging#/runtime/this-firefox to load the ZIP from
+dist/. After an update, rebuild the ZIP, remove the temporary add-on, and load
+the rebuilt ZIP, then refresh Excel.
+Allow site access for `excel.cloud.microsoft` and `officeapps.live.com` if Firefox
+asks; Excel can use either domain for its workbook frames.
+
 A separate installation has its own local preferences. Settings from the original
 extension do not transfer automatically. Running both extensions on the same page
 may cause overlapping highlights; disable the original when trying this fork.
@@ -58,9 +65,10 @@ document identifiers or URLs and last-access timestamps for up to 250 documents.
 Turning off Auto keeps existing saved entries; Reset removes them.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
-officeapps.live.com/x/ pages, including matching embedded frames. They inspect
-spreadsheet layout, including Excel's row and column size data, and may sample
-rendered canvas pixels to locate cell boundaries. No spreadsheet values or
+excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
+embedded frames. They inspect spreadsheet layout, including Excel's row and
+column size data, and may sample rendered canvas pixels to locate cell boundaries.
+No spreadsheet values or
 formatting are changed, and no data is transmitted by the extension. The only
 API permission requested is storage.
 
@@ -77,7 +85,7 @@ spreadsheet fixtures. The page reports its assertion count or the first failure.
 It covers hover borders, Excel with gridlines and headings hidden, separate
 canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
-and scheduling.
+scheduling, and Excel document IDs when Firefox blocks query-string iterators.
 
 Run the release-package checks with Python 3.10 or later:
 

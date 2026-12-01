@@ -258,9 +258,15 @@ class ExcelActiveCellLocator {
   getSheetKey() {
     const searchParams = new URLSearchParams(location.search)
 
-    const wopiSrc = [...searchParams.entries()].find(
-      ([key]) => key.toLowerCase() === 'wopisrc'
-    )?.[1]
+    // Firefox can block Symbol.iterator on the page-realm URLSearchParams
+    // iterator. forEach keeps document-key lookup inside the native API.
+    /** @type {string | undefined} */
+    let wopiSrc
+    searchParams.forEach((value, key) => {
+      if (wopiSrc === undefined && key.toLowerCase() === 'wopisrc') {
+        wopiSrc = value
+      }
+    })
 
     return wopiSrc || searchParams.toString()
   }

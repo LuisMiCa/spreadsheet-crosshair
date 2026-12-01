@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 30 November 2026
+Last updated: 1 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -43,9 +43,10 @@ document entries. There is no developer-operated server holding a copy.
 
 - **storage:** saves preferences and document-specific settings locally.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
-  on `https://docs.google.com/spreadsheets/d/*` and
-  `https://*.officeapps.live.com/x/*`. Excel uses embedded frames, so scripts run
-  in matching frames as well as matching top-level pages.
+  on `https://docs.google.com/spreadsheets/d/*`,
+  `https://*.officeapps.live.com/x/*`, and `https://excel.cloud.microsoft/*`.
+  Excel uses embedded frames, so scripts run in matching frames as well as
+  matching top-level pages.
 
 Only these matching pages are inspected. No browsing-history permission is requested.
 

@@ -1,8 +1,13 @@
 async function runExcelPaneTests() {
+  const outer = document.createElement('div')
+  outer.className = 'ewa-grid-ltr'
+  Object.assign(outer.style, {
+    position: 'absolute', left: '700px', top: '60px', width: '260px', height: '240px',
+  })
   const root = document.createElement('div')
-  root.className = 'ewa-grid-ltr ewr-grdcontarea-grid ewr-all-native-scroll'
+  root.className = 'ewr-grdcontarea-grid ewr-all-native-scroll'
   Object.assign(root.style, {
-    position: 'absolute', left: '700px', top: '60px', width: '260px',
+    position: 'absolute', left: '0px', top: '0px', width: '260px',
     height: '240px', display: 'grid', overflow: 'auto',
     gridTemplateColumns: '30px 70px 600px',
     gridTemplateRows: '20px 40px 600px',
@@ -31,7 +36,8 @@ async function runExcelPaneTests() {
     panes[name] = pane
     root.appendChild(pane)
   }
-  document.body.appendChild(root)
+  outer.appendChild(root)
+  document.body.appendChild(outer)
   const selection = document.createElement('div')
   selection.className = 'ewr-cell-selection-highlight-all'
   Object.assign(selection.style, {
@@ -39,7 +45,7 @@ async function runExcelPaneTests() {
   })
   panes.base.appendChild(selection)
   const locator = new ExcelActiveCellLocator()
-  locator.getSheetContainer = () => root
+  locator.getSheetContainer = () => outer
   const container = document.createElement('div')
   document.body.appendChild(container)
   const renderer = new RowHighlighterApp(container, locator)
@@ -47,6 +53,14 @@ async function runExcelPaneTests() {
   const expect = (rowY, rowHeight, columnX, columnWidth) => {
     renderer.update()
     const visible = [...container.children].filter(e => e.style.display !== 'none')
+    const bounds = root.getBoundingClientRect()
+    for (const element of visible) {
+      const rect = element.getBoundingClientRect()
+      assert(rect.right <= bounds.left + root.clientWidth + 0.1,
+        'Frozen Excel panes keep guides off the vertical scrollbar')
+      assert(rect.bottom <= bounds.top + root.clientHeight + 0.1,
+        'Frozen Excel panes keep guides off the horizontal scrollbar')
+    }
     const row = visible.find(e => e.dataset.axis === 'row')
     const column = visible.find(e => e.dataset.axis === 'column')
     assert(!!row === (rowHeight > 0), 'Excel row visibility follows sticky panes')
@@ -80,5 +94,5 @@ async function runExcelPaneTests() {
   selection.style.left = '10px'
   expect(0, 0, 40, 60)
   container.remove()
-  root.remove()
+  outer.remove()
 }

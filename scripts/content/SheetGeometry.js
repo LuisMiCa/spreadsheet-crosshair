@@ -84,6 +84,21 @@ class SheetGeometry {
     let right = client.right
     let bottom = client.bottom
 
+    // Excel's native scrollbars belong to an inner grid, not the outer sheet
+    // wrapper. Its client box excludes both scrollbar tracks and borders.
+    for (const grid of sheet.querySelectorAll('.ewr-grdcontarea-grid')) {
+      const rect = this.clientRect(grid)
+      if (
+        rect.width <= 0 || rect.height <= 0 ||
+        rect.right <= left || right <= rect.left ||
+        rect.bottom <= top || bottom <= rect.top
+      ) continue
+      left = Math.max(left, rect.left)
+      top = Math.max(top, rect.top)
+      right = Math.min(right, rect.right)
+      bottom = Math.min(bottom, rect.bottom)
+    }
+
     const canvases = Array.from(sheet.querySelectorAll('canvas'))
       .filter((canvas) => canvas.width > 1 && canvas.height > 1)
       .map((canvas) => this.rect(canvas))

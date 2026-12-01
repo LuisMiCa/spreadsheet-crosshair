@@ -6,6 +6,7 @@ import json
 import re
 import tempfile
 import unittest
+from fnmatch import fnmatchcase
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -16,6 +17,33 @@ spec.loader.exec_module(package)
 
 
 class PackageTests(unittest.TestCase):
+    def test_excel_hosts_load_the_app_and_geometry_bridge_in_frames(self):
+        urls = (
+            "https://excel.cloud.microsoft/",
+            "https://excel.cloud.microsoft/x/_layouts/xlviewerinternal.aspx?wopisrc=test",
+            "https://excel.officeapps.live.com/x/_layouts/xlviewerinternal.aspx?wopisrc=test",
+            "https://excel.officeapps.live.com/x/embedded.aspx",
+        )
+        for manifest_file in ("manifest.json", "manifest.firefox.json"):
+            manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
+            for url in urls:
+                with self.subTest(manifest=manifest_file, url=url):
+                    scripts = {
+                        name: registration
+                        for registration in manifest["content_scripts"]
+                        if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                        for name in registration.get("js", [])
+                    }
+                    for name, world in (
+                        ("ExcelGeometryBridge.js", "MAIN"),
+                        ("ExcelActiveCellLocator.js", "ISOLATED"),
+                        ("main.js", "ISOLATED"),
+                    ):
+                        registration = scripts.get(f"scripts/content/{name}")
+                        self.assertIsNotNone(registration, f"{name} does not run on {url}")
+                        self.assertTrue(registration.get("all_frames"))
+                        self.assertEqual(registration.get("world", "ISOLATED"), world)
+
     def test_archives_are_complete_and_browser_specific(self):
         original = (ROOT / "manifest.json").read_bytes()
         manifests = []
