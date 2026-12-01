@@ -23,7 +23,7 @@ const pointer = (x, y, type = 'pointermove', options = {}) => {
   )
 }
 const visibleBands = () =>
-  [...appContainer.children].filter(
+  [...appContainer.querySelectorAll('[data-source]')].filter(
     (element) => element.style.display !== 'none'
   )
 const expectHighlights = (
@@ -53,7 +53,7 @@ const expectHighlights = (
 }
 const activeOnly = () => expectHighlights([[40, 20]], [[100, 80]])
 const withDomHover = () =>
-  expectHighlights([[40, 20]], [[100, 80]], [[134, 1]], [[260, 1]])
+  expectHighlights([[40, 20]], [[100, 80]], [[134, 1]], [[399, 1]])
 
 // The tall selected row, one-pixel grid lines, and thick frozen separator
 // deliberately differ from the selected-cell border's dimensions.
@@ -93,7 +93,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   withDomHover()
   visibleBands().forEach(element => {
-    assert(Number(element.style.opacity) ===
+    assert(Number(element.parentElement.style.opacity) ===
       (element.dataset.source === 'hover' ? 0.5 : 0.1),
       'Thin hover guides stay visible alongside translucent selection fills')
   })
@@ -134,7 +134,7 @@ const drawGrid = (scroll = 0, density = 1) => {
     for (const [offset, top] of [[75, 64], [96, 85], [180, 169], [280, 274]]) {
       pointer(150, 60 + offset)
       await flush()
-      expectHighlights([[40, 23]], [[100, 80]], [[top + 20, 1]], [[100, 1]])
+      expectHighlights([[40, 23]], [[100, 80]], [[top + 20, 1]], [[179, 1]])
     }
   }
 
@@ -145,7 +145,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   canvas.getContext('2d').clearRect(0, 0, 600, 20)
   pointer(150, 245)
   await flush()
-  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[179, 1]])
 
   // Transparent separators are visible against the sheet's white backing.
   for (const density of [1, 2]) {
@@ -157,7 +157,7 @@ const drawGrid = (scroll = 0, density = 1) => {
     columnEnds.forEach(end => context.fillRect(end - 1, 0, 1, 300))
     pointer(150 + density, 245)
     await flush()
-    expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+    expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[179, 1]])
   }
 
   // Row and column separators can be painted in different canvas layers.
@@ -178,7 +178,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   sheet.appendChild(columnLayer)
   pointer(150, 245)
   await flush()
-  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[100, 1]])
+  expectHighlights([[40, 23]], [[100, 80]], [[189, 1]], [[179, 1]])
   columnLayer.remove()
   drawGrid()
   pointer(150, 340)
@@ -189,7 +189,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   selected.style.top = '33px'
   sheet.dispatchEvent(new Event('scroll'))
   await flush()
-  expectHighlights([[33, 23]], [[100, 80]], [[287, 1]], [[100, 1]])
+  expectHighlights([[33, 23]], [[100, 80]], [[287, 1]], [[179, 1]])
   selected.style.top = ''
   selected.style.height = ''
   drawGrid()
@@ -200,7 +200,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   drawGrid(0, 2)
   pointer(128, 284)
   await flush()
-  expectHighlights([[32, 16]], [[80, 64]], [[235, 1]], [[80, 1]])
+  expectHighlights([[32, 16]], [[80, 64]], [[235, 1]], [[143, 1]])
   sheet.style.transform = ''
   drawGrid()
 
@@ -209,8 +209,8 @@ const drawGrid = (scroll = 0, density = 1) => {
   drawGrid(0, 2)
   pointer(120, 272)
   await flush()
-  expectHighlights([[32, 16]], [[80, 64]], [[235, 1]], [[80, 1]])
-  assert(Math.abs(appContainer.getBoundingClientRect().width - 480) < 0.1,
+  expectHighlights([[32, 16]], [[80, 64]], [[235, 1]], [[143, 1]])
+  assert(Math.abs(appContainer.querySelector('[data-layer=active]').getBoundingClientRect().width - 480) < 0.1,
     'The overlay does not apply Excel zoom a second time')
   sheet.style.zoom = ''
   drawGrid()
@@ -218,7 +218,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   // Hovering the selected row adds only edges, preserving the active fill.
   pointer(150, 110)
   await flush()
-  expectHighlights([[40, 20]], [[100, 80]], [[59, 1]], [[100, 1]])
+  expectHighlights([[40, 20]], [[100, 80]], [[59, 1]], [[179, 1]])
   pointer(45, 150)
   await flush()
   activeOnly()
@@ -268,7 +268,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   pointer(320, 170)
   await flush()
   expectHighlights([[20, 10], [200, 20]], [[30, 60], [200, 80]],
-    [[134, 1]], [[260, 1]])
+    [[134, 1]], [[399, 1]])
   pointer(15, 15)
   await flush()
   expectHighlights([[20, 10], [200, 20]], [[30, 60], [200, 80]])
@@ -331,7 +331,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   expectHighlights([[270, 18]], [[200, 70]])
 
-  // The bottom/left hover edges retain their positions when partly clipped.
+  // The bottom/right hover edges retain their positions when partly clipped.
   const domCell = sheet.querySelector('[role="gridcell"]')
   pane.appendChild(domCell)
   domCell.style.top = '-10px'
@@ -339,7 +339,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   selected.style.top = '-10px'
   pointer(280, 170)
   await flush()
-  expectHighlights([[100, 10]], [[200, 70]], [[134, 1]], [])
+  expectHighlights([[100, 10]], [[200, 70]], [[134, 1]], [[329, 1]])
   assertInsideCells()
 
   // Legacy clip rectangles also hide selections behind fixed panes.
@@ -384,6 +384,9 @@ const drawGrid = (scroll = 0, density = 1) => {
   runExcelScrollbarTests()
   await runExcelHoverTests()
   runExcelKeyTests()
+  runSettingsTests()
+  runGuideStyleTests()
+  await runSidebarPreviewTests()
   results.textContent = `PASS: ${assertions} assertions`
   document.title = 'PASS'
 })().catch((error) => {

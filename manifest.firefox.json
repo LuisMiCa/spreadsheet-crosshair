@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.1.7",
+  "version": "0.2.1",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -29,9 +29,11 @@
         "https://excel.cloud.microsoft/*"
       ],
       "js": [
+        "scripts/Settings.js",
         "scripts/content/SheetGeometry.js",
         "scripts/content/SheetsActiveCellLocator.js",
         "scripts/content/ExcelActiveCellLocator.js",
+        "scripts/content/SheetContext.js",
         "scripts/content/HoverCellLocator.js",
         "scripts/content/RowHighlighterApp.js",
         "scripts/content/HighlightScheduler.js",
@@ -41,10 +43,15 @@
     }
   ],
   "action": {
-    "default_popup": "pages/popup.html"
+    "default_title": "Spreadsheet Crosshair settings"
+  },
+  "sidebar_action": {
+    "default_title": "Spreadsheet Crosshair",
+    "default_panel": "pages/sidebar.html",
+    "open_at_install": false
   },
   "background": {
-    "scripts": ["scripts/background.js"]
+    "scripts": ["scripts/Settings.js", "scripts/background.js"]
   },
   "permissions": ["storage"],
   "commands": {

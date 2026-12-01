@@ -38,7 +38,13 @@ def build(browser, tag=None, output_dir=None):
             raise ValueError(f"Refusing to package a symbolic link: {name}")
         payload[name] = source.read_bytes()
 
-    references = list(manifest["icons"].values()) + [manifest["action"]["default_popup"]]
+    references = list(manifest["icons"].values())
+    if manifest.get("action", {}).get("default_popup"):
+        references.append(manifest["action"]["default_popup"])
+    if "side_panel" in manifest:
+        references.append(manifest["side_panel"]["default_path"])
+    if "sidebar_action" in manifest:
+        references.append(manifest["sidebar_action"]["default_panel"])
     for content_script in manifest["content_scripts"]:
         references.extend(content_script.get("js", []))
         references.extend(content_script.get("css", []))

@@ -59,10 +59,14 @@
       <div id="selected" class="ewr-cell-selection-highlight-all"></div>
       <div role="gridcell"><span>Variable-size cell</span></div>
     </div>
+    <div class="ewa-stb-uir" hidden>
+      <a role="tab" aria-selected="true" data-sheet-id="test-tab">Sheet1</a>
+    </div>
     <pre id="results">Running…</pre>
     <script>
       const settings = { row: true, column: true, hover: false }
       const storageListeners = []
+      const runtimeListeners = []
       // Drain scheduled renders explicitly so this page also runs under
       // headless browsers whose background animation frames are throttled.
       const frameCallbacks = []
@@ -84,14 +88,16 @@
             },
           },
         },
-        runtime: { onMessage: { addListener() {} } },
+        runtime: { onMessage: { addListener(listener) { runtimeListeners.push(listener) } } },
       })
     </script>
+    <script src="../scripts/Settings.js"></script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/ExcelGeometryBridge.js"></script>
     <script src="../scripts/content/SheetsActiveCellLocator.js"></script>
     <script src="../scripts/content/ExcelActiveCellLocator.js"></script>
     <script src="./excel-key.js"></script>
+    <script src="../scripts/content/SheetContext.js"></script>
     <script src="../scripts/content/HoverCellLocator.js"></script>
     <script src="../scripts/content/RowHighlighterApp.js"></script>
     <script src="../scripts/content/HighlightScheduler.js"></script>
@@ -103,6 +109,9 @@
     <script src="./excel-panes.js"></script>
     <script src="./excel-scrollbars.js"></script>
     <script src="./excel-hover.js"></script>
+    <script src="./settings.js"></script>
+    <script src="./guide-styles.js"></script>
+    <script src="./sidebar-preview.js"></script>
     <script src="./hover.js"></script>
   </body>
 </html>

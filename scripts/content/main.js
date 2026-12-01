@@ -1,108 +1,141 @@
 // @ts-check
-/// <reference path="./SheetsActiveCellLocator.js" />
-/// <reference path="./ExcelActiveCellLocator.js" />
+/// <reference path="../Settings.js" />
+/// <reference path="./SheetContext.js" />
 /// <reference path="./RowHighlighterApp.js" />
 /// <reference path="./HighlightScheduler.js" />
 
 const appContainer = document.createElement('div')
 appContainer.id = 'rh-app-container'
 document.body.appendChild(appContainer)
-
-const locator =
-  location.host === 'docs.google.com'
-    ? new SheetsActiveCellLocator()
-    : new ExcelActiveCellLocator()
-
+const locator = location.hostname === 'docs.google.com'
+  ? new SheetsActiveCellLocator() : new ExcelActiveCellLocator()
 const app = new RowHighlighterApp(appContainer, locator)
-const scheduler = new HighlightScheduler(app, location.host === 'docs.google.com')
-const updateHighlight = () => scheduler.request()
+const scheduler = new HighlightScheduler(app, location.hostname === 'docs.google.com')
+// @ts-ignore Extension API available in both supported browsers.
+const storage = chrome.storage
+let settingsState = CrosshairSettings.defaults()
+let sheetContext = null
+let contextKey = ''
+let observedTabs = null
+let settingsRequest = 0
+let previewingHover = false
+let pointerInDocument = false
 
-const clearHover = () => {
-  app.hoverPoint = null
-  updateHighlight()
+const tabObserver = new MutationObserver(() => updateHighlight())
+const watchTabs = () => {
+  const root = SheetContext.tabRoot()
+  if (!root || root === observedTabs) return
+  observedTabs = root
+  tabObserver.disconnect()
+  tabObserver.observe(root, {
+    subtree: true, childList: true, characterData: true,
+    attributes: true, attributeFilter: ['aria-selected', 'class', 'data-sheet-id', 'data-sheetid'],
+  })
+  startupObserver.disconnect()
+  clearTimeout(startupTimeout)
 }
 
+const refreshContext = (force = false) => {
+  const next = SheetContext.read(locator)
+  const key = JSON.stringify(next)
+  if (force || contextKey !== key) {
+    const changed = contextKey !== key
+    if (sheetContext?.bookKey !== next?.bookKey || sheetContext?.tabKey !== next?.tabKey) {
+      app.hoverPoint = null
+      app.lastHoverPoint = null
+      previewingHover = false
+    }
+    sheetContext = next
+    contextKey = key
+    app.setOptions(CrosshairSettings.resolve(settingsState, sheetContext).options)
+    // @ts-ignore Extension pages receive metadata only, never cell values.
+    if (changed && chrome.runtime.sendMessage) {
+      // @ts-ignore Extension API.
+      chrome.runtime.sendMessage({ type: 'context:changed', context: sheetContext }).catch(() => {})
+    }
+  }
+  watchTabs()
+}
+
+const updateHighlight = () => { refreshContext(); scheduler.request() }
+const startupObserver = new MutationObserver(updateHighlight)
+startupObserver.observe(document.body, { childList: true, subtree: true })
+const startupTimeout = window.setTimeout(() => startupObserver.disconnect(), 20000)
+
+const clearHover = () => { app.hoverPoint = null; updateHighlight() }
 /** @param {PointerEvent} event */
 const updateHover = (event) => {
+  pointerInDocument = true
+  previewingHover = false
   const previous = app.hoverPoint
-  app.hoverPoint =
-    event.pointerType !== 'touch' && event.buttons === 0
-      ? { x: event.clientX, y: event.clientY }
-      : null
-
-  if (
-    app.isHoverEnabled &&
-    (app.isRowEnabled || app.isColEnabled) &&
-    (previous?.x !== app.hoverPoint?.x || previous?.y !== app.hoverPoint?.y)
-  ) updateHighlight()
+  app.hoverPoint = event.pointerType !== 'touch' && event.buttons === 0
+    ? { x: event.clientX, y: event.clientY } : null
+  if (app.isHoverEnabled &&
+    (previous?.x !== app.hoverPoint?.x || previous?.y !== app.hoverPoint?.y)) updateHighlight()
 }
-
-window.addEventListener('pointermove', updateHover, {
-  capture: true,
-  passive: true,
-})
+window.addEventListener('pointermove', updateHover, { capture: true, passive: true })
 window.addEventListener('pointerdown', updateHover, true)
 window.addEventListener('pointerup', updateHover, true)
-window.addEventListener('pointerout', (event) => {
-  if (!event.relatedTarget) clearHover()
-})
+const leaveDocument = () => {
+  pointerInDocument = false
+  app.hoverPoint = previewingHover ? app.lastHoverPoint : null
+  updateHighlight()
+}
+window.addEventListener('pointerout', event => { if (!event.relatedTarget) leaveDocument() })
 window.addEventListener('pointercancel', clearHover)
-window.addEventListener('blur', clearHover)
+window.addEventListener('blur', leaveDocument)
+window.addEventListener('focus', () => { previewingHover = false })
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    app.hoverPoint = null
-    scheduler.stop()
-  } else updateHighlight()
+  if (document.hidden) { previewingHover = false; app.hoverPoint = null; scheduler.stop() }
+  else updateHighlight()
 })
-window.addEventListener('pagehide', () => scheduler.stop())
+window.addEventListener('pagehide', () => {
+  scheduler.stop()
+  tabObserver.disconnect()
+  observedTabs = null
+  startupObserver.disconnect()
+})
 window.addEventListener('pageshow', updateHighlight)
-
 window.addEventListener('click', updateHighlight)
 window.addEventListener('keydown', clearHover)
 window.addEventListener('keyup', updateHighlight)
+window.addEventListener('hashchange', updateHighlight)
+window.addEventListener('popstate', updateHighlight)
 window.addEventListener('resize', updateHighlight)
-window.addEventListener('scroll', () => scheduler.scroll(), {
-  capture: true, passive: true,
-})
-
-// @ts-ignore chrome.xxxの参照エラーを無視
-const storage = chrome.storage
-const sheetKey = locator.getSheetKey()
+window.addEventListener('scroll', () => { refreshContext(); scheduler.scroll() }, { capture: true, passive: true })
 
 const loadSettings = () => {
-  storage.local.get(
-    ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap'],
-    (/** @type {any} */ items) => {
-      const { color, opacity, row, column, hover } =
-        (items.auto && items.sheetSettingsMap?.[sheetKey]) || items
-
-      app.backgroundColor = color ?? app.backgroundColor
-      app.opacity = opacity ?? app.opacity
-      app.isRowEnabled = row ?? app.isRowEnabled
-      app.isColEnabled = column ?? app.isColEnabled
-      app.isHoverEnabled = hover ?? items.hover ?? false
-      updateHighlight()
-    }
-  )
+  const request = ++settingsRequest
+  storage.local.get(null, items => {
+    if (request !== settingsRequest) return
+    settingsState = CrosshairSettings.fromStorage(items)
+    refreshContext(true)
+    scheduler.request()
+  })
 }
+storage.onChanged.addListener((_changes, area) => { if (area === 'local') loadSettings() })
 loadSettings()
 
-storage.local.get(['sheetSettingsMap'], ({ sheetSettingsMap }) => {
-  if (sheetSettingsMap?.[sheetKey]) {
-    sheetSettingsMap[sheetKey].lastAccess = Date.now()
-    storage.local.set({ sheetSettingsMap })
-  }
-
-  // 設定変更時に再読み込み
-  storage.onChanged.addListener(loadSettings)
-})
-
-// popupからのgetSheetKey応答処理
-// @ts-ignore chrome.xxxの参照エラーを無視
+// Ignore outer Excel frames that do not contain a workbook grid; the matching
+// workbook frame supplies the sidebar's book and worksheet identity.
+// @ts-ignore Extension API.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type !== 'getSheetKey') {
+  if (message.type === 'hover:preview') {
+    refreshContext()
+    if (!sheetContext || message.context?.bookKey !== sheetContext.bookKey ||
+      message.context?.tabKey !== sheetContext.tabKey) return
+    previewingHover = message.active === true && !document.hidden
+    if (previewingHover) app.hoverPoint = app.lastHoverPoint
+    else if (!pointerInDocument) app.hoverPoint = null
+    scheduler.request()
+    sendResponse({ ok: true })
     return
   }
-
-  sendResponse(sheetKey)
+  if (message.type === 'sheet:title' && window === window.top) {
+    sendResponse(document.title.replace(/\s*[-–]\s*(Google Sheets|Excel(?: Online| for the web)?)\s*$/i, '').trim())
+    return
+  }
+  if (message.type !== 'sheet:context') return
+  refreshContext()
+  if (sheetContext) sendResponse(sheetContext)
 })

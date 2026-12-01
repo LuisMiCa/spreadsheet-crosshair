@@ -54,7 +54,7 @@ async function runExcelHoverTests() {
   const container = document.createElement('div')
   document.body.appendChild(container)
   const renderer = new RowHighlighterApp(container, locator)
-  renderer.isHoverEnabled = renderer.isColEnabled = true
+  renderer.options.selected.mode = renderer.options.hovered.mode = 'crosshair'
   let headerWidth = 30
   let headerHeight = 20
   let scrollX = 0
@@ -116,7 +116,7 @@ async function runExcelHoverTests() {
     selection.style.top = `${headerHeight + 20 - scrollY}px`
   }
   const expect = (
-    rowEnd = 125 - scrollY, columnStart = 230 - scrollX, point = [300, 100]
+    rowEnd = 125 - scrollY, columnEnd = 370 - scrollX, point = [300, 100]
   ) => {
     const rect = root.getBoundingClientRect()
     const scale = rect.width / 600
@@ -125,16 +125,16 @@ async function runExcelHoverTests() {
       y: rect.top + (headerHeight + point[1]) * scale,
     }
     renderer.update()
-    const visible = [...container.children].filter(e => e.style.display !== 'none')
+    const visible = [...container.querySelectorAll('[data-source]')].filter(e => e.style.display !== 'none')
     for (const [source, axis, start, size] of [
       ['active', 'row', (headerHeight + 20 - scrollY) * scale, 25 * scale],
       ['active', 'column', (headerWidth + 70 - scrollX) * scale, 80 * scale],
       ['hover', 'row', (headerHeight + rowEnd) * scale - 1, 1],
-      ['hover', 'column', (headerWidth + columnStart) * scale, 1],
+      ['hover', 'column', (headerWidth + columnEnd) * scale - 1, 1],
     ]) {
-      const enabled = axis === 'row' ? renderer.isRowEnabled : renderer.isColEnabled
+      const enabled = CrosshairSettings.axes(renderer.options[source === 'active' ? 'selected' : 'hovered'].mode)[axis]
       const expected = enabled && (source === 'active' ||
-        (axis === 'row' ? rowEnd !== null : columnStart !== null))
+        (axis === 'row' ? rowEnd !== null : columnEnd !== null))
       const band = visible.find(e => e.dataset.source === source && e.dataset.axis === axis)
       assert(!!band === expected, `Excel ${source} ${axis} works without worksheet gridlines`)
       if (!band) continue
@@ -157,12 +157,11 @@ async function runExcelHoverTests() {
       expect()
     }
   }
-  renderer.isColEnabled = false
+  renderer.options.selected.mode = renderer.options.hovered.mode = 'row'
   expect(undefined, null)
-  renderer.isColEnabled = true
-  renderer.isRowEnabled = false
+  renderer.options.selected.mode = renderer.options.hovered.mode = 'column'
   expect(null)
-  renderer.isRowEnabled = true
+  renderer.options.selected.mode = renderer.options.hovered.mode = 'crosshair'
 
   layout(true)
   const invalidModel = bodyBlock.GridViewBlock_fwb.currentResponse.GridBlockModel
@@ -171,7 +170,7 @@ async function runExcelHoverTests() {
 
   layout(true)
   attachModel(bodyBlock, [70, 0, 160, 140, 228], [20, 0, 60, 45, 60, 75, 38])
-  expect(80, 70, [145, 25])
+  expect(80, 230, [145, 25])
 
   // The scrolling canvas can extend behind a frozen pane. Only the visible
   // body tile and its matching header bitmaps may supply that pane's guides.
@@ -224,7 +223,7 @@ async function runExcelHoverTests() {
   rowContext.fillStyle = '#c4c7c5'
   ;[45, 80, 125, 185, 260, rowCanvas.height].forEach(end =>
     rowContext.fillRect(0, end - 1, rowCanvas.width, 1))
-  expect(20, 0, [5, 5])
+  expect(20, 70, [5, 5])
   frozen.remove()
   frozenRows.remove()
   frozenColumns.remove()

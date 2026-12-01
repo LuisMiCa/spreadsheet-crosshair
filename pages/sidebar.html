@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spreadsheet Crosshair settings</title>
+    <link rel="stylesheet" href="../libraries/huebee@2.1.0/huebee.css" />
+    <link rel="stylesheet" href="../styles/sidebar.css" />
+    <script src="../libraries/huebee@2.1.0/huebee.pkgd.js" defer></script>
+    <script src="../scripts/Settings.js" defer></script>
+    <script src="../scripts/sidebar.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <img src="../images/icon32.png" width="28" height="28" alt="" />
+      <div><h1>Spreadsheet Crosshair</h1><p>Make every cell easier to follow.</p></div>
+      <span class="beta">Beta</span>
+    </header>
+    <main>
+      <section class="context" aria-label="Current spreadsheet">
+        <span class="context-icon" aria-hidden="true">▦</span>
+        <div><strong id="book-name">Open a spreadsheet</strong><span id="tab-name">Google Sheets or Excel Online</span></div>
+        <span id="active-scope" class="scope-badge">Global</span>
+      </section>
+      <nav class="scopes" role="tablist" aria-label="Settings scope">
+        <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true">Global</button>
+        <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false">This Book</button>
+        <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false">This Tab</button>
+      </nav>
+      <section id="editor" role="tabpanel" aria-labelledby="scope-global">
+        <div class="scope-description">
+          <label id="override-control" class="override" hidden>
+            <input id="override-enabled" type="checkbox" aria-describedby="scope-description" />
+            <span id="override-label">Use custom settings for this book</span>
+          </label>
+          <p id="scope-description">Defaults for every book and worksheet without custom settings.</p>
+          <p id="scope-note" class="scope-note" hidden></p>
+        </div>
+        <div id="mode-cards"></div>
+      </section>
+      <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="reset-all" class="reset" type="button">Reset all settings</button>
+      <p class="reset-hint">Restore defaults and remove all book and worksheet overrides.</p>
+    </main>
+    <footer><span id="version"></span><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
+    <template id="mode-template">
+      <fieldset class="guide-card">
+        <legend></legend>
+        <p class="mode-hint"></p>
+        <div class="mode-options" role="radiogroup" aria-label="Guide direction">
+          <label><input type="radio" data-field="mode" value="none" /><span>None</span></label>
+          <label><input type="radio" data-field="mode" value="row" /><span>Row</span></label>
+          <label><input type="radio" data-field="mode" value="column" /><span>Column</span></label>
+          <label><input type="radio" data-field="mode" value="crosshair" /><span>Crosshair</span></label>
+        </div>
+        <div class="appearance">
+          <div class="field">
+            <label data-label="style">Appearance</label>
+            <select data-field="style">
+              <option value="line-above">Line above</option>
+              <option value="line-below">Line below</option>
+              <option value="box">Box</option>
+              <option value="highlight">Highlight</option>
+            </select>
+            <p class="field-hint" data-hint="style"></p>
+          </div>
+          <div class="field">
+            <label data-label="colorMode">Colour mode</label>
+            <select data-field="colorMode"><option value="custom">Custom color</option><option value="invert">Invert color</option></select>
+          </div>
+          <div class="field custom-color">
+            <label data-label="color">Custom colour</label>
+            <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" />
+            <div class="color-presets" aria-label="Quick colours"></div>
+          </div>
+          <p class="field-hint invert-hint" hidden>Inverts the spreadsheet colours underneath. Transparency still applies.</p>
+          <div class="field slider-field">
+            <label data-label="transparency">Transparency <output data-output="transparency">90%</output></label>
+            <input data-field="transparency" type="range" min="0" max="100" step="1" />
+            <div class="range-labels"><span>Opaque</span><span>Invisible</span></div>
+          </div>
+          <div class="field slider-field thickness-field">
+            <label data-label="thickness">Line thickness <output data-output="thickness">1 px</output></label>
+            <input data-field="thickness" type="range" min="1" max="12" step="1" />
+          </div>
+        </div>
+      </fieldset>
+    </template>
+  </body>
+</html>

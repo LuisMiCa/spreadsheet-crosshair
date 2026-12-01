@@ -79,19 +79,16 @@ async function runSchedulerTests() {
     axes.push(axis)
     return originalBand.call(this, source, point, axis, header)
   }
-  app.isHoverEnabled = true
   app.hoverPoint = { x: 100, y: 230 }
-  app.isRowEnabled = true
-  app.isColEnabled = false
+  app.options.hovered.mode = 'row'
   app.update()
   assert(axes.join(',') === 'y', 'Row-only hover skips column pixel reads')
   axes.length = 0
-  app.isRowEnabled = false
-  app.isColEnabled = true
+  app.options.hovered.mode = 'column'
   app.update()
   assert(axes.join(',') === 'x', 'Column-only hover skips row pixel reads')
   axes.length = 0
-  app.isColEnabled = false
+  app.options.hovered.mode = 'none'
   app.update()
   assert(axes.length === 0, 'Disabled highlights do not read canvas pixels')
   app.hoverLocator._getCanvasBand = originalBand

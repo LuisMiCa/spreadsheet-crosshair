@@ -2,6 +2,7 @@
 /// <reference path="./types.js" />
 /// <reference path="./HoverCellLocator.js" />
 /// <reference path="./SheetGeometry.js" />
+/// <reference path="../Settings.js" />
 
 class RowHighlighterApp {
   /**
@@ -13,21 +14,26 @@ class RowHighlighterApp {
     this.locator = locator
     this.hoverLocator = new HoverCellLocator(locator)
 
-    /** @type {Array<HTMLElement>} */
-    this.elementPool = []
-
-    this.backgroundColor = '#0e65eb'
-    this.opacity = '0.1'
-    this.isRowEnabled = true
-    this.isColEnabled = false
-    this.isHoverEnabled = false
+    this.options = CrosshairSettings.defaults().global
+    /** @type {Map<string, { element: HTMLElement, elements: HTMLElement[], keys: string[], styleKey: string }>} */
+    this.layers = new Map()
+    // Each guide layer blends with the sheet itself. A boxed parent would
+    // isolate difference blending from the underlying spreadsheet colours.
+    Object.assign(appContainer.style, { display: 'contents', pointerEvents: 'none' })
     /** @type {{ x: number, y: number } | null} */
     this.hoverPoint = null
+    /** @type {{ x: number, y: number } | null} */
+    this.lastHoverPoint = null
     /** @type {Set<Node>} */
     this.geometryDependencies = new Set()
-    /** @type {Array<string>} */
-    this.renderKeys = []
-    this.containerKey = ''
+  }
+
+  setOptions(options) {
+    this.options = CrosshairSettings.options(options)
+  }
+
+  get isHoverEnabled() {
+    return this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
   }
 
   update() {
@@ -42,14 +48,15 @@ class RowHighlighterApp {
     const viewport = sheet
       ? SheetGeometry.viewport(sheet)
       : { x: 0, y: 0, width: 0, height: 0 }
-    const activeRects = this.locator.getHighlightRectList()
+    const activeRects = this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
+      ? this.locator.getHighlightRectList() : []
     const hoverRects =
-      this.isHoverEnabled && this.hoverPoint &&
-      (this.isRowEnabled || this.isColEnabled)
+      this.isHoverEnabled && this.hoverPoint
         ? this.hoverLocator.getHighlightRectList(this.hoverPoint, {
-            row: this.isRowEnabled, column: this.isColEnabled,
+            ...CrosshairSettings.axes(this.options.hovered.mode),
           })
         : []
+    if (hoverRects.length && this.hoverPoint) this.lastHoverPoint = { ...this.hoverPoint }
 
     const containerStyle = {
       pointerEvents: 'none',
@@ -59,59 +66,58 @@ class RowHighlighterApp {
       position: 'fixed',
       zoom: '1',
     }
-    const containerKey = JSON.stringify(containerStyle)
-    if (containerKey !== this.containerKey) {
-      Object.assign(this.appContainer.style, containerStyle)
-      this.containerKey = containerKey
+    this._paint('active', activeRects, viewport, this.options.selected, containerStyle)
+    this._paint('hover', hoverRects, viewport, this.options.hovered, containerStyle)
+  }
+
+  _paint(source, rects, viewport, profile, containerStyle) {
+    let layer = this.layers.get(source)
+    if (!layer) {
+      const element = document.createElement('div')
+      element.dataset.layer = source
+      this.appContainer.appendChild(element)
+      layer = { element, elements: [], keys: [], styleKey: '' }
+      this.layers.set(source, layer)
     }
-
-    const highlightTaskList = this._getHighlightTasks(
-      activeRects,
-      viewport,
-      'active'
-    ).concat(this._getHighlightTasks(hoverRects, viewport, 'hover'))
-
-    const diff = highlightTaskList.length - this.elementPool.length
-
-    if (0 < diff) {
-      Array.from({ length: diff }).forEach(() => {
-        const element = document.createElement('div')
-        this.elementPool.push(element)
-        this.appContainer.appendChild(element)
-      })
+    const style = {
+      ...containerStyle,
+      // Opacity is applied once to the whole guide, including intersections.
+      opacity: String(profile.opacity),
+      mixBlendMode: profile.colorMode === 'invert' ? 'difference' : 'normal',
     }
-
-    if (diff < 0) {
-      this.elementPool.slice(diff).forEach((element, index) => {
-        if (element.style.display !== 'none') element.style.display = 'none'
-        this.renderKeys[highlightTaskList.length + index] = ''
-      })
+    const styleKey = JSON.stringify(style)
+    if (layer.styleKey !== styleKey) {
+      Object.assign(layer.element.style, style)
+      layer.styleKey = styleKey
     }
-
-    highlightTaskList.forEach(({ rect, axis, source }, index) => {
-      const element = this.elementPool[index]
-      // One-pixel guides disappear at the low opacity used for filled bands.
-      const opacity = source === 'hover'
-        ? Math.min(1, Math.max(0.5, Number(this.opacity) * 2))
-        : this.opacity
-      const key = JSON.stringify([rect, axis, source, this.backgroundColor, opacity])
-      if (this.renderKeys[index] === key) return
-      this.renderKeys[index] = key
+    const tasks = profile.opacity > 0
+      ? this._getHighlightTasks(rects, viewport, source, profile) : []
+    const color = profile.colorMode === 'invert' ? '#ffffff' : profile.color
+    tasks.forEach(({ rect, axis }, index) => {
+      let element = layer.elements[index]
+      if (!element) {
+        element = document.createElement('div')
+        layer.elements.push(element)
+        layer.element.appendChild(element)
+      }
+      const key = JSON.stringify([rect, axis, color])
+      if (layer.keys[index] === key) return
+      layer.keys[index] = key
       element.dataset.axis = axis
       element.dataset.source = source
-
       Object.assign(element.style, {
-        position: 'absolute',
-        pointerEvents: 'none',
-        display: 'block',
-        backgroundColor: this.backgroundColor,
-        opacity: String(opacity),
-        left: `${rect.x}px`,
-        top: `${rect.y}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
+        position: 'absolute', pointerEvents: 'none', display: 'block',
+        backgroundColor: color,
+        left: `${rect.x}px`, top: `${rect.y}px`,
+        width: `${rect.width}px`, height: `${rect.height}px`,
       })
     })
+    for (let index = tasks.length; index < layer.elements.length; index++) {
+      if (layer.elements[index].style.display !== 'none') {
+        layer.elements[index].style.display = 'none'
+        layer.keys[index] = ''
+      }
+    }
   }
 
   /**
@@ -121,12 +127,20 @@ class RowHighlighterApp {
    * @param {HighlightRect} viewport
    * @param {'active' | 'hover'} source
    */
-  _getHighlightTasks(rectList, viewport, source) {
+  _getHighlightTasks(rectList, viewport, source, profile) {
     /** @type {Array<HighlightRect>} */
     const rows = []
     /** @type {Array<HighlightRect>} */
     const columns = []
     if (viewport.width <= 0 || viewport.height <= 0) return []
+    const axes = CrosshairSettings.axes(profile.mode)
+    const ranges = (start, size) => {
+      const thickness = Math.min(profile.thickness, size)
+      if (profile.style === 'highlight') return [[start, size]]
+      if (profile.style === 'line-above') return [[start, thickness]]
+      if (profile.style === 'line-below') return [[start + size - thickness, thickness]]
+      return [[start, thickness], [start + size - thickness, thickness]]
+    }
     for (const rect of rectList) {
       const clip = rect.clip ?? viewport
       const top = Math.max(viewport.y, clip.y)
@@ -135,23 +149,18 @@ class RowHighlighterApp {
       )
       const left = Math.max(viewport.x, clip.x)
       const right = Math.min(viewport.x + viewport.width, clip.x + clip.width)
-      if (this.isRowEnabled && rect.height > 0) {
-        // A hovered row contributes just its bottom edge. Do not move an
-        // offscreen edge onto a pane boundary when its row scrolls away.
-        const start = source === 'hover' ? rect.y + rect.height - 1 : rect.y
-        const end = rect.y + rect.height
-        const y = Math.max(start, top)
-        const height = Math.min(end, bottom) - y
-        if (height > 0) {
-          rows.push({ x: viewport.x, y, width: viewport.width, height })
+      if (axes.row && rect.height > 0) {
+        for (const [start, size] of ranges(rect.y, rect.height)) {
+          const y = Math.max(start, top)
+          const height = Math.min(start + size, bottom) - y
+          if (height > 0) rows.push({ x: viewport.x, y, width: viewport.width, height })
         }
       }
-      if (this.isColEnabled && rect.width > 0) {
-        const end = source === 'hover' ? rect.x + 1 : rect.x + rect.width
-        const x = Math.max(rect.x, left)
-        const width = Math.min(end, right) - x
-        if (width > 0) {
-          columns.push({ x, y: viewport.y, width, height: viewport.height })
+      if (axes.column && rect.width > 0) {
+        for (const [start, size] of ranges(rect.x, rect.width)) {
+          const x = Math.max(start, left)
+          const width = Math.min(start + size, right) - x
+          if (width > 0) columns.push({ x, y: viewport.y, width, height: viewport.height })
         }
       }
     }

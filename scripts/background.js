@@ -1,89 +1,94 @@
-const sendMessageToActiveTab = async (message) => {
-  const [tab] = await chrome.tabs.query({
-    active: true,
-    lastFocusedWindow: true,
-  })
+if (typeof importScripts === 'function') importScripts('Settings.js')
 
-  return chrome.tabs.sendMessage(tab.id, message)
+const extension = globalThis.browser ?? chrome
+const legacyKeys = ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap']
+let writes = Promise.resolve()
+
+const serialize = (work) => {
+  const result = writes.then(work)
+  writes = result.catch(() => {})
+  return result
 }
 
-const defaultRow = true
-const defaultColumn = false
+const readSettings = async () => {
+  const items = await extension.storage.local.get(null)
+  const state = CrosshairSettings.fromStorage(items)
+  if (!items[CrosshairSettings.key]) {
+    await extension.storage.local.set({ [CrosshairSettings.key]: state })
+    await extension.storage.local.remove(legacyKeys)
+  }
+  return state
+}
 
-chrome.commands.onCommand.addListener(async (command) => {
-  const sheetKey = await sendMessageToActiveTab({ type: 'getSheetKey' }).catch(
-    () => {}
-  )
+const getContext = async (tabId) => {
+  if (!Number.isInteger(tabId)) return null
+  try {
+    const [context, title] = await Promise.all([
+      extension.tabs.sendMessage(tabId, { type: 'sheet:context' }),
+      extension.tabs.sendMessage(tabId, { type: 'sheet:title' }, { frameId: 0 }).catch(() => null),
+    ])
+    return context?.bookKey ? { ...context, bookName: title || context.bookName } : null
+  } catch { return null }
+}
 
-  chrome.storage.local.get(
-    ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap'],
-    (items) => {
-      let row = items.row ?? defaultRow
-      let column = items.column ?? defaultColumn
-      let sheetSettingsMap = items.sheetSettingsMap ?? {}
+const save = async (work) => {
+  const state = await readSettings()
+  work(state)
+  await extension.storage.local.set({ [CrosshairSettings.key]: state })
+  return { state }
+}
 
-      // 入力されたショートカットに応じて設定切り替え
-      switch (command) {
-        case 'toggleRow': {
-          row = !row
-          break
+extension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (!message || !['settings:get', 'settings:update', 'settings:override', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
+  const operation = message.type === 'preview:hover'
+    ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }).then(() => ({}))
+    : message.type === 'context:get'
+    ? getContext(message.tabId).then(context => ({ context }))
+    : serialize(async () => {
+        if (message.type === 'settings:get') return { state: await readSettings() }
+        if (message.type === 'settings:reset') {
+          const state = CrosshairSettings.defaults()
+          await extension.storage.local.clear()
+          await extension.storage.local.set({ [CrosshairSettings.key]: state })
+          return { state }
         }
-        case 'toggleColumn': {
-          column = !column
-          break
-        }
-        case 'toggleBoth': {
-          if (row || column) {
-            row = false
-            column = false
+        return save(state => {
+          if (message.type === 'settings:override') {
+            CrosshairSettings.override(state, message.scope, message.context, message.enabled)
           } else {
-            row = true
-            column = true
+            CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
           }
-          break
-        }
-      }
-
-      if (sheetKey && items.auto) {
-        const { color, opacity, hover } = sheetSettingsMap[sheetKey] || items
-
-        sheetSettingsMap[sheetKey] = {
-          color,
-          opacity,
-          row,
-          column,
-          hover: hover ?? items.hover ?? false,
-          lastAccess: Date.now(),
-        }
-
-        const sheetSettingsLimit = 250
-
-        if (sheetSettingsLimit < Object.keys(sheetSettingsMap).length) {
-          sheetSettingsMap = Object.entries(sheetSettingsMap)
-            .sort((a, b) => b[1].lastAccess - a[1].lastAccess)
-            .slice(0, sheetSettingsLimit)
-            .reduce((acc, cur) => {
-              acc[cur[0]] = cur[1]
-              return acc
-            }, {})
-        }
-      }
-
-      // 設定保存
-      chrome.storage.local.set({
-        row,
-        column,
-        sheetSettingsMap,
-      })
-
-      // popupにメッセージを送信
-      chrome.runtime
-        .sendMessage({
-          type: 'commands',
-          row,
-          column,
         })
-        .catch(() => {})
-    }
-  )
+      })
+  operation.then(result => sendResponse({ ok: true, ...result }),
+    error => sendResponse({ ok: false, error: error.message }))
+  return true
 })
+
+extension.action.onClicked.addListener((tab) => {
+  // Open immediately in the click handler to retain the browser user gesture.
+  const opening = extension.sidebarAction
+    ? extension.sidebarAction.toggle()
+    : extension.sidePanel.open({ windowId: tab.windowId })
+  opening.catch(error => console.error('Could not open settings sidebar:', error))
+})
+
+extension.commands.onCommand.addListener(async (command) => {
+  if (!['toggleRow', 'toggleColumn', 'toggleBoth'].includes(command)) return
+  const [tab] = await extension.tabs.query({ active: true, lastFocusedWindow: true })
+  const context = await getContext(tab?.id)
+  if (!context) return
+  serialize(() => save(state => {
+    const effective = CrosshairSettings.resolve(state, context)
+    const axes = CrosshairSettings.axes(effective.options.selected.mode)
+    if (command === 'toggleBoth') {
+      axes.row = axes.column = !(axes.row || axes.column)
+    } else if (command === 'toggleRow') axes.row = !axes.row
+    else axes.column = !axes.column
+    CrosshairSettings.update(state, effective.scope, context, 'selected', {
+      mode: CrosshairSettings.mode(axes.row, axes.column),
+    })
+  })).catch(error => console.error('Could not update guide settings:', error))
+})
+
+serialize(readSettings).catch(error => console.error('Could not load guide settings:', error))

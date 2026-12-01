@@ -13,11 +13,13 @@ listing yet.
 
 ## Features
 
-- Filled highlights for the selected cell's row and/or column.
-- Optional one-pixel guides at the hovered row's bottom edge and column's left edge.
-- Adjustable highlight color and opacity.
-- Auto mode remembers preferences for each spreadsheet document.
-- Keyboard commands toggle the row, column, or both highlights.
+- A persistent settings sidebar with changes applied immediately.
+- Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
+- Line above, Line below, Box borders, or a filled Highlight.
+- Custom colours or inversion of the spreadsheet colours underneath.
+- Independent transparency and line thickness for each guide mode.
+- Global defaults with optional book and worksheet overrides.
+- Keyboard commands toggle the selected row, column, or both.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
   scheduled around selection and scroll updates.
 - Local processing and settings storage. No analytics or data uploads.
@@ -27,14 +29,15 @@ listing yet.
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
 3. Open or reload a Google Sheets or Excel Online document.
-4. Open the extension popup to configure the guides.
+4. Click the extension icon to open its settings sidebar.
 
 After changing or updating the extension, reload it on the extensions page and
 reload the spreadsheet tab so the new content scripts are loaded.
 
 For Firefox, run `python tools/package.py --browser firefox`, then use **Load
 Temporary Add-on** at about:debugging#/runtime/this-firefox to load the ZIP from
-dist/. After an update, rebuild the ZIP, remove the temporary add-on, and load
+dist/. Before overwriting a ZIP already loaded in Firefox, remove the temporary
+add-on and close Firefox so it releases the file. Rebuild, reopen Firefox, load
 the rebuilt ZIP, then refresh Excel.
 Allow site access for `excel.cloud.microsoft` and `officeapps.live.com` if Firefox
 asks; Excel can use either domain for its workbook frames.
@@ -43,37 +46,64 @@ A separate installation has its own local preferences. Settings from the origina
 extension do not transfer automatically. Running both extensions on the same page
 may cause overlapping highlights; disable the original when trying this fork.
 
-## Controls
+## Sidebar and settings scopes
+
+Keep the sidebar open while working in the grid. It follows the active book and
+worksheet; every change saves and applies immediately.
+
+| Scope | Effect |
+| --- | --- |
+| Global | Defaults for all books and worksheets without custom settings. |
+| This Book | Enable custom settings for this book. Other worksheets in the book inherit them. |
+| This Tab | Enable custom settings for the current worksheet, overriding This Book and Global. |
+
+Enabling an override starts with its inherited settings. Disabling it restores
+inheritance and retains its saved custom values for later use. The sidebar shows
+which scope currently applies, including when a worksheet override takes priority
+over the scope being edited.
+
+Selected and Hovered each have their own controls:
 
 | Control | Effect |
 | --- | --- |
-| Color | Sets the color of selected-cell highlights and hover guides. |
-| Opacity | Sets selected-cell fill opacity, from 0.01 to 0.5. Thin hover guides use higher opacity to stay visible. |
-| Row / Column | Enables each axis for both selected-cell highlights and hover guides. |
-| Mouse over | Adds thin guides under the pointer; off by default. |
-| Auto | Saves and applies preferences per spreadsheet document. |
-| Reset | Restores defaults and clears all saved document preferences. |
+| None / Row / Column / Crosshair | Choose which guides are drawn. |
+| Line above | The top edge of rows and left edge of columns. |
+| Line below | The bottom edge of rows and right edge of columns. |
+| Box | Both edges of the chosen row and/or column. |
+| Highlight | Fill the chosen row and/or column. |
+| Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
+| Transparency | 0% is opaque; 100% is invisible. This also applies to inversion. |
+| Line thickness | 1–12 viewport pixels, available for lines and boxes. |
+| Reset all settings | Restore defaults and remove all book and worksheet overrides. |
 
-Selected-cell highlights remain visible while the mouse moves. Moving outside the
-grid, dragging, or using the keyboard clears only the hover guides. Configure
+Defaults are a blue selected-row highlight with 90% transparency and Hovered set
+to None. Existing global preferences and Auto book settings migrate on upgrade.
+
+Selected-cell guides remain visible while the mouse moves. Moving outside the
+grid, dragging, or using the keyboard clears only the hover guides. While editing
+the sidebar, Hovered can stay on the last hovered cell so colour, transparency,
+and style changes can be judged without moving the pointer back into the grid.
+Returning to the grid resumes normal hover tracking. Shortcuts
+change Selected in the currently effective scope and leave Hovered unchanged. Configure
 keyboard shortcuts at chrome://extensions/shortcuts.
 
 ## Privacy and permissions
 
-Preferences are stored in chrome.storage.local. Auto mode additionally saves
-document identifiers or URLs and last-access timestamps for up to 250 documents.
-Turning off Auto keeps existing saved entries; Reset removes them.
+Preferences are stored in local extension storage. Custom settings additionally
+save document identifiers or URLs, worksheet IDs or names, and timestamps for up
+to 250 book overrides and 250 worksheet overrides. Disabling an override retains
+its saved values; Reset all settings removes them.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
 embedded frames. They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
-No spreadsheet values or
-formatting are changed, and no data is transmitted by the extension. The only
-API permission requested is storage.
+No spreadsheet values or formatting are changed, and no data is transmitted by
+the extension. All builds request storage access; Chromium builds also request
+sidePanel to display the sidebar. Firefox uses its native extension sidebar.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
-available from **About, credits & privacy** in the popup.
+available from **About, credits & privacy** in the sidebar.
 
 ## Development and checks
 
@@ -86,6 +116,10 @@ It covers hover borders, Excel with gridlines and headings hidden, separate
 canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
+They also cover scope inheritance, legacy settings migration, independent guide
+styles, thickness, transparency, inversion layers, and live sidebar hover previews.
+Frozen-pane selection checks include Excel's repeated overlays for the active
+cell in the top, left, corner, and scrolling panes, before and after scrolling.
 
 Run the release-package checks with Python 3.10 or later:
 

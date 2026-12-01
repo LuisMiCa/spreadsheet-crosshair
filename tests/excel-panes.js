@@ -49,10 +49,10 @@ async function runExcelPaneTests() {
   const container = document.createElement('div')
   document.body.appendChild(container)
   const renderer = new RowHighlighterApp(container, locator)
-  renderer.isColEnabled = true
+  renderer.options.selected.mode = 'crosshair'
   const expect = (rowY, rowHeight, columnX, columnWidth) => {
     renderer.update()
-    const visible = [...container.children].filter(e => e.style.display !== 'none')
+    const visible = [...container.querySelectorAll('[data-source]')].filter(e => e.style.display !== 'none')
     const bounds = root.getBoundingClientRect()
     for (const element of visible) {
       const rect = element.getBoundingClientRect()
@@ -63,6 +63,10 @@ async function runExcelPaneTests() {
     }
     const row = visible.find(e => e.dataset.axis === 'row')
     const column = visible.find(e => e.dataset.axis === 'column')
+    assert(visible.filter(e => e.dataset.axis === 'row').length === Number(rowHeight > 0),
+      'Excel merges pane copies into one selected row band')
+    assert(visible.filter(e => e.dataset.axis === 'column').length === Number(columnWidth > 0),
+      'Excel merges pane copies into one selected column band')
     assert(!!row === (rowHeight > 0), 'Excel row visibility follows sticky panes')
     if (row) {
       assert(Math.abs(parseFloat(row.style.top) - rowY) < 0.1,
@@ -93,6 +97,77 @@ async function runExcelPaneTests() {
   panes.vPane.appendChild(selection)
   selection.style.left = '10px'
   expect(0, 0, 40, 60)
+
+  // Excel repeats the active selection in every pane, even when a copy lies
+  // outside that pane. The lowest ID belongs to the scrolling base pane.
+  // Reproduce the live selectionHighlight0-{pane}-0 overlays rather than
+  // moving a single selection between panes.
+  selection.remove()
+  const copies = []
+  for (const [name, id, offsetX, offsetY] of [
+    ['fixedPane', 4, 0, 0], ['hPane', 3, 70, 0],
+    ['vPane', 2, 0, 40], ['base', 1, 70, 40],
+  ]) {
+    const active = selection.cloneNode()
+    active.id = `selectionHighlight0-${id}-0`
+    active.className = 'ewr-cell-selection-highlight-all-after-fluent'
+    panes[name].appendChild(active)
+    copies.push({ active, offsetX, offsetY })
+    // Keep the existing rule that the first selection in each pane is active.
+    const other = active.cloneNode()
+    other.id = `selectionHighlight5-${id}-0`
+    Object.assign(other.style, { top: '100px', left: '120px' })
+    panes[name].appendChild(other)
+  }
+  const select = (x, y, width = 50, height = 20) => {
+    for (const { active, offsetX, offsetY } of copies) {
+      Object.assign(active.style, {
+        left: `${x - offsetX}px`, top: `${y - offsetY}px`,
+        width: `${width}px`, height: `${height}px`,
+      })
+    }
+  }
+  root.scrollTop = root.scrollLeft = 0
+  select(90, 10, 80) // Frozen row, scrolling column.
+  expect(30, 20, 120, 80)
+  select(10, 50) // Frozen column, scrolling row.
+  expect(70, 20, 40, 50)
+  select(10, 10) // Frozen corner.
+  expect(30, 20, 40, 50)
+  select(90, 50, 80) // Scrolling body.
+  expect(70, 20, 120, 80)
+  root.scrollTop = 25
+  root.scrollLeft = 35
+  select(90, 10, 80)
+  expect(30, 20, 100, 65)
+  select(10, 80)
+  expect(75, 20, 40, 50)
+  select(10, 10)
+  expect(30, 20, 40, 50)
+  select(90, 50, 80)
+  expect(60, 5, 100, 65)
+  root.scrollTop = 80
+  expect(0, 0, 100, 65)
+  select(10, 10)
+  copies[0].active.classList.add('ewa-hidden')
+  expect(30, 20, 40, 50)
+  copies[0].active.classList.remove('ewa-hidden')
+  renderer.options.selected.thickness = 2
+  for (const [style, expected] of [
+    ['line-above', [['row', 30, 2], ['column', 40, 2]]],
+    ['line-below', [['row', 48, 2], ['column', 88, 2]]],
+    ['box', [['row', 30, 2], ['row', 48, 2], ['column', 40, 2], ['column', 88, 2]]],
+  ]) {
+    renderer.options.selected.style = style
+    renderer.update()
+    const bands = [...container.querySelectorAll('[data-source="active"]')]
+      .filter(e => e.style.display !== 'none')
+      .map(e => [e.dataset.axis,
+        parseFloat(e.style[e.dataset.axis === 'row' ? 'top' : 'left']),
+        parseFloat(e.style[e.dataset.axis === 'row' ? 'height' : 'width'])])
+    assert(JSON.stringify(bands) === JSON.stringify(expected),
+      `Excel frozen selections retain their ${style} borders without duplicate guides`)
+  }
   container.remove()
   outer.remove()
 }

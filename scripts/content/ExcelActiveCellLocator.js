@@ -20,6 +20,9 @@ class ExcelActiveCellLocator {
   _sheetContainerClass = 'ewa-grid-ltr'
   /** @readonly */
   _hiddenClass = 'ewa-hidden'
+  /** @readonly */
+  _paneSelector = '.ewr-panePosition-base, .ewr-panePosition-hPane, ' +
+    '.ewr-panePosition-vPane, .ewr-panePosition-fixedPane'
   _geometryRequestId = 0
 
   /**
@@ -108,14 +111,15 @@ class ExcelActiveCellLocator {
    * @returns {Array<HighlightRect>}
    */
   _getSingleHighlightRectList(singleSelectionList) {
+    const sheet = this.getSheetContainer()
     const sheetRect = this._getSheetContainerRect()
 
-    if (!sheetRect) {
+    if (!sheet || !sheetRect) {
       return []
     }
 
-    const selection = singleSelectionList
-      // NOTE: 一番若いidがアクティブセルなのでソートしてから1つ目を取得
+    const selections = singleSelectionList
+      // The lowest selection ID in each pane identifies the active selection.
       .sort((a, b) => {
         if (a.id < b.id) {
           return -1
@@ -124,18 +128,26 @@ class ExcelActiveCellLocator {
           return 1
         }
         return 0
-      })[0]
-    const selectionRect = SheetGeometry.rect(selection)
+      })
+    /** @type {Map<Element, HTMLElement>} */
+    const activeByPane = new Map()
+    for (const selection of selections) {
+      const pane = selection.closest(this._paneSelector) ?? sheet
+      if (!activeByPane.has(pane)) activeByPane.set(pane, selection)
+    }
 
-    return [
-      {
+    // Excel repeats the selection across frozen and scrolling panes. Keep
+    // every pane's active copy so its own clipping can recover visible bands.
+    return [...activeByPane.values()].map((selection) => {
+      const selectionRect = SheetGeometry.rect(selection)
+      return {
         x: selectionRect.x - sheetRect.x,
         y: selectionRect.y - sheetRect.y,
         width: selectionRect.width,
         height: selectionRect.height,
         clip: this.getClipRect(selection),
-      },
-    ]
+      }
+    })
   }
 
   /** @returns {Array<HighlightRect>} */
@@ -180,10 +192,7 @@ class ExcelActiveCellLocator {
     const sheet = this.getSheetContainer()
     const clip = SheetGeometry.clipRect(element, sheet)
     if (!sheet) return clip
-    const pane = element.closest(
-      '.ewr-panePosition-base, .ewr-panePosition-hPane, ' +
-      '.ewr-panePosition-vPane, .ewr-panePosition-fixedPane'
-    )
+    const pane = element.closest(this._paneSelector)
     if (!pane || !sheet.contains(pane)) return clip
     const grid = pane.closest('.ewr-grdcontarea-grid') ?? sheet
     const origin = SheetGeometry.rect(sheet)

@@ -42,7 +42,7 @@ function runExcelScrollbarTests() {
   const locator = new ExcelActiveCellLocator()
   locator.getSheetContainer = () => root
   const renderer = new RowHighlighterApp(container, locator)
-  renderer.isColEnabled = renderer.isHoverEnabled = true
+  renderer.options.selected.mode = renderer.options.hovered.mode = 'crosshair'
   try {
     for (const zoom of [1, 0.8, 1.25]) {
       root.style.zoom = String(zoom)
@@ -58,7 +58,7 @@ function runExcelScrollbarTests() {
         const rect = cell.getBoundingClientRect()
         renderer.hoverPoint = { x: rect.left + 5, y: rect.top + 5 }
         renderer.update()
-        const visible = [...container.children].filter(e => e.style.display !== 'none')
+        const visible = [...container.querySelectorAll('[data-source]')].filter(e => e.style.display !== 'none')
         assert(visible.length === 4, 'Excel keeps both selected and hovered axes with inner scrollbars')
         for (const element of visible) {
           const band = element.getBoundingClientRect()
@@ -78,7 +78,7 @@ function runExcelScrollbarTests() {
         ]) {
           renderer.hoverPoint = point
           renderer.update()
-          assert([...container.children].every(e =>
+          assert([...container.querySelectorAll('[data-source]')].every(e =>
             e.style.display === 'none' || e.dataset.source === 'active'),
           'Moving onto an Excel scrollbar clears hover guides')
         }

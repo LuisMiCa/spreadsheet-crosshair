@@ -18,13 +18,17 @@ It does not transmit data to the maintainer or other third parties.
   temporarily to position guides; they are not saved or sent away. The Excel
   geometry bridge passes only numeric boundaries to the extension.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
-- **Preferences:** color, opacity, row, column, hover, and Auto settings are saved
-  in the browser's local extension storage, not its sync storage.
-- **Document identifiers:** Auto mode saves settings per spreadsheet using its
+- **Preferences:** independent Selected and Hovered guide directions, styles,
+  colours, transparency, and line thickness are saved in the browser's local
+  extension storage, not its sync storage. Settings can be global or overridden
+  for a book or worksheet.
+- **Document and worksheet identifiers:** custom settings identify a book using its
   Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query
-  parameters. Each saved entry also has a last-access timestamp. Up to 250 entries
-  are retained; older entries are removed when this limit is enforced on saving.
+  parameters. Worksheets use their sheet ID or, when one is unavailable, their
+  name. Each saved entry also has a timestamp. Up to 250 book overrides and 250
+  worksheet overrides are retained; older entries are removed when the limits
+  are enforced. The sidebar displays the current book and worksheet names.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets and Microsoft Excel Online have their own privacy policies for
@@ -33,15 +37,18 @@ information handled by those services.
 ## Storage and deletion
 
 Preferences and saved document identifiers stay in the current browser profile
-until you press **Reset**, remove the extension, or clear its extension storage.
-Turning off **Auto** stops applying and saving document-specific preferences;
-existing saved entries remain until reset or removal. There is no automatic
-time-based expiry. **Reset** restores the default settings and removes all saved
-document entries. There is no developer-operated server holding a copy.
+until you press **Reset all settings**, remove the extension, or clear its
+extension storage. Disabling a book or worksheet override restores inherited
+settings and keeps the disabled custom entry. There is no automatic time-based
+expiry. **Reset all settings** restores defaults and removes all saved book and
+worksheet entries, including preferences imported from older versions.
+There is no developer-operated server holding a copy.
 
 ## Permissions
 
 - **storage:** saves preferences and document-specific settings locally.
+- **sidePanel (Chrome, Edge, and Brave):** opens the settings sidebar. Firefox
+  uses its native extension sidebar instead.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
   on `https://docs.google.com/spreadsheets/d/*`,
   `https://*.officeapps.live.com/x/*`, and `https://excel.cloud.microsoft/*`.
