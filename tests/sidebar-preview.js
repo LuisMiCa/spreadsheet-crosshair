@@ -1,5 +1,8 @@
 async function runSidebarPreviewTests() {
-  chrome.storage.local.set({ auto: false, row: true, column: true, hover: true })
+  updateTestSettings(state => {
+    CrosshairSettings.override(state, 'book', { bookKey: 'test-sheet' }, false)
+    state.global.selected.mode = state.global.hovered.mode = 'crosshair'
+  })
   await flush()
   pointer(150, 245)
   await flush()
@@ -13,7 +16,7 @@ async function runSidebarPreviewTests() {
   message(true)
   await flush()
   assert(visibleBands().some(e => e.dataset.source === 'hover'), 'Sidebar editing restores the last valid hover point')
-  chrome.storage.local.set({ color: '#ec0e2f' })
+  updateTestSettings(state => { state.global.selected.color = state.global.hovered.color = '#ec0e2f' })
   await flush()
   const hovered = visibleBands().filter(e => e.dataset.source === 'hover')
   assert(hovered.length > 0 && hovered.every(e => e.style.backgroundColor === 'rgb(236, 14, 47)'),

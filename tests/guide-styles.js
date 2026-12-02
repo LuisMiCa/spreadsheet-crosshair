@@ -27,25 +27,48 @@ function runGuideStyleTests() {
   const expect = (actual, expected, message) => assert(JSON.stringify(actual) === JSON.stringify(expected),
     `${message}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`)
   try {
+    const edges = [
+      { thickness: 1,
+        rows: { above: [[40, 1]], below: [[59, 1]], both: [[40, 1], [59, 1]] },
+        columns: { left: [[100, 1]], right: [[179, 1]], both: [[100, 1], [179, 1]] } },
+      { thickness: 3,
+        rows: { above: [[40, 3]], below: [[57, 3]], both: [[40, 3], [57, 3]] },
+        columns: { left: [[100, 3]], right: [[177, 3]], both: [[100, 3], [177, 3]] } },
+    ]
     for (const mode of CrosshairSettings.modes) {
-      for (const style of CrosshairSettings.styles) {
-        for (const thickness of [1, 3]) {
-          renderer.options.selected = { ...renderer.options.selected, mode, style, thickness }
-          renderer.options.hovered.mode = 'none'
-          renderer.update()
-          const axes = CrosshairSettings.axes(mode)
-          const ranges = (start, size) => style === 'highlight' ? [[start, size]]
-            : style === 'line-above' ? [[start, thickness]]
-            : style === 'line-below' ? [[start + size - thickness, thickness]]
-            : [[start, thickness], [start + size - thickness, thickness]]
-          expect(intervals('active', 'row'), axes.row ? ranges(40, 20) : [], `Selected ${mode}/${style} row`)
-          expect(intervals('active', 'column'), axes.column ? ranges(100, 80) : [], `Selected ${mode}/${style} column`)
+      renderer.options.hovered.mode = 'none'
+      const axes = CrosshairSettings.axes(mode)
+      renderer.options.selected = { ...renderer.options.selected, mode, style: 'highlight' }
+      renderer.update()
+      expect(intervals('active', 'row'), axes.row ? [[40, 20]] : [], `${mode} row highlight`)
+      expect(intervals('active', 'column'), axes.column ? [[100, 80]] : [], `${mode} column highlight`)
+      for (const { thickness, rows, columns } of edges) {
+        for (const rowPosition of CrosshairSettings.rowPositions) {
+          for (const columnPosition of CrosshairSettings.columnPositions) {
+            renderer.options.selected = { ...renderer.options.selected,
+              mode, style: 'lines', rowPosition, columnPosition, thickness }
+            renderer.update()
+            const label = `${mode}/${rowPosition}/${columnPosition}/${thickness}px`
+            expect(intervals('active', 'row'), axes.row ? rows[rowPosition] : [], `${label} row lines`)
+            expect(intervals('active', 'column'), axes.column ? columns[columnPosition] : [], `${label} column lines`)
+          }
         }
       }
     }
     renderer.options.selected = { ...renderer.options.selected, mode: 'row', style: 'highlight', opacity: 0.2, color: '#0eec24' }
-    renderer.options.hovered = { ...renderer.options.hovered, mode: 'column', style: 'box', thickness: 3, opacity: 0.8, color: '#ec0e2f' }
+    renderer.options.hovered = { ...renderer.options.hovered, mode: 'crosshair', style: 'lines', thickness: 3, opacity: 0.8, color: '#ec0e2f' }
     renderer.hoverPoint = { x: 320, y: 170 }
+    const hoverRows = { above: [[90, 3]], below: [[132, 3]], both: [[90, 3], [132, 3]] }
+    const hoverColumns = { left: [[260, 3]], right: [[397, 3]], both: [[260, 3], [397, 3]] }
+    for (const rowPosition of CrosshairSettings.rowPositions) {
+      for (const columnPosition of CrosshairSettings.columnPositions) {
+        Object.assign(renderer.options.hovered, { rowPosition, columnPosition })
+        renderer.update()
+        expect(intervals('hover', 'row'), hoverRows[rowPosition], `Hovered ${rowPosition}/${columnPosition} rows`)
+        expect(intervals('hover', 'column'), hoverColumns[columnPosition], `Hovered ${rowPosition}/${columnPosition} columns`)
+      }
+    }
+    renderer.options.hovered.mode = 'column'
     renderer.update()
     expect(intervals('active', 'row'), [[40, 20]], 'Selected fill remains independent')
     expect(intervals('active', 'column'), [], 'Selected columns remain disabled')
@@ -60,12 +83,18 @@ function runGuideStyleTests() {
     assert(container.querySelector('[data-layer="hover"]').style.mixBlendMode === 'difference', 'Invert uses the underlying spreadsheet colours')
     assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(255, 255, 255)'), 'Invert uses a white difference layer')
     assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Invert still respects opacity')
-    renderer.options.selected = { ...renderer.options.selected, mode: 'crosshair', style: 'box', thickness: 3 }
+    renderer.options.selected = { ...renderer.options.selected,
+      mode: 'crosshair', style: 'lines', rowPosition: 'both', columnPosition: 'both', thickness: 3 }
     renderer.options.hovered.mode = 'none'
     clip = { x: 120, y: 50, width: 480, height: 250 }
     renderer.update()
     expect(intervals('active', 'row'), [[57, 3]], 'Offscreen top borders do not move onto pane edges')
     expect(intervals('active', 'column'), [[177, 3]], 'Offscreen left borders do not move onto pane edges')
+    renderer.options.selected.rowPosition = 'above'
+    renderer.options.selected.columnPosition = 'right'
+    renderer.update()
+    expect(intervals('active', 'row'), [], 'Clipped Above lines stay hidden with independent Right lines')
+    expect(intervals('active', 'column'), [[177, 3]], 'Right column lines survive while the Above row line is clipped')
     renderer.options.selected.opacity = 0
     renderer.update()
     assert(visible('active').length === 0, 'Fully transparent guides are not drawn')

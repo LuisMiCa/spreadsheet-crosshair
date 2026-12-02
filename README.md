@@ -15,7 +15,7 @@ listing yet.
 
 - A persistent settings sidebar with changes applied immediately.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
-- Line above, Line below, Box borders, or a filled Highlight.
+- Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
 - Independent opacity and line thickness for each guide mode.
 - Global defaults with optional book and worksheet overrides.
@@ -75,17 +75,22 @@ Selected and Hovered each have their own controls:
 | Control | Effect |
 | --- | --- |
 | None / Row / Column / Crosshair | Choose which guides are drawn. |
-| Line above | The top edge of rows and left edge of columns. |
-| Line below | The bottom edge of rows and right edge of columns. |
-| Box | Both edges of the chosen row and/or column. |
-| Highlight | Fill the chosen row and/or column. |
+| Appearance | Lines along the chosen edges, or a filled Highlight. |
+| Row lines | Above, Below, or Both; available in Row and Crosshair modes when using Lines. |
+| Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
 | Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
 | Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
 | Line thickness | 1–12 viewport pixels, available for lines and boxes. |
 | Reset all settings | Restore defaults and remove all book and worksheet overrides. |
 
 Defaults are a blue selected-row highlight with 10% opacity and Hovered set
-to None. Existing global preferences and Auto book settings migrate on upgrade.
+to None. With Lines, the initial positions are Below for rows and Right for columns.
+Crosshair shows both controls so you can combine, for example, Below with Left.
+Both outlines the row with top and bottom edges, or the column with left and right
+edges. Selected and Hovered keep their choices independently.
+
+This beta uses a new settings format. Settings from earlier betas reset to
+defaults; no migration is performed.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid, dragging, or using the keyboard clears only the hover guides. While editing
@@ -124,10 +129,12 @@ It covers hover borders, Excel with gridlines and headings hidden, separate
 canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
-They also cover scope inheritance, legacy settings migration, independent guide
+They also cover scope inheritance, settings format validation, independent guide
 styles, thickness, opacity, inversion layers, and live sidebar hover previews.
 Frozen-pane selection checks include Excel's repeated overlays for the active
 cell in the top, left, corner, and scrolling panes, before and after scrolling.
+Line-position checks cover every row/column combination for selected and hovered
+guides, including outlines, thickness, and partially clipped edges.
 
 To check the sidebar's worksheet switching, serve the project locally:
 

@@ -81,12 +81,12 @@ function installSidebarContextMock(seed) {
     const initial = CrosshairSettings.defaults()
     CrosshairSettings.override(initial, 'book', first, true)
     CrosshairSettings.update(initial, 'book', first, 'selected', {
-      mode: 'column', style: 'line-below', color: '#ec0e2f', opacity: 0.4,
+      mode: 'column', style: 'lines', columnPosition: 'right', rowPosition: 'both', color: '#ec0e2f', opacity: 0.4,
     })
     CrosshairSettings.update(initial, 'book', first, 'hovered', { mode: 'row', color: '#0eec24' })
     CrosshairSettings.override(initial, 'tab', first, true)
     CrosshairSettings.update(initial, 'tab', first, 'selected', {
-      mode: 'crosshair', style: 'line-above', color: '#5c0eec', opacity: 0.6,
+      mode: 'crosshair', style: 'lines', rowPosition: 'above', columnPosition: 'left', color: '#5c0eec', opacity: 0.6,
     })
     CrosshairSettings.update(initial, 'tab', first, 'hovered', { mode: 'column', color: '#0eeccb' })
     CrosshairSettings.override(initial, 'tab', disabled, false)
@@ -113,6 +113,14 @@ function installSidebarContextMock(seed) {
           `${label}: ${mode} direction follows the worksheet`)
         assert(card.querySelector('[data-field="style"]').value === profile.style,
           `${label}: ${mode} style follows the worksheet`)
+        assert(card.querySelector('[data-field="rowPosition"]').value === profile.rowPosition &&
+          card.querySelector('[data-field="columnPosition"]').value === profile.columnPosition,
+          `${label}: ${mode} row and column positions follow the worksheet`)
+        const axes = CrosshairSettings.axes(profile.mode)
+        assert(card.querySelector('.row-position-field').hidden === (profile.style !== 'lines' || !axes.row),
+          `${label}: ${mode} row controls appear only for row lines`)
+        assert(card.querySelector('.column-position-field').hidden === (profile.style !== 'lines' || !axes.column),
+          `${label}: ${mode} column controls appear only for column lines`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
         assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
@@ -176,12 +184,12 @@ function installSidebarContextMock(seed) {
       'An older context response cannot restore the previous worksheet or scope')
     harness.holdContexts = false
 
-    const style = doc.getElementById('selected-style')
-    style.focus()
+    const opacity = doc.getElementById('selected-opacity')
+    opacity.focus()
     await tick()
     harness.holdWrites = true
-    style.value = 'box'
-    style.dispatchEvent(new Event('input', { bubbles: true }))
+    opacity.value = '25'
+    opacity.dispatchEvent(new Event('input', { bubbles: true }))
     await until(() => harness.saves.length === 1, 'pending settings save')
     await switchTo(first)
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Worksheet switch while a focused control is saving')
@@ -190,6 +198,44 @@ function installSidebarContextMock(seed) {
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Previous worksheet save completing')
     assert(harness.writes.length === 1 && harness.writes[0].scope === 'global' &&
       harness.writes[0].context.tabKey === disabled.tabKey, 'A pending edit retains its original scope and worksheet')
+
+    harness.holdWrites = false
+    const edit = async (mode, field, value) => {
+      if (field === 'mode') doc.getElementById(`${mode}-mode-${value}`).click()
+      else {
+        const input = doc.getElementById(`${mode}-${field}`)
+        input.value = value
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      await tick()
+    }
+    for (const [mode, rowPosition, columnPosition] of [
+      ['selected', 'below', 'left'], ['hovered', 'above', 'right'],
+    ]) {
+      await edit(mode, 'mode', 'crosshair')
+      await edit(mode, 'style', 'lines')
+      await edit(mode, 'rowPosition', rowPosition)
+      await edit(mode, 'columnPosition', columnPosition)
+    }
+    let options = CrosshairSettings.resolve(harness.state, first).options
+    assert(options.selected.rowPosition === 'below' && options.selected.columnPosition === 'left' &&
+      options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
+      'Selected and Hovered save independent row/column combinations')
+    check('tab', options, 'Independent crosshair line positions')
+    for (const mode of ['row', 'column', 'none']) {
+      await edit('selected', 'mode', mode)
+      check('tab', CrosshairSettings.resolve(harness.state, first).options, `Selected ${mode} control visibility`)
+    }
+    await edit('selected', 'mode', 'crosshair')
+    await edit('selected', 'style', 'highlight')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight hides line position controls')
+    await edit('selected', 'style', 'lines')
+    await edit('selected', 'rowPosition', 'both')
+    await edit('selected', 'columnPosition', 'both')
+    options = CrosshairSettings.resolve(harness.state, first).options
+    check('tab', options, 'Both provides the row and column outline')
+    assert(options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
+      'Changing Selected outlines leaves Hovered line positions unchanged')
 
     const reopened = await createPanel(first)
     assert(reopened.doc.querySelector('[data-scope][aria-selected="true"]').dataset.scope === 'tab',

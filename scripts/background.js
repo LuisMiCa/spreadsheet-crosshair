@@ -1,7 +1,6 @@
 if (typeof importScripts === 'function') importScripts('Settings.js')
 
 const extension = globalThis.browser ?? chrome
-const legacyKeys = ['color', 'opacity', 'row', 'column', 'hover', 'auto', 'sheetSettingsMap']
 let writes = Promise.resolve()
 
 const serialize = (work) => {
@@ -13,9 +12,8 @@ const serialize = (work) => {
 const readSettings = async () => {
   const items = await extension.storage.local.get(null)
   const state = CrosshairSettings.fromStorage(items)
-  if (!items[CrosshairSettings.key]) {
+  if (items[CrosshairSettings.key]?.version !== CrosshairSettings.version) {
     await extension.storage.local.set({ [CrosshairSettings.key]: state })
-    await extension.storage.local.remove(legacyKeys)
   }
   return state
 }

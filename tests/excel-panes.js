@@ -153,20 +153,21 @@ async function runExcelPaneTests() {
   expect(30, 20, 40, 50)
   copies[0].active.classList.remove('ewa-hidden')
   renderer.options.selected.thickness = 2
-  for (const [style, expected] of [
-    ['line-above', [['row', 30, 2], ['column', 40, 2]]],
-    ['line-below', [['row', 48, 2], ['column', 88, 2]]],
-    ['box', [['row', 30, 2], ['row', 48, 2], ['column', 40, 2], ['column', 88, 2]]],
-  ]) {
-    renderer.options.selected.style = style
-    renderer.update()
-    const bands = [...container.querySelectorAll('[data-source="active"]')]
-      .filter(e => e.style.display !== 'none')
-      .map(e => [e.dataset.axis,
-        parseFloat(e.style[e.dataset.axis === 'row' ? 'top' : 'left']),
-        parseFloat(e.style[e.dataset.axis === 'row' ? 'height' : 'width'])])
-    assert(JSON.stringify(bands) === JSON.stringify(expected),
-      `Excel frozen selections retain their ${style} borders without duplicate guides`)
+  renderer.options.selected.style = 'lines'
+  const rowEdges = { above: [['row', 30, 2]], below: [['row', 48, 2]], both: [['row', 30, 2], ['row', 48, 2]] }
+  const columnEdges = { left: [['column', 40, 2]], right: [['column', 88, 2]], both: [['column', 40, 2], ['column', 88, 2]] }
+  for (const rowPosition of CrosshairSettings.rowPositions) {
+    for (const columnPosition of CrosshairSettings.columnPositions) {
+      Object.assign(renderer.options.selected, { rowPosition, columnPosition })
+      renderer.update()
+      const bands = [...container.querySelectorAll('[data-source="active"]')]
+        .filter(e => e.style.display !== 'none')
+        .map(e => [e.dataset.axis,
+          parseFloat(e.style[e.dataset.axis === 'row' ? 'top' : 'left']),
+          parseFloat(e.style[e.dataset.axis === 'row' ? 'height' : 'width'])])
+      assert(JSON.stringify(bands) === JSON.stringify([...rowEdges[rowPosition], ...columnEdges[columnPosition]]),
+        `Excel frozen selections retain ${rowPosition}/${columnPosition} lines without duplicate guides`)
+    }
   }
   container.remove()
   outer.remove()

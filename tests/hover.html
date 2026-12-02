@@ -64,7 +64,7 @@
     </div>
     <pre id="results">Running…</pre>
     <script>
-      const settings = { row: true, column: true, hover: false }
+      const settings = {}
       const storageListeners = []
       const runtimeListeners = []
       // Drain scheduled renders explicitly so this page also runs under
@@ -92,6 +92,10 @@
       })
     </script>
     <script src="../scripts/Settings.js"></script>
+    <script>
+      settings[CrosshairSettings.key] = CrosshairSettings.defaults()
+      settings[CrosshairSettings.key].global.selected.mode = 'crosshair'
+    </script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/ExcelGeometryBridge.js"></script>
     <script src="../scripts/content/SheetsActiveCellLocator.js"></script>

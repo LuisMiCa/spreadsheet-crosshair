@@ -134,11 +134,11 @@ class RowHighlighterApp {
     const columns = []
     if (viewport.width <= 0 || viewport.height <= 0) return []
     const axes = CrosshairSettings.axes(profile.mode)
-    const ranges = (start, size) => {
+    const ranges = (start, size, position) => {
       const thickness = Math.min(profile.thickness, size)
       if (profile.style === 'highlight') return [[start, size]]
-      if (profile.style === 'line-above') return [[start, thickness]]
-      if (profile.style === 'line-below') return [[start + size - thickness, thickness]]
+      if (position === 'above' || position === 'left') return [[start, thickness]]
+      if (position === 'below' || position === 'right') return [[start + size - thickness, thickness]]
       return [[start, thickness], [start + size - thickness, thickness]]
     }
     for (const rect of rectList) {
@@ -150,14 +150,14 @@ class RowHighlighterApp {
       const left = Math.max(viewport.x, clip.x)
       const right = Math.min(viewport.x + viewport.width, clip.x + clip.width)
       if (axes.row && rect.height > 0) {
-        for (const [start, size] of ranges(rect.y, rect.height)) {
+        for (const [start, size] of ranges(rect.y, rect.height, profile.rowPosition)) {
           const y = Math.max(start, top)
           const height = Math.min(start + size, bottom) - y
           if (height > 0) rows.push({ x: viewport.x, y, width: viewport.width, height })
         }
       }
       if (axes.column && rect.width > 0) {
-        for (const [start, size] of ranges(rect.x, rect.width)) {
+        for (const [start, size] of ranges(rect.x, rect.width, profile.columnPosition)) {
           const x = Math.max(start, left)
           const width = Math.min(start + size, right) - x
           if (width > 0) columns.push({ x, y: viewport.y, width, height: viewport.height })

@@ -19,9 +19,9 @@ It does not transmit data to the maintainer or other third parties.
   geometry bridge passes only numeric boundaries to the extension.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
-  colours, opacity, and line thickness are saved in the browser's local
-  extension storage, not its sync storage. Settings can be global or overridden
-  for a book or worksheet.
+  row and column line positions, colours, opacity, and line thickness are saved in
+  the browser's local extension storage, not its sync storage. Settings can be
+  global or overridden for a book or worksheet.
 - **Document and worksheet identifiers:** custom settings identify a book using its
   Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query
@@ -40,8 +40,9 @@ Preferences and saved document identifiers stay in the current browser profile
 until you press **Reset all settings**, remove the extension, or clear its
 extension storage. Disabling a book or worksheet override restores inherited
 settings and keeps the disabled custom entry. There is no automatic time-based
-expiry. **Reset all settings** restores defaults and removes all saved book and
-worksheet entries, including preferences imported from older versions.
+expiry. Beta updates may restore defaults when the settings format changes.
+**Reset all settings** restores defaults and removes all saved book and worksheet
+entries.
 There is no developer-operated server holding a copy.
 
 ## Permissions

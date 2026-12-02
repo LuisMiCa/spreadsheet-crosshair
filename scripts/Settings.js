@@ -1,10 +1,12 @@
 // Shared by the sidebar, background, and spreadsheet content scripts.
 class CrosshairSettings {
   static key = 'crosshairSettings'
-  static version = 2
+  static version = 3
   static limit = 250
   static modes = ['none', 'row', 'column', 'crosshair']
-  static styles = ['line-above', 'line-below', 'box', 'highlight']
+  static styles = ['lines', 'highlight']
+  static rowPositions = ['above', 'below', 'both']
+  static columnPositions = ['left', 'right', 'both']
 
   static defaults() {
     return {
@@ -12,10 +14,12 @@ class CrosshairSettings {
       global: {
         selected: {
           mode: 'row', style: 'highlight', colorMode: 'custom',
+          rowPosition: 'below', columnPosition: 'right',
           color: '#0e65eb', opacity: 0.1, thickness: 1,
         },
         hovered: {
-          mode: 'none', style: 'line-below', colorMode: 'custom',
+          mode: 'none', style: 'lines', colorMode: 'custom',
+          rowPosition: 'below', columnPosition: 'right',
           color: '#0e65eb', opacity: 0.5, thickness: 1,
         },
       },
@@ -42,6 +46,8 @@ class CrosshairSettings {
     return {
       mode: this.modes.includes(input.mode) ? input.mode : fallback.mode,
       style: this.styles.includes(input.style) ? input.style : fallback.style,
+      rowPosition: this.rowPositions.includes(input.rowPosition) ? input.rowPosition : fallback.rowPosition,
+      columnPosition: this.columnPositions.includes(input.columnPosition) ? input.columnPosition : fallback.columnPosition,
       colorMode: ['custom', 'invert'].includes(input.colorMode) ? input.colorMode : fallback.colorMode,
       color: /^#[\da-f]{6}$/i.test(color) ? color.toLowerCase() : fallback.color,
       opacity: number(input.opacity, fallback.opacity, 0, 1),
@@ -80,32 +86,9 @@ class CrosshairSettings {
     }
   }
 
-  static legacyOptions(items) {
-    const options = this.defaults().global
-    const mode = this.mode(items.row ?? true, items.column ?? false)
-    options.selected = this.profile({
-      mode, color: items.color, opacity: items.opacity,
-    }, options.selected)
-    options.hovered = this.profile({
-      mode: items.hover ? mode : 'none', color: items.color,
-      opacity: Math.min(1, Math.max(0.5, Number(items.opacity ?? 0.1) * 2)),
-    }, options.hovered)
-    return options
-  }
-
   static fromStorage(items = {}) {
-    if (items[this.key]?.version === this.version) return this.normalize(items[this.key])
-    const result = this.defaults()
-    result.global = this.legacyOptions(items)
-    const entries = items.sheetSettingsMap
-    if (entries && typeof entries === 'object') {
-      result.books = this.records(Object.fromEntries(Object.entries(entries).map(([key, value]) => [key, {
-        enabled: items.auto === true,
-        options: this.legacyOptions({ ...items, ...value }),
-        lastAccess: value?.lastAccess ?? 0,
-      }])))
-    }
-    return result
+    return items[this.key]?.version === this.version
+      ? this.normalize(items[this.key]) : this.defaults()
   }
 
   static target(scope, context) {

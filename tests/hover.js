@@ -22,6 +22,11 @@ const pointer = (x, y, type = 'pointermove', options = {}) => {
     })
   )
 }
+const updateTestSettings = (update) => {
+  const state = structuredClone(settings[CrosshairSettings.key])
+  update(state)
+  chrome.storage.local.set({ [CrosshairSettings.key]: state })
+}
 const visibleBands = () =>
   [...appContainer.querySelectorAll('[data-source]')].filter(
     (element) => element.style.display !== 'none'
@@ -89,7 +94,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   activeOnly()
 
-  chrome.storage.local.set({ hover: true })
+  updateTestSettings(state => { state.global.hovered.mode = 'crosshair' })
   await flush()
   withDomHover()
   visibleBands().forEach(element => {
@@ -236,20 +241,18 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   activeOnly()
   pointer(320, 170)
-  chrome.storage.local.set({ hover: false })
+  updateTestSettings(state => { state.global.hovered.mode = 'none' })
   await flush()
   activeOnly()
-  chrome.storage.local.set({
-    hover: true,
-    auto: true,
-    sheetSettingsMap: {
-      'test-sheet': { row: true, column: true, hover: false },
-    },
+  updateTestSettings(state => {
+    state.global.hovered.mode = 'crosshair'
+    CrosshairSettings.override(state, 'book', { bookKey: 'test-sheet' }, true)
+    CrosshairSettings.update(state, 'book', { bookKey: 'test-sheet' }, 'hovered', { mode: 'none' })
   })
   await flush()
   activeOnly()
-  chrome.storage.local.set({
-    sheetSettingsMap: { 'test-sheet': { row: true, column: true } },
+  updateTestSettings(state => {
+    CrosshairSettings.update(state, 'book', { bookKey: 'test-sheet' }, 'hovered', { mode: 'crosshair' })
   })
   await flush()
   withDomHover()
@@ -276,7 +279,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   // Custom scrollbar controls can overlap the canvas's own DOM rectangle.
   sheet.querySelectorAll('.ewr-discontinuous-selection').forEach((e) => e.remove())
   selected.classList.remove('ewa-hidden')
-  chrome.storage.local.set({ auto: false })
+  updateTestSettings(state => CrosshairSettings.override(state, 'book', { bookKey: 'test-sheet' }, false))
   for (const [orientation, style] of [
     ['vertical', { left: '588px', top: '0px', width: '12px', height: '300px' }],
     ['horizontal', { left: '0px', top: '288px', width: '600px', height: '12px' }],
@@ -375,7 +378,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   assert(nativeViewport.height <= nativeSheet.clientHeight * 0.8 + 0.1,
     'Native horizontal scrollbar is outside the viewport at fractional zoom')
   nativeSheet.remove()
-  chrome.storage.local.set({ auto: false, row: false, column: false })
+  updateTestSettings(state => { state.global.selected.mode = state.global.hovered.mode = 'none' })
   await flush()
   expectHighlights([], [])
 

@@ -69,7 +69,7 @@ const render = (force = false) => {
       for (const radio of card.element.querySelectorAll('[data-field="mode"]')) {
         radio.checked = radio.value === profile.mode
       }
-      for (const field of ['style', 'colorMode', 'opacity', 'thickness']) {
+      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
           input.value = field === 'opacity' ? Math.round(profile.opacity * 100) : profile[field]
@@ -80,14 +80,14 @@ const render = (force = false) => {
       card.element.querySelector('.custom-color').hidden = profile.colorMode !== 'custom'
       card.element.querySelector('.invert-hint').hidden = profile.colorMode !== 'invert'
       card.element.querySelector('.thickness-field').hidden = profile.style === 'highlight'
+      const axes = CrosshairSettings.axes(profile.mode)
+      card.element.querySelector('.row-position-field').hidden = profile.style !== 'lines' || !axes.row
+      card.element.querySelector('.column-position-field').hidden = profile.style !== 'lines' || !axes.column
       card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(profile.opacity * 100)}%`
       card.element.querySelector('[data-output="thickness"]').textContent = `${profile.thickness} px`
-      card.element.querySelector('[data-hint="style"]').textContent = {
-        'line-above': 'Top edge of rows; left edge of columns.',
-        'line-below': 'Bottom edge of rows; right edge of columns.',
-        box: 'Both row edges and/or both column edges.',
-        highlight: 'Fill the chosen row and/or column.',
-      }[profile.style]
+      card.element.querySelector('[data-hint="style"]').textContent = profile.style === 'lines'
+        ? 'Choose Both to outline the row or column.'
+        : 'Fill the chosen row and/or column.'
       const appearance = card.element.querySelector('.appearance')
       appearance.hidden = profile.mode === 'none'
       for (const input of appearance.querySelectorAll('input, select, button')) {
