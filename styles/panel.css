@@ -19,8 +19,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .panel-drag { display: flex; align-items: center; flex: 1; gap: 7px; min-width: 0; height: 100%; cursor: grab; user-select: none; touch-action: none; }
 .drag-grip { color: #8d99aa; font-size: 18px; }
 h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 0; font-size: 12px; line-height: 1.3; letter-spacing: -0.2px; }
-.panel-tool { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 36px; border: 1px solid #d5deeb; border-radius: 7px; background: #fff; color: #46566e; padding: 0 12px; font-size: 12px; font-weight: 600; line-height: 1; }
-.panel-tool:hover { background: #e4eaf3; color: #26364d; }
+.panel-tool { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid #d5deeb; border-radius: 7px; background: #fff; color: #46566e; padding: 0; line-height: 1; }
+.panel-tool svg { display: block; flex-shrink: 0; }
+.panel-tool:hover { background: #fff0ef; border-color: #efcfcd; color: #b84444; }
 .beta { color: #854d0e; background: #fef3c7; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
 main { padding: 12px 14px 0; }
 .scopes { display: flex; gap: 3px; padding: 4px; background: #e9edf4; border-radius: 9px; }
