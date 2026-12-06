@@ -1,12 +1,12 @@
-// Exercise the real sidebar markup, controls, and script with an extension API
-// substitute. Serving over HTTP lets the fixture load pages/sidebar.html.
-function installSidebarContextMock(seed) {
+// Exercise the real panel markup and controls with frame-bound extension APIs.
+function installPanelContextMock(seed) {
+  location.hash = 'tabId=10&frameId=0'
   const event = () => ({
     listeners: [],
     addListener(listener) { this.listeners.push(listener) },
     emit(...args) { this.listeners.forEach(listener => listener(...args)) },
   })
-  const harness = window.sidebarHarness = {
+  const harness = window.panelHarness = {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
     holdContexts: false, contexts: [], holdWrites: false, saves: [],
   }
@@ -17,6 +17,7 @@ function installSidebarContextMock(seed) {
       async sendMessage(message) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
+          if (message.tabId !== 10 || message.frameId !== 0) throw new Error('Context request left its owning workbook frame')
           const response = { ok: true, context: structuredClone(harness.context) }
           if (harness.holdContexts) await new Promise(resolve => harness.contexts.push(resolve))
           return response
@@ -36,18 +37,14 @@ function installSidebarContextMock(seed) {
         return response
       },
     },
-    tabs: {
-      query: async () => [{ id: harness.tabId }],
-      onActivated: event(), onUpdated: event(),
-    },
     storage: { onChanged: event() },
   }
-  harness.switchTo = (context, tabId = harness.tabId) => {
-    const activated = tabId !== harness.tabId
-    harness.context = context
-    harness.tabId = tabId
-    if (activated) api.tabs.onActivated.emit({ tabId })
-    else api.runtime.onMessage.emit({ type: 'context:changed' }, { tab: { id: tabId } })
+  harness.switchTo = (context, tabId = 10, frameId = 0) => {
+    if (tabId === 10 && frameId === 0) harness.context = context
+    window.dispatchEvent(new MessageEvent('message', {
+      source: window.parent,
+      data: { type: 'spreadsheet-crosshair:panel-state', visible: true, collapsed: false },
+    }))
   }
   harness.storageChanged = () => api.storage.onChanged.emit({
     crosshairSettings: { newValue: structuredClone(harness.state) },
@@ -71,8 +68,8 @@ function installSidebarContextMock(seed) {
   }
   try {
     if (location.protocol === 'file:') throw new Error('Serve this fixture over HTTP using the command above.')
-    const response = await fetch('../pages/sidebar.html')
-    if (!response.ok) throw new Error(`Could not load sidebar: ${response.status}`)
+    const response = await fetch('../pages/panel.html')
+    if (!response.ok) throw new Error(`Could not load panel: ${response.status}`)
     const markup = await response.text()
     const first = { bookKey: 'book-a', bookName: 'Book A', tabKey: 'sheet-1', tabName: 'Alpha' }
     const second = { ...first, tabKey: 'sheet-2', tabName: 'Beta' }
@@ -94,12 +91,12 @@ function installSidebarContextMock(seed) {
     const createPanel = async context => {
       const frame = document.createElement('iframe')
       const base = new URL('../pages/', location.href).href
-      const setup = `(${installSidebarContextMock})(${JSON.stringify({ state: initial, context })})`
+      const setup = `(${installPanelContextMock})(${JSON.stringify({ state: initial, context })})`
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${setup}<\/script>`)
       document.body.appendChild(frame)
       await until(() => frame.contentDocument?.getElementById('tab-name')?.textContent === context.tabName,
-        'sidebar initial context')
-      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.sidebarHarness }
+        'panel initial context')
+      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness }
     }
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
@@ -141,7 +138,7 @@ function installSidebarContextMock(seed) {
     check('book', CrosshairSettings.resolve(harness.state, second).options, 'Book inheritance')
     await switchTo(disabled)
     check('book', CrosshairSettings.resolve(harness.state, disabled).options, 'Disabled worksheet override')
-    await switchTo(other, 11)
+    await switchTo(other)
     check('global', initial.global, 'Another workbook with the same worksheet ID')
     await switchTo(first, 10)
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Returning to a custom worksheet')
@@ -151,7 +148,15 @@ function installSidebarContextMock(seed) {
     check('global', harness.state.global, 'Manual scope survives a worksheet rename')
     win.dispatchEvent(new Event('focus'))
     await tick()
-    check('global', harness.state.global, 'Manual scope survives sidebar focus')
+    check('global', harness.state.global, 'Manual scope survives panel focus')
+    harness.switchTo(other, 11)
+    await tick()
+    assert(doc.getElementById('tab-name').textContent === 'Alpha renamed' && selectedScope() === 'global',
+      'A panel stays bound to its own browser tab')
+    harness.switchTo(other, 10, 4)
+    await tick()
+    assert(doc.getElementById('tab-name').textContent === 'Alpha renamed' && selectedScope() === 'global',
+      'A panel ignores context changes from a different workbook frame')
     harness.storageChanged()
     await tick()
     check('global', harness.state.global, 'Manual scope survives a settings refresh')
@@ -160,7 +165,7 @@ function installSidebarContextMock(seed) {
     harness.storageChanged()
     await switchTo(disabled)
     check('global', harness.state.global, 'Disabled Book and Tab overrides fall back to Global')
-    await switchTo(null, 12)
+    await switchTo(null)
     assert(selectedScope() === 'global' && doc.getElementById('scope-book').disabled &&
       doc.getElementById('scope-tab').disabled, 'Unsupported browser tabs show Global with custom scopes unavailable')
     harness.state.books[first.bookKey].enabled = true

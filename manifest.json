@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -37,6 +37,7 @@
         "scripts/content/HoverCellLocator.js",
         "scripts/content/RowHighlighterApp.js",
         "scripts/content/HighlightScheduler.js",
+        "scripts/content/FloatingPanel.js",
         "scripts/content/main.js"
       ],
       "all_frames": true
@@ -45,11 +46,14 @@
   "action": {
     "default_title": "Spreadsheet Crosshair settings"
   },
-  "side_panel": { "default_path": "pages/sidebar.html" },
+  "web_accessible_resources": [{
+    "resources": ["pages/panel.html"],
+    "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*"]
+  }],
   "background": {
     "service_worker": "scripts/background.js"
   },
-  "permissions": ["storage", "sidePanel"],
+  "permissions": ["storage"],
   "commands": {
     "toggleRow": {
       "description": "__MSG_toggleRowDescription__"

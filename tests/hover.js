@@ -389,7 +389,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   runExcelKeyTests()
   runSettingsTests()
   runGuideStyleTests()
-  await runSidebarPreviewTests()
+  await runPanelPreviewTests()
   results.textContent = `PASS: ${assertions} assertions`
   document.title = 'PASS'
 })().catch((error) => {

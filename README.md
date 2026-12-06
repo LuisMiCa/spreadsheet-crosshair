@@ -13,7 +13,7 @@ listing yet.
 
 ## Features
 
-- A persistent settings sidebar with changes applied immediately.
+- A movable, collapsible settings panel inside the spreadsheet, with changes applied immediately.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
@@ -29,7 +29,7 @@ listing yet.
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
 3. Open or reload a Google Sheets or Excel Online document.
-4. Click the extension icon to open its settings sidebar.
+4. Click the extension icon to open its settings panel inside the spreadsheet.
 
 After changing or updating the extension, reload it on the extensions page and
 reload the spreadsheet tab so the new content scripts are loaded.
@@ -42,22 +42,29 @@ the rebuilt ZIP, then refresh Excel.
 Allow site access for `excel.cloud.microsoft` and `officeapps.live.com` if Firefox
 asks; Excel can use either domain for its workbook frames.
 
-Firefox displays this extension in its native sidebar, on the **left by default**.
-To move it to the right, right-click Firefox's sidebar toolbar button, select
-**Customize Sidebar**, and enable **Move Sidebar to the right**. This is a Firefox
-sidebar setting. See [Mozilla's sidebar instructions](https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs#move-the-sidebar-to-the-left-or-right).
-
 A separate installation has its own local preferences. Settings from the original
 extension do not transfer automatically. Running both extensions on the same page
 may cause overlapping highlights; disable the original when trying this fork.
 
-## Sidebar and settings scopes
+## Settings panel and scopes
 
-Keep the sidebar open while working in the grid. It follows the active book and
+Keep the panel open while working in the grid. It follows the active book and
 worksheet; every change saves and applies immediately.
-Opening the sidebar or switching books or worksheets automatically opens the
+Opening the panel or switching books or worksheets automatically opens the
 settings group that applies: This Tab, then This Book, then Global. You can still
 choose another group to edit; it stays selected while you remain on that worksheet.
+
+Drag the header to move the panel. Use **Collapse** for a small floating control,
+**Expand** to restore the controls, and **Close** or the extension icon to hide
+it. **Escape** closes the panel while its controls have focus; if a colour picker
+is open, Escape closes that first. Clicking a cell keeps the panel open.
+
+The panel overlays the page without resizing the spreadsheet. Its position is
+kept while the page remains open and is clamped inside the window when resized.
+Each panel belongs to its own browser tab and workbook frame. Switching to
+another tab naturally hides it; returning shows it if it was left open. A panel
+you closed stays closed. Open a supported spreadsheet before using the toolbar
+icon; other web pages do not show a settings panel.
 
 | Scope | Effect |
 | --- | --- |
@@ -66,7 +73,7 @@ choose another group to edit; it stays selected while you remain on that workshe
 | This Tab | Enable custom settings for the current worksheet, overriding This Book and Global. |
 
 Enabling an override starts with its inherited settings. Disabling it restores
-inheritance and retains its saved custom values for later use. The sidebar shows
+inheritance and retains its saved custom values for later use. The panel shows
 which scope currently applies, including when a worksheet override takes priority
 over the scope being edited.
 
@@ -89,12 +96,12 @@ Crosshair shows both controls so you can combine, for example, Below with Left.
 Both outlines the row with top and bottom edges, or the column with left and right
 edges. Selected and Hovered keep their choices independently.
 
-This beta uses a new settings format. Settings from earlier betas reset to
-defaults; no migration is performed.
+Incompatible earlier beta settings formats reset to defaults; no migration is
+performed.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid, dragging, or using the keyboard clears only the hover guides. While editing
-the sidebar, Hovered can stay on the last hovered cell so colour, opacity,
+the panel, Hovered can stay on the last hovered cell so colour, opacity,
 and style changes can be judged without moving the pointer back into the grid.
 Returning to the grid resumes normal hover tracking. Shortcuts
 change Selected in the currently effective scope and leave Hovered unchanged. Configure
@@ -112,11 +119,12 @@ excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
 embedded frames. They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by
-the extension. All builds request storage access; Chromium builds also request
-sidePanel to display the sidebar. Firefox uses its native extension sidebar.
+the extension. All builds request only storage access. The controls run in a
+bundled extension page embedded inside the spreadsheet, isolated from the
+spreadsheet's scripts and keyboard shortcuts.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
-available from **About, credits & privacy** in the sidebar.
+available from **About, credits & privacy** in the panel.
 
 ## Development and checks
 
@@ -130,21 +138,23 @@ canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
 They also cover scope inheritance, settings format validation, independent guide
-styles, thickness, opacity, inversion layers, and live sidebar hover previews.
+styles, thickness, opacity, inversion layers, and live panel hover previews.
 Frozen-pane selection checks include Excel's repeated overlays for the active
 cell in the top, left, corner, and scrolling panes, before and after scrolling.
 Line-position checks cover every row/column combination for selected and hovered
 guides, including outlines, thickness, and partially clipped edges.
 
-To check the sidebar's worksheet switching, serve the project locally:
+To check the panel's worksheet switching and floating host, serve the project locally:
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/tests/sidebar-context.html`. This fixture loads the real
-sidebar with simulated extension messages and checks scope selection, displayed
-options, manual scope choices, rapid switching, and pending saves.
+Open `http://127.0.0.1:8000/tests/panel-context.html` for the real controls with
+simulated extension messages. It checks scope selection, displayed options,
+manual scope choices, rapid switching, pending saves, and workbook-frame binding.
+Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, collapse, close,
+page interaction, and message-source checks.
 
 Run the release-package checks with Python 3.10 or later:
 

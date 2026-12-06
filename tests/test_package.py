@@ -60,16 +60,18 @@ class PackageTests(unittest.TestCase):
                         manifest = json.loads(archive.read("manifest.json"))
                         manifests.append(manifest)
                         self.assertNotIn("default_popup", manifest["action"])
+                        self.assertEqual(manifest["permissions"], ["storage"])
+                        self.assertNotIn("side_panel", manifest)
+                        self.assertNotIn("sidebar_action", manifest)
+                        self.assertEqual(manifest["web_accessible_resources"], [{
+                            "resources": ["pages/panel.html"],
+                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*"],
+                        }])
+                        self.assertNotIn("pages/sidebar.html", names)
                         if browser == "chrome":
-                            self.assertEqual(manifest["permissions"], ["storage", "sidePanel"])
-                            self.assertEqual(manifest["side_panel"]["default_path"], "pages/sidebar.html")
-                            self.assertNotIn("sidebar_action", manifest)
                             self.assertIn("service_worker", manifest["background"])
                             self.assertNotIn("browser_specific_settings", manifest)
                         else:
-                            self.assertEqual(manifest["permissions"], ["storage"])
-                            self.assertEqual(manifest["sidebar_action"]["default_panel"], "pages/sidebar.html")
-                            self.assertNotIn("side_panel", manifest)
                             self.assertIn("scripts", manifest["background"])
                             self.assertNotEqual(manifest["browser_specific_settings"]["gecko"]["id"], "{669962c5-0a3b-4e48-a7e1-020aa9c012c8}")
 

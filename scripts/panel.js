@@ -5,7 +5,15 @@ const cards = new Map()
 let state = CrosshairSettings.defaults()
 let context = null
 let scope = 'global'
-let activeTabId = null
+const ownerParams = new URLSearchParams(location.hash.slice(1))
+const owner = {
+  tabId: ownerParams.has('tabId') ? Number(ownerParams.get('tabId')) : null,
+  frameId: ownerParams.has('frameId') ? Number(ownerParams.get('frameId')) : null,
+}
+let collapsed = false
+let visible = true
+let contentScroll = 0
+let initialized = false
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
@@ -24,9 +32,9 @@ const showError = (error) => {
 }
 
 const previewHover = (active) => {
-  if (!Number.isInteger(activeTabId) || !context?.bookKey) return
+  if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId) || !context?.bookKey) return
   // Preview is temporary and never changes the saved pointer or settings.
-  send({ type: 'preview:hover', tabId: activeTabId, context, active }).catch(() => {})
+  send({ type: 'preview:hover', ...owner, context, active: active && visible && !collapsed }).catch(() => {})
 }
 
 const render = (force = false) => {
@@ -191,16 +199,13 @@ document.getElementById('reset-all').addEventListener('click', () => {
 const refreshContext = async () => {
   const request = ++contextRequest
   try {
-    const [tab] = await extension.tabs.query({ active: true, currentWindow: true })
-    const response = tab ? await send({ type: 'context:get', tabId: tab.id }) : { context: null }
+    const response = Number.isInteger(owner.tabId) && Number.isInteger(owner.frameId)
+      ? await send({ type: 'context:get', ...owner }) : { context: null }
     if (request !== contextRequest) return
-    const nextTabId = tab?.id ?? null
     const nextContext = response.context ?? null
-    const changed = activeTabId !== nextTabId || context?.bookKey !== nextContext?.bookKey ||
+    const changed = context?.bookKey !== nextContext?.bookKey ||
       context?.tabKey !== nextContext?.tabKey
-    activeTabId = nextTabId
     context = nextContext
-    if (context && tab?.title) context.bookName = tab.title.replace(/\s*[-–]\s*(Google Sheets|Excel(?: Online| for the web)?)\s*$/i, '').trim()
     if (changed) {
       scope = CrosshairSettings.resolve(state, context).scope
       for (const card of cards.values()) card.picker.close()
@@ -212,15 +217,6 @@ const refreshContext = async () => {
   } catch (error) { showError(error) }
 }
 
-extension.tabs.onActivated.addListener(refreshContext)
-extension.tabs.onUpdated.addListener((tabId, change) => {
-  if (tabId === activeTabId && (change.status === 'complete' || change.url)) void refreshContext()
-})
-extension.runtime.onMessage.addListener((message, sender) => {
-  if (message.type === 'context:changed' && sender.tab?.id === activeTabId) {
-    void refreshContext()
-  }
-})
 extension.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes[CrosshairSettings.key] && pendingWrites === 0) {
     state = CrosshairSettings.normalize(changes[CrosshairSettings.key].newValue)
@@ -232,10 +228,55 @@ window.addEventListener('blur', () => previewHover(false))
 window.addEventListener('pagehide', () => previewHover(false))
 document.body.addEventListener('pointerenter', () => previewHover(true))
 document.body.addEventListener('pointerleave', () => { if (!document.hasFocus()) previewHover(false) })
+
+// Only panel state and refresh signals cross the page boundary. Settings stay
+// in extension messages and storage, isolated from the spreadsheet's scripts.
+const postHost = (action, detail = {}) => {
+  if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
+}
+document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
+document.getElementById('panel-collapse').addEventListener('click', () => postHost('collapse'))
+document.getElementById('panel-expand').addEventListener('click', () => postHost('expand'))
+const dragHandle = document.getElementById('panel-drag')
+const reportHeader = () => {
+  const { x, y, width, height } = dragHandle.getBoundingClientRect()
+  postHost('header-bounds', { x, y, width, height })
+}
+new ResizeObserver(reportHeader).observe(dragHandle)
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
+  const nextCollapsed = event.data.collapsed === true
+  visible = event.data.visible === true
+  if (nextCollapsed !== collapsed) {
+    if (nextCollapsed) contentScroll = window.scrollY
+    collapsed = nextCollapsed
+    document.body.classList.toggle('collapsed', collapsed)
+    document.getElementById('panel-content').hidden = collapsed
+    document.getElementById('panel-collapse').hidden = collapsed
+    document.getElementById('panel-expand').hidden = !collapsed
+    window.scrollTo(0, collapsed ? 0 : contentScroll)
+  }
+  reportHeader()
+  if (!visible || collapsed) {
+    for (const card of cards.values()) card.picker.close()
+    previewHover(false)
+  }
+  // The host also notifies when its worksheet changes. Fetch current metadata
+  // from the owning frame; no identifiers or settings cross the page boundary.
+  if (initialized && visible && !collapsed) void refreshContext()
+})
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return
+  event.preventDefault()
+  const open = [...cards.values()].filter(card => card.picker.isOpen)
+  if (open.length) open.forEach(card => card.picker.close())
+  else postHost('close')
+})
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
 render()
 send({ type: 'settings:get' }).then(response => {
   state = CrosshairSettings.normalize(response.state)
   render()
+  initialized = true
   return refreshContext()
 }).catch(showError)

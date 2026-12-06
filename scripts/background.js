@@ -18,11 +18,11 @@ const readSettings = async () => {
   return state
 }
 
-const getContext = async (tabId) => {
+const getContext = async (tabId, frameId) => {
   if (!Number.isInteger(tabId)) return null
   try {
     const [context, title] = await Promise.all([
-      extension.tabs.sendMessage(tabId, { type: 'sheet:context' }),
+      extension.tabs.sendMessage(tabId, { type: 'sheet:context' }, Number.isInteger(frameId) ? { frameId } : undefined),
       extension.tabs.sendMessage(tabId, { type: 'sheet:title' }, { frameId: 0 }).catch(() => null),
     ])
     return context?.bookKey ? { ...context, bookName: title || context.bookName } : null
@@ -36,12 +36,16 @@ const save = async (work) => {
   return { state }
 }
 
-extension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'frame:identify') {
+    sendResponse({ ok: true, tabId: sender.tab?.id, frameId: sender.frameId })
+    return
+  }
   if (!message || !['settings:get', 'settings:update', 'settings:override', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
   const operation = message.type === 'preview:hover'
-    ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }).then(() => ({}))
+    ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }, { frameId: message.frameId }).then(() => ({}))
     : message.type === 'context:get'
-    ? getContext(message.tabId).then(context => ({ context }))
+    ? getContext(message.tabId, message.frameId).then(context => ({ context }))
     : serialize(async () => {
         if (message.type === 'settings:get') return { state: await readSettings() }
         if (message.type === 'settings:reset') {
@@ -63,12 +67,13 @@ extension.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true
 })
 
-extension.action.onClicked.addListener((tab) => {
-  // Open immediately in the click handler to retain the browser user gesture.
-  const opening = extension.sidebarAction
-    ? extension.sidebarAction.toggle()
-    : extension.sidePanel.open({ windowId: tab.windowId })
-  opening.catch(error => console.error('Could not open settings sidebar:', error))
+async function togglePanel(tab) {
+  const context = await getContext(tab.id)
+  if (!Number.isInteger(context?.frameId)) return
+  return extension.tabs.sendMessage(tab.id, { type: 'panel:toggle' }, { frameId: context.frameId })
+}
+extension.action.onClicked.addListener(tab => {
+  togglePanel(tab).catch(error => console.error('Could not toggle settings panel:', error))
 })
 
 extension.commands.onCommand.addListener(async (command) => {

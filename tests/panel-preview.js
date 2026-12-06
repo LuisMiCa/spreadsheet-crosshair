@@ -1,4 +1,4 @@
-async function runSidebarPreviewTests() {
+async function runPanelPreviewTests() {
   updateTestSettings(state => {
     CrosshairSettings.override(state, 'book', { bookKey: 'test-sheet' }, false)
     state.global.selected.mode = state.global.hovered.mode = 'crosshair'
@@ -15,15 +15,15 @@ async function runSidebarPreviewTests() {
     listener({ type: 'hover:preview', active, context: target }, {}, () => {}))
   message(true)
   await flush()
-  assert(visibleBands().some(e => e.dataset.source === 'hover'), 'Sidebar editing restores the last valid hover point')
+  assert(visibleBands().some(e => e.dataset.source === 'hover'), 'Panel editing restores the last valid hover point')
   updateTestSettings(state => { state.global.selected.color = state.global.hovered.color = '#ec0e2f' })
   await flush()
   const hovered = visibleBands().filter(e => e.dataset.source === 'hover')
   assert(hovered.length > 0 && hovered.every(e => e.style.backgroundColor === 'rgb(236, 14, 47)'),
-    'Sidebar colour changes update the stationary hover preview')
+    'Panel colour changes update the stationary hover preview')
   message(false)
   await flush()
-  assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Ending sidebar editing clears the temporary preview')
+  assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Ending panel editing clears the temporary preview')
   message(true, { ...context, bookKey: 'another-book' })
   await flush()
   assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Hover previews cannot target another book')

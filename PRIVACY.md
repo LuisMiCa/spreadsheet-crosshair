@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 1 December 2026
+Last updated: 6 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -28,7 +28,7 @@ It does not transmit data to the maintainer or other third parties.
   parameters. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 book overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
-  are enforced. The sidebar displays the current book and worksheet names.
+  are enforced. The settings panel displays the current book and worksheet names.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets and Microsoft Excel Online have their own privacy policies for
@@ -48,8 +48,6 @@ There is no developer-operated server holding a copy.
 ## Permissions
 
 - **storage:** saves preferences and document-specific settings locally.
-- **sidePanel (Chrome, Edge, and Brave):** opens the settings sidebar. Firefox
-  uses its native extension sidebar instead.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
   on `https://docs.google.com/spreadsheets/d/*`,
   `https://*.officeapps.live.com/x/*`, and `https://excel.cloud.microsoft/*`.
@@ -57,6 +55,11 @@ There is no developer-operated server holding a copy.
   matching top-level pages.
 
 Only these matching pages are inspected. No browsing-history permission is requested.
+
+The bundled settings page is available to supported spreadsheet origins so it
+can be embedded as a floating panel. Only panel state and refresh signals pass
+between its controls and the spreadsheet page. Document identifiers and saved
+preferences remain in extension messaging and local storage.
 
 ## Questions
 

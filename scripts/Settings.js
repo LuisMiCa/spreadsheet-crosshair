@@ -1,4 +1,4 @@
-// Shared by the sidebar, background, and spreadsheet content scripts.
+// Shared by the settings panel, background, and spreadsheet content scripts.
 class CrosshairSettings {
   static key = 'crosshairSettings'
   static version = 3

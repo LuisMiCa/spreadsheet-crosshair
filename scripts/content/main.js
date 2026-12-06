@@ -3,6 +3,7 @@
 /// <reference path="./SheetContext.js" />
 /// <reference path="./RowHighlighterApp.js" />
 /// <reference path="./HighlightScheduler.js" />
+/// <reference path="./FloatingPanel.js" />
 
 const appContainer = document.createElement('div')
 appContainer.id = 'rh-app-container'
@@ -20,6 +21,19 @@ let observedTabs = null
 let settingsRequest = 0
 let previewingHover = false
 let pointerInDocument = false
+let settingsPanel = null
+let frameIdentity = null
+const identifyFrame = () => {
+  if (!frameIdentity) {
+    frameIdentity = chrome.runtime.sendMessage({ type: 'frame:identify' }).then(response => {
+      if (!response?.ok || !Number.isInteger(response.tabId) || !Number.isInteger(response.frameId)) {
+        throw new Error('Could not identify the spreadsheet frame')
+      }
+      return response
+    }).catch(error => { frameIdentity = null; throw error })
+  }
+  return frameIdentity
+}
 
 const tabObserver = new MutationObserver(() => updateHighlight())
 const watchTabs = () => {
@@ -46,13 +60,12 @@ const refreshContext = (force = false) => {
       previewingHover = false
     }
     sheetContext = next
+    settingsPanel?.setAvailable(!!next)
     contextKey = key
     app.setOptions(CrosshairSettings.resolve(settingsState, sheetContext).options)
-    // @ts-ignore Extension pages receive metadata only, never cell values.
-    if (changed && chrome.runtime.sendMessage) {
-      // @ts-ignore Extension API.
-      chrome.runtime.sendMessage({ type: 'context:changed', context: sheetContext }).catch(() => {})
-    }
+    // Embedded extension pages in Firefox do not receive runtime broadcasts.
+    // Notify only our panel; it reads metadata through extension messaging.
+    if (changed) settingsPanel?.notify()
   }
   watchTabs()
 }
@@ -65,6 +78,7 @@ const startupTimeout = window.setTimeout(() => startupObserver.disconnect(), 200
 const clearHover = () => { app.hoverPoint = null; updateHighlight() }
 /** @param {PointerEvent} event */
 const updateHover = (event) => {
+  if (settingsPanel?.contains(event)) return
   pointerInDocument = true
   previewingHover = false
   const previous = app.hoverPoint
@@ -116,10 +130,27 @@ const loadSettings = () => {
 storage.onChanged.addListener((_changes, area) => { if (area === 'local') loadSettings() })
 loadSettings()
 
-// Ignore outer Excel frames that do not contain a workbook grid; the matching
-// workbook frame supplies the sidebar's book and worksheet identity.
+// Only the matching workbook frame owns a settings panel. Outer Excel frames
+// do not create a second panel or supply another workbook's context.
 // @ts-ignore Extension API.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type === 'panel:toggle') {
+    refreshContext()
+    if (!sheetContext) return
+    if (!settingsPanel) settingsPanel = new FloatingPanel({
+      url: chrome.runtime.getURL('pages/panel.html'),
+      identify: identifyFrame,
+      preview(active) {
+        pointerInDocument = false
+        previewingHover = active && !document.hidden
+        app.hoverPoint = previewingHover ? app.lastHoverPoint : null
+        scheduler.request()
+      },
+    })
+    settingsPanel.toggle().then(() => sendResponse({ ok: true }),
+      error => sendResponse({ ok: false, error: error.message }))
+    return true
+  }
   if (message.type === 'hover:preview') {
     refreshContext()
     if (!sheetContext || message.context?.bookKey !== sheetContext.bookKey ||
@@ -137,5 +168,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message.type !== 'sheet:context') return
   refreshContext()
-  if (sheetContext) sendResponse(sheetContext)
+  if (!sheetContext) return
+  identifyFrame().then(identity => sendResponse({ ...sheetContext, frameId: identity.frameId }),
+    () => sendResponse(null))
+  return true
 })
