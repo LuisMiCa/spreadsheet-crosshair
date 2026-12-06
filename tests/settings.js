@@ -27,12 +27,40 @@ function runSettingsTests() {
   CrosshairSettings.override(state, 'tab', context, false)
   assert(CrosshairSettings.resolve(state, context).scope === 'global', 'Disabling both overrides restores Global')
   CrosshairSettings.override(state, 'book', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.selected.color === '#ec0e2f', 'Re-enabling Book restores its saved custom settings')
+  assert(CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb', 'Re-enabling Book copies the current Global settings')
+  CrosshairSettings.update(state, 'book', context, 'hovered', {
+    rowPosition: 'above', columnPosition: 'right', thickness: 6, opacity: 0.45,
+  })
   CrosshairSettings.override(state, 'tab', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 4, 'Re-enabling a worksheet restores its saved guide style')
-  assert(CrosshairSettings.resolve(state, context).options.hovered.rowPosition === 'both' &&
-    CrosshairSettings.resolve(state, context).options.hovered.columnPosition === 'left',
-    'Worksheet settings retain independent row and column edges')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 6 &&
+    CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb',
+    'Re-enabling a worksheet copies both guide modes from its current Book parent')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.rowPosition === 'above' &&
+    CrosshairSettings.resolve(state, context).options.hovered.columnPosition === 'right',
+    'Worksheet copies include independent row and column edges')
+  CrosshairSettings.update(state, 'tab', context, 'hovered', { opacity: 0.9 })
+  assert(CrosshairSettings.record(state, 'book', context).options.hovered.opacity === 0.45 && state.global.hovered.opacity === 0.7,
+    'Editing copied worksheet settings does not mutate either parent')
+  CrosshairSettings.override(state, 'tab', context, false)
+  CrosshairSettings.update(state, 'book', context, 'hovered', { opacity: 0.55, thickness: 7 })
+  CrosshairSettings.override(state, 'tab', context, true)
+  assert(CrosshairSettings.resolve(state, context).options.hovered.opacity === 0.55 &&
+    CrosshairSettings.resolve(state, context).options.hovered.thickness === 7,
+    'A new custom activation replaces old worksheet options with updated parent values')
+  CrosshairSettings.override(state, 'book', context, false)
+  CrosshairSettings.override(state, 'tab', context, false)
+  CrosshairSettings.update(state, 'global', null, 'hovered', { opacity: 0.6 })
+  CrosshairSettings.override(state, 'tab', context, true)
+  assert(CrosshairSettings.resolve(state, context).options.hovered.opacity === 0.6,
+    'A worksheet copies Global when its Book override is disabled')
+  CrosshairSettings.update(state, 'tab', context, 'selected', { color: '#ff0000' })
+  CrosshairSettings.override(state, 'book', context, true)
+  assert(CrosshairSettings.record(state, 'book', context).options.selected.color === '#0eeccb',
+    'A book copies Global even while a worksheet override is active')
+  CrosshairSettings.update(state, 'book', context, 'selected', { color: '#ec930e' })
+  CrosshairSettings.override(state, 'book', context, true)
+  assert(CrosshairSettings.record(state, 'book', context).options.selected.color === '#ec930e',
+    'Repeated enable messages do not reset an already active custom scope')
 
   const stored = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
   assert(JSON.stringify(stored) === JSON.stringify(CrosshairSettings.normalize(state)),
@@ -47,8 +75,17 @@ function runSettingsTests() {
     color: '#xyz', opacity: -8, thickness: 99,
   } } })
   assert(normalized.global.selected.mode === 'row' && normalized.global.selected.style === 'highlight', 'Invalid guide enums restore defaults')
-  assert(normalized.global.selected.color === '#0e65eb', 'Invalid colours restore a valid colour')
-  assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 12, 'Opacity and thickness are clamped')
+  assert(normalized.global.selected.color === '#2ad5d5', 'Invalid colours restore a valid colour')
+  assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 10, 'Opacity and thickness are clamped')
+  for (const thickness of [1, 2, 5, 9, 10]) {
+    CrosshairSettings.update(state, 'tab', context, 'hovered', { thickness })
+    const saved = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
+    assert(CrosshairSettings.resolve(saved, context).options.hovered.thickness === thickness,
+      `${thickness}px thickness survives saving and loading a worksheet override`)
+  }
+  assert(CrosshairSettings.options({ selected: { thickness: -1 } }).selected.thickness === 1 &&
+    CrosshairSettings.options({ selected: { thickness: 1.5 } }).selected.thickness === 2,
+    'Line thickness uses integers with a one-pixel minimum')
   assert(normalized.global.selected.rowPosition === 'below' && normalized.global.selected.columnPosition === 'right',
     'Invalid axis positions restore the corresponding defaults')
   const many = Object.fromEntries(Array.from({ length: 300 }, (_, index) => [String(index), {
@@ -62,5 +99,11 @@ function runSettingsTests() {
   assert(CrosshairSettings.resolve(state, special).scope === 'book', 'Document keys cannot modify settings prototypes')
   const reset = CrosshairSettings.defaults()
   assert(Object.keys(reset.books).length === 0 && Object.keys(reset.tabs).length === 0, 'Reset clears all overrides')
-  assert(reset.global.selected.mode === 'row' && reset.global.hovered.mode === 'none', 'Reset restores independent guide defaults')
+  assert(reset.global.selected.mode === 'row' && reset.global.selected.style === 'highlight' &&
+    reset.global.selected.color === '#2ad5d5' && reset.global.selected.opacity === 0.3,
+    'Reset restores the teal selected-row highlight at 30% opacity')
+  assert(reset.global.hovered.mode === 'crosshair' && reset.global.hovered.style === 'lines' &&
+    reset.global.hovered.rowPosition === 'below' && reset.global.hovered.columnPosition === 'left' &&
+    reset.global.hovered.color === '#5c0eec' && reset.global.hovered.opacity === 0.7 && reset.global.hovered.thickness === 1,
+    'Reset restores purple Below/Left hover crosshairs at 70% opacity and one-pixel thickness')
 }

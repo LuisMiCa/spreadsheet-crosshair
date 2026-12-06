@@ -127,6 +127,8 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} colour follows the worksheet`)
         assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
           `${label}: ${mode} opacity follows the worksheet`)
+        assert(Number(card.querySelector('[data-field="thickness"]').value) === profile.thickness,
+          `${label}: ${mode} thickness follows the worksheet`)
       }
     }
     const switchTo = async (context, tabId) => {
@@ -255,8 +257,12 @@ function installPanelContextMock(seed) {
       await edit(mode, 'style', 'lines')
       await edit(mode, 'rowPosition', rowPosition)
       await edit(mode, 'columnPosition', columnPosition)
+      await edit(mode, 'thickness', mode === 'selected' ? 2 : 3)
     }
     let options = CrosshairSettings.resolve(harness.state, first).options
+    assert(options.selected.thickness === 2 && options.hovered.thickness === 3 &&
+      doc.getElementById('selected-thickness').value === '2' && doc.getElementById('hovered-thickness').value === '3',
+      'Selected and Hovered save independent integer line thicknesses')
     assert(options.selected.rowPosition === 'below' && options.selected.columnPosition === 'left' &&
       options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
       'Selected and Hovered save independent row/column combinations')
@@ -276,6 +282,32 @@ function installPanelContextMock(seed) {
     assert(options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
       'Changing Selected outlines leaves Hovered line positions unchanged')
 
+    doc.getElementById('override-enabled').click()
+    await tick()
+    harness.state.books[first.bookKey].options.selected.color = '#2ad5d5'
+    harness.state.books[first.bookKey].options.hovered.opacity = 0.62
+    harness.storageChanged()
+    await tick()
+    doc.getElementById('override-enabled').click()
+    await tick()
+    options = CrosshairSettings.resolve(harness.state, first).options
+    assert(options.selected.color === '#2ad5d5' && options.hovered.opacity === 0.62,
+      'Enabling worksheet custom settings copies the latest parent values for both guide modes')
+    check('tab', options, 'Fresh worksheet custom preset')
+    doc.getElementById('scope-book').click()
+    doc.getElementById('override-enabled').click()
+    await tick()
+    harness.state.global.selected.color = '#ec930e'
+    harness.state.global.hovered.opacity = 0.54
+    harness.storageChanged()
+    await tick()
+    doc.getElementById('override-enabled').click()
+    await tick()
+    const bookOptions = CrosshairSettings.record(harness.state, 'book', first).options
+    assert(bookOptions.selected.color === '#ec930e' && bookOptions.hovered.opacity === 0.54 &&
+      CrosshairSettings.resolve(harness.state, first).options.hovered.opacity === 0.62,
+      'Enabling book custom settings copies Global while the active worksheet remains independent')
+    check('book', bookOptions, 'Fresh book custom preset')
     const reopened = await createPanel(first)
     assert(reopened.doc.querySelector('[data-scope][aria-selected="true"]').dataset.scope === 'tab',
       'Opening the panel selects the current worksheet override')

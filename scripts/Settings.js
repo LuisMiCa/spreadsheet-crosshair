@@ -15,12 +15,12 @@ class CrosshairSettings {
         selected: {
           mode: 'row', style: 'highlight', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'right',
-          color: '#0e65eb', opacity: 0.1, thickness: 1,
+          color: '#2ad5d5', opacity: 0.3, thickness: 1,
         },
         hovered: {
-          mode: 'none', style: 'lines', colorMode: 'custom',
-          rowPosition: 'below', columnPosition: 'right',
-          color: '#0e65eb', opacity: 0.5, thickness: 1,
+          mode: 'crosshair', style: 'lines', colorMode: 'custom',
+          rowPosition: 'below', columnPosition: 'left',
+          color: '#5c0eec', opacity: 0.7, thickness: 1,
         },
       },
       books: {},
@@ -51,7 +51,7 @@ class CrosshairSettings {
       colorMode: ['custom', 'invert'].includes(input.colorMode) ? input.colorMode : fallback.colorMode,
       color: /^#[\da-f]{6}$/i.test(color) ? color.toLowerCase() : fallback.color,
       opacity: number(input.opacity, fallback.opacity, 0, 1),
-      thickness: Math.round(number(input.thickness, fallback.thickness, 1, 12)),
+      thickness: Math.round(number(input.thickness, fallback.thickness, 1, 10)),
     }
   }
 
@@ -128,7 +128,10 @@ class CrosshairSettings {
     if (!key || key.length > 8192) throw new Error('Open a workbook and worksheet first')
     const map = scope === 'book' ? state.books : state.tabs
     const previous = this.record(state, scope, context)
-    const options = previous?.options ?? structuredClone(this.editor(state, scope, context))
+    const parent = scope === 'book' ? state.global
+      : this.resolve(state, { ...context, tabKey: null }).options
+    const options = enabled === true && !previous?.enabled
+      ? structuredClone(parent) : previous?.options ?? structuredClone(parent)
     Object.defineProperty(map, key, {
       value: { enabled: enabled === true, options, lastAccess: Date.now() },
       enumerable: true, configurable: true, writable: true,

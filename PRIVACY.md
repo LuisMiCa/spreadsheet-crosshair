@@ -39,8 +39,9 @@ information handled by those services.
 Preferences and saved document identifiers stay in the current browser profile
 until you press **Reset all settings**, remove the extension, or clear its
 extension storage. Disabling a book or worksheet override restores inherited
-settings and keeps the disabled custom entry. There is no automatic time-based
-expiry. Beta updates may restore defaults when the settings format changes.
+settings and keeps the disabled custom entry. Re-enabling custom settings
+replaces its options with a fresh copy of the current parent settings. There is
+no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
 **Reset all settings** restores defaults and removes all saved book and worksheet
 entries.
 There is no developer-operated server holding a copy.

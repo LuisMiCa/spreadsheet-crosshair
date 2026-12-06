@@ -16,6 +16,7 @@ class FloatingPanel {
     this.drag = null
     this.host = null
     this.frame = null
+    this.frameReady = false
     this.resize = () => this.layout()
     this.receive = event => this.handleMessage(event)
     this.visibility = () => { this.stopDrag(); this.notify(); if (document.hidden) this.preview(false) }
@@ -151,6 +152,7 @@ class FloatingPanel {
   }
 
   notify() {
+    if (!this.frameReady) return
     this.frame?.contentWindow?.postMessage({
       type: 'spreadsheet-crosshair:panel-state',
       visible: this.isOpen && this.available && !document.hidden,
@@ -161,7 +163,11 @@ class FloatingPanel {
     if (!this.frame || event.source !== this.frame.contentWindow || event.origin !== this.origin ||
       event.data?.type !== 'spreadsheet-crosshair:panel') return
     const { action, x, y, width, height } = event.data
-    if (action === 'close') this.close()
+    if (action === 'ready') {
+      this.frameReady = true
+      this.notify()
+    }
+    else if (action === 'close') this.close()
     else if (action === 'content-height' && this.autoHeight && this.isOpen && this.available && Number.isFinite(height) && height > 0) {
       this.height = Math.ceil(height) + this.panel.offsetHeight - this.frame.offsetHeight
       this.layout()

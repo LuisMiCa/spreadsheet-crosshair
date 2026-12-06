@@ -308,6 +308,10 @@ window.addEventListener('message', event => {
   // from the owning frame; no identifiers or settings cross the page boundary.
   if (initialized && visible) void refreshContext()
 })
+// The initial iframe document inherits the spreadsheet's origin. Let the host
+// send state only after this extension page can receive it.
+postHost('ready')
+
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
   event.preventDefault()

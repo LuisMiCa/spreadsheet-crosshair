@@ -77,8 +77,10 @@ icon; other web pages do not show a settings panel.
 | This Book | Enable custom settings for this book. Other worksheets in the book inherit them. |
 | This Tab | Enable custom settings for the current worksheet, overriding This Book and Global. |
 
-Enabling an override starts with its inherited settings. Disabling it restores
-inheritance and retains its saved custom values for later use. The panel shows
+Each time custom settings are enabled, a fresh copy of the current parent
+settings replaces any previous custom options: a book copies Global, and a
+worksheet copies This Book when enabled, otherwise Global. Disabling custom
+settings restores inheritance. The panel shows
 which scope currently applies, including when a worksheet override takes priority
 over the scope being edited. An **Active** badge marks the applied scope; the
 selected scope tab identifies the group being edited. The scope's explanatory
@@ -97,11 +99,13 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
 | Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
 | Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
-| Line thickness | 1–12 viewport pixels, available for lines and boxes. |
+| Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
 | Reset all settings | Restore defaults and remove all book and worksheet overrides. |
 
-Defaults are a blue selected-row highlight with 10% opacity and Hovered set
-to None. With Lines, the initial positions are Below for rows and Right for columns.
+Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
+the column, with 70% opacity and 1 px thickness. Selected defaults to a teal
+(`#2ad5d5`) row Highlight with 30% opacity. Use **Reset all settings** to apply
+these defaults to an existing installation.
 Crosshair shows both controls so you can combine, for example, Below with Left.
 Both outlines the row with top and bottom edges, or the column with left and right
 edges. Selected and Hovered keep their choices independently.
@@ -121,8 +125,9 @@ keyboard shortcuts at chrome://extensions/shortcuts.
 
 Preferences are stored in local extension storage. Custom settings additionally
 save document identifiers or URLs, worksheet IDs or names, and timestamps for up
-to 250 book overrides and 250 worksheet overrides. Disabling an override retains
-its saved values; Reset all settings removes them.
+to 250 book overrides and 250 worksheet overrides. Disabling an override can
+retain its stored entry; re-enabling it replaces its options with the current
+parent settings. Reset all settings removes all entries.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching

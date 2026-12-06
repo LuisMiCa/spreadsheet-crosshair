@@ -55,6 +55,7 @@ async function runExcelHoverTests() {
   document.body.appendChild(container)
   const renderer = new RowHighlighterApp(container, locator)
   renderer.options.selected.mode = renderer.options.hovered.mode = 'crosshair'
+  renderer.options.hovered.columnPosition = 'right'
   let headerWidth = 30
   let headerHeight = 20
   let scrollX = 0

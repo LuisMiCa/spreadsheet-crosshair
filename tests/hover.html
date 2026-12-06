@@ -94,7 +94,13 @@
     <script src="../scripts/Settings.js"></script>
     <script>
       settings[CrosshairSettings.key] = CrosshairSettings.defaults()
-      settings[CrosshairSettings.key].global.selected.mode = 'crosshair'
+      // Geometry fixtures use fixed profiles independently of product defaults.
+      Object.assign(settings[CrosshairSettings.key].global.selected, {
+        mode: 'crosshair', color: '#0e65eb', opacity: 0.1,
+      })
+      Object.assign(settings[CrosshairSettings.key].global.hovered, {
+        mode: 'none', columnPosition: 'right', color: '#0e65eb', opacity: 0.5,
+      })
     </script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/ExcelGeometryBridge.js"></script>
