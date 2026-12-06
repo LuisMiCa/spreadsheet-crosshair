@@ -2,11 +2,11 @@
 <html lang="en">
   <head><meta charset="utf-8" /><title>Panel host test controls</title></head>
   <body>
-    <button id="collapse">Collapse</button><button id="expand">Expand</button><button id="close">Close</button>
+    <button id="close">Close</button>
     <input id="field" aria-label="Isolated field" />
     <script>
       window.send = (action, detail = {}) => parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
-      for (const action of ['collapse', 'expand', 'close']) document.getElementById(action).onclick = () => send(action)
+      document.getElementById('close').onclick = () => send('close')
       window.panelStates = []
       window.addEventListener('message', event => {
         if (event.data?.type === 'spreadsheet-crosshair:panel-state') {

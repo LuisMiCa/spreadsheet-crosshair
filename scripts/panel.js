@@ -5,15 +5,15 @@ const cards = new Map()
 let state = CrosshairSettings.defaults()
 let context = null
 let scope = 'global'
+let guide = 'selected'
 const ownerParams = new URLSearchParams(location.hash.slice(1))
 const owner = {
   tabId: ownerParams.has('tabId') ? Number(ownerParams.get('tabId')) : null,
   frameId: ownerParams.has('frameId') ? Number(ownerParams.get('frameId')) : null,
 }
-let collapsed = false
 let visible = true
-let contentScroll = 0
 let initialized = false
+let scopeAttention = null
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
@@ -34,7 +34,7 @@ const showError = (error) => {
 const previewHover = (active) => {
   if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId) || !context?.bookKey) return
   // Preview is temporary and never changes the saved pointer or settings.
-  send({ type: 'preview:hover', ...owner, context, active: active && visible && !collapsed }).catch(() => {})
+  send({ type: 'preview:hover', ...owner, context, active: active && visible }).catch(() => {})
 }
 
 const render = (force = false) => {
@@ -45,10 +45,15 @@ const render = (force = false) => {
     document.getElementById('book-name').textContent = context?.bookName || 'Open a spreadsheet'
     document.getElementById('tab-name').textContent = context?.tabName || 'Google Sheets or Excel Online'
     document.getElementById('active-scope').textContent = scopeNames[effective.scope]
+    document.getElementById('context-details').hidden = !supported
     for (const button of document.querySelectorAll('[data-scope]')) {
       const selected = button.dataset.scope === scope
       button.setAttribute('aria-selected', String(selected))
       button.tabIndex = selected ? 0 : -1
+      const active = button.dataset.scope === effective.scope
+      button.dataset.active = String(active)
+      button.querySelector('.scope-active').hidden = !active
+      button.title = active ? 'Settings currently applied to this worksheet' : `Edit ${scopeNames[button.dataset.scope]} settings`
       button.disabled = button.dataset.scope === 'book' ? !supported
         : button.dataset.scope === 'tab' ? !context?.tabKey : false
     }
@@ -71,8 +76,14 @@ const render = (force = false) => {
         ? `This worksheet currently uses ${scopeNames[effective.scope]}. Changes here apply where these settings are used.` : ''
     note.hidden = !note.textContent
     const options = CrosshairSettings.editor(state, scope, context)
+    for (const button of document.querySelectorAll('[data-guide]')) {
+      const selected = button.dataset.guide === guide
+      button.setAttribute('aria-selected', String(selected))
+      button.tabIndex = selected ? 0 : -1
+    }
     for (const [mode, card] of cards) {
       const profile = options[mode]
+      card.panel.hidden = mode !== guide
       card.element.disabled = inherited
       for (const radio of card.element.querySelectorAll('[data-field="mode"]')) {
         radio.checked = radio.value === profile.mode
@@ -84,7 +95,7 @@ const render = (force = false) => {
         }
       }
       if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
-      if (inherited || profile.mode === 'none' || profile.colorMode !== 'custom') card.picker.close()
+      if (mode !== guide || inherited || profile.mode === 'none' || profile.colorMode !== 'custom') card.picker.close()
       card.element.querySelector('.custom-color').hidden = profile.colorMode !== 'custom'
       card.element.querySelector('.invert-hint').hidden = profile.colorMode !== 'invert'
       card.element.querySelector('.thickness-field').hidden = profile.style === 'highlight'
@@ -146,7 +157,9 @@ for (const [mode, title, hint] of [
 ]) {
   const element = document.getElementById('mode-template').content.firstElementChild.cloneNode(true)
   element.dataset.mode = mode
-  element.querySelector('legend').textContent = title
+  const legend = element.querySelector('legend')
+  legend.textContent = title
+  legend.className = 'visually-hidden'
   element.querySelector('.mode-hint').textContent = hint
   element.querySelector('[role="radiogroup"]').setAttribute('aria-label', `${title} guide direction`)
   for (const input of element.querySelectorAll('[data-field]')) {
@@ -156,7 +169,12 @@ for (const [mode, title, hint] of [
     else element.querySelector(`[data-label="${field}"]`)?.setAttribute('for', input.id)
     if (field !== 'color') input.addEventListener('input', () => updateField(mode, field, input.value))
   }
-  document.getElementById('mode-cards').appendChild(element)
+  const panel = document.createElement('section')
+  panel.id = `guide-panel-${mode}`
+  panel.setAttribute('role', 'tabpanel')
+  panel.setAttribute('aria-labelledby', `guide-tab-${mode}`)
+  panel.appendChild(element)
+  document.getElementById('mode-cards').appendChild(panel)
   const colorInput = element.querySelector('[data-field="color"]')
   const picker = new Huebee(colorInput, { notation: 'hex', customColors: colors, hues: 6, shades: 3 })
   picker.on('change', color => updateField(mode, 'color', color))
@@ -169,11 +187,28 @@ for (const [mode, title, hint] of [
     button.addEventListener('click', () => picker.setColor(color))
     element.querySelector('.color-presets').appendChild(button)
   }
-  cards.set(mode, { element, colorInput, picker })
+  cards.set(mode, { element, panel, colorInput, picker })
+}
+
+const emphasizeScope = () => {
+  scopeAttention?.cancel()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const note = document.getElementById('scope-note')
+  const message = note.hidden ? document.getElementById('scope-description') : note
+  scopeAttention = message.animate([
+    { backgroundColor: '#ffe6a3', boxShadow: '0 0 0 3px #f4c76955' },
+    { backgroundColor: getComputedStyle(message).backgroundColor, boxShadow: '0 0 0 0px #f4c76900' },
+  ], { duration: 1000, easing: 'ease-out' })
 }
 
 for (const button of document.querySelectorAll('[data-scope]')) {
-  button.addEventListener('click', () => { scope = button.dataset.scope; render() })
+  button.addEventListener('click', () => {
+    if (scope === button.dataset.scope) return
+    scope = button.dataset.scope
+    for (const card of cards.values()) card.picker.close()
+    render()
+    emphasizeScope()
+  })
   button.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
@@ -185,6 +220,19 @@ for (const button of document.querySelectorAll('[data-scope]')) {
     buttons[next].focus()
   })
 }
+for (const button of document.querySelectorAll('[data-guide]')) {
+  button.addEventListener('click', () => { guide = button.dataset.guide; render() })
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const buttons = [...document.querySelectorAll('[data-guide]')]
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (buttons.indexOf(button) + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+    buttons[next].click()
+    buttons[next].focus()
+  })
+}
+
 document.getElementById('override-enabled').addEventListener('change', (event) => {
   const targetScope = scope
   const targetContext = context && { ...context }
@@ -235,8 +283,6 @@ const postHost = (action, detail = {}) => {
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
 }
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
-document.getElementById('panel-collapse').addEventListener('click', () => postHost('collapse'))
-document.getElementById('panel-expand').addEventListener('click', () => postHost('expand'))
 const dragHandle = document.getElementById('panel-drag')
 const reportHeader = () => {
   const { x, y, width, height } = dragHandle.getBoundingClientRect()
@@ -245,25 +291,15 @@ const reportHeader = () => {
 new ResizeObserver(reportHeader).observe(dragHandle)
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
-  const nextCollapsed = event.data.collapsed === true
   visible = event.data.visible === true
-  if (nextCollapsed !== collapsed) {
-    if (nextCollapsed) contentScroll = window.scrollY
-    collapsed = nextCollapsed
-    document.body.classList.toggle('collapsed', collapsed)
-    document.getElementById('panel-content').hidden = collapsed
-    document.getElementById('panel-collapse').hidden = collapsed
-    document.getElementById('panel-expand').hidden = !collapsed
-    window.scrollTo(0, collapsed ? 0 : contentScroll)
-  }
   reportHeader()
-  if (!visible || collapsed) {
+  if (!visible) {
     for (const card of cards.values()) card.picker.close()
     previewHover(false)
   }
   // The host also notifies when its worksheet changes. Fetch current metadata
   // from the owning frame; no identifiers or settings cross the page boundary.
-  if (initialized && visible && !collapsed) void refreshContext()
+  if (initialized && visible) void refreshContext()
 })
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return

@@ -17,23 +17,13 @@
         <img src="../images/icon32.png" width="20" height="20" alt="" />
         <h1>Spreadsheet Crosshair</h1><span class="beta">Beta</span>
       </div>
-      <button id="panel-expand" class="panel-tool expand-tool" type="button" aria-label="Expand settings" hidden>
-        <img src="../images/icon16.png" width="16" height="16" alt="" /><span>Crosshair</span>
-      </button>
-      <button id="panel-collapse" class="panel-tool" type="button" aria-label="Collapse settings" title="Collapse settings">−</button>
       <button id="panel-close" class="panel-tool" type="button" aria-label="Close settings" title="Close settings">×</button>
     </header>
-    <div id="panel-content">
     <main>
-      <section class="context" aria-label="Current spreadsheet">
-        <span class="context-icon" aria-hidden="true">▦</span>
-        <div><strong id="book-name">Open a spreadsheet</strong><span id="tab-name">Google Sheets or Excel Online</span></div>
-        <span id="active-scope" class="scope-badge">Global</span>
-      </section>
       <nav class="scopes" role="tablist" aria-label="Settings scope">
-        <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true">Global</button>
-        <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false">This Book</button>
-        <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false">This Tab</button>
+        <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span> <span class="scope-active" hidden>Active</span></button>
+        <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Book</span> <span class="scope-active" hidden>Active</span></button>
+        <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Tab</span> <span class="scope-active" hidden>Active</span></button>
       </nav>
       <section id="editor" role="tabpanel" aria-labelledby="scope-global">
         <div class="scope-description">
@@ -44,15 +34,19 @@
           <p id="scope-description">Defaults for every book and worksheet without custom settings.</p>
           <p id="scope-note" class="scope-note" hidden></p>
         </div>
+        <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
+          <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="true">Selected</button>
+          <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="false" tabindex="-1">Hovered</button>
+        </nav>
         <div id="mode-cards"></div>
       </section>
+      <p id="active-context" class="active-context">Active scope: <strong id="active-scope">Global</strong><span id="context-details"> — worksheet “<span id="tab-name">Google Sheets or Excel Online</span>” of spreadsheet “<span id="book-name">Open a spreadsheet</span>”.</span></p>
       <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
       <p id="error" class="error" role="alert" hidden></p>
       <button id="reset-all" class="reset" type="button">Reset all settings</button>
       <p class="reset-hint">Restore defaults and remove all book and worksheet overrides.</p>
     </main>
     <footer><span id="version"></span><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
-    </div>
     <template id="mode-template">
       <fieldset class="guide-card">
         <legend></legend>

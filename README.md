@@ -13,7 +13,8 @@ listing yet.
 
 ## Features
 
-- A movable, collapsible settings panel inside the spreadsheet, with changes applied immediately.
+- A movable, vertically resizable settings panel inside the spreadsheet, with
+  changes applied immediately.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
@@ -54,13 +55,14 @@ Opening the panel or switching books or worksheets automatically opens the
 settings group that applies: This Tab, then This Book, then Global. You can still
 choose another group to edit; it stays selected while you remain on that worksheet.
 
-Drag the header to move the panel. Use **Collapse** for a small floating control,
-**Expand** to restore the controls, and **Close** or the extension icon to hide
-it. **Escape** closes the panel while its controls have focus; if a colour picker
-is open, Escape closes that first. Clicking a cell keeps the panel open.
+Drag the header to move the panel and its bottom edge to adjust its height.
+Use **Close** or the extension icon to hide it. **Escape** closes the panel while
+its controls have focus; if a colour picker is open, Escape closes that first.
+Clicking a cell keeps the panel open.
 
 The panel overlays the page without resizing the spreadsheet. Its position is
-kept while the page remains open and is clamped inside the window when resized.
+kept along with its chosen height while the page remains open. Both are clamped
+inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
 you closed stays closed. Open a supported spreadsheet before using the toolbar
@@ -75,9 +77,14 @@ icon; other web pages do not show a settings panel.
 Enabling an override starts with its inherited settings. Disabling it restores
 inheritance and retains its saved custom values for later use. The panel shows
 which scope currently applies, including when a worksheet override takes priority
-over the scope being edited.
+over the scope being edited. An **Active** badge marks the applied scope; the
+selected scope tab identifies the group being edited. The scope's explanatory
+message briefly highlights when you switch groups, respecting reduced-motion
+preferences. A summary below the controls shows the active scope, worksheet,
+and spreadsheet names immediately before the save message.
 
-Selected and Hovered each have their own controls:
+Use the **Selected** and **Hovered** tabs to edit their independent controls.
+Switching these tabs preserves their settings and the chosen scope.
 
 | Control | Effect |
 | --- | --- |
@@ -153,7 +160,7 @@ python -m http.server 8000 --bind 127.0.0.1
 Open `http://127.0.0.1:8000/tests/panel-context.html` for the real controls with
 simulated extension messages. It checks scope selection, displayed options,
 manual scope choices, rapid switching, pending saves, and workbook-frame binding.
-Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, collapse, close,
+Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, vertical resizing, close,
 page interaction, and message-source checks.
 
 Run the release-package checks with Python 3.10 or later:

@@ -13,7 +13,6 @@ function installPanelContextMock(seed) {
   const api = window.browser = {
     runtime: {
       getManifest: () => ({ version: 'test' }),
-      onMessage: event(),
       async sendMessage(message) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
@@ -43,7 +42,7 @@ function installPanelContextMock(seed) {
     if (tabId === 10 && frameId === 0) harness.context = context
     window.dispatchEvent(new MessageEvent('message', {
       source: window.parent,
-      data: { type: 'spreadsheet-crosshair:panel-state', visible: true, collapsed: false },
+      data: { type: 'spreadsheet-crosshair:panel-state', visible: true },
     }))
   }
   harness.storageChanged = () => api.storage.onChanged.emit({
@@ -103,6 +102,10 @@ function installPanelContextMock(seed) {
     const selectedScope = () => doc.querySelector('[data-scope][aria-selected="true"]')?.dataset.scope
     const check = (scope, options, label) => {
       assert(selectedScope() === scope, `${label}: opens the ${scope} settings group (got ${selectedScope()})`)
+      const applied = CrosshairSettings.resolve(harness.state, harness.context).scope
+      assert(doc.querySelectorAll('[data-scope][data-active="true"]').length === 1 &&
+        doc.querySelector('[data-scope][data-active="true"]').dataset.scope === applied,
+        `${label}: the Active marker identifies the applied settings independently of the editor`)
       for (const mode of ['selected', 'hovered']) {
         const card = doc.querySelector(`[data-mode="${mode}"]`)
         const profile = options[mode]
@@ -130,6 +133,35 @@ function installPanelContextMock(seed) {
         `switch to ${context?.tabName ?? 'unsupported tab'}`)
     }
     check('global', initial.global, 'Initial inherited worksheet')
+    assert(!doc.getElementById('panel-collapse') && !doc.getElementById('panel-expand'), 'The collapse and expand controls are removed')
+    assert(doc.getElementById('active-context').nextElementSibling.id === 'save-status' &&
+      doc.querySelector('#active-context #book-name')?.textContent === 'Book A' &&
+      doc.querySelector('#active-context #tab-name')?.textContent === 'Beta',
+      'Active scope and document names appear immediately before the save message')
+    assert(!doc.getElementById('guide-panel-selected').hidden && doc.getElementById('guide-panel-hovered').hidden,
+      'Only Selected settings are displayed initially')
+    const selectedGuide = doc.getElementById('guide-tab-selected')
+    const hoveredGuide = doc.getElementById('guide-tab-hovered')
+    hoveredGuide.click()
+    assert(doc.getElementById('guide-panel-selected').hidden && !doc.getElementById('guide-panel-hovered').hidden &&
+      hoveredGuide.getAttribute('aria-selected') === 'true' && selectedGuide.tabIndex === -1,
+      'The Hovered tab displays its own settings with accessible tab selection')
+    hoveredGuide.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    assert(selectedGuide.getAttribute('aria-selected') === 'true' && doc.activeElement === selectedGuide,
+      'Arrow keys switch guide tabs and wrap focus')
+    doc.getElementById('scope-book').click()
+    const inheritedNotice = doc.getElementById('scope-note')
+    const animates = !win.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const attention = inheritedNotice.getAnimations()[0]
+    assert(!inheritedNotice.hidden && Boolean(attention) === animates,
+      'Switching scope emphasizes its notice and respects reduced-motion preferences')
+    harness.storageChanged()
+    await tick()
+    assert(inheritedNotice.getAnimations()[0] === attention, 'A settings refresh does not restart the scope notice animation')
+    doc.getElementById('scope-global').click()
+    assert(Boolean(doc.getElementById('scope-description').getAnimations().length) === animates,
+      'Scopes without a warning emphasize their description instead')
+    assert(harness.writes.length === 0, 'Switching scope and guide tabs never writes settings')
     await switchTo(first)
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Worksheet override')
     harness.state.books[first.bookKey].enabled = true
@@ -206,6 +238,7 @@ function installPanelContextMock(seed) {
 
     harness.holdWrites = false
     const edit = async (mode, field, value) => {
+      doc.getElementById(`guide-tab-${mode}`).click()
       if (field === 'mode') doc.getElementById(`${mode}-mode-${value}`).click()
       else {
         const input = doc.getElementById(`${mode}-${field}`)

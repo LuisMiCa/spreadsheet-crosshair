@@ -8,10 +8,10 @@ class FloatingPanel {
     this.identify = identify
     this.preview = preview
     this.isOpen = false
-    this.isCollapsed = false
     this.available = true
     this.right = 12
     this.top = 12
+    this.height = null
     this.drag = null
     this.host = null
     this.frame = null
@@ -36,7 +36,6 @@ class FloatingPanel {
 
   async open() {
     this.isOpen = true
-    this.isCollapsed = false
     try {
       if (!this.frame) {
         const owner = await this.identify()
@@ -63,8 +62,12 @@ class FloatingPanel {
       .panel { position:absolute; box-sizing:border-box; pointer-events:auto;
         overflow:hidden; border:1px solid #d5dce7; border-radius:12px;
         background:#f5f7fb; box-shadow:0 10px 38px #14233b38; }
-      iframe { display:block; width:100%; height:100%; border:0; }
+      iframe { display:block; width:100%; height:calc(100% - 10px); border:0; }
       .drag-handle { position:absolute; z-index:1; cursor:grab; touch-action:none; }
+      .resize-handle { position:absolute; inset:auto 0 0; height:10px; z-index:1;
+        cursor:ns-resize; touch-action:none; background:#f5f7fb; border-top:1px solid #e4e9f1; }
+      .resize-handle::after { content:''; display:block; width:36px; height:3px;
+        margin:3px auto 0; background:#b9c4d4; border-radius:3px; }
       .shield { position:absolute; inset:0; z-index:1; cursor:grabbing;
         touch-action:none; pointer-events:auto; }
       [hidden] { display:none!important; }
@@ -82,10 +85,21 @@ class FloatingPanel {
     handle.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !this.isOpen || !this.available) return
       event.preventDefault()
-      this.drag = { x: event.clientX, y: event.clientY, right: this.right, top: this.top }
+      this.drag = { type: 'move', x: event.clientX, y: event.clientY, right: this.right, top: this.top }
+      this.shield.style.cursor = 'grabbing'
       this.shield.hidden = false
     })
-    panel.append(frame, handle)
+    const resizeHandle = this.resizeHandle = document.createElement('div')
+    resizeHandle.className = 'resize-handle'
+    resizeHandle.title = 'Drag to resize settings vertically'
+    resizeHandle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !this.isOpen || !this.available) return
+      event.preventDefault()
+      this.drag = { type: 'resize', y: event.clientY, height: this.panel.getBoundingClientRect().height }
+      this.shield.style.cursor = 'ns-resize'
+      this.shield.hidden = false
+    })
+    panel.append(frame, handle, resizeHandle)
     const shield = this.shield = document.createElement('div')
     shield.className = 'shield'
     shield.hidden = true
@@ -93,8 +107,14 @@ class FloatingPanel {
       if (!this.drag) return
       if (!event.buttons) { this.stopDrag(); return }
       event.preventDefault()
-      this.right = this.drag.right - (event.clientX - this.drag.x)
-      this.top = this.drag.top + event.clientY - this.drag.y
+      if (this.drag.type === 'resize') {
+        const available = Math.max(1, window.innerHeight - this.top - 8)
+        this.height = Math.min(available, Math.max(Math.min(240, available),
+          this.drag.height + event.clientY - this.drag.y))
+      } else {
+        this.right = this.drag.right - (event.clientX - this.drag.x)
+        this.top = this.drag.top + event.clientY - this.drag.y
+      }
       this.layout()
     }, true)
     root.addEventListener('pointerup', () => this.stopDrag(), true)
@@ -103,11 +123,11 @@ class FloatingPanel {
     for (const type of ['pointerdown', 'pointerup', 'pointermove', 'click', 'dblclick', 'contextmenu']) {
       host.addEventListener(type, event => event.stopPropagation())
     }
-    host.addEventListener('pointerenter', () => this.preview(this.isOpen && !this.isCollapsed))
+    host.addEventListener('pointerenter', () => this.preview(this.isOpen))
     host.addEventListener('pointerleave', () => {
       if (document.activeElement !== host) this.preview(false)
     })
-    host.addEventListener('focusin', () => this.preview(this.isOpen && !this.isCollapsed))
+    host.addEventListener('focusin', () => this.preview(this.isOpen))
     document.documentElement.appendChild(host)
   }
 
@@ -116,9 +136,10 @@ class FloatingPanel {
     this.host.hidden = !this.isOpen || !this.available
     this.host.style.setProperty('display', this.host.hidden ? 'none' : 'block', 'important')
     const margin = 8
-    const width = Math.min(this.isCollapsed ? 200 : 340, Math.max(1, window.innerWidth - 2 * margin))
-    const height = Math.min(this.isCollapsed ? 46 : Math.min(640, Math.max(160, Math.floor(window.innerHeight * 0.82))),
-      Math.max(1, window.innerHeight - 2 * margin))
+    const width = Math.min(340, Math.max(1, window.innerWidth - 2 * margin))
+    const available = Math.max(1, window.innerHeight - 2 * margin)
+    const preferred = this.height ?? Math.min(640, Math.floor(window.innerHeight * 0.82))
+    const height = Math.min(available, Math.max(240, preferred))
     this.right = Math.max(margin, Math.min(this.right, window.innerWidth - width - margin))
     this.top = Math.max(margin, Math.min(this.top, window.innerHeight - height - margin))
     Object.assign(this.panel.style, {
@@ -128,7 +149,7 @@ class FloatingPanel {
 
   notify() {
     this.frame?.contentWindow?.postMessage({
-      type: 'spreadsheet-crosshair:panel-state', collapsed: this.isCollapsed,
+      type: 'spreadsheet-crosshair:panel-state',
       visible: this.isOpen && this.available && !document.hidden,
     }, this.origin)
   }
@@ -138,15 +159,7 @@ class FloatingPanel {
       event.data?.type !== 'spreadsheet-crosshair:panel') return
     const { action, x, y, width, height } = event.data
     if (action === 'close') this.close()
-    else if (action === 'collapse' || action === 'expand') {
-      if (!this.isOpen) return
-      this.isCollapsed = action === 'collapse'
-      this.handle.hidden = true
-      this.stopDrag()
-      if (this.isCollapsed) this.preview(false)
-      this.layout()
-      this.notify()
-    } else if (action === 'header-bounds' && [x, y, width, height].every(Number.isFinite)) {
+    else if (action === 'header-bounds' && [x, y, width, height].every(Number.isFinite)) {
       const bounds = this.frame.getBoundingClientRect()
       if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > bounds.width || y + height > 44) return
       // Start the gesture in the page layer: Firefox captures a mouse press

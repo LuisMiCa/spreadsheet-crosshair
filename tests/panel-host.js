@@ -54,15 +54,27 @@
     assert(clamped.left >= 8 && clamped.top >= 8, 'Dragging keeps the panel within the page')
     panel.shield.dispatchEvent(new PointerEvent('pointerup'))
     assert(!panel.drag && panel.shield.hidden, 'Releasing the pointer restores normal sheet interaction')
-    const rightEdge = panel.frame.getBoundingClientRect().right
-    inside.document.getElementById('collapse').click()
-    await until(() => panel.isCollapsed)
-    assert(panel.frame.getBoundingClientRect().width <= 200 && panel.frame.getBoundingClientRect().height <= 46,
-      'Collapse produces a small floating control')
-    assert(Math.abs(panel.frame.getBoundingClientRect().right - rightEdge) < 0.1, 'Collapse preserves the panel anchor')
-    inside.document.getElementById('expand').click()
-    await until(() => !panel.isCollapsed)
-    assert(Math.abs(panel.frame.getBoundingClientRect().width - initial.width) < 0.1, 'Expand restores the settings width')
+    const beforeResize = panel.panel.getBoundingClientRect()
+    const resizeY = beforeResize.bottom - 5
+    panel.resizeHandle.dispatchEvent(new PointerEvent('pointerdown', {
+      clientX: beforeResize.left + 40, clientY: resizeY, button: 0, buttons: 1,
+    }))
+    assert(panel.drag?.type === 'resize' && !panel.shield.hidden, 'The bottom edge starts a resize without entering the iframe')
+    panel.shield.dispatchEvent(new PointerEvent('pointermove', { clientY: resizeY + 100, buttons: 1 }))
+    const taller = panel.panel.getBoundingClientRect()
+    assert(Math.abs(taller.height - Math.min(beforeResize.height + 100, innerHeight - beforeResize.top - 8)) < 0.1,
+      'Dragging down increases the panel height')
+    assert(taller.width === beforeResize.width && taller.top === beforeResize.top,
+      'Vertical resizing preserves the panel width and top edge')
+    panel.shield.dispatchEvent(new PointerEvent('pointermove', { clientY: -100000, buttons: 1 }))
+    assert(panel.panel.getBoundingClientRect().height === Math.min(240, innerHeight - beforeResize.top - 8),
+      'Shrinking keeps a usable minimum height')
+    panel.shield.dispatchEvent(new PointerEvent('pointermove', { clientY: 100000, buttons: 1 }))
+    assert(panel.panel.getBoundingClientRect().bottom <= innerHeight - 8,
+      'Growing stops at the viewport edge')
+    panel.shield.dispatchEvent(new PointerEvent('pointerup'))
+    const savedHeight = panel.panel.getBoundingClientRect().height
+    assert(!panel.drag && panel.shield.hidden, 'Finishing a resize restores normal sheet interaction')
     panel.setAvailable(false)
     assert(panel.host.hidden && !previews.at(-1), 'Removing the workbook hides the panel and ends hover preview')
     panel.setAvailable(true)
@@ -71,7 +83,7 @@
     await until(() => !panel.isOpen)
     assert(panel.host.hidden && !previews.at(-1), 'Close hides the panel and ends preview')
     await panel.toggle()
-    assert(panel.isOpen && !panel.isCollapsed && document.querySelectorAll('#spreadsheet-crosshair-panel').length === 1,
+    assert(panel.isOpen && panel.panel.getBoundingClientRect().height === savedHeight && document.querySelectorAll('#spreadsheet-crosshair-panel').length === 1,
       'Reopening reuses one iframe and opens the full settings view')
     await panel.toggle()
     assert(!panel.isOpen, 'The toolbar also closes an open panel')
