@@ -280,14 +280,18 @@ const postHost = (action, detail = {}) => {
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
 }
 
+const panelHeader = document.querySelector('.app-header')
+const panelContent = document.getElementById('panel-content')
 const reportContentHeight = () => {
   if (!initialized || !visible) return
-  // Body bounds measure the controls themselves, independent of the iframe's
-  // current height, and exclude the colour picker's temporary popup.
-  const height = Math.ceil(document.body.getBoundingClientRect().height)
+  // Measure the full controls outside the scrollport's height constraint,
+  // excluding the colour picker's temporary popup.
+  const height = Math.ceil(panelHeader.getBoundingClientRect().height + panelContent.getBoundingClientRect().height)
   if (height > 0) postHost('content-height', { height })
 }
-new ResizeObserver(reportContentHeight).observe(document.body)
+const contentObserver = new ResizeObserver(reportContentHeight)
+contentObserver.observe(panelHeader)
+contentObserver.observe(panelContent)
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
 const dragHandle = document.getElementById('panel-drag')
 const reportHeader = () => {

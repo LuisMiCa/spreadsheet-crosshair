@@ -57,10 +57,11 @@ choose another group to edit; it stays selected while you remain on that workshe
 
 The panel initially fits the visible controls and keeps adjusting as you switch
 guide tabs or reveal options. It uses the available window height and scrolls
-when the controls cannot all fit. Drag the bottom edge to choose a height;
+when the controls cannot all fit. Only the settings below the header scroll;
+the title and close button stay visible. Drag the bottom edge to choose a height;
 automatic fitting then stops for that page. Drag the header to move the panel.
-Use **Close** or the extension icon to hide it. **Escape** closes the panel while
-its controls have focus; if a colour picker is open, Escape closes that first.
+Use the **×** button or the extension icon to hide it. **Escape** closes the panel
+while its controls have focus; if a colour picker is open, Escape closes that first.
 Clicking a cell keeps the panel open.
 
 The panel overlays the page without resizing the spreadsheet. Its position is
