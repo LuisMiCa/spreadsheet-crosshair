@@ -5,7 +5,7 @@ const cards = new Map()
 let state = CrosshairSettings.defaults()
 let context = null
 let scope = 'global'
-let guide = 'selected'
+let guide = 'hovered'
 const ownerParams = new URLSearchParams(location.hash.slice(1))
 const owner = {
   tabId: ownerParams.has('tabId') ? Number(ownerParams.get('tabId')) : null,
@@ -42,10 +42,6 @@ const render = (force = false) => {
   try {
     const effective = CrosshairSettings.resolve(state, context)
     const supported = !!context?.bookKey
-    document.getElementById('book-name').textContent = context?.bookName || 'Open a spreadsheet'
-    document.getElementById('tab-name').textContent = context?.tabName || 'Google Sheets or Excel Online'
-    document.getElementById('active-scope').textContent = scopeNames[effective.scope]
-    document.getElementById('context-details').hidden = !supported
     for (const button of document.querySelectorAll('[data-scope]')) {
       const selected = button.dataset.scope === scope
       button.setAttribute('aria-selected', String(selected))
@@ -152,8 +148,8 @@ const updateField = (mode, field, value) => {
 }
 
 for (const [mode, title, hint] of [
-  ['selected', 'Selected', 'Guides that follow your selected cells.'],
   ['hovered', 'Hovered', 'Hover a cell, then adjust its guides here.'],
+  ['selected', 'Selected', 'Guides that follow your selected cells.'],
 ]) {
   const element = document.getElementById('mode-template').content.firstElementChild.cloneNode(true)
   element.dataset.mode = mode
@@ -261,6 +257,7 @@ const refreshContext = async () => {
     if (!context?.bookKey || (scope === 'tab' && !context.tabKey)) scope = 'global'
     // A previous worksheet's focused control may still have a save in flight.
     render(changed)
+    reportContentHeight()
     if (document.hasFocus()) previewHover(true)
   } catch (error) { showError(error) }
 }
@@ -282,6 +279,15 @@ document.body.addEventListener('pointerleave', () => { if (!document.hasFocus())
 const postHost = (action, detail = {}) => {
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
 }
+
+const reportContentHeight = () => {
+  if (!initialized || !visible) return
+  // Body bounds measure the controls themselves, independent of the iframe's
+  // current height, and exclude the colour picker's temporary popup.
+  const height = Math.ceil(document.body.getBoundingClientRect().height)
+  if (height > 0) postHost('content-height', { height })
+}
+new ResizeObserver(reportContentHeight).observe(document.body)
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
 const dragHandle = document.getElementById('panel-drag')
 const reportHeader = () => {
@@ -293,6 +299,7 @@ window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
   visible = event.data.visible === true
   reportHeader()
+  reportContentHeight()
   if (!visible) {
     for (const card of cards.values()) card.picker.close()
     previewHover(false)

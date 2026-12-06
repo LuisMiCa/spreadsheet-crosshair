@@ -28,7 +28,7 @@ It does not transmit data to the maintainer or other third parties.
   parameters. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 book overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
-  are enforced. The settings panel displays the current book and worksheet names.
+  are enforced.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets and Microsoft Excel Online have their own privacy policies for

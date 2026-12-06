@@ -51,11 +51,14 @@ may cause overlapping highlights; disable the original when trying this fork.
 
 Keep the panel open while working in the grid. It follows the active book and
 worksheet; every change saves and applies immediately.
-Opening the panel or switching books or worksheets automatically opens the
+On first opening, and when switching books or worksheets, the panel opens the
 settings group that applies: This Tab, then This Book, then Global. You can still
 choose another group to edit; it stays selected while you remain on that worksheet.
 
-Drag the header to move the panel and its bottom edge to adjust its height.
+The panel initially fits the visible controls and keeps adjusting as you switch
+guide tabs or reveal options. It uses the available window height and scrolls
+when the controls cannot all fit. Drag the bottom edge to choose a height;
+automatic fitting then stops for that page. Drag the header to move the panel.
 Use **Close** or the extension icon to hide it. **Escape** closes the panel while
 its controls have focus; if a colour picker is open, Escape closes that first.
 Clicking a cell keeps the panel open.
@@ -80,11 +83,11 @@ which scope currently applies, including when a worksheet override takes priorit
 over the scope being edited. An **Active** badge marks the applied scope; the
 selected scope tab identifies the group being edited. The scope's explanatory
 message briefly highlights when you switch groups, respecting reduced-motion
-preferences. A summary below the controls shows the active scope, worksheet,
-and spreadsheet names immediately before the save message.
+preferences.
 
-Use the **Selected** and **Hovered** tabs to edit their independent controls.
-Switching these tabs preserves their settings and the chosen scope.
+The **Hovered** and **Selected** tabs are attached to their settings card.
+Hovered appears first and opens by default. Switching these tabs preserves their
+settings and the chosen scope. Closing and reopening retains the tab you chose.
 
 | Control | Effect |
 | --- | --- |

@@ -12,6 +12,7 @@ class FloatingPanel {
     this.right = 12
     this.top = 12
     this.height = null
+    this.autoHeight = true
     this.drag = null
     this.host = null
     this.frame = null
@@ -95,7 +96,9 @@ class FloatingPanel {
     resizeHandle.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !this.isOpen || !this.available) return
       event.preventDefault()
-      this.drag = { type: 'resize', y: event.clientY, height: this.panel.getBoundingClientRect().height }
+      this.autoHeight = false
+      this.height = this.panel.getBoundingClientRect().height
+      this.drag = { type: 'resize', y: event.clientY, height: this.height }
       this.shield.style.cursor = 'ns-resize'
       this.shield.hidden = false
     })
@@ -159,6 +162,10 @@ class FloatingPanel {
       event.data?.type !== 'spreadsheet-crosshair:panel') return
     const { action, x, y, width, height } = event.data
     if (action === 'close') this.close()
+    else if (action === 'content-height' && this.autoHeight && this.isOpen && this.available && Number.isFinite(height) && height > 0) {
+      this.height = Math.ceil(height) + this.panel.offsetHeight - this.frame.offsetHeight
+      this.layout()
+    }
     else if (action === 'header-bounds' && [x, y, width, height].every(Number.isFinite)) {
       const bounds = this.frame.getBoundingClientRect()
       if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > bounds.width || y + height > 44) return

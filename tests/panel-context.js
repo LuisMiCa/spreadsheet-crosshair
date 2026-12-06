@@ -8,7 +8,7 @@ function installPanelContextMock(seed) {
   })
   const harness = window.panelHarness = {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
-    holdContexts: false, contexts: [], holdWrites: false, saves: [],
+    holdContexts: false, contexts: [], contextReads: 0, holdWrites: false, saves: [],
   }
   const api = window.browser = {
     runtime: {
@@ -17,6 +17,7 @@ function installPanelContextMock(seed) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
           if (message.tabId !== 10 || message.frameId !== 0) throw new Error('Context request left its owning workbook frame')
+          harness.contextReads++
           const response = { ok: true, context: structuredClone(harness.context) }
           if (harness.holdContexts) await new Promise(resolve => harness.contexts.push(resolve))
           return response
@@ -93,8 +94,9 @@ function installPanelContextMock(seed) {
       const setup = `(${installPanelContextMock})(${JSON.stringify({ state: initial, context })})`
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${setup}<\/script>`)
       document.body.appendChild(frame)
-      await until(() => frame.contentDocument?.getElementById('tab-name')?.textContent === context.tabName,
+      await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
         'panel initial context')
+      await tick()
       return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness }
     }
     const panel = await createPanel(second)
@@ -128,27 +130,25 @@ function installPanelContextMock(seed) {
       }
     }
     const switchTo = async (context, tabId) => {
+      const reads = harness.contextReads
       harness.switchTo(context, tabId)
-      await until(() => doc.getElementById('tab-name').textContent === (context?.tabName || 'Google Sheets or Excel Online'),
+      await until(() => harness.contextReads > reads,
         `switch to ${context?.tabName ?? 'unsupported tab'}`)
+      await tick()
     }
     check('global', initial.global, 'Initial inherited worksheet')
     assert(!doc.getElementById('panel-collapse') && !doc.getElementById('panel-expand'), 'The collapse and expand controls are removed')
-    assert(doc.getElementById('active-context').nextElementSibling.id === 'save-status' &&
-      doc.querySelector('#active-context #book-name')?.textContent === 'Book A' &&
-      doc.querySelector('#active-context #tab-name')?.textContent === 'Beta',
-      'Active scope and document names appear immediately before the save message')
-    assert(!doc.getElementById('guide-panel-selected').hidden && doc.getElementById('guide-panel-hovered').hidden,
-      'Only Selected settings are displayed initially')
+    assert(!doc.getElementById('guide-panel-hovered').hidden && doc.getElementById('guide-panel-selected').hidden,
+      'Only Hovered settings are displayed initially')
     const selectedGuide = doc.getElementById('guide-tab-selected')
     const hoveredGuide = doc.getElementById('guide-tab-hovered')
-    hoveredGuide.click()
-    assert(doc.getElementById('guide-panel-selected').hidden && !doc.getElementById('guide-panel-hovered').hidden &&
-      hoveredGuide.getAttribute('aria-selected') === 'true' && selectedGuide.tabIndex === -1,
-      'The Hovered tab displays its own settings with accessible tab selection')
-    hoveredGuide.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-    assert(selectedGuide.getAttribute('aria-selected') === 'true' && doc.activeElement === selectedGuide,
-      'Arrow keys switch guide tabs and wrap focus')
+    selectedGuide.click()
+    assert(doc.getElementById('guide-panel-hovered').hidden && !doc.getElementById('guide-panel-selected').hidden &&
+      selectedGuide.getAttribute('aria-selected') === 'true' && hoveredGuide.tabIndex === -1,
+      'The Selected tab displays its own settings with accessible tab selection')
+    selectedGuide.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    assert(hoveredGuide.getAttribute('aria-selected') === 'true' && doc.activeElement === hoveredGuide,
+      'Arrow keys wrap from Selected back to the leftmost Hovered tab')
     doc.getElementById('scope-book').click()
     const inheritedNotice = doc.getElementById('scope-note')
     const animates = !win.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -183,16 +183,16 @@ function installPanelContextMock(seed) {
     check('global', harness.state.global, 'Manual scope survives panel focus')
     harness.switchTo(other, 11)
     await tick()
-    assert(doc.getElementById('tab-name').textContent === 'Alpha renamed' && selectedScope() === 'global',
+    assert(doc.getElementById('scope-tab').dataset.active === 'true' && selectedScope() === 'global',
       'A panel stays bound to its own browser tab')
     harness.switchTo(other, 10, 4)
     await tick()
-    assert(doc.getElementById('tab-name').textContent === 'Alpha renamed' && selectedScope() === 'global',
+    assert(doc.getElementById('scope-tab').dataset.active === 'true' && selectedScope() === 'global',
       'A panel ignores context changes from a different workbook frame')
     harness.storageChanged()
     await tick()
     check('global', harness.state.global, 'Manual scope survives a settings refresh')
-    assert(doc.getElementById('active-scope').textContent === 'This Tab', 'Effective scope badge remains accurate while editing Global')
+    assert(doc.getElementById('scope-tab').dataset.active === 'true', 'Effective scope badge remains accurate while editing Global')
     harness.state.books[first.bookKey].enabled = false
     harness.storageChanged()
     await switchTo(disabled)
@@ -212,15 +212,16 @@ function installPanelContextMock(seed) {
     harness.switchTo(disabled)
     await until(() => harness.contexts.length === 2, 'second delayed worksheet request')
     harness.contexts[1]()
-    await until(() => doc.getElementById('tab-name').textContent === disabled.tabName, 'latest worksheet response')
+    await tick()
     check('book', CrosshairSettings.resolve(harness.state, disabled).options, 'Rapid worksheet switching')
     doc.getElementById('scope-global').click()
     harness.contexts[0]()
     await tick()
-    assert(doc.getElementById('tab-name').textContent === disabled.tabName && selectedScope() === 'global',
+    assert(selectedScope() === 'global',
       'An older context response cannot restore the previous worksheet or scope')
     harness.holdContexts = false
 
+    selectedGuide.click()
     const opacity = doc.getElementById('selected-opacity')
     opacity.focus()
     await tick()

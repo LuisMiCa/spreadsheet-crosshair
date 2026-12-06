@@ -4,6 +4,7 @@
   color: #202b3c;
   background: #f5f7fb;
   accent-color: #2563eb;
+  scrollbar-gutter: stable;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 0; }
@@ -32,12 +33,13 @@ main { padding: 12px 14px 0; }
 .override { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 600; font-size: 12px; }
 .override input { margin: 0; width: 15px; height: 15px; }
 .scope-description .scope-note { color: #9a5c15; margin-top: 8px; padding: 8px 10px; background: #fff7e6; border-left: 2px solid #e7b257; }
-.guide-tabs { display: flex; gap: 18px; margin: 0 0 14px; border-bottom: 1px solid #dce3ed; }
-.guide-tabs button { flex: 1; border: 0; border-bottom: 2px solid transparent; padding: 9px 4px; background: transparent; color: #718096; font-size: 13px; font-weight: 600; }
-.guide-tabs button[aria-selected='true'] { color: #1d4ed8; border-bottom-color: #2563eb; }
-.guide-tabs button:hover { color: #1d4ed8; }
+.guide-tabs { position: relative; z-index: 1; display: flex; gap: 6px; padding: 0 10px; margin-bottom: -1px; }
+.guide-tabs button { flex: 1; border: 1px solid #d5deeb; border-radius: 9px 9px 0 0; padding: 11px 8px; background: #e9edf4; color: #627087; font-size: 13px; font-weight: 650; }
+.guide-tabs button[aria-selected='true'] { color: #1d4ed8; background: #fff; border-bottom-color: #fff; box-shadow: inset 0 3px 0 #2563eb; }
+.guide-tabs button[aria-selected='false']:hover { color: #1d4ed8; background: #e2e8f3; }
+#mode-cards { border: 1px solid #d5deeb; border-radius: 10px; background: #fff; margin-bottom: 14px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; border: 0; }
-.guide-card { min-width: 0; margin: 0 0 14px; padding: 13px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; }
+.guide-card { min-width: 0; margin: 0; padding: 13px; border: 0; }
 .guide-card legend { background: #fff; padding: 0 5px; margin-left: -5px; font-size: 14px; font-weight: 650; color: #26364d; }
 .mode-hint { color: #7a8798; font-size: 11px; margin: -2px 0 12px; }
 .mode-options { display: flex; gap: 3px; padding: 3px; background: #f1f4f8; border-radius: 7px; }
@@ -61,8 +63,6 @@ input[type='range'] { display: block; width: 100%; height: 18px; margin: 0; padd
 .guide-card:disabled { opacity: 0.6; }
 .guide-card:disabled input, .guide-card:disabled select, .guide-card:disabled label { cursor: default; }
 .save-status { text-align: center; font-size: 10px; color: #718096; margin: 4px 0 16px; }
-.active-context { margin: 14px 0 8px; border-top: 1px solid #e4e9f1; padding-top: 12px; color: #718096; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
-.active-context strong { color: #2857a4; font-weight: 600; }
 .error { color: #b42318; background: #fff1f0; padding: 9px; border-radius: 6px; font-size: 11px; }
 .reset { width: 100%; padding: 9px; border: 1px solid #e4d6d6; border-radius: 7px; color: #a14848; background: transparent; font-size: 11px; font-weight: 600; }
 .reset:hover { background: #fff1f0; }

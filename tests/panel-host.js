@@ -54,6 +54,18 @@
     assert(clamped.left >= 8 && clamped.top >= 8, 'Dragging keeps the panel within the page')
     panel.shield.dispatchEvent(new PointerEvent('pointerup'))
     assert(!panel.drag && panel.shield.hidden, 'Releasing the pointer restores normal sheet interaction')
+    inside.send('content-height', { height: 280 })
+    await until(() => panel.panel.getBoundingClientRect().height === Math.min(292, innerHeight - 16))
+    assert(panel.frame.getBoundingClientRect().height >= Math.min(280, innerHeight - 28),
+      'Initial auto-fit includes the controls and panel chrome')
+    inside.send('content-height', { height: 420 })
+    await until(() => panel.panel.getBoundingClientRect().height === Math.min(432, innerHeight - 16))
+    assert(panel.panel.getBoundingClientRect().height === Math.min(432, innerHeight - 16),
+      'Revealing more controls continues to fit the panel')
+    inside.send('content-height', { height: Infinity })
+    await tick()
+    assert(panel.panel.getBoundingClientRect().height === Math.min(432, innerHeight - 16),
+      'Invalid content measurements cannot resize the panel')
     const beforeResize = panel.panel.getBoundingClientRect()
     const resizeY = beforeResize.bottom - 5
     panel.resizeHandle.dispatchEvent(new PointerEvent('pointerdown', {
@@ -75,6 +87,9 @@
     panel.shield.dispatchEvent(new PointerEvent('pointerup'))
     const savedHeight = panel.panel.getBoundingClientRect().height
     assert(!panel.drag && panel.shield.hidden, 'Finishing a resize restores normal sheet interaction')
+    inside.send('content-height', { height: 280 })
+    await tick()
+    assert(panel.panel.getBoundingClientRect().height === savedHeight, 'Manual resizing stops automatic height changes')
     panel.setAvailable(false)
     assert(panel.host.hidden && !previews.at(-1), 'Removing the workbook hides the panel and ends hover preview')
     panel.setAvailable(true)
