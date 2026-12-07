@@ -177,7 +177,8 @@ manual scope choices, rapid switching, pending saves, and workbook-frame binding
 Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, vertical resizing, close,
 page interaction, and message-source checks.
 Open `http://127.0.0.1:8000/tests/toolbar.html` for toolbar readiness, navigation,
-embedded workbook detection, delayed responses, and the explanatory fallback.
+embedded workbook detection, delayed responses, the explanatory fallback, and
+popup sizing from narrow initial viewports.
 
 Run the release-package checks with Python 3.10 or later:
 

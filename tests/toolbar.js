@@ -179,6 +179,32 @@
     await closing
     assert(harness.actionCalls === calls, 'A closed tab is not revived by a delayed response')
     assert(JSON.stringify(harness.storage) === saved, 'Toolbar navigation does not change settings or save browsing data')
+
+    // Native popups can start with a tiny viewport while their content is
+    // measured. The helper must request its own width rather than inherit it.
+    const markup = await (await fetch('../pages/start.html')).text()
+    for (let opening = 0; opening < 2; opening++) {
+      const frame = document.createElement('iframe')
+      frame.style.cssText = 'width:1px;height:600px;border:0;display:block'
+      const base = new URL('../pages/', location.href).href
+      const mock = "window.browser={runtime:{getManifest:()=>({version:'test'})},tabs:{query:async()=>[]}}"
+      const loaded = new Promise(resolve => { frame.onload = resolve })
+      frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${mock}<\/script>`)
+      document.body.appendChild(frame)
+      await loaded
+      for (const width of [1, 25, 202, 340]) {
+        frame.style.width = `${width}px`
+        const doc = frame.contentDocument
+        const body = doc.body.getBoundingClientRect()
+        assert(Math.abs(body.width - 340) < 1, `Popup opening ${opening + 1} keeps its full width from a ${width}px starting viewport`)
+        assert(body.height < 600, 'Helper contents fit within the native popup height limit')
+        assert([...doc.querySelectorAll('.services a')].every(link => {
+          const bounds = link.getBoundingClientRect()
+          return bounds.width > 250 && bounds.left >= body.left && bounds.right <= body.right
+        }), 'Both service buttons retain a usable width during popup sizing')
+      }
+      frame.remove()
+    }
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {
