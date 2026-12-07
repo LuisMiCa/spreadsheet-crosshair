@@ -39,6 +39,8 @@ def build(browser, tag=None, output_dir=None):
         payload[name] = source.read_bytes()
 
     references = list(manifest["icons"].values())
+    action_icons = manifest.get("action", {}).get("default_icon", {})
+    references.extend(action_icons.values() if isinstance(action_icons, dict) else [action_icons])
     if manifest.get("action", {}).get("default_popup"):
         references.append(manifest["action"]["default_popup"])
     for registration in manifest.get("web_accessible_resources", []):

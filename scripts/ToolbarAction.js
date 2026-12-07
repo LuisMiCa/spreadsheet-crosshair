@@ -1,0 +1,53 @@
+// Keep each tab's icon and click behaviour in step with its workbook readiness.
+class ToolbarAction {
+  static popup = 'pages/start.html'
+  static idleTitle = 'Spreadsheet Crosshair — open a Google Sheets or Excel workbook'
+  static readyTitle = 'Spreadsheet Crosshair settings'
+
+  constructor(extension, readContext) {
+    this.extension = extension
+    this.readContext = readContext
+    this.revisions = new Map()
+    this.pending = new Map()
+  }
+
+  async refresh(tabId) {
+    if (!Number.isInteger(tabId)) return
+    const revision = Symbol()
+    this.revisions.set(tabId, revision)
+    const context = await this.readContext(tabId)
+    return this.apply(tabId, Number.isInteger(context?.frameId), revision)
+  }
+
+  idle(tabId) {
+    if (!Number.isInteger(tabId)) return Promise.resolve()
+    const revision = Symbol()
+    this.revisions.set(tabId, revision)
+    return this.apply(tabId, false, revision)
+  }
+
+  async apply(tabId, ready, revision) {
+    const previous = this.pending.get(tabId) ?? Promise.resolve()
+    const update = previous.catch(() => {}).then(async () => {
+      if (this.revisions.get(tabId) !== revision) return
+      // Service workers resolve relative paths from scripts/, unlike Firefox's
+      // generated background page. Use extension URLs in both browsers.
+      const path = Object.fromEntries([16, 32, 48, 128].map(size => [size,
+        this.extension.runtime.getURL(`images/icon${ready ? '' : '-idle'}${size}.png`),
+      ]))
+      await Promise.all([
+        this.extension.action.setPopup({ tabId, popup: ready ? '' : ToolbarAction.popup }),
+        this.extension.action.setIcon({ tabId, path }),
+        this.extension.action.setTitle({ tabId, title: ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle }),
+      ])
+    })
+    this.pending.set(tabId, update)
+    try { await update }
+    finally { if (this.pending.get(tabId) === update) this.pending.delete(tabId) }
+  }
+
+  forget(tabId) {
+    this.revisions.delete(tabId)
+    this.pending.delete(tabId)
+  }
+}

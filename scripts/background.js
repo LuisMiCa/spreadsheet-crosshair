@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('Settings.js')
+if (typeof importScripts === 'function') importScripts('Settings.js', 'ToolbarAction.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -29,6 +29,16 @@ const getContext = async (tabId, frameId) => {
   } catch { return null }
 }
 
+const toolbar = new ToolbarAction(extension, getContext)
+const refreshToolbar = tabId => toolbar.refresh(tabId).catch(() => {})
+extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId) })
+extension.tabs.onUpdated.addListener((tabId, change) => {
+  if (change.status === 'loading') void toolbar.idle(tabId).catch(() => {})
+  else if (change.status === 'complete') void refreshToolbar(tabId)
+})
+extension.tabs.onRemoved.addListener(tabId => toolbar.forget(tabId))
+extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
+
 const save = async (work) => {
   const state = await readSettings()
   work(state)
@@ -37,6 +47,19 @@ const save = async (work) => {
 }
 
 extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'sheet:availability') {
+    if (Number.isInteger(sender.tab?.id)) void refreshToolbar(sender.tab.id)
+    sendResponse({ ok: true })
+    return
+  }
+  if (message?.type === 'panel:open') {
+    togglePanel({ id: message.tabId }).then(opened => {
+      if (opened) void refreshToolbar(message.tabId)
+      sendResponse({ ok: true, opened })
+    },
+      () => sendResponse({ ok: true, opened: false }))
+    return true
+  }
   if (message?.type === 'frame:identify') {
     sendResponse({ ok: true, tabId: sender.tab?.id, frameId: sender.frameId })
     return
@@ -69,11 +92,17 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 async function togglePanel(tab) {
   const context = await getContext(tab.id)
-  if (!Number.isInteger(context?.frameId)) return
-  return extension.tabs.sendMessage(tab.id, { type: 'panel:toggle' }, { frameId: context.frameId })
+  if (!Number.isInteger(context?.frameId)) return false
+  const response = await extension.tabs.sendMessage(tab.id, { type: 'panel:toggle' }, { frameId: context.frameId })
+  return response?.ok === true
 }
-extension.action.onClicked.addListener(tab => {
-  togglePanel(tab).catch(error => console.error('Could not toggle settings panel:', error))
+extension.action.onClicked.addListener(async tab => {
+  try { if (await togglePanel(tab)) return } catch { /* The workbook may have navigated away. */ }
+  await toolbar.idle(tab.id).catch(() => {})
+  const [active] = await extension.tabs.query({ active: true, lastFocusedWindow: true })
+  if (active?.id !== tab.id) return
+  // Recover a stale ready state with visible feedback on this same click.
+  await extension.action.openPopup().catch(() => extension.tabs.create({ url: extension.runtime.getURL(ToolbarAction.popup) }))
 })
 
 extension.commands.onCommand.addListener(async (command) => {

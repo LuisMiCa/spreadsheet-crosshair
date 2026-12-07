@@ -15,6 +15,8 @@ listing yet.
 
 - A movable, vertically resizable settings panel inside the spreadsheet, with
   changes applied immediately.
+- A toolbar helper outside spreadsheets, with links to Google Sheets and Excel.
+  An outlined icon means no workbook is ready; the coloured icon opens settings.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
@@ -69,8 +71,11 @@ kept along with its chosen height while the page remains open. Both are clamped
 inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
-you closed stays closed. Open a supported spreadsheet before using the toolbar
-icon; other web pages do not show a settings panel.
+you closed stays closed. On other pages, the toolbar icon opens a short explanation
+with **Open Google Sheets** and **Open Excel** links. These open the service in a
+new tab. The icon is outlined until a supported workbook is ready, then becomes
+coloured and opens the settings panel directly. If a spreadsheet is still loading,
+wait for it to finish; after updating the extension, reload its tab.
 
 | Scope | Effect |
 | --- | --- |
@@ -171,6 +176,8 @@ simulated extension messages. It checks scope selection, displayed options,
 manual scope choices, rapid switching, pending saves, and workbook-frame binding.
 Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, vertical resizing, close,
 page interaction, and message-source checks.
+Open `http://127.0.0.1:8000/tests/toolbar.html` for toolbar readiness, navigation,
+embedded workbook detection, delayed responses, and the explanatory fallback.
 
 Run the release-package checks with Python 3.10 or later:
 

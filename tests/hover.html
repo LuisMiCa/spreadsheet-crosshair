@@ -88,7 +88,14 @@
             },
           },
         },
-        runtime: { onMessage: { addListener(listener) { runtimeListeners.push(listener) } } },
+        runtime: {
+          async sendMessage(message) {
+            if (message.type === 'sheet:availability') return { ok: true }
+            if (message.type === 'frame:identify') return { ok: true, tabId: 10, frameId: 0 }
+            throw new Error(`Unexpected runtime message: ${message.type}`)
+          },
+          onMessage: { addListener(listener) { runtimeListeners.push(listener) } },
+        },
       })
     </script>
     <script src="../scripts/Settings.js"></script>

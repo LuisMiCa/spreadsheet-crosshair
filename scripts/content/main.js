@@ -23,6 +23,7 @@ let previewingHover = false
 let pointerInDocument = false
 let settingsPanel = null
 let frameIdentity = null
+let pageActive = true
 const identifyFrame = () => {
   if (!frameIdentity) {
     frameIdentity = chrome.runtime.sendMessage({ type: 'frame:identify' }).then(response => {
@@ -54,6 +55,7 @@ const refreshContext = (force = false) => {
   const key = JSON.stringify(next)
   if (force || contextKey !== key) {
     const changed = contextKey !== key
+    const availabilityChanged = !!sheetContext !== !!next
     if (sheetContext?.bookKey !== next?.bookKey || sheetContext?.tabKey !== next?.tabKey) {
       app.hoverPoint = null
       app.lastHoverPoint = null
@@ -66,6 +68,11 @@ const refreshContext = (force = false) => {
     // Embedded extension pages in Firefox do not receive runtime broadcasts.
     // Notify only our panel; it reads metadata through extension messaging.
     if (changed) settingsPanel?.notify()
+    if (availabilityChanged) {
+      // Only a readiness signal leaves the frame; no URL or document content.
+      // @ts-ignore Extension API.
+      chrome.runtime.sendMessage({ type: 'sheet:availability' }).catch(() => {})
+    }
   }
   watchTabs()
 }
@@ -104,12 +111,13 @@ document.addEventListener('visibilitychange', () => {
   else updateHighlight()
 })
 window.addEventListener('pagehide', () => {
+  pageActive = false
   scheduler.stop()
   tabObserver.disconnect()
   observedTabs = null
   startupObserver.disconnect()
 })
-window.addEventListener('pageshow', updateHighlight)
+window.addEventListener('pageshow', () => { pageActive = true; updateHighlight() })
 window.addEventListener('click', updateHighlight)
 window.addEventListener('keydown', clearHover)
 window.addEventListener('keyup', updateHighlight)
@@ -134,6 +142,9 @@ loadSettings()
 // do not create a second panel or supply another workbook's context.
 // @ts-ignore Extension API.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  // A toolbar refresh can reach an old Excel frame during navigation. Its
+  // window can no longer be measured after pagehide (notably in Firefox).
+  if (!pageActive) { sendResponse(null); return }
   if (message.type === 'panel:toggle') {
     refreshContext()
     if (!sheetContext) return

@@ -32,4 +32,14 @@ async function runPanelPreviewTests() {
   pointer(15, 15)
   await flush()
   assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Returning the pointer outside the grid resumes normal clearing')
+  window.dispatchEvent(new Event('pagehide'))
+  let inactive = 'No response'
+  runtimeListeners.forEach(listener => listener({ type: 'sheet:context' }, {}, response => { inactive = response }))
+  assert(inactive === null, 'A departing page declines toolbar queries without measuring its unloaded window')
+  window.dispatchEvent(new Event('pageshow'))
+  const restored = await new Promise(resolve => {
+    runtimeListeners.forEach(listener => listener({ type: 'sheet:context' }, {}, resolve))
+  })
+  assert(restored?.bookKey === context.bookKey && restored.frameId === 0,
+    'A page restored from browser navigation answers workbook queries again')
 }

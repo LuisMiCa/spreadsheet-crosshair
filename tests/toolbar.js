@@ -1,0 +1,188 @@
+// Exercise the real background listeners, including asynchronous navigation races.
+;(async () => {
+  let assertions = 0
+  const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
+  const tick = () => new Promise(resolve => setTimeout(resolve, 10))
+  const until = async predicate => {
+    for (let attempt = 0; attempt < 300; attempt++) { if (predicate()) return; await tick() }
+    throw new Error('Timed out waiting for toolbar state')
+  }
+  const event = () => ({ listeners: [], addListener(listener) { this.listeners.push(listener) },
+    emit(...args) { return Promise.all(this.listeners.map(listener => listener(...args))) } })
+  const workbook = { bookKey: 'book-a', bookName: 'Book A', tabKey: 'sheet-1', tabName: 'Alpha', frameId: 7 }
+  const harness = {
+    tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
+    contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0,
+    rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0,
+  }
+  const setAction = (field, details, value) => {
+    harness.actionCalls++
+    const apply = () => harness.states.set(details.tabId, { ...harness.states.get(details.tabId), [field]: value })
+    if (!harness.holdActions) { apply(); return Promise.resolve() }
+    return new Promise(resolve => harness.actions.push(() => { apply(); resolve() }))
+  }
+  const api = window.browser = {
+    action: {
+      onClicked: event(),
+      setPopup: details => setAction('popup', details, details.popup),
+      setTitle: details => setAction('title', details, details.title),
+      async setIcon(details) {
+        // Load the real assets using a background script inside scripts/.
+        // A relative images/ path must fail here, just as in a service worker.
+        const base = new URL('../scripts/background.js', location.href)
+        await Promise.all(Object.values(details.path).map(path => new Promise((resolve, reject) => {
+          const image = new Image()
+          image.onload = resolve
+          image.onerror = () => reject(new Error(`Could not load toolbar icon: ${image.src}`))
+          image.src = new URL(path, base).href
+        })))
+        return setAction('icon', details, details.path)
+      },
+      async openPopup() { harness.popupOpens++; if (harness.rejectPopup) throw new Error('Popup unavailable') },
+    },
+    tabs: {
+      onActivated: event(), onUpdated: event(), onRemoved: event(),
+      async query(options) { return options.active ? [{ id: harness.active }] : [...harness.tabs.keys()].map(id => ({ id })) },
+      async create(details) { harness.createdTabs.push(details) },
+      async sendMessage(tabId, message, options) {
+        const context = structuredClone(harness.tabs.get(tabId))
+        if (message.type === 'sheet:title') return context?.bookName
+        if (message.type === 'sheet:context') {
+          if (harness.holdContext) return new Promise(resolve => harness.contexts.push(() => resolve(context)))
+          return context
+        }
+        if (message.type === 'panel:toggle') {
+          if (!context || options?.frameId !== context.frameId) throw new Error('Wrong workbook frame')
+          harness.panelFrames.push({ tabId, frameId: options.frameId })
+          return { ok: true }
+        }
+        throw new Error('Unexpected content message')
+      },
+    },
+    runtime: { onMessage: event(), getURL: path => new URL(`../${path}`, location.href).href },
+    storage: { local: {
+      async get() { return structuredClone(harness.storage) },
+      async set(items) { Object.assign(harness.storage, structuredClone(items)) },
+      async clear() { harness.storage = {} },
+    } },
+    commands: { onCommand: event() },
+  }
+  const request = (message, sender = {}) => new Promise(resolve => {
+    for (const listener of api.runtime.onMessage.listeners) listener(message, sender, resolve)
+  })
+  const check = async (tabId, ready, label) => {
+    await until(() => {
+      const state = harness.states.get(tabId)
+      return state?.popup === (ready ? '' : 'pages/start.html') &&
+        state?.title === (ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle) &&
+        [16, 32, 48, 128].every(size => state?.icon?.[size] === api.runtime.getURL(`images/icon${ready ? '' : '-idle'}${size}.png`))
+    })
+    const state = harness.states.get(tabId)
+    assert(state?.popup === (ready ? '' : 'pages/start.html'), `${label}: correct click behaviour`)
+    assert(state?.title === (ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle), `${label}: meaningful tooltip`)
+    for (const size of [16, 32, 48, 128]) {
+      assert(state?.icon[size] === api.runtime.getURL(`images/icon${ready ? '' : '-idle'}${size}.png`), `${label}: ${size}px icon`)
+    }
+  }
+  try {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = '../scripts/background.js'
+      script.onload = resolve
+      script.onerror = reject
+      document.head.appendChild(script)
+    })
+    await until(() => harness.states.get(2)?.popup === '' && harness.states.get(1)?.popup === 'pages/start.html')
+    await check(1, false, 'Ordinary page at startup')
+    await check(2, true, 'Ready workbook at startup')
+    await tick()
+    const saved = JSON.stringify(harness.storage)
+
+    harness.active = 2
+    await api.action.onClicked.emit({ id: 2 })
+    assert(harness.panelFrames.length === 1 && harness.panelFrames[0].frameId === 7,
+      'A ready click opens the panel directly in its workbook frame')
+    assert(harness.popupOpens === 0, 'A ready click does not open the helper popup')
+    await toolbar.idle(2)
+    assert(harness.states.get(2).popup === 'pages/start.html', 'A helper can be open before readiness is detected')
+    assert((await request({ type: 'panel:open', tabId: 2 })).opened === true,
+      'A popup opened just before readiness can finish the original settings click')
+    await until(() => harness.states.get(2)?.popup === '')
+    await check(2, true, 'Finishing the popup click restores the ready icon and direct action')
+    assert((await request({ type: 'panel:open', tabId: 1 })).opened === false,
+      'Ordinary pages keep the explanatory popup')
+
+    await request({ type: 'sheet:availability' }, { tab: { id: 2 }, frameId: 0 })
+    await tick()
+    await check(2, true, 'An outer frame cannot hide a ready workbook')
+    harness.tabs.set(2, null)
+    await api.tabs.onUpdated.emit(2, { status: 'loading' })
+    await until(() => harness.states.get(2)?.popup === 'pages/start.html')
+    await check(2, false, 'Navigation leaves the workbook')
+    await api.tabs.onUpdated.emit(2, { status: 'complete' })
+    await tick()
+    await check(2, false, 'Ordinary page finishes loading')
+
+    harness.tabs.set(2, workbook)
+    await request({ type: 'sheet:availability' }, { tab: { id: 2 }, frameId: 7 })
+    await until(() => harness.states.get(2)?.popup === '')
+    await check(2, true, 'Workbook becomes ready after page loading')
+    harness.tabs.set(1, { ...workbook, frameId: 0 })
+    await api.tabs.onActivated.emit({ tabId: 1 })
+    await until(() => harness.states.get(1)?.popup === '')
+    await check(1, true, 'Switching to a ready top-level workbook')
+    harness.tabs.set(1, null)
+    await api.tabs.onActivated.emit({ tabId: 1 })
+    await until(() => harness.states.get(1)?.popup === 'pages/start.html')
+
+    harness.holdContext = true
+    const stale = toolbar.refresh(2)
+    await until(() => harness.contexts.length === 1)
+    await toolbar.idle(2)
+    harness.holdContext = false
+    harness.contexts.shift()()
+    await stale
+    await check(2, false, 'A delayed old workbook cannot restore a stale ready icon')
+
+    harness.holdActions = true
+    const writing = toolbar.refresh(2)
+    await until(() => harness.actions.length === 3)
+    harness.tabs.set(2, null)
+    const navigating = toolbar.refresh(2)
+    harness.holdActions = false
+    harness.actions.splice(0).forEach(finish => finish())
+    await Promise.all([writing, navigating])
+    await check(2, false, 'Navigation wins over icon updates already in progress')
+
+    const opens = harness.popupOpens
+    await api.action.onClicked.emit({ id: 2 })
+    assert(harness.popupOpens === opens + 1, 'A stale ready click shows the message on that same click')
+    harness.rejectPopup = true
+    await api.action.onClicked.emit({ id: 2 })
+    await tick()
+    assert(harness.createdTabs[0]?.url === api.runtime.getURL('pages/start.html'),
+      'A browser that rejects opening the popup still shows the help page')
+    harness.rejectPopup = false
+    harness.active = 1
+    const before = harness.popupOpens
+    await api.action.onClicked.emit({ id: 2 })
+    assert(harness.popupOpens === before, 'A delayed click does not open help over a different active tab')
+
+    harness.tabs.set(2, workbook)
+    harness.holdContext = true
+    const closing = toolbar.refresh(2)
+    await until(() => harness.contexts.length === 1)
+    await api.tabs.onRemoved.emit(2)
+    const calls = harness.actionCalls
+    harness.holdContext = false
+    harness.contexts.shift()()
+    await closing
+    assert(harness.actionCalls === calls, 'A closed tab is not revived by a delayed response')
+    assert(JSON.stringify(harness.storage) === saved, 'Toolbar navigation does not change settings or save browsing data')
+    document.getElementById('results').textContent = `PASS: ${assertions} assertions`
+    document.title = 'PASS'
+  } catch (error) {
+    document.getElementById('results').textContent = `FAIL: ${error.message}\n${error.stack}`
+    document.title = 'FAIL'
+  }
+})()
