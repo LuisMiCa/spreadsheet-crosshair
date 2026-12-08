@@ -21,12 +21,12 @@ It does not transmit data to the maintainer or other third parties.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
-  global or overridden for a book or worksheet.
-- **Document and worksheet identifiers:** custom settings identify a book using its
-  Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
+  global or overridden for a workbook or worksheet.
+- **Document and worksheet identifiers:** custom settings identify a workbook
+  using its Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query
   parameters. Worksheets use their sheet ID or, when one is unavailable, their
-  name. Each saved entry also has a timestamp. Up to 250 book overrides and 250
+  name. Each saved entry also has a timestamp. Up to 250 workbook overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
 - **Open and recent workbooks:** tab URLs and titles are read to recognize Google
@@ -50,13 +50,14 @@ information handled by those services.
 ## Storage and deletion
 
 Preferences and saved document identifiers stay in the current browser profile
-until you press **Reset all settings**, remove the extension, or clear its
-extension storage. Disabling a book or worksheet override restores inherited
+until you press **Reset settings & clear recents**, remove the extension, or
+clear its extension storage. Disabling a workbook or worksheet override restores inherited
 settings and keeps the disabled custom entry. Re-enabling custom settings
 replaces its options with a fresh copy of the current parent settings. There is
 no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
-**Reset all settings** restores defaults and removes all saved book and worksheet
-entries, recent workbooks, and the Remember preference (restoring it to on).
+**Reset settings & clear recents** restores defaults and removes all saved
+workbook and worksheet entries, recent workbooks, and the Remember preference
+(restoring it to on).
 The Open / Recent view also offers individual **Remove** buttons, **Clear**, and
 **Remember recent spreadsheets**. Turning remembering off clears recents and
 stops recording them. These list controls do not remove guide settings. Removing

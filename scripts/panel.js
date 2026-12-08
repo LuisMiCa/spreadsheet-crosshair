@@ -1,5 +1,5 @@
 const extension = globalThis.browser ?? chrome
-const scopeNames = { global: 'Global', book: 'This Book', tab: 'This Tab' }
+const scopeNames = { global: 'Global', book: 'This Workbook', tab: 'This Worksheet' }
 const colors = ['#0e65eb', '#5c0eec', '#ec0ed6', '#ec0e2f', '#ec930e', '#9eec0e', '#0eec24', '#0eeccb']
 const cards = new Map()
 let state = CrosshairSettings.defaults()
@@ -63,7 +63,7 @@ const render = (force = false) => {
       const active = button.dataset.scope === effective.scope
       button.dataset.active = String(active)
       button.querySelector('.scope-active').hidden = !active
-      button.title = active ? 'Settings currently applied to this worksheet' : `Edit ${scopeNames[button.dataset.scope]} settings`
+      button.title = active ? 'In use for this worksheet' : `Edit ${scopeNames[button.dataset.scope]} settings`
       button.disabled = button.dataset.scope === 'book' ? !supported
         : button.dataset.scope === 'tab' ? !context?.tabKey : false
     }
@@ -72,16 +72,16 @@ const render = (force = false) => {
     const record = CrosshairSettings.record(state, scope, context)
     document.getElementById('override-enabled').checked = record?.enabled === true
     document.getElementById('override-label').textContent = scope === 'book'
-      ? 'Use custom settings for this book' : 'Use custom settings for this worksheet'
+      ? 'Use custom settings for this workbook' : 'Use custom settings for this worksheet'
     document.getElementById('scope-description').textContent = {
-      global: 'Defaults for every book and worksheet without custom settings.',
-      book: 'Applies to this book, except worksheets with their own settings.',
-      tab: 'Applies only to this worksheet, overriding This Book and Global.',
+      global: 'Defaults for every workbook and worksheet without custom settings.',
+      book: 'Applies to this workbook, except worksheets with their own settings.',
+      tab: 'Applies only to this worksheet, overriding This Workbook and Global.',
     }[scope]
     const note = document.getElementById('scope-note')
     const inherited = scope !== 'global' && !record?.enabled
     note.textContent = inherited
-      ? `Using ${scope === 'tab' && CrosshairSettings.record(state, 'book', context)?.enabled ? 'This Book' : 'Global'}. Enable custom settings to edit.`
+      ? `Using ${scope === 'tab' && CrosshairSettings.record(state, 'book', context)?.enabled ? 'This Workbook' : 'Global'}. Enable custom settings to edit.`
       : supported && scope !== effective.scope
         ? `This worksheet currently uses ${scopeNames[effective.scope]}. Changes here apply where these settings are used.` : ''
     note.hidden = !note.textContent

@@ -28,17 +28,17 @@
         <main>
           <div id="settings-view">
             <nav class="scopes" role="tablist" aria-label="Settings scope">
-              <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span> <span class="scope-active" hidden>Active</span></button>
-              <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Book</span> <span class="scope-active" hidden>Active</span></button>
-              <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Tab</span> <span class="scope-active" hidden>Active</span></button>
+              <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
+              <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Workbook</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
+              <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Worksheet</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
             </nav>
             <section id="editor" role="tabpanel" aria-labelledby="scope-global">
               <div class="scope-description">
                 <label id="override-control" class="override" hidden>
                   <input id="override-enabled" type="checkbox" aria-describedby="scope-description" />
-                  <span id="override-label">Use custom settings for this book</span>
+                  <span id="override-label">Use custom settings for this workbook</span>
                 </label>
-                <p id="scope-description">Defaults for every book and worksheet without custom settings.</p>
+                <p id="scope-description">Defaults for every workbook and worksheet without custom settings.</p>
                 <p id="scope-note" class="scope-note" hidden></p>
               </div>
               <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
@@ -49,7 +49,7 @@
             </section>
             <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
             <p id="error" class="error" role="alert" hidden></p>
-            <button id="reset-all" class="reset" type="button">Reset all settings</button>
+            <button id="reset-all" class="reset" type="button">Reset settings &amp; clear recents</button>
             <p class="reset-hint">Restore defaults and clear all overrides and recent spreadsheets.</p>
           </div>
           <section id="workbooks-view" hidden aria-labelledby="workbooks-title">
@@ -66,7 +66,7 @@
         <legend></legend>
         <p class="mode-hint"></p>
         <div class="mode-options" role="radiogroup" aria-label="Guide direction">
-          <label><input type="radio" data-field="mode" value="none" /><span>None</span></label>
+          <label><input type="radio" data-field="mode" value="none" /><span>Off</span></label>
           <label><input type="radio" data-field="mode" value="row" /><span>Row</span></label>
           <label><input type="radio" data-field="mode" value="column" /><span>Column</span></label>
           <label><input type="radio" data-field="mode" value="crosshair" /><span>Crosshair</span></label>
@@ -98,7 +98,7 @@
           </div>
           <div class="field">
             <label data-label="colorMode">Colour mode</label>
-            <select data-field="colorMode"><option value="custom">Custom color</option><option value="invert">Invert color</option></select>
+            <select data-field="colorMode"><option value="custom">Custom colour</option><option value="invert">Invert underlying colours</option></select>
           </div>
           <div class="field custom-color">
             <label data-label="color">Custom colour</label>

@@ -19,11 +19,11 @@ listing yet.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
 - A shared Open / Recent list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
-- Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
+- Independent Selected and Hovered guides: Off, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
 - Independent opacity and line thickness for each guide mode.
-- Global defaults with optional book and worksheet overrides.
+- Global defaults with optional workbook and worksheet overrides.
 - Keyboard commands toggle the selected row, column, or both.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
   scheduled around selection and scroll updates.
@@ -53,11 +53,12 @@ may cause overlapping highlights; disable the original when trying this fork.
 
 ## Settings panel and scopes
 
-Keep the panel open while working in the grid. It follows the active book and
+Keep the panel open while working in the grid. It follows the active workbook and
 worksheet; every change saves and applies immediately.
-On first opening, and when switching books or worksheets, the panel opens the
-settings group that applies: This Tab, then This Book, then Global. You can still
-choose another group to edit; it stays selected while you remain on that worksheet.
+On first opening, and when switching workbooks or worksheets, the panel opens the
+settings group that applies: This Worksheet, then This Workbook, then Global.
+You can still choose another group to edit; it stays selected while you remain
+on that worksheet.
 
 The panel initially fits the visible controls and keeps adjusting as you switch
 guide tabs or reveal options. It uses the available window height and scrolls
@@ -81,17 +82,19 @@ wait for it to finish; after updating the extension, reload its tab.
 
 | Scope | Effect |
 | --- | --- |
-| Global | Defaults for all books and worksheets without custom settings. |
-| This Book | Enable custom settings for this book. Other worksheets in the book inherit them. |
-| This Tab | Enable custom settings for the current worksheet, overriding This Book and Global. |
+| Global | Defaults for all workbooks and worksheets without custom settings. |
+| This Workbook | Enable custom settings for this workbook. Other worksheets in the workbook inherit them. |
+| This Worksheet | Enable custom settings for the current worksheet, overriding This Workbook and Global. |
 
 Each time custom settings are enabled, a fresh copy of the current parent
-settings replaces any previous custom options: a book copies Global, and a
-worksheet copies This Book when enabled, otherwise Global. Disabling custom
+settings replaces any previous custom options: a workbook copies Global, and a
+worksheet copies This Workbook when enabled, otherwise Global. Disabling custom
 settings restores inheritance. The panel shows
 which scope currently applies, including when a worksheet override takes priority
-over the scope being edited. An **Active** badge marks the applied scope; the
-selected scope tab identifies the group being edited. The scope's explanatory
+over the scope being edited. A green dot marks the applied scope, with an
+**In use for this worksheet** tooltip and accessible label. The scope tabs use
+the same bordered style as Hovered and Selected; a blue top border marks the
+group being edited. Their labels wrap when needed. The scope's explanatory
 message briefly highlights when you switch groups, respecting reduced-motion
 preferences.
 
@@ -101,19 +104,19 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 
 | Control | Effect |
 | --- | --- |
-| None / Row / Column / Crosshair | Choose which guides are drawn. |
+| Off / Row / Column / Crosshair | Choose which guides are drawn. |
 | Appearance | Lines along the chosen edges, or a filled Highlight. |
 | Row lines | Above, Below, or Both; available in Row and Crosshair modes when using Lines. |
 | Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
-| Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
+| Custom colour / Invert underlying colours | Use a colour or invert the spreadsheet colours underneath the guide. |
 | Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
-| Reset all settings | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
+| Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
 Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
 the column, with 70% opacity and 1 px thickness. Selected defaults to a teal
-(`#2ad5d5`) row Highlight with 30% opacity. Use **Reset all settings** to apply
-these defaults to an existing installation.
+(`#2ad5d5`) row Highlight with 30% opacity. Use **Reset settings & clear recents**
+to apply these defaults to an existing installation.
 Crosshair shows both controls so you can combine, for example, Below with Left.
 Both outlines the row with top and bottom edges, or the column with left and right
 edges. Selected and Hovered keep their choices independently.
@@ -161,7 +164,8 @@ Already-open recent workbooks appear only in the Open section. Use **×** beside
 entry in Recent to remove it, **Clear** to clear the list, or turn off **Remember
 recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
-**Reset all settings** clears recents and restores remembering to its default, on.
+**Reset settings & clear recents** clears recents and restores remembering to
+its default, on.
 Private windows show only their open workbooks and never add or show recents.
 
 The list saves normal document links, rather than Excel's internal editor or WOPI
@@ -175,10 +179,10 @@ temporary-only links are omitted instead of saving an unreliable reopening URL.
 
 Preferences are stored in local extension storage. Custom settings additionally
 save document identifiers or URLs, worksheet IDs or names, and timestamps for up
-to 250 book overrides and 250 worksheet overrides. Disabling an override can
+to 250 workbook overrides and 250 worksheet overrides. Disabling an override can
 retain its stored entry; re-enabling it replaces its options with the current
-parent settings. Reset all settings removes all entries. When enabled, recents
-additionally save up to 10 workbook names, document links, service identifiers,
+parent settings. **Reset settings & clear recents** removes all entries. When
+enabled, recents additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
@@ -265,7 +269,7 @@ and a draft store description.
 [MIT License](LICENSE). Copyright &copy; 2024 matsu7089; modifications copyright
 &copy; 2026 Luis Carvalho. The original licence and attribution are retained.
 
-The bundled color picker is Huebee by Metafizzy; see
+The bundled colour picker is Huebee by Metafizzy; see
 [third-party notices](THIRD_PARTY_NOTICES.md). The Pointer Guides icon was created
 for this fork; its [source artwork and generation prompt](images/source/README.md)
 are included. This fork is maintained independently of the original author.
