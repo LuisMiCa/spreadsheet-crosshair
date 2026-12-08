@@ -63,8 +63,7 @@ class WorkbookLibrary {
         (tab.discarded || tab.frozen || !await this.readContext(tab.id))) continue
       if (groups.has(link.key)) { groups.get(link.key).tabCount++; continue }
       groups.set(link.key, { ...link, name: WorkbookLinks.name(tab.title, link), tabId: tab.id,
-        windowId: tab.windowId, current: tab.id === tabId, tabCount: 1,
-        remembered: state.recent.some(item => item.key === link.key) })
+        windowId: tab.windowId, current: tab.id === tabId, tabCount: 1 })
     }
     return { ...state, open: [...groups.values()], privateWindow }
   }

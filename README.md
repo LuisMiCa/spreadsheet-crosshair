@@ -143,7 +143,7 @@ window. Choosing a closed recent workbook opens its saved link in a new tab.
 Recents are the last 10 distinct workbooks used with Crosshair, newest first.
 Only an active, ready workbook is added; opening the list does not save other tabs.
 Already-open recent workbooks appear only in the Open section. Use **×** beside an
-entry to remove it from Recents, **Clear** to clear the list, or turn off **Remember
+entry in Recent to remove it, **Clear** to clear the list, or turn off **Remember
 recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
 **Reset all settings** clears recents and restores remembering to its default, on.

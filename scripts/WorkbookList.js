@@ -83,8 +83,8 @@ class WorkbookList {
     const focusAction = focused?.dataset.action
     const openKeys = new Set(state.open.map(item => item.key))
     const recent = state.recent.filter(item => !openKeys.has(item.key))
-    this.mount.querySelector('.workbook-open').replaceChildren(...state.open.map(item => this.row(item, true, state.privateWindow)))
-    this.mount.querySelector('.workbook-recent').replaceChildren(...recent.map(item => this.row(item, false, false)))
+    this.mount.querySelector('.workbook-open').replaceChildren(...state.open.map(item => this.row(item, true)))
+    this.mount.querySelector('.workbook-recent').replaceChildren(...recent.map(item => this.row(item, false)))
     this.mount.querySelector('.workbook-open-empty').hidden = state.open.length > 0
     this.mount.querySelector('.workbook-recent-empty').hidden = recent.length > 0
     this.mount.querySelector('.workbook-recent-empty').textContent = !state.remember
@@ -104,7 +104,7 @@ class WorkbookList {
     }
   }
 
-  row(item, open, privateWindow) {
+  row(item, open) {
     const row = document.createElement('li')
     row.className = 'workbook-row'
     const button = document.createElement('button')
@@ -129,7 +129,7 @@ class WorkbookList {
     button.append(icon, text)
     button.addEventListener('click', () => { void this.open(item.key) })
     row.append(button)
-    if (!privateWindow && (!open || item.remembered)) {
+    if (!open) {
       const remove = document.createElement('button')
       remove.type = 'button'
       remove.className = 'workbook-remove'
