@@ -35,7 +35,9 @@ class ExcelActiveCellLocator {
     const block = canvas.closest('.ewr-grdblk')
     if (!block?.id) return
     const id = ++this._geometryRequestId
-    const bounds = SheetGeometry.rect(canvas)
+    // A row or column can cross the boundary between two canvas segments.
+    // Validate its geometry against the complete Excel render block.
+    const bounds = SheetGeometry.rect(block)
     /** @type {HighlightRect | undefined} */
     let result
     /** @param {Event} event */

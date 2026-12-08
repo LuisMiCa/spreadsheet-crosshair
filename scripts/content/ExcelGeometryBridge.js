@@ -58,9 +58,11 @@
         !element?.matches('.ewr-grdblk') || !element.closest('.ewa-grid-ltr') ||
         element.closest('.ewr-rowhdrcontainer, .ewr-colhdrcontainer')
       ) return
-      const canvas = element.querySelector('canvas')
-      if (!canvas) return
-      const rect = canvas.getBoundingClientRect()
+      if (!element.querySelector('canvas')) return
+      // Excel can divide one model into several canvas segments (for example,
+      // a 1142 px block into 1024 px and 118 px bitmaps). Model offsets belong
+      // to the full block; scaling them to the first bitmap shrinks the grid.
+      const rect = element.getBoundingClientRect()
       if (
         request.x < rect.left || rect.right <= request.x ||
         request.y < rect.top || rect.bottom <= request.y

@@ -24,6 +24,11 @@ async function runExcelHoverTests() {
       let total = 0
       return sizes.map(size => { const start = total; total += size; return start })
     }
+    Object.assign(element.style, {
+      position: 'absolute',
+      width: `${widths.reduce((a, b) => a + b, 0)}px`,
+      height: `${heights.reduce((a, b) => a + b, 0)}px`,
+    })
     element.GridViewBlock_fwb = { currentResponse: {
       Information: { Revision: 1 },
       GridBlockModel: {
@@ -107,8 +112,9 @@ async function runExcelHoverTests() {
     position()
   }
   const position = () => {
-    body.style.left = `${headerWidth - scrollX}px`
-    body.style.top = `${headerHeight - scrollY}px`
+    bodyBlock.style.left = `${headerWidth - scrollX}px`
+    bodyBlock.style.top = `${headerHeight - scrollY}px`
+    body.style.left = body.style.top = '0px'
     rowCanvas.style.left = '0px'
     rowCanvas.style.top = `${-scrollY}px`
     columnCanvas.style.left = `${-scrollX}px`

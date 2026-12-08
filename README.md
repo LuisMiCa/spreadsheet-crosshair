@@ -200,7 +200,8 @@ dependency installation is required.
 Open [tests/hover.html](tests/hover.html) in a browser to run the existing
 spreadsheet fixtures. The page reports its assertion count or the first failure.
 It covers hover borders, Excel with gridlines and headings hidden, separate
-canvas layers and headers, transparent grid lines, variable cell sizes, zoom,
+canvas layers and headers, split render tiles, transparent grid lines, variable
+cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
 They also cover scope inheritance, settings format validation, independent guide
@@ -238,6 +239,8 @@ Excel hover detection uses its rendered tiles' row and column geometry, includin
 when gridlines and headings are hidden. Other canvas detection paths need readable
 pixels and detectable separators. If neither source is available for an axis,
 that hover axis is omitted while selected-cell highlighting remains available.
+Split-tile checks cover the 40 px activity rows in Excel's public Gantt planner,
+including cells crossing canvas boundaries, scrolling, zoom, and pixel density.
 
 ## Packaging and publication
 

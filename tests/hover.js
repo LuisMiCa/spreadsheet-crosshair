@@ -386,6 +386,7 @@ const drawGrid = (scroll = 0, density = 1) => {
   await runExcelPaneTests()
   runExcelScrollbarTests()
   await runExcelHoverTests()
+  runExcelTileTests()
   runExcelKeyTests()
   runSettingsTests()
   runGuideStyleTests()
