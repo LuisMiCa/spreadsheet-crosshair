@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../styles/start.css" />
     <link rel="stylesheet" href="../styles/workbooks.css" />
     <script src="../scripts/WorkbookList.js" defer></script>
+    <script src="../scripts/PopupSizer.js" defer></script>
     <script src="../scripts/start.js" defer></script>
   </head>
   <body>
@@ -20,16 +21,17 @@
       <div id="workbooks"></div>
       <nav class="services" aria-label="Open a spreadsheet service">
         <a href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener noreferrer">
-          <span class="service-icon sheets" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 9h16M4 15h16M10 9v12" /></svg></span>
+          <span class="service-icon sheets" aria-hidden="true"><img src="../images/services/sheets.svg" width="24" height="24" alt="" /></span>
           <span><strong>Open Google Sheets</strong><small>Google spreadsheets</small></span><span class="arrow" aria-hidden="true">↗</span>
         </a>
         <a href="https://excel.cloud.microsoft/" target="_blank" rel="noopener noreferrer">
-          <span class="service-icon excel" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 9h16M4 15h16M14 3v18" /></svg></span>
+          <span class="service-icon excel" aria-hidden="true"><img src="../images/services/excel.svg" width="24" height="24" alt="" /></span>
           <span><strong>Open Excel</strong><small>Microsoft Excel Online</small></span><span class="arrow" aria-hidden="true">↗</span>
         </a>
       </nav>
       <p class="hint">Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension.</p>
     </main>
     <footer><span id="version"></span><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
+    <div id="popup-resize" class="popup-resize" role="separator" aria-label="Resize popup vertically" aria-orientation="horizontal" aria-valuemin="280" aria-valuemax="600" tabindex="0" title="Drag to resize vertically. Double-click to fit contents."></div>
   </body>
 </html>

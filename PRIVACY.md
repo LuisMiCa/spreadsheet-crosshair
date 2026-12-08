@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -22,6 +22,8 @@ It does not transmit data to the maintainer or other third parties.
   row and column line positions, colours, opacity, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
   global or overridden for a book or worksheet.
+  A manually chosen toolbar-popup height is also saved locally and removed by
+  Reset all settings or by restoring automatic popup sizing.
 - **Document and worksheet identifiers:** custom settings identify a book using its
   Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query
@@ -38,6 +40,10 @@ It does not transmit data to the maintainer or other third parties.
   from recognized document links; internal Excel editor and WOPI API links are
   not saved as reopening links. Private windows show only private open workbooks,
   with no recent list or recent-workbook recording.
+  For an Excel editor, a known WOPI document identity can match an existing saved
+  document link or construct a normal OneDrive/SharePoint document link. Access
+  tokens are not copied into these links. Unresolved editor tabs can be shown
+  in Open without saving their editor URL in Recents.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets and Microsoft Excel Online have their own privacy policies for

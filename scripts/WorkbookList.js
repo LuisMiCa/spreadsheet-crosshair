@@ -35,7 +35,9 @@ class WorkbookList {
       if (area === 'local' && changes.crosshairWorkbooks) this.scheduleRefresh()
     })
     for (const event of ['onActivated', 'onUpdated', 'onRemoved', 'onCreated']) {
-      this.extension.tabs[event]?.addListener(() => this.scheduleRefresh())
+      // Firefox's embedded extension pages do not expose the tabs API. Their
+      // list still refreshes through storage, focus, visibility, and the host.
+      this.extension.tabs?.[event]?.addListener(() => this.scheduleRefresh())
     }
     window.addEventListener('focus', () => this.scheduleRefresh())
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.scheduleRefresh() })
@@ -117,7 +119,11 @@ class WorkbookList {
     const icon = document.createElement('span')
     icon.className = `workbook-icon ${item.provider === 'sheets' ? 'workbook-sheets' : 'workbook-excel'}`
     icon.setAttribute('aria-hidden', 'true')
-    icon.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>'
+    const serviceImage = document.createElement('img')
+    serviceImage.src = `../images/services/${item.provider === 'sheets' ? 'sheets' : 'excel'}.svg`
+    serviceImage.alt = ''
+    serviceImage.width = serviceImage.height = 24
+    icon.append(serviceImage)
     const text = document.createElement('span')
     text.className = 'workbook-label'
     const name = document.createElement('strong')

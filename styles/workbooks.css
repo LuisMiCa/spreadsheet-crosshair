@@ -14,8 +14,7 @@
 .workbook-open-button { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; padding: 10px; text-align: left; color: #26364d; border: 0; border-radius: 8px; background: transparent; }
 .workbook-open-button:hover:enabled { background: #edf3fd; }
 .workbook-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 32px; border-radius: 6px; }
-.workbook-sheets { color: #249b61; background: #eaf7ef; }
-.workbook-excel { color: #16724a; background: #e6f2ee; }
+.workbook-icon img { display: block; object-fit: contain; }
 .workbook-label { display: block; min-width: 0; }
 .workbook-label strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
 .workbook-label small { display: block; color: #7b879a; font-size: 10px; }

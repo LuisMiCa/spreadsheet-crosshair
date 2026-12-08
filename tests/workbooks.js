@@ -1,4 +1,4 @@
-function installWorkbookPageMock(ownerId) {
+function installWorkbookPageMock(ownerId, embedded) {
   const shared = window.parent.workbookHarness
   window.browser = { ...shared.api, runtime: {
     getManifest: () => ({ version: 'test' }),
@@ -6,6 +6,8 @@ function installWorkbookPageMock(ownerId) {
   }, tabs: { ...shared.api.tabs,
     query: options => options.active ? Promise.resolve([shared.tabs.get(ownerId)]) : shared.api.tabs.query(options),
   } }
+  // Firefox exposes a reduced extension API inside a web-page iframe.
+  if (embedded) delete window.browser.tabs
   location.hash = `tabId=${ownerId}&frameId=0`
   window.close = () => { window.closedByList = true }
 }
@@ -24,10 +26,11 @@ function installWorkbookPageMock(ownerId) {
   const sheet = id => `https://docs.google.com/spreadsheets/d/${id}/edit`
   const cloud = 'https://excel.cloud.microsoft/open/onedrive/?docId=0123456789ABCDEF%21s0123456789abcdef0123456789abcdef&driveId=0123456789ABCDEF'
   const onedrive = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default&mobileredirect=true'
+  const resourceLink = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/doc.aspx?resid=01234567-89ab-cdef-0123-456789abcdef&cid=0123456789abcdef'
   const sharepoint = 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default'
   const createHarness = () => {
     const h = { tabs: new Map(), ready: new Set(), data: { crosshairSettings: { sentinel: true } },
-      created: [], focused: [], updates: [], reads: [], contextGate: null, createGate: null, rejectOpen: false }
+      created: [], focused: [], updates: [], reads: [], contextKeys: new Map(), contextGate: null, createGate: null, rejectOpen: false }
     h.add = (id, url, extra = {}) => {
       const tab = { id, url, title: `Workbook ${id}`, windowId: 1, active: false, incognito: false,
         lastAccessed: id, ...extra }
@@ -68,12 +71,19 @@ function installWorkbookPageMock(ownerId) {
           }
           h.api.storage.onChanged.emit(changes, 'local')
         },
+        async remove(key) {
+          const oldValue = h.data[key]
+          delete h.data[key]
+          h.api.storage.onChanged.emit({ [key]: { oldValue, newValue: undefined } }, 'local')
+        },
       } },
-      runtime: { async sendMessage(message) { return h.request(message) } },
+      runtime: {
+        async sendMessage(message) { return h.request(message) },
+      },
     }
     let writes = Promise.resolve()
     const serialize = work => { const result = writes.then(work); writes = result.catch(() => {}); return result }
-    const context = async id => { h.reads.push(id); if (h.contextGate) await h.contextGate; return h.ready.has(id) ? { bookKey: 'ready' } : null }
+    const context = async id => { h.reads.push(id); if (h.contextGate) await h.contextGate; return h.ready.has(id) ? { bookKey: h.contextKeys.get(id) ?? 'ready' } : null }
     h.library = new WorkbookLibrary(h.api, context, serialize)
     h.request = async message => {
       const action = message.type.slice('workbooks:'.length)
@@ -97,6 +107,36 @@ function installWorkbookPageMock(ownerId) {
       'Cloud links retain document and drive IDs without temporary parameters')
     equal(WorkbookLinks.parse(cloud).key, WorkbookLinks.parse(onedrive).key,
       'Excel cloud and personal OneDrive links identify the same workbook')
+    equal(WorkbookLinks.parse(resourceLink, true).key, WorkbookLinks.parse(onedrive).key,
+      'OneDrive resid/cid links identify the same workbook as sourcedoc and cloud links')
+    equal(WorkbookLinks.parse(resourceLink, true).url, resourceLink,
+      'OneDrive resid and cid are preserved in the working reopening URL')
+    const resourceTabs = createHarness()
+    resourceTabs.add(1, onedrive, { active: true }); resourceTabs.ready.add(1)
+    await resourceTabs.library.visit(1)
+    resourceTabs.tabs.get(1).url = resourceLink
+    resourceTabs.tabs.get(1).discarded = true
+    const resourceState = await resourceTabs.library.list(0)
+    assert(resourceState.open.length === 1 && resourceState.open[0].key === resourceState.recent[0].key,
+      'A sleeping OneDrive resid tab appears under Open and matches its saved Recent entry')
+    resourceTabs.tabs.get(1).discarded = false
+    await resourceTabs.library.visit(1)
+    equal((await resourceTabs.library.read()).recent[0].url, resourceLink,
+      'Visiting a resid/cid workbook saves its current normal document link')
+    resourceTabs.add(2, resourceLink.replace('01234567-89ab-cdef-0123-456789abcdef', 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'), { active: true })
+    resourceTabs.ready.add(2)
+    await resourceTabs.library.visit(2)
+    const separateResources = await resourceTabs.library.list(0)
+    assert(separateResources.open.length === 2 && new Set(separateResources.open.map(item => item.key)).size === 2,
+      'Two resid workbooks from the same OneDrive account remain separate Open entries')
+    const sleepingResources = createHarness()
+    sleepingResources.data.crosshairWorkbooks = { remember: false, recent: [] }
+    sleepingResources.add(1, resourceLink, { discarded: true, title: 'Budget.xlsx - Excel' })
+    sleepingResources.add(2, resourceLink.replace('01234567-89ab-cdef-0123-456789abcdef', 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'),
+      { discarded: true, title: 'Letter.docx - Word' })
+    const sleepingState = await sleepingResources.library.list(0)
+    assert(sleepingState.open.length === 1 && sleepingState.open[0].tabId === 1,
+      'A sleeping Excel resid tab is recognized by its file name even with recents off, without listing Word documents')
     equal(WorkbookLinks.parse(`${onedrive}&access_token=secret`).url, onedrive, 'OneDrive never retains an editor access token')
     equal(WorkbookLinks.parse(`${sharepoint}&wdPreviousSession=secret`).url, sharepoint, 'SharePoint keeps its document link without session parameters')
     assert(WorkbookLinks.parse('https://example.sharepoint.com/sites/Team/Budget.xlsx?web=1'), 'Direct SharePoint workbook links are recognized')
@@ -121,6 +161,44 @@ function installWorkbookPageMock(ownerId) {
     ]) assert(!WorkbookLinks.parse(url), `Unsafe, unsupported, or non-workbook URL excluded: ${url}`)
     equal(WorkbookLinks.name('Budget — Excel', WorkbookLinks.parse(cloud)), 'Budget', 'Excel service suffix is omitted from workbook name')
     equal(WorkbookLinks.name('Excel', WorkbookLinks.parse(onedrive)), 'Budget.xlsx', 'A generic page title falls back to the file name')
+
+    const source = 'https://wopi.onedrive.com/wopi/files/0123456789ABCDEF!s0123456789abcdef0123456789abcdef'
+    const editor = `https://excel.cloud.microsoft/x/_layouts/xlviewerinternal.aspx?WOPISrc=${encodeURIComponent(source)}&access_token=temporary`
+    equal(WorkbookLinks.editor(editor).key, WorkbookLinks.parse(cloud).key, 'Excel editor redirects retain the OneDrive workbook identity')
+    assert(!WorkbookLinks.parse(editor) && WorkbookLinks.editor(editor).url === cloud,
+      'Editor URLs and access tokens never become saved reopening links')
+    equal(WorkbookLinks.editor(`WOPISrc=${encodeURIComponent(source)}&action=edit`).key, WorkbookLinks.parse(cloud).key,
+      'Excel frame context can supply the workbook identity independently of its container URL')
+    equal(WorkbookLinks.editor('https://example.sharepoint.com/sites/Team/_vti_bin/wopi.ashx/files/01234567-89AB-CDEF-0123-456789ABCDEF').key,
+      WorkbookLinks.parse(sharepoint).key, 'SharePoint WOPI identities match normal document links')
+    assert(!WorkbookLinks.editor('https://unrelated.example/wopi/files/0123456789ABCDEF!s0123456789abcdef0123456789abcdef'),
+      'Unrelated API URLs cannot manufacture Excel reopening links')
+    const redirects = createHarness()
+    redirects.add(1, onedrive, { active: true, title: 'Budget.xlsx' }); redirects.ready.add(1)
+    await redirects.library.visit(1)
+    redirects.tabs.get(1).url = editor
+    let redirectedState = await redirects.library.list(0)
+    assert(redirectedState.open.length === 1 && redirectedState.open[0].key === redirectedState.recent[0].key,
+      'An open Excel editor replaces its saved Recent entry in the shared list')
+    await redirects.library.open(redirectedState.recent[0].key, 0)
+    assert(redirects.created.length === 0 && redirects.updates.at(-1).id === 1,
+      'Clicking a recent workbook already open through an editor redirect reuses that tab')
+    await redirects.library.visit(1)
+    assert((await redirects.library.read()).recent[0].url === onedrive,
+      'Editor activation preserves the last working document link')
+    redirects.add(2, 'https://excel.cloud.microsoft/workbook', { title: 'Container workbook', active: true })
+    redirects.ready.add(2); redirects.contextKeys.set(2, source)
+    redirectedState = await redirects.library.list(0)
+    assert(redirectedState.open.length === 1 && redirectedState.open[0].tabCount === 2,
+      'An embedded Excel workbook is detected and deduplicated using its live frame context')
+    redirects.add(3, 'https://excel.cloud.microsoft/x/new-editor-format', { discarded: true, title: 'Sleeping Excel' })
+    redirects.add(4, 'https://excel.cloud.microsoft/')
+    redirectedState = await redirects.library.list(0)
+    assert(redirectedState.open.some(item => item.tabId === 3) && !redirectedState.open.some(item => item.tabId === 4),
+      'Sleeping Excel editor tabs appear without treating the Excel home page as a workbook')
+    const savedBeforeScan = JSON.stringify(redirects.data)
+    await redirects.library.list(0)
+    equal(JSON.stringify(redirects.data), savedBeforeScan, 'Detection of redirected Excel tabs does not record extra visits')
 
     const h = createHarness(), library = h.library
     equal(await library.read(), { remember: true, recent: [] }, 'Remembering defaults on without needing a migration')
@@ -226,7 +304,7 @@ function installWorkbookPageMock(ownerId) {
     const two = new WorkbookList(document.getElementById('second'), { tabId: 0 })
     one.show(); two.show()
     await until(() => document.querySelectorAll('.workbook-recent .workbook-row').length === 2, 'shared recent rendering')
-    assert(!document.querySelector('.workbook-recent img') && document.querySelector('.workbook-recent strong').textContent.startsWith('<img'),
+    assert(!document.querySelector('.workbook-recent .workbook-label img') && document.querySelector('.workbook-recent strong').textContent.startsWith('<img'),
       'Workbook names are text, never interpreted as HTML')
     const remove = document.querySelector('#first .workbook-recent .workbook-remove')
     remove.focus(); remove.click()
@@ -267,11 +345,12 @@ function installWorkbookPageMock(ownerId) {
       const base = new URL('../pages/', location.href).href
       const frame = document.createElement('iframe')
       const loaded = new Promise(resolve => { frame.onload = resolve })
-      frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>(${installWorkbookPageMock})(${owner})<\/script>`)
+      frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>(${installWorkbookPageMock})(${owner},${name === 'panel'})<\/script>`)
       document.body.append(frame); await loaded
       return { frame, doc: frame.contentDocument, win: frame.contentWindow }
     }
     const panel = await makePage('panel', 1)
+    assert(!panel.win.browser.tabs, 'Embedded-panel fixture uses Firefox\'s restricted API surface')
     await until(() => panel.doc.querySelector('#scope-global .scope-active').hidden === false, 'panel scope ready')
     panel.doc.getElementById('scope-book').click()
     panel.doc.getElementById('guide-tab-selected').click()
@@ -289,12 +368,28 @@ function installWorkbookPageMock(ownerId) {
     await until(() => panel.doc.getElementById('workbooks-view').hidden, 'opening from panel returns its view to settings')
     const popup = await makePage('start', 0)
     await until(() => popup.doc.querySelector('.workbook-open .workbook-row'), 'popup shared list')
+    await until(() => [...popup.doc.querySelectorAll('.workbook-icon img')].every(image => image.complete && image.naturalWidth > 0), 'bundled service icons')
+    assert(popup.doc.querySelector('.workbook-sheets img').src.endsWith('/sheets.svg') &&
+      popup.doc.querySelector('.workbook-excel img').src.endsWith('/excel.svg'), 'Sheets and Excel use distinct recognizable local service symbols')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height <= 600,
       'A long workbook list keeps native popup width and fits its height limit')
     assert(popup.doc.querySelector('main').scrollHeight > popup.doc.querySelector('main').clientHeight,
       'Long popup contents scroll within the main area')
+    const popupHeight = popup.doc.body.getBoundingClientRect().height
+    const resize = popup.doc.getElementById('popup-resize')
+    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+    await until(() => h.data.crosshairPopupHeight === Math.round(popupHeight - 20), 'popup height saved')
+    assert(Math.abs(popup.doc.body.getBoundingClientRect().height - popupHeight + 20) < 1,
+      'Keyboard resizing changes the popup height while keeping its content scrollable')
+    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    assert(popup.doc.body.getBoundingClientRect().height === 280, 'Popup height respects its usable minimum')
+    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    assert(popup.doc.body.getBoundingClientRect().height === 600, 'Popup height respects the native browser maximum')
+    resize.dispatchEvent(new popup.win.MouseEvent('dblclick', { bubbles: true }))
+    await until(() => !('crosshairPopupHeight' in h.data), 'automatic popup height restored')
+    assert(!popup.doc.body.classList.contains('popup-sized'), 'Double-click restores automatic sizing')
     popup.doc.querySelector('.workbook-open-button').click()
     await until(() => popup.win.closedByList, 'popup closes after switching workbooks')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`

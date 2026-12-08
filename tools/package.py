@@ -22,6 +22,7 @@ def build(browser, tag=None, output_dir=None):
     for pattern in (
         "_locales/*/messages.json",
         "images/icon*.png",
+        "images/services/*.svg",
         "pages/*.html",
         "styles/*.css",
         "scripts/*.js",

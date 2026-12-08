@@ -37,11 +37,11 @@ class WorkbookLinks {
       clean = build(['docId', 'driveId'])
     } else if (host === 'onedrive.live.com' && /\/_layouts\/15\/Doc\.aspx$/i.test(url.pathname)) {
       const drive = url.pathname.match(/^\/personal\/([\da-f]+)\//i)?.[1]
-      const file = guid(parameter('sourcedoc'))
+      const file = guid(parameter('sourcedoc')) ?? guid(parameter('resid'))
       if (!drive || !file || (parameter('file') ? !spreadsheetFile(parameter('file')) : !confirmed)) return null
       provider = 'excel'
       key = `excel:onedrive:${drive.toLowerCase()}:${file}`
-      clean = build(['sourcedoc', 'file', 'action', 'mobileredirect', 'web', 'authkey'])
+      clean = build(['sourcedoc', 'resid', 'cid', 'file', 'action', 'mobileredirect', 'web', 'authkey'])
     } else if (host.endsWith('.sharepoint.com') &&
       (guid(parameter('sourcedoc')) || /\.(xlsx?|xlsm|xlsb)$/i.test(url.pathname) || /^\/:x:\//i.test(url.pathname))) {
       provider = 'excel'
@@ -74,7 +74,52 @@ class WorkbookLinks {
     const text = typeof title === 'string'
       ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive)\s*$/i, '').trim() : ''
     if (text && !/^(?:Excel|Microsoft Excel|OneDrive)$/i.test(text)) return text.slice(0, 200)
-    const url = new URL(link.url)
-    return (url.searchParams.get('file') || (link.provider === 'sheets' ? 'Google spreadsheet' : 'Excel workbook')).slice(0, 200)
+    const file = link.url ? new URL(link.url).searchParams.get('file') : null
+    return (file || (link.provider === 'sheets' ? 'Google spreadsheet' : 'Excel workbook')).slice(0, 200)
+  }
+
+  static excelHost(value, editorOnly = false) {
+    let url
+    try { url = new URL(value) } catch { return false }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    const editorHost = url.hostname === 'excel.cloud.microsoft' || url.hostname.endsWith('.officeapps.live.com')
+    return editorOnly ? editorHost && /^\/x\//i.test(url.pathname)
+      : editorHost || url.hostname === 'onedrive.live.com' || url.hostname.endsWith('.sharepoint.com')
+  }
+
+  // Extract a document identity from an Excel editor or its WOPI source. The
+  // API/editor URL itself is never returned as a link for reopening a file.
+  static editor(value) {
+    if (typeof value !== 'string' || value.length > 8192) return null
+    let url
+    try { url = new URL(value) } catch {
+      const source = [...new URLSearchParams(value)].find(([name]) => name.toLowerCase() === 'wopisrc')?.[1]
+      try { url = new URL(source) } catch { return null }
+    }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null
+    if (this.excelHost(url.href, true)) {
+      const source = [...url.searchParams].find(([name]) => name.toLowerCase() === 'wopisrc')?.[1]
+      try { url = new URL(source) } catch { return null }
+    }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null
+    let pathname
+    try { pathname = decodeURIComponent(url.pathname) } catch { return null }
+    if (url.hostname === 'wopi.onedrive.com' || url.hostname.endsWith('.wopi.onedrive.com')) {
+      const document = pathname.match(/\/(?:files|items)\/([\da-f]{16})!(s?(?:[\da-f]{32}|[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})|\d+)(?:\/|$)/i)
+      if (!document) return null
+      const link = new URL('https://excel.cloud.microsoft/open/onedrive/')
+      link.searchParams.set('docId', `${document[1]}!${document[2]}`)
+      link.searchParams.set('driveId', document[1])
+      return this.parse(link.href)
+    }
+    if (url.hostname.endsWith('.sharepoint.com')) {
+      const document = pathname.match(/^(.*?)\/_vti_bin\/wopi\.ashx\/files\/([{]?[\da-f]{8}-?[\da-f]{4}-?[\da-f]{4}-?[\da-f]{4}-?[\da-f]{12}[}]?)(?:\/|$)/i)
+      if (!document) return null
+      const link = new URL(`${url.origin}${document[1]}/_layouts/15/Doc.aspx`)
+      link.searchParams.set('sourcedoc', document[2])
+      link.searchParams.set('action', 'default')
+      return this.parse(link.href, true)
+    }
+    return null
   }
 }

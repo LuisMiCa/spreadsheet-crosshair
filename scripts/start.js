@@ -1,5 +1,6 @@
 const extension = globalThis.browser ?? chrome
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
+new PopupSizer(extension, document.getElementById('popup-resize'))
 
 // A workbook can become ready between the toolbar click and popup loading.
 // In that case, finish the original click by opening its settings directly.

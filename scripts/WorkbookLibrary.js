@@ -30,8 +30,12 @@ class WorkbookLibrary {
     const generation = this.generation
     const before = await this.extension.tabs.get(tabId)
     if (before.incognito || !before.active || before.discarded || before.frozen) return
-    const link = WorkbookLinks.parse(before.url, true)
-    if (!link || !await this.readContext(tabId)) return
+    const direct = WorkbookLinks.parse(before.url, true)
+    if (!direct && !WorkbookLinks.excelHost(before.url)) return
+    const context = await this.readContext(tabId)
+    if (!context?.bookKey) return
+    const link = direct ?? WorkbookLinks.editor(before.url) ?? WorkbookLinks.editor(context.bookKey)
+    if (!link) return
     const after = await this.extension.tabs.get(tabId)
     if (after.url !== before.url || after.incognito || !after.active) return
     const name = WorkbookLinks.name(after.title, link)
@@ -40,11 +44,31 @@ class WorkbookLibrary {
       const state = await this.read()
       if (!state.remember) return
       const previous = state.recent.find(item => item.key === link.key)
-      if (previous?.url === link.url && previous.name === name && Date.now() - previous.visitedAt < 1000) return
-      state.recent = [{ ...link, name, visitedAt: Date.now() }, ...state.recent.filter(item => item.key !== link.key)]
+      const url = !direct && previous ? previous.url : link.url
+      if (previous?.url === url && previous.name === name && Date.now() - previous.visitedAt < 1000) return
+      state.recent = [{ ...link, url, name, visitedAt: Date.now() }, ...state.recent.filter(item => item.key !== link.key)]
         .slice(0, WorkbookLibrary.limit)
       await this.extension.storage.local.set({ [WorkbookLibrary.key]: state })
     })
+  }
+
+  async describe(tab, recent) {
+    const direct = WorkbookLinks.parse(tab.url, true)
+    if (direct) {
+      // Generic Doc.aspx URLs can also hold Word documents.
+      const namedWorkbook = direct.provider === 'excel' && /\.(xlsx?|xlsm|xlsb)$/i.test(WorkbookLinks.name(tab.title, direct))
+      if (!WorkbookLinks.parse(tab.url) && !namedWorkbook && !recent.some(item => item.key === direct.key) &&
+        (tab.discarded || tab.frozen || !await this.readContext(tab.id))) return null
+      return direct
+    }
+    if (!WorkbookLinks.excelHost(tab.url)) return null
+    const editor = WorkbookLinks.editor(tab.url)
+    if (editor) return editor
+    const context = tab.discarded || tab.frozen ? null : await this.readContext(tab.id)
+    if (!context?.bookKey && !WorkbookLinks.excelHost(tab.url, true)) return null
+    // Unknown editor formats can still switch to their existing tab. They are
+    // never saved as recents without a reliable document link.
+    return WorkbookLinks.editor(context?.bookKey) ?? { key: `excel:open:${tab.id}`, provider: 'excel', url: null }
   }
 
   async list(tabId) {
@@ -55,12 +79,9 @@ class WorkbookLibrary {
     const tabs = (await this.extension.tabs.query({})).filter(tab => !!tab.incognito === privateWindow)
       .sort((a, b) => Number(b.id === tabId) - Number(a.id === tabId) || (b.lastAccessed || 0) - (a.lastAccessed || 0))
     for (const tab of tabs) {
-      const link = WorkbookLinks.parse(tab.url, true)
-      if (!link || !Number.isInteger(tab.id)) continue
-      // Doc.aspx can also hold Word documents. An ambiguous link needs either
-      // a previously confirmed workbook or a live Crosshair workbook context.
-      if (!WorkbookLinks.parse(tab.url) && !state.recent.some(item => item.key === link.key) &&
-        (tab.discarded || tab.frozen || !await this.readContext(tab.id))) continue
+      if (!Number.isInteger(tab.id)) continue
+      const link = await this.describe(tab, state.recent)
+      if (!link) continue
       if (groups.has(link.key)) { groups.get(link.key).tabCount++; continue }
       groups.set(link.key, { ...link, name: WorkbookLinks.name(tab.title, link), tabId: tab.id,
         windowId: tab.windowId, current: tab.id === tabId, tabCount: 1 })

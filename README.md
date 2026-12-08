@@ -135,10 +135,22 @@ Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
 **Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
 to open the same list; **Back to settings** returns to the chosen scope and guide tab.
 
+Drag the toolbar popup's bottom grip to resize it vertically. The chosen height
+is saved locally; double-click the grip to restore automatic sizing. The grip
+also supports Up/Down and Home/End when focused. Browsers limit toolbar popups to
+600 px high ([Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Popups),
+[Chrome](https://developer.chrome.com/docs/extensions/reference/api/action#popup)).
+The popup also fits smaller available screen areas so its resize grip remains
+visible. Both interfaces use locally bundled Sheets and Excel service symbols.
+
 Open spreadsheets includes recognized Google Sheets and Excel workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
 workbook share one entry. Choosing an open workbook focuses its existing tab and
 window. Choosing a closed recent workbook opens its saved link in a new tab.
+Excel's internal editor URLs and live embedded workbook contexts are recognized
+too. Known document identities keep redirected editor tabs together with their
+saved recent entry. An editor with no reliable reopening link can still appear
+in Open and switch to its existing tab, without being saved as a recent file.
 
 Recents are the last 10 distinct workbooks used with Crosshair, newest first.
 Only an active, ready workbook is added; opening the list does not save other tabs.
@@ -152,7 +164,8 @@ Private windows show only their open workbooks and never add or show recents.
 The list saves normal document links, rather than Excel's internal editor or WOPI
 API URLs. Personal OneDrive's Excel and OneDrive links are recognized as the same
 workbook. Temporary session parameters are omitted. Microsoft may ask you to sign
-in when reopening a workbook; you must have access to the file. Unsupported or
+in when reopening a workbook; you must have access to the file. OneDrive links
+using `sourcedoc` or `resid` / `cid` share the same workbook identity. Unsupported or
 temporary-only links are omitted instead of saving an unreliable reopening URL.
 
 ## Privacy and permissions
@@ -164,6 +177,7 @@ retain its stored entry; re-enabling it replaces its options with the current
 parent settings. Reset all settings removes all entries. When enabled, recents
 additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
+The toolbar popup's chosen height is also stored locally and cleared by Reset.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
@@ -214,7 +228,8 @@ embedded workbook detection, delayed responses, the explanatory fallback, and
 popup sizing from narrow initial viewports.
 Open `http://127.0.0.1:8000/tests/workbooks.html` for workbook-link recognition,
 deduplication, recent-list limits, private browsing, tab reuse, deletion races,
-and the shared popup/panel controls.
+and the shared popup/panel controls, including Firefox's embedded frame without
+direct access to the tabs API.
 
 Run the release-package checks with Python 3.10 or later:
 
