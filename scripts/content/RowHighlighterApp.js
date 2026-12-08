@@ -134,8 +134,11 @@ class RowHighlighterApp {
     const columns = []
     if (viewport.width <= 0 || viewport.height <= 0) return []
     const axes = CrosshairSettings.axes(profile.mode)
+    // Firefox can snap sub-device-pixel background bands to zero when the
+    // browser is zoomed out. Keep lines visible at one screen pixel minimum.
+    const minimumThickness = 1 / (window.devicePixelRatio || 1)
     const ranges = (start, size, position) => {
-      const thickness = Math.min(profile.thickness, size)
+      const thickness = Math.min(Math.max(profile.thickness, minimumThickness), size)
       if (profile.style === 'highlight') return [[start, size]]
       if (position === 'above' || position === 'left') return [[start, thickness]]
       if (position === 'below' || position === 'right') return [[start + size - thickness, thickness]]

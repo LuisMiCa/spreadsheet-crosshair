@@ -117,6 +117,8 @@ these defaults to an existing installation.
 Crosshair shows both controls so you can combine, for example, Below with Left.
 Both outlines the row with top and bottom edges, or the column with left and right
 edges. Selected and Hovered keep their choices independently.
+Thin lines retain a minimum thickness of one screen pixel when browser zoom is
+reduced, keeping both horizontal and vertical guides visible in Firefox.
 
 Incompatible earlier beta settings formats reset to defaults; no migration is
 performed.
@@ -241,6 +243,10 @@ pixels and detectable separators. If neither source is available for an axis,
 that hover axis is omitted while selected-cell highlighting remains available.
 Split-tile checks cover the 40 px activity rows in Excel's public Gantt planner,
 including cells crossing canvas boundaries, scrolling, zoom, and pixel density.
+Line-style checks include reduced browser pixel ratios, cell-edge alignment,
+and the one-screen-pixel minimum. Open `tests/guide-zoom.html` to inspect the
+painted guides while changing browser zoom; both crosshair lines should remain
+visible. This checks browser zoom separately from spreadsheet zoom.
 
 ## Packaging and publication
 

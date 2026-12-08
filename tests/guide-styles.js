@@ -98,5 +98,49 @@ function runGuideStyleTests() {
     renderer.options.selected.opacity = 0
     renderer.update()
     assert(visible('active').length === 0, 'Fully transparent guides are not drawn')
+
+    const originalRatio = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+    try {
+      clip = { x: 0, y: 0, width: 600, height: 300 }
+      for (const ratio of [0.2, 0.3, 0.5, 0.8, 1, 2]) {
+        Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: ratio })
+        for (const thickness of [1, 2, 10]) {
+          for (const rowPosition of CrosshairSettings.rowPositions) {
+            for (const columnPosition of CrosshairSettings.columnPositions) {
+              Object.assign(renderer.options.selected, {
+                opacity: 0.7, thickness, rowPosition, columnPosition,
+              })
+              renderer.update()
+              for (const [axis, position, first, last] of [
+                ['row', rowPosition, 40, 60], ['column', columnPosition, 100, 180],
+              ]) {
+                const bands = intervals('active', axis)
+                const label = `${ratio} pixel ratio / ${thickness}px / ${axis} ${position}`
+                assert(bands.length >= 1 && bands.length <= (position === 'both' ? 2 : 1),
+                  `${label} keeps every requested edge, merging touching bands`)
+                assert(bands.every(([, size]) => size * ratio >= 1 - 0.001),
+                  `${label} remains at least one screen pixel thick`)
+                if (position === 'above' || position === 'left' || position === 'both') {
+                  assert(bands[0][0] === first, `${label} stays anchored to the leading cell edge`)
+                }
+                if (position === 'below' || position === 'right' || position === 'both') {
+                  const [start, size] = bands[bands.length - 1]
+                  assert(Math.abs(start + size - last) < 0.001,
+                    `${label} stays anchored to the trailing cell edge`)
+                }
+              }
+            }
+          }
+        }
+        renderer.options.selected.style = 'highlight'
+        renderer.update()
+        expect(intervals('active', 'row'), [[40, 20]], 'Browser zoom keeps row highlights at cell height')
+        expect(intervals('active', 'column'), [[100, 80]], 'Browser zoom keeps column highlights at cell width')
+        renderer.options.selected.style = 'lines'
+      }
+    } finally {
+      if (originalRatio) Object.defineProperty(window, 'devicePixelRatio', originalRatio)
+      else delete window.devicePixelRatio
+    }
   } finally { root.remove(); container.remove() }
 }
