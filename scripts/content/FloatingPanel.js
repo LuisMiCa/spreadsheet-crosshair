@@ -155,6 +155,7 @@ class FloatingPanel {
     if (!this.frameReady) return
     this.frame?.contentWindow?.postMessage({
       type: 'spreadsheet-crosshair:panel-state',
+      open: this.isOpen,
       visible: this.isOpen && this.available && !document.hidden,
     }, this.origin)
   }

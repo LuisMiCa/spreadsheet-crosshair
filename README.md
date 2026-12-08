@@ -136,6 +136,8 @@ keyboard shortcuts at chrome://extensions/shortcuts.
 Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
 **Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
 to open the same list; **Back to settings** returns to the chosen scope and guide tab.
+Closing and reopening the floating panel returns to settings, even when
+Open / Recent was showing. The chosen scope and guide tab are retained.
 
 The toolbar popup uses the maximum available height, up to 600 px
 ([Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Popups),

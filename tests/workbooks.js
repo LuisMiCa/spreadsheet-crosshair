@@ -354,6 +354,27 @@ function installWorkbookPageMock(ownerId, embedded) {
     assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
       'Open / Recent replaces the settings view without leaving the panel')
     assert(panel.doc.activeElement.id === 'workbooks-title', 'List navigation focuses its heading')
+    const panelState = (open, visible) => panel.win.dispatchEvent(new panel.win.MessageEvent('message', {
+      source: window,
+      data: { type: 'spreadsheet-crosshair:panel-state', open, visible },
+    }))
+    panelState(true, false)
+    panelState(true, true)
+    await tick()
+    assert(!panel.doc.getElementById('workbooks-view').hidden,
+      'Temporarily hiding an open panel preserves Open / Recent')
+    panel.doc.getElementById('panel-scroll').scrollTop = 64
+    panelState(false, false)
+    panelState(true, true)
+    await tick()
+    assert(!panel.doc.getElementById('settings-view').hidden && panel.doc.getElementById('workbooks-view').hidden,
+      'Closing and reopening Open / Recent returns to settings')
+    assert(panel.doc.getElementById('scope-book').getAttribute('aria-selected') === 'true' &&
+      panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
+      'Reopening preserves the edited scope and Selected guide tab')
+    assert(panel.doc.getElementById('panel-scroll').scrollTop === 0,
+      'Returning from a closed list starts at the settings controls')
+    panel.doc.getElementById('workbooks-show').click()
     panel.doc.getElementById('workbooks-back').click()
     assert(panel.doc.getElementById('scope-book').getAttribute('aria-selected') === 'true' &&
       panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true', 'Back preserves the edited scope and Selected guide tab')

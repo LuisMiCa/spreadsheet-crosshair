@@ -20,7 +20,7 @@ let pendingWrites = 0
 let rendering = false
 let workbookList = null
 
-const showWorkbooks = (active) => {
+const showWorkbooks = (active, focus = true) => {
   for (const card of cards.values()) card.picker.close()
   document.getElementById('settings-view').hidden = active
   document.getElementById('workbooks-view').hidden = !active
@@ -29,7 +29,7 @@ const showWorkbooks = (active) => {
     tabId: owner.tabId, onOpen: () => showWorkbooks(false),
   })
   workbookList?.show(active && visible)
-  document.getElementById(active ? 'workbooks-title' : 'workbooks-show').focus()
+  if (focus) document.getElementById(active ? 'workbooks-title' : 'workbooks-show').focus()
   reportContentHeight()
 }
 
@@ -318,7 +318,11 @@ new ResizeObserver(reportHeader).observe(dragHandle)
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
   visible = event.data.visible === true
-  workbookList?.show(visible && !document.getElementById('workbooks-view').hidden)
+  if (event.data.open === false && !document.getElementById('workbooks-view').hidden) {
+    // Closing ends list navigation; temporary tab hiding keeps its current view.
+    showWorkbooks(false, false)
+    document.getElementById('panel-scroll').scrollTop = 0
+  } else workbookList?.show(visible && !document.getElementById('workbooks-view').hidden)
   reportHeader()
   reportContentHeight()
   if (!visible) {

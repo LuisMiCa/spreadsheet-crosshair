@@ -22,6 +22,8 @@
     assert(document.documentElement.scrollWidth === originalWidth, 'Opening the panel does not resize or overflow the sheet')
     assert(document.elementFromPoint(10, 10) === document.getElementById('cell'), 'The rest of the sheet remains clickable')
     const inside = panel.frame.contentWindow
+    await until(() => inside.panelStates.at(-1)?.visible === true)
+    assert(inside.panelStates.at(-1).open === true, 'The frame receives the explicit open state')
     let pageKeys = 0
     document.addEventListener('keydown', () => pageKeys++)
     inside.document.getElementById('field').dispatchEvent(new inside.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
@@ -92,16 +94,23 @@
     assert(panel.panel.getBoundingClientRect().height === savedHeight, 'Manual resizing stops automatic height changes')
     panel.setAvailable(false)
     assert(panel.host.hidden && !previews.at(-1), 'Removing the workbook hides the panel and ends hover preview')
+    await tick()
+    assert(inside.panelStates.at(-1).open === true && !inside.panelStates.at(-1).visible,
+      'Temporary workbook unavailability hides the panel without closing it')
     panel.setAvailable(true)
     assert(!panel.host.hidden && panel.isOpen, 'The panel returns with its workbook')
     inside.document.getElementById('close').click()
     await until(() => !panel.isOpen)
     assert(panel.host.hidden && !previews.at(-1), 'Close hides the panel and ends preview')
+    await until(() => inside.panelStates.at(-1)?.open === false)
+    assert(!inside.panelStates.at(-1).visible, 'The close button notifies the frame that the panel is closed')
     await panel.toggle()
     assert(panel.isOpen && panel.panel.getBoundingClientRect().height === savedHeight && document.querySelectorAll('#spreadsheet-crosshair-panel').length === 1,
       'Reopening reuses one iframe and opens the full settings view')
     await panel.toggle()
     assert(!panel.isOpen, 'The toolbar also closes an open panel')
+    await until(() => inside.panelStates.at(-1)?.open === false)
+    assert(!inside.panelStates.at(-1).visible, 'Closing through the toolbar also notifies the frame')
     await panel.toggle()
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
