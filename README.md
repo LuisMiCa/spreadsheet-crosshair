@@ -135,13 +135,12 @@ Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
 **Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
 to open the same list; **Back to settings** returns to the chosen scope and guide tab.
 
-Drag the toolbar popup's bottom grip to resize it vertically. The chosen height
-is saved locally; double-click the grip to restore automatic sizing. The grip
-also supports Up/Down and Home/End when focused. Browsers limit toolbar popups to
-600 px high ([Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Popups),
+The toolbar popup uses the maximum available height, up to 600 px
+([Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Popups),
 [Chrome](https://developer.chrome.com/docs/extensions/reference/api/action#popup)).
-The popup also fits smaller available screen areas so its resize grip remains
-visible. Both interfaces use locally bundled Sheets and Excel service symbols.
+It fits smaller screen areas automatically, keeping the header and footer
+visible while the contents scroll. Both interfaces use locally bundled Sheets
+and Excel service symbols.
 
 Open spreadsheets includes recognized Google Sheets and Excel workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
@@ -177,7 +176,6 @@ retain its stored entry; re-enabling it replaces its options with the current
 parent settings. Reset all settings removes all entries. When enabled, recents
 additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
-The toolbar popup's chosen height is also stored locally and cleared by Reset.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching

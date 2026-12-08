@@ -6,6 +6,7 @@
 .workbook-library button:disabled { cursor: default; opacity: .55; }
 .workbook-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .workbook-heading h2 { margin: 0; font-size: 13px; font-weight: 650; color: #26364d; }
+.workbook-heading h2, .services h2 { line-height: 24px; }
 .workbook-heading button { padding: 3px 6px; border: 0; border-radius: 4px; background: transparent; color: #42669f; font-size: 11px; }
 .workbook-heading button:hover:enabled { background: #e8eef8; }
 .workbook-items { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -21,11 +22,10 @@
 .workbook-remove { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; margin-right: 6px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #7b879a; }
 .workbook-remove:hover:enabled { color: #b42335; background: #ffebee; }
 .workbook-history { margin-top: 20px; }
-.workbook-caption { margin: -5px 0 8px; color: #8590a0; font-size: 10px; }
 .workbook-empty { margin: 0; color: #7b879a; font-size: 12px; }
-.workbook-remember { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 11px; color: #52637c; cursor: pointer; }
+.workbook-remember { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; color: #52637c; cursor: pointer; }
 .workbook-remember input { margin: 0; accent-color: #2563eb; }
-.workbook-hint { margin: 4px 0 0; font-size: 10px; color: #8590a0; }
+.workbook-hint { margin: 4px 0 10px; font-size: 10px; color: #8590a0; }
 .workbook-private { margin-top: 18px; }
 .workbook-error { margin: 0 0 12px; color: #b42335; font-size: 12px; }
 .workbook-status { margin: 6px 0 0; min-height: 0; font-size: 11px; color: #42669f; }

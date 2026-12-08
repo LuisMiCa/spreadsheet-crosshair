@@ -71,11 +71,6 @@ function installWorkbookPageMock(ownerId, embedded) {
           }
           h.api.storage.onChanged.emit(changes, 'local')
         },
-        async remove(key) {
-          const oldValue = h.data[key]
-          delete h.data[key]
-          h.api.storage.onChanged.emit({ [key]: { oldValue, newValue: undefined } }, 'local')
-        },
       } },
       runtime: {
         async sendMessage(message) { return h.request(message) },
@@ -373,23 +368,16 @@ function installWorkbookPageMock(ownerId, embedded) {
       popup.doc.querySelector('.workbook-excel img').src.endsWith('/excel.svg'), 'Sheets and Excel use distinct recognizable local service symbols')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
-    assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height <= 600,
-      'A long workbook list keeps native popup width and fits its height limit')
+    assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,
+      'The popup uses its full native height while keeping its fixed width')
     assert(popup.doc.querySelector('main').scrollHeight > popup.doc.querySelector('main').clientHeight,
       'Long popup contents scroll within the main area')
-    const popupHeight = popup.doc.body.getBoundingClientRect().height
-    const resize = popup.doc.getElementById('popup-resize')
-    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
-    await until(() => h.data.crosshairPopupHeight === Math.round(popupHeight - 20), 'popup height saved')
-    assert(Math.abs(popup.doc.body.getBoundingClientRect().height - popupHeight + 20) < 1,
-      'Keyboard resizing changes the popup height while keeping its content scrollable')
-    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
-    assert(popup.doc.body.getBoundingClientRect().height === 280, 'Popup height respects its usable minimum')
-    resize.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'End', bubbles: true }))
-    assert(popup.doc.body.getBoundingClientRect().height === 600, 'Popup height respects the native browser maximum')
-    resize.dispatchEvent(new popup.win.MouseEvent('dblclick', { bubbles: true }))
-    await until(() => !('crosshairPopupHeight' in h.data), 'automatic popup height restored')
-    assert(!popup.doc.body.classList.contains('popup-sized'), 'Double-click restores automatic sizing')
+    popup.frame.style.height = '420px'
+    await until(() => popup.doc.body.getBoundingClientRect().height === 420, 'popup fits the smaller available height')
+    assert(popup.doc.querySelector('footer').getBoundingClientRect().bottom <= 420,
+      'The footer remains visible when the browser provides less than maximum height')
+    popup.frame.style.height = '900px'
+    await until(() => popup.doc.body.getBoundingClientRect().height === 600, 'popup returns to its maximum height')
     popup.doc.querySelector('.workbook-open-button').click()
     await until(() => popup.win.closedByList, 'popup closes after switching workbooks')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`

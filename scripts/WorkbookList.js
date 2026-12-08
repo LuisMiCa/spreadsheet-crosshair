@@ -16,11 +16,10 @@ class WorkbookList {
       <p class="workbook-open-empty workbook-empty" hidden>No spreadsheets open in this browser.</p>
       <div class="workbook-history">
         <div class="workbook-heading"><h2>Recent spreadsheets</h2><button class="workbook-clear" type="button" disabled>Clear</button></div>
-        <p class="workbook-caption">Recently used with Crosshair</p>
+        <label class="workbook-remember"><input type="checkbox" checked /> Remember recent spreadsheets</label>
+        <p class="workbook-hint">Recently used with Crosshair and saved only in this browser. Turning this off clears the list.</p>
         <ul class="workbook-recent workbook-items" aria-label="Recent spreadsheets"></ul>
         <p class="workbook-recent-empty workbook-empty" hidden>Spreadsheets you use will appear here after you close them.</p>
-        <label class="workbook-remember"><input type="checkbox" checked /> Remember recent spreadsheets</label>
-        <p class="workbook-hint">Saved only in this browser. Turning this off clears the list.</p>
       </div>
       <p class="workbook-private workbook-empty" hidden>Private browsing: only open spreadsheets are shown. Nothing is added to Recents.</p>
       <p class="workbook-status" role="status" aria-live="polite"></p>`

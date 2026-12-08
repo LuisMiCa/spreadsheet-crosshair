@@ -22,8 +22,6 @@ It does not transmit data to the maintainer or other third parties.
   row and column line positions, colours, opacity, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
   global or overridden for a book or worksheet.
-  A manually chosen toolbar-popup height is also saved locally and removed by
-  Reset all settings or by restoring automatic popup sizing.
 - **Document and worksheet identifiers:** custom settings identify a book using its
   Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query

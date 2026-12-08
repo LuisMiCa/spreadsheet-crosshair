@@ -187,7 +187,7 @@
       const frame = document.createElement('iframe')
       frame.style.cssText = 'width:1px;height:600px;border:0;display:block'
       const base = new URL('../pages/', location.href).href
-      const mock = "window.browser={runtime:{getManifest:()=>({version:'test'}),sendMessage:async()=>({ok:true,open:[],recent:[],remember:true,privateWindow:false})},storage:{onChanged:{addListener(){}},local:{get:async()=>({}),set:async()=>{},remove:async()=>{}}},tabs:{query:async()=>[]}}"
+      const mock = "window.browser={runtime:{getManifest:()=>({version:'test'}),sendMessage:async()=>({ok:true,open:[],recent:[],remember:true,privateWindow:false})},storage:{onChanged:{addListener(){}}},tabs:{query:async()=>[]}}"
       const loaded = new Promise(resolve => { frame.onload = resolve })
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${mock}<\/script>`)
       document.body.appendChild(frame)
@@ -197,7 +197,7 @@
         const doc = frame.contentDocument
         const body = doc.body.getBoundingClientRect()
         assert(Math.abs(body.width - 340) < 1, `Popup opening ${opening + 1} keeps its full width from a ${width}px starting viewport`)
-        assert(body.height < 600, 'Helper contents fit within the native popup height limit')
+        assert(body.height <= 600, 'Helper contents fit within the native popup height limit')
         assert([...doc.querySelectorAll('.services a')].every(link => {
           const bounds = link.getBoundingClientRect()
           return bounds.width > 250 && bounds.left >= body.left && bounds.right <= body.right

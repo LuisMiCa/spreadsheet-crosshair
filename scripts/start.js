@@ -1,6 +1,16 @@
 const extension = globalThis.browser ?? chrome
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
-new PopupSizer(extension, document.getElementById('popup-resize'))
+// Request the native maximum, then fit a smaller viewport if the browser
+// needs room for its toolbar or screen edges. Ignore transient startup sizes.
+let popupFitTimer
+const fitPopup = () => {
+  clearTimeout(popupFitTimer)
+  popupFitTimer = setTimeout(() => {
+    if (window.innerHeight >= 200) document.body.style.height = `${Math.min(600, Math.floor(window.innerHeight))}px`
+  }, 150)
+}
+window.addEventListener('resize', fitPopup)
+fitPopup()
 
 // A workbook can become ready between the toolbar click and popup loading.
 // In that case, finish the original click by opening its settings directly.
