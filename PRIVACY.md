@@ -29,6 +29,15 @@ It does not transmit data to the maintainer or other third parties.
   name. Each saved entry also has a timestamp. Up to 250 book overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
+- **Open and recent workbooks:** tab URLs and titles are read to recognize Google
+  Sheets and Excel workbooks, including sleeping tabs, and switch to an existing
+  workbook tab. Other tab metadata is not retained. With **Remember recent
+  spreadsheets** enabled (the default), up to 10 distinct active, ready workbooks
+  are saved locally with their name, document link, service, and last-used time.
+  Opening the list does not record tabs. Temporary session parameters are removed
+  from recognized document links; internal Excel editor and WOPI API links are
+  not saved as reopening links. Private windows show only private open workbooks,
+  with no recent list or recent-workbook recording.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets and Microsoft Excel Online have their own privacy policies for
@@ -43,23 +52,30 @@ settings and keeps the disabled custom entry. Re-enabling custom settings
 replaces its options with a fresh copy of the current parent settings. There is
 no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
 **Reset all settings** restores defaults and removes all saved book and worksheet
-entries.
+entries, recent workbooks, and the Remember preference (restoring it to on).
+The Open / Recent view also offers individual **Remove** buttons, **Clear**, and
+**Remember recent spreadsheets**. Turning remembering off clears recents and
+stops recording them. These list controls do not remove guide settings. Removing
+an entry does not prevent a later visit from adding it again when remembering is on.
 There is no developer-operated server holding a copy.
 
 ## Permissions
 
-- **storage:** saves preferences and document-specific settings locally.
+- **storage:** saves preferences, document-specific settings, and recents locally.
+- **tabs:** reads tab URLs and titles to recognize open workbook tabs and focus
+  them instead of opening duplicates. No browser-history API access is requested.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
   on `https://docs.google.com/spreadsheets/d/*`,
   `https://*.officeapps.live.com/x/*`, and `https://excel.cloud.microsoft/*`.
   Excel uses embedded frames, so scripts run in matching frames as well as
   matching top-level pages.
 
-Only these matching pages are inspected. No browsing-history permission is requested.
+Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
-links open Google Sheets or Excel only when you choose them. No recent-file list
-or browsing history is saved.
+links open Google Sheets or Excel only when you choose them. The shared Open /
+Recent list opens a saved document link only when you select it. Opening a link
+uses the service normally, including any sign-in it requires.
 
 The bundled settings page is available to supported spreadsheet origins so it
 can be embedded as a floating panel. Only panel state and refresh signals pass

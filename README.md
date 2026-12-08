@@ -17,6 +17,8 @@ listing yet.
   changes applied immediately.
 - A toolbar helper outside spreadsheets, with links to Google Sheets and Excel.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
+- A shared Open / Recent list in the toolbar helper and settings panel. Switch
+  to open workbooks or reopen up to 10 recently used spreadsheets.
 - Independent Selected and Hovered guides: None, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, or a filled Highlight.
 - Custom colours or inversion of the spreadsheet colours underneath.
@@ -106,7 +108,7 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Custom color / Invert color | Use a colour or invert the spreadsheet colours underneath the guide. |
 | Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
-| Reset all settings | Restore defaults and remove all book and worksheet overrides. |
+| Reset all settings | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
 Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
 the column, with 70% opacity and 1 px thickness. Selected defaults to a teal
@@ -127,20 +129,51 @@ Returning to the grid resumes normal hover tracking. Shortcuts
 change Selected in the currently effective scope and leave Hovered unchanged. Configure
 keyboard shortcuts at chrome://extensions/shortcuts.
 
+## Open and recent spreadsheets
+
+Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
+**Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
+to open the same list; **Back to settings** returns to the chosen scope and guide tab.
+
+Open spreadsheets includes recognized Google Sheets and Excel workbook tabs across
+browser windows, including sleeping or restored tabs. Multiple tabs for the same
+workbook share one entry. Choosing an open workbook focuses its existing tab and
+window. Choosing a closed recent workbook opens its saved link in a new tab.
+
+Recents are the last 10 distinct workbooks used with Crosshair, newest first.
+Only an active, ready workbook is added; opening the list does not save other tabs.
+Already-open recent workbooks appear only in the Open section. Use **×** beside an
+entry to remove it from Recents, **Clear** to clear the list, or turn off **Remember
+recent spreadsheets** to clear it and stop recording. These controls leave guide
+settings intact. Visiting a workbook again can add it back while remembering is on.
+**Reset all settings** clears recents and restores remembering to its default, on.
+Private windows show only their open workbooks and never add or show recents.
+
+The list saves normal document links, rather than Excel's internal editor or WOPI
+API URLs. Personal OneDrive's Excel and OneDrive links are recognized as the same
+workbook. Temporary session parameters are omitted. Microsoft may ask you to sign
+in when reopening a workbook; you must have access to the file. Unsupported or
+temporary-only links are omitted instead of saving an unreliable reopening URL.
+
 ## Privacy and permissions
 
 Preferences are stored in local extension storage. Custom settings additionally
 save document identifiers or URLs, worksheet IDs or names, and timestamps for up
 to 250 book overrides and 250 worksheet overrides. Disabling an override can
 retain its stored entry; re-enabling it replaces its options with the current
-parent settings. Reset all settings removes all entries.
+parent settings. Reset all settings removes all entries. When enabled, recents
+additionally save up to 10 workbook names, document links, service identifiers,
+and last-used timestamps in local extension storage.
 
 Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
 embedded frames. They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by
-the extension. All builds request only storage access. The controls run in a
+the extension. The **storage** permission saves settings and recents locally.
+The **tabs** permission reads tab URLs and titles to recognize workbook tabs,
+including sleeping tabs, and switch to them. Unrelated tab metadata is not saved;
+the browser's browsing-history API is not used. The controls run in a
 bundled extension page embedded inside the spreadsheet, isolated from the
 spreadsheet's scripts and keyboard shortcuts.
 
@@ -179,6 +212,9 @@ page interaction, and message-source checks.
 Open `http://127.0.0.1:8000/tests/toolbar.html` for toolbar readiness, navigation,
 embedded workbook detection, delayed responses, the explanatory fallback, and
 popup sizing from narrow initial viewports.
+Open `http://127.0.0.1:8000/tests/workbooks.html` for workbook-link recognition,
+deduplication, recent-list limits, private browsing, tab reuse, deletion races,
+and the shared popup/panel controls.
 
 Run the release-package checks with Python 3.10 or later:
 

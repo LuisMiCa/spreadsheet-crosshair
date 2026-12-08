@@ -1,0 +1,306 @@
+function installWorkbookPageMock(ownerId) {
+  const shared = window.parent.workbookHarness
+  window.browser = { ...shared.api, runtime: {
+    getManifest: () => ({ version: 'test' }),
+    sendMessage: message => window.parent.workbookRequest(message),
+  }, tabs: { ...shared.api.tabs,
+    query: options => options.active ? Promise.resolve([shared.tabs.get(ownerId)]) : shared.api.tabs.query(options),
+  } }
+  location.hash = `tabId=${ownerId}&frameId=0`
+  window.close = () => { window.closedByList = true }
+}
+
+;(async () => {
+  let assertions = 0
+  const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
+  const equal = (actual, expected, message) => assert(JSON.stringify(actual) === JSON.stringify(expected), message)
+  const tick = () => new Promise(resolve => setTimeout(resolve, 20))
+  const until = async (predicate, message) => {
+    for (let attempt = 0; attempt < 250; attempt++) { if (predicate()) return; await tick() }
+    throw new Error(`Timed out: ${message}`)
+  }
+  const event = () => ({ listeners: [], addListener(fn) { this.listeners.push(fn) },
+    emit(...args) { this.listeners.forEach(fn => fn(...args)) } })
+  const sheet = id => `https://docs.google.com/spreadsheets/d/${id}/edit`
+  const cloud = 'https://excel.cloud.microsoft/open/onedrive/?docId=0123456789ABCDEF%21s0123456789abcdef0123456789abcdef&driveId=0123456789ABCDEF'
+  const onedrive = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default&mobileredirect=true'
+  const sharepoint = 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default'
+  const createHarness = () => {
+    const h = { tabs: new Map(), ready: new Set(), data: { crosshairSettings: { sentinel: true } },
+      created: [], focused: [], updates: [], reads: [], contextGate: null, createGate: null, rejectOpen: false }
+    h.add = (id, url, extra = {}) => {
+      const tab = { id, url, title: `Workbook ${id}`, windowId: 1, active: false, incognito: false,
+        lastAccessed: id, ...extra }
+      h.tabs.set(id, tab)
+      return tab
+    }
+    h.api = {
+      tabs: {
+        onActivated: event(), onUpdated: event(), onCreated: event(), onRemoved: event(),
+        async get(id) { if (!h.tabs.has(id)) throw new Error('Tab closed'); return structuredClone(h.tabs.get(id)) },
+        async query() { return structuredClone([...h.tabs.values()]) },
+        async update(id, change) {
+          if (h.rejectOpen) throw new Error('Browser could not switch tabs.')
+          const tab = h.tabs.get(id)
+          if (!tab) throw new Error('Tab closed')
+          h.updates.push({ id, change })
+          if (change.active) for (const other of h.tabs.values()) if (other.windowId === tab.windowId) other.active = false
+          Object.assign(tab, change)
+          h.api.tabs.onActivated.emit({ tabId: id })
+        },
+        async create(detail) {
+          if (h.createGate) await h.createGate
+          h.created.push(detail)
+          const id = Math.max(100, ...h.tabs.keys()) + 1
+          h.add(id, detail.url, { active: true, windowId: detail.windowId ?? 1 })
+          h.api.tabs.onCreated.emit(h.tabs.get(id))
+          return h.tabs.get(id)
+        },
+      },
+      windows: { async update(id, change) { h.focused.push({ id, change }) } },
+      storage: { onChanged: event(), local: {
+        async get(key) { return structuredClone(key ? { [key]: h.data[key] } : h.data) },
+        async set(items) {
+          const changes = {}
+          for (const [key, newValue] of Object.entries(items)) {
+            changes[key] = { oldValue: h.data[key], newValue: structuredClone(newValue) }
+            h.data[key] = structuredClone(newValue)
+          }
+          h.api.storage.onChanged.emit(changes, 'local')
+        },
+      } },
+      runtime: { async sendMessage(message) { return h.request(message) } },
+    }
+    let writes = Promise.resolve()
+    const serialize = work => { const result = writes.then(work); writes = result.catch(() => {}); return result }
+    const context = async id => { h.reads.push(id); if (h.contextGate) await h.contextGate; return h.ready.has(id) ? { bookKey: 'ready' } : null }
+    h.library = new WorkbookLibrary(h.api, context, serialize)
+    h.request = async message => {
+      const action = message.type.slice('workbooks:'.length)
+      try {
+        const result = action === 'list' ? await h.library.list(message.tabId)
+          : action === 'open' ? await h.library.open(message.key, message.tabId)
+          : await h.library.change(action, action === 'remember' ? message.enabled : message.key, message.tabId)
+        return { ok: true, ...result }
+      } catch (error) { return { ok: false, error: error.message } }
+    }
+    h.add(0, 'https://example.org/', { active: true })
+    return h
+  }
+  try {
+    // Reopening links are independent of Excel's internal WOPI identifiers.
+    const google = WorkbookLinks.parse(`${sheet('alpha')}?usp=sharing#gid=20`)
+    equal(google.url, sheet('alpha'), 'Sheets uses a stable workbook link, without a worksheet or session')
+    equal(WorkbookLinks.parse(`${sheet('alpha')}?authuser=1&resourcekey=sharing&usp=sharing#gid=20`).url,
+      `${sheet('alpha')}?authuser=1&resourcekey=sharing`, 'Sheets preserves the working account and shared-file access parameters')
+    equal(WorkbookLinks.parse(`${cloud}&ct=123&wdOrigin=recent&wdPreviousSession=temporary`).url, cloud,
+      'Cloud links retain document and drive IDs without temporary parameters')
+    equal(WorkbookLinks.parse(cloud).key, WorkbookLinks.parse(onedrive).key,
+      'Excel cloud and personal OneDrive links identify the same workbook')
+    equal(WorkbookLinks.parse(`${onedrive}&access_token=secret`).url, onedrive, 'OneDrive never retains an editor access token')
+    equal(WorkbookLinks.parse(`${sharepoint}&wdPreviousSession=secret`).url, sharepoint, 'SharePoint keeps its document link without session parameters')
+    assert(WorkbookLinks.parse('https://example.sharepoint.com/sites/Team/Budget.xlsx?web=1'), 'Direct SharePoint workbook links are recognized')
+    equal(WorkbookLinks.parse('https://example.sharepoint.com/sites/Team/Budget.xlsx?web=1').key,
+      WorkbookLinks.parse('https://example.sharepoint.com/sites/Team/Budget.xlsx?action=edit').key,
+      'SharePoint file identity is independent of viewing options')
+    assert(WorkbookLinks.parse('https://example.sharepoint.com/:x:/r/sites/Team/Budget?e=sharing'), 'Excel SharePoint sharing links are recognized')
+    const ambiguous = onedrive.replace('&file=Budget.xlsx', '')
+    assert(!WorkbookLinks.parse(ambiguous) && WorkbookLinks.parse(ambiguous, true), 'Generic document links require a confirmed workbook')
+    const publicLink = 'https://view.officeapps.live.com/op/embed.aspx?src=https%3A%2F%2Fexample.org%2FBudget.xlsx'
+    assert(WorkbookLinks.parse(publicLink), 'Public Excel viewer links with stable sources are recognized')
+    for (const url of [
+      'javascript:alert(1)', 'http://docs.google.com/spreadsheets/d/a/edit',
+      'https://docs.google.com.evil.example/spreadsheets/d/a/edit',
+      'https://user:password@docs.google.com/spreadsheets/d/a/edit',
+      'https://docs.google.com:444/spreadsheets/d/a/edit',
+      'https://excel.cloud.microsoft/', 'https://excel.cloud.microsoft/open/onedrive/?docId=one',
+      'https://excel.officeapps.live.com/x/_layouts/xlviewerinternal.aspx?WOPISrc=https://example.org/api',
+      'https://example.org/wopi/files/123', onedrive.replace('Budget.xlsx', 'Letter.docx'),
+      sharepoint.replace('Budget.xlsx', 'Letter.docx'), publicLink.replace('Budget.xlsx', 'Letter.docx'),
+      `${publicLink}%3Faccess_token%3Dsecret`,
+    ]) assert(!WorkbookLinks.parse(url), `Unsafe, unsupported, or non-workbook URL excluded: ${url}`)
+    equal(WorkbookLinks.name('Budget — Excel', WorkbookLinks.parse(cloud)), 'Budget', 'Excel service suffix is omitted from workbook name')
+    equal(WorkbookLinks.name('Excel', WorkbookLinks.parse(onedrive)), 'Budget.xlsx', 'A generic page title falls back to the file name')
+
+    const h = createHarness(), library = h.library
+    equal(await library.read(), { remember: true, recent: [] }, 'Remembering defaults on without needing a migration')
+    h.add(1, sheet('alpha'), { active: true, title: 'Alpha - Google Sheets' }); h.ready.add(1)
+    await library.visit(1)
+    let state = await library.read()
+    assert(state.recent.length === 1 && state.recent[0].name === 'Alpha', 'Only a ready active workbook is remembered with its name')
+    const stamp = state.recent[0].visitedAt
+    await library.visit(1)
+    equal((await library.read()).recent[0].visitedAt, stamp, 'Repeated availability signals do not constantly rewrite history')
+    h.add(2, sheet('inactive')); h.ready.add(2); await library.visit(2)
+    h.add(3, sheet('unready'), { active: true }); await library.visit(3)
+    h.add(4, sheet('private'), { active: true, incognito: true, windowId: 4 }); h.ready.add(4); await library.visit(4)
+    h.add(5, sheet('sleeping'), { active: true, discarded: true }); h.ready.add(5); await library.visit(5)
+    equal((await library.read()).recent.length, 1, 'Inactive, unready, private, and sleeping tabs are not recorded')
+    h.add(6, cloud, { active: true }); h.ready.add(6); await library.visit(6)
+    h.tabs.get(6).url = onedrive; await library.visit(6)
+    state = await library.read()
+    assert(state.recent.length === 2 && state.recent[0].url === onedrive, 'Equivalent OneDrive routes update the saved working URL, without a duplicate')
+    h.tabs.get(6).url = ambiguous
+    await library.visit(6)
+    assert((await library.read()).recent[0].url === ambiguous, 'A live Excel context confirms an otherwise ambiguous Doc.aspx link')
+    h.add(7, sheet('alpha'), { title: 'Another Alpha', windowId: 2, discarded: true })
+    h.add(8, onedrive.replace('Budget.xlsx', 'Letter.docx'))
+    h.add(9, 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc={FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF}', { discarded: true })
+    const beforeList = JSON.stringify(h.data)
+    state = await library.list(1)
+    assert(state.open[0].current && state.open[0].tabCount === 2 && state.open[0].tabId === 1,
+      'Current tab wins deduplication over another window or sleeping copy')
+    assert(state.open.some(item => item.key === 'sheets:sleeping'), 'Sleeping workbook tabs remain in the Open list')
+    assert(!state.open.some(item => item.tabId === 4 || item.tabId === 8 || item.tabId === 9),
+      'Normal Open list excludes private tabs, other document types, and unknown sleeping generic documents')
+    equal(JSON.stringify(h.data), beforeList, 'Listing tabs never records visits')
+    const privateState = await library.list(4)
+    assert(privateState.privateWindow && !privateState.remember && privateState.recent.length === 0 && privateState.open.length === 1,
+      'Private list sees only its private open workbook and no normal history')
+    let rejected = false
+    try { await library.change('clear', null, 4) } catch { rejected = true }
+    assert(rejected, 'Private list cannot mutate normal recents')
+    await library.open('sheets:alpha', 0)
+    assert(h.updates.at(-1).id === 7 && h.focused.at(-1).id === 2 && h.created.length === 0,
+      'Selecting an open workbook focuses its existing tab and window, including a sleeping tab')
+    await library.open('sheets:alpha', 1)
+    assert(h.updates.at(-1).id === 1, 'A current matching workbook is reused before other copies')
+    rejected = false
+    try { await library.open('https://evil.example/', 0) } catch { rejected = true }
+    assert(rejected && h.created.length === 0, 'A caller cannot open arbitrary URLs through the library')
+    rejected = false
+    try { await library.open('sheets:alpha', 4) } catch { rejected = true }
+    assert(rejected, 'A private list cannot open normal-window recents')
+
+    for (let index = 10; index < 23; index++) {
+      h.add(index, sheet(`book-${index}`), { active: true }); h.ready.add(index)
+      await library.visit(index)
+      await new Promise(resolve => setTimeout(resolve, 2))
+    }
+    state = await library.read()
+    assert(state.recent.length === 10 && state.recent[0].key === 'sheets:book-22' && state.recent.at(-1).key === 'sheets:book-13',
+      'Recents keep the 10 most recently used distinct workbooks')
+    const savedKey = state.recent[0].key
+    h.tabs.delete(22)
+    let releaseCreate
+    h.createGate = new Promise(resolve => { releaseCreate = resolve })
+    const firstOpen = library.open(savedKey, 0), secondOpen = library.open(savedKey, 0)
+    await tick(); releaseCreate(); await Promise.all([firstOpen, secondOpen]); h.createGate = null
+    assert(h.created.length === 1 && h.created[0].url === sheet('book-22') && h.created[0].windowId === 1,
+      'Concurrent clicks on a closed recent workbook create one tab in the requesting window')
+    const reopened = new WorkbookLibrary(h.api, async () => null, work => work())
+    equal(await reopened.read(), await library.read(), 'Recent data survives a new background instance')
+    await library.change('remove', savedKey)
+    assert(!(await library.read()).recent.some(item => item.key === savedKey), 'Remove deletes one recent without closing its open tab')
+    assert([...h.tabs.values()].some(tab => tab.url === sheet('book-22')), 'Remove leaves the workbook tab open')
+    equal(h.data.crosshairSettings, { sentinel: true }, 'List mutations leave guide settings untouched')
+
+    let releaseContext
+    h.contextGate = new Promise(resolve => { releaseContext = resolve })
+    const visiting = library.visit(21)
+    await tick()
+    await library.change('clear')
+    releaseContext(); await visiting; h.contextGate = null
+    equal((await library.read()).recent, [], 'Clear invalidates a visit already waiting for workbook readiness')
+    h.contextGate = new Promise(resolve => { releaseContext = resolve })
+    const stopping = library.visit(21)
+    await tick(); await library.change('remember', false); releaseContext(); await stopping; h.contextGate = null
+    await library.visit(20)
+    equal(await library.read(), { remember: false, recent: [] }, 'Turning Remember off clears data and blocks pending and future visits')
+    await library.change('remember', true); await library.visit(20)
+    assert((await library.read()).recent.length === 1, 'Turning Remember on permits new genuine visits')
+    h.contextGate = new Promise(resolve => { releaseContext = resolve })
+    const navigating = library.visit(21)
+    await tick(); h.tabs.get(21).url = sheet('different-book'); releaseContext(); await navigating; h.contextGate = null
+    assert(!(await library.read()).recent.some(item => item.key === 'sheets:book-21'), 'A response from before navigation cannot remember the wrong document')
+    h.data.crosshairWorkbooks = { remember: true, recent: [
+      { url: 'javascript:alert(1)', visitedAt: 999 }, { url: sheet('valid'), name: '<img src=x onerror=alert(1)>', visitedAt: 123 },
+      { url: sheet('valid'), name: 'duplicate', visitedAt: 122 }, { url: sheet('invalid-time'), visitedAt: 'bad' },
+    ] }
+    state = await library.read()
+    assert(state.recent.length === 1 && state.recent[0].key === 'sheets:valid', 'Stored records are revalidated and deduplicated before use')
+
+    // Both components receive updates from the same local state, not runtime broadcasts.
+    window.browser = h.api
+    const one = new WorkbookList(document.getElementById('first'), { tabId: 0 })
+    const two = new WorkbookList(document.getElementById('second'), { tabId: 0 })
+    one.show(); two.show()
+    await until(() => document.querySelectorAll('.workbook-recent .workbook-row').length === 2, 'shared recent rendering')
+    assert(!document.querySelector('.workbook-recent img') && document.querySelector('.workbook-recent strong').textContent.startsWith('<img'),
+      'Workbook names are text, never interpreted as HTML')
+    const remove = document.querySelector('#first .workbook-recent .workbook-remove')
+    remove.focus(); remove.click()
+    await until(() => !document.querySelector('#second .workbook-recent .workbook-row'), 'second list updates after removal')
+    assert(!one.busy && !document.getElementById('first').querySelector('.workbook-error').textContent,
+      'Remove completes cleanly and updates the shared interface')
+    one.remember.click()
+    await until(() => !two.remember.checked, 'Remember updates the other view')
+    assert(!two.mount.querySelector('.workbook-recent-empty').hidden, 'Empty state explains that remembering is off')
+    const privateMount = document.createElement('div'); document.body.append(privateMount)
+    const privateList = new WorkbookList(privateMount, { tabId: 4 }); privateList.show()
+    await until(() => !privateMount.querySelector('.workbook-private').hidden, 'private interface')
+    assert(privateMount.querySelector('.workbook-history').hidden && privateMount.querySelectorAll('.workbook-remove').length === 0,
+      'Private interface has neither history controls nor remove actions')
+    h.rejectOpen = true
+    one.mount.querySelector('.workbook-open-button').click()
+    await until(() => !one.error.hidden && !one.busy, 'opening failure feedback')
+    assert(one.error.textContent.includes('could not switch'), 'A failed open retains an actionable error after refreshing')
+    h.rejectOpen = false
+    one.mount.querySelector('.workbook-refresh').click()
+    await until(() => one.error.hidden, 'refresh clears an old error')
+    one.show(false); two.show(false); privateList.show(false)
+
+    // Real popup and panel markup use the same component and preserve settings navigation.
+    window.workbookHarness = h
+    const settings = CrosshairSettings.defaults()
+    const current = { bookKey: 'book-ui', bookName: 'UI workbook', tabKey: 'worksheet-ui', tabName: 'Sheet UI' }
+    window.workbookRequest = async message => {
+      if (message.type.startsWith('workbooks:')) return h.request(message)
+      if (message.type === 'settings:get') return { ok: true, state: settings }
+      if (message.type === 'context:get') return { ok: true, context: current }
+      if (message.type === 'panel:open') return { ok: true, opened: false }
+      if (message.type === 'preview:hover') return { ok: true }
+      throw new Error(`Unexpected UI message: ${message.type}`)
+    }
+    const makePage = async (name, owner) => {
+      const markup = await (await fetch(`../pages/${name}.html`)).text()
+      const base = new URL('../pages/', location.href).href
+      const frame = document.createElement('iframe')
+      const loaded = new Promise(resolve => { frame.onload = resolve })
+      frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>(${installWorkbookPageMock})(${owner})<\/script>`)
+      document.body.append(frame); await loaded
+      return { frame, doc: frame.contentDocument, win: frame.contentWindow }
+    }
+    const panel = await makePage('panel', 1)
+    await until(() => panel.doc.querySelector('#scope-global .scope-active').hidden === false, 'panel scope ready')
+    panel.doc.getElementById('scope-book').click()
+    panel.doc.getElementById('guide-tab-selected').click()
+    panel.doc.getElementById('workbooks-show').click()
+    await until(() => panel.doc.querySelector('.workbook-open .workbook-row'), 'panel shared list')
+    assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
+      'Open / Recent replaces the settings view without leaving the panel')
+    assert(panel.doc.activeElement.id === 'workbooks-title', 'List navigation focuses its heading')
+    panel.doc.getElementById('workbooks-back').click()
+    assert(panel.doc.getElementById('scope-book').getAttribute('aria-selected') === 'true' &&
+      panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true', 'Back preserves the edited scope and Selected guide tab')
+    assert(panel.doc.activeElement.id === 'workbooks-show', 'Back returns keyboard focus to the list button')
+    panel.doc.getElementById('workbooks-show').click()
+    panel.doc.querySelector('.workbook-open-button').click()
+    await until(() => panel.doc.getElementById('workbooks-view').hidden, 'opening from panel returns its view to settings')
+    const popup = await makePage('start', 0)
+    await until(() => popup.doc.querySelector('.workbook-open .workbook-row'), 'popup shared list')
+    equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
+      [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
+    assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height <= 600,
+      'A long workbook list keeps native popup width and fits its height limit')
+    assert(popup.doc.querySelector('main').scrollHeight > popup.doc.querySelector('main').clientHeight,
+      'Long popup contents scroll within the main area')
+    popup.doc.querySelector('.workbook-open-button').click()
+    await until(() => popup.win.closedByList, 'popup closes after switching workbooks')
+    document.getElementById('results').textContent = `PASS: ${assertions} assertions`
+    document.title = 'PASS'
+  } catch (error) {
+    document.getElementById('results').textContent = `FAIL: ${error.message}\n${error.stack}`
+    document.title = 'FAIL'
+  }
+})()

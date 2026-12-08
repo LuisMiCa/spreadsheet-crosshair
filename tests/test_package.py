@@ -62,7 +62,9 @@ class PackageTests(unittest.TestCase):
                         self.assertEqual(manifest["action"]["default_popup"], "pages/start.html")
                         self.assertTrue(set(manifest["action"]["default_icon"].values()) <= names)
                         self.assertIn("scripts/ToolbarAction.js", names)
-                        self.assertEqual(manifest["permissions"], ["storage"])
+                        self.assertEqual(manifest["permissions"], ["storage", "tabs"])
+                        self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js",
+                                         "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)
                         self.assertNotIn("side_panel", manifest)
                         self.assertNotIn("sidebar_action", manifest)
                         self.assertEqual(manifest["web_accessible_resources"], [{

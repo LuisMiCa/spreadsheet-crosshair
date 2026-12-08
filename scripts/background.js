@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('Settings.js', 'ToolbarAction.js')
+if (typeof importScripts === 'function') importScripts('Settings.js', 'ToolbarAction.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -10,7 +10,7 @@ const serialize = (work) => {
 }
 
 const readSettings = async () => {
-  const items = await extension.storage.local.get(null)
+  const items = await extension.storage.local.get(CrosshairSettings.key)
   const state = CrosshairSettings.fromStorage(items)
   if (items[CrosshairSettings.key]?.version !== CrosshairSettings.version) {
     await extension.storage.local.set({ [CrosshairSettings.key]: state })
@@ -30,11 +30,14 @@ const getContext = async (tabId, frameId) => {
 }
 
 const toolbar = new ToolbarAction(extension, getContext)
+const workbooks = new WorkbookLibrary(extension, getContext, serialize)
 const refreshToolbar = tabId => toolbar.refresh(tabId).catch(() => {})
-extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId) })
-extension.tabs.onUpdated.addListener((tabId, change) => {
+const rememberWorkbook = tabId => workbooks.visit(tabId).catch(() => {})
+extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId); void rememberWorkbook(tabId) })
+extension.tabs.onUpdated.addListener((tabId, change, tab) => {
   if (change.status === 'loading') void toolbar.idle(tabId).catch(() => {})
-  else if (change.status === 'complete') void refreshToolbar(tabId)
+  else if (change.status === 'complete') { void refreshToolbar(tabId); if (tab?.active) void rememberWorkbook(tabId) }
+  else if (change.title && tab?.active) void rememberWorkbook(tabId)
 })
 extension.tabs.onRemoved.addListener(tabId => toolbar.forget(tabId))
 extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
@@ -47,8 +50,21 @@ const save = async (work) => {
 }
 
 extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type?.startsWith('workbooks:')) {
+    if (!sender.url?.startsWith(extension.runtime.getURL('pages/'))) return
+    const action = message.type.slice('workbooks:'.length)
+    const operation = sender.incognito && !['list', 'open'].includes(action)
+      ? Promise.reject(new Error('Recents are unavailable in private browsing.'))
+      : action === 'list' ? workbooks.list(message.tabId)
+      : action === 'open' ? workbooks.open(message.key, message.tabId)
+      : ['remember', 'remove', 'clear'].includes(action) ? workbooks.change(action, action === 'remember' ? message.enabled : message.key, message.tabId)
+      : Promise.reject(new Error('Unknown spreadsheet-list action'))
+    operation.then(result => sendResponse({ ok: true, ...(result ?? {}) }),
+      error => sendResponse({ ok: false, error: error.message }))
+    return true
+  }
   if (message?.type === 'sheet:availability') {
-    if (Number.isInteger(sender.tab?.id)) void refreshToolbar(sender.tab.id)
+    if (Number.isInteger(sender.tab?.id)) { void refreshToolbar(sender.tab.id); void rememberWorkbook(sender.tab.id) }
     sendResponse({ ok: true })
     return
   }
@@ -65,6 +81,7 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return
   }
   if (!message || !['settings:get', 'settings:update', 'settings:override', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
+  if (message.type === 'settings:reset') workbooks.generation++
   const operation = message.type === 'preview:hover'
     ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }, { frameId: message.frameId }).then(() => ({}))
     : message.type === 'context:get'

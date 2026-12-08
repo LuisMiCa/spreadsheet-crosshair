@@ -55,7 +55,6 @@ const refreshContext = (force = false) => {
   const key = JSON.stringify(next)
   if (force || contextKey !== key) {
     const changed = contextKey !== key
-    const availabilityChanged = !!sheetContext !== !!next
     if (sheetContext?.bookKey !== next?.bookKey || sheetContext?.tabKey !== next?.tabKey) {
       app.hoverPoint = null
       app.lastHoverPoint = null
@@ -68,7 +67,7 @@ const refreshContext = (force = false) => {
     // Embedded extension pages in Firefox do not receive runtime broadcasts.
     // Notify only our panel; it reads metadata through extension messaging.
     if (changed) settingsPanel?.notify()
-    if (availabilityChanged) {
+    if (changed) {
       // Only a readiness signal leaves the frame; no URL or document content.
       // @ts-ignore Extension API.
       chrome.runtime.sendMessage({ type: 'sheet:availability' }).catch(() => {})
@@ -128,14 +127,14 @@ window.addEventListener('scroll', () => { refreshContext(); scheduler.scroll() }
 
 const loadSettings = () => {
   const request = ++settingsRequest
-  storage.local.get(null, items => {
+  storage.local.get(CrosshairSettings.key, items => {
     if (request !== settingsRequest) return
     settingsState = CrosshairSettings.fromStorage(items)
     refreshContext(true)
     scheduler.request()
   })
 }
-storage.onChanged.addListener((_changes, area) => { if (area === 'local') loadSettings() })
+storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes[CrosshairSettings.key]) loadSettings() })
 loadSettings()
 
 // Only the matching workbook frame owns a settings panel. Outer Excel frames

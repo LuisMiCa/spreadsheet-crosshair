@@ -18,6 +18,20 @@ let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
 let rendering = false
+let workbookList = null
+
+const showWorkbooks = (active) => {
+  for (const card of cards.values()) card.picker.close()
+  document.getElementById('settings-view').hidden = active
+  document.getElementById('workbooks-view').hidden = !active
+  document.getElementById('workbooks-show').hidden = active
+  if (active && !workbookList) workbookList = new WorkbookList(document.getElementById('workbooks'), {
+    tabId: owner.tabId, onOpen: () => showWorkbooks(false),
+  })
+  workbookList?.show(active && visible)
+  document.getElementById(active ? 'workbooks-title' : 'workbooks-show').focus()
+  reportContentHeight()
+}
 
 const send = async (message) => {
   const response = await extension.runtime.sendMessage(message)
@@ -293,6 +307,8 @@ const contentObserver = new ResizeObserver(reportContentHeight)
 contentObserver.observe(panelHeader)
 contentObserver.observe(panelContent)
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
+document.getElementById('workbooks-show').addEventListener('click', () => showWorkbooks(true))
+document.getElementById('workbooks-back').addEventListener('click', () => showWorkbooks(false))
 const dragHandle = document.getElementById('panel-drag')
 const reportHeader = () => {
   const { x, y, width, height } = dragHandle.getBoundingClientRect()
@@ -302,6 +318,7 @@ new ResizeObserver(reportHeader).observe(dragHandle)
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
   visible = event.data.visible === true
+  workbookList?.show(visible && !document.getElementById('workbooks-view').hidden)
   reportHeader()
   reportContentHeight()
   if (!visible) {

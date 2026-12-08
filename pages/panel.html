@@ -6,8 +6,10 @@
     <title>Spreadsheet Crosshair settings</title>
     <link rel="stylesheet" href="../libraries/huebee@2.1.0/huebee.css" />
     <link rel="stylesheet" href="../styles/panel.css" />
+    <link rel="stylesheet" href="../styles/workbooks.css" />
     <script src="../libraries/huebee@2.1.0/huebee.pkgd.js" defer></script>
     <script src="../scripts/Settings.js" defer></script>
+    <script src="../scripts/WorkbookList.js" defer></script>
     <script src="../scripts/panel.js" defer></script>
   </head>
   <body>
@@ -24,32 +26,39 @@
     <div id="panel-scroll" class="panel-scroll">
       <div id="panel-content" class="panel-content">
         <main>
-          <nav class="scopes" role="tablist" aria-label="Settings scope">
-            <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span> <span class="scope-active" hidden>Active</span></button>
-            <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Book</span> <span class="scope-active" hidden>Active</span></button>
-            <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Tab</span> <span class="scope-active" hidden>Active</span></button>
-          </nav>
-          <section id="editor" role="tabpanel" aria-labelledby="scope-global">
-            <div class="scope-description">
-              <label id="override-control" class="override" hidden>
-                <input id="override-enabled" type="checkbox" aria-describedby="scope-description" />
-                <span id="override-label">Use custom settings for this book</span>
-              </label>
-              <p id="scope-description">Defaults for every book and worksheet without custom settings.</p>
-              <p id="scope-note" class="scope-note" hidden></p>
-            </div>
-            <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
-              <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true">Hovered</button>
-              <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="false" tabindex="-1">Selected</button>
+          <div id="settings-view">
+            <nav class="scopes" role="tablist" aria-label="Settings scope">
+              <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span> <span class="scope-active" hidden>Active</span></button>
+              <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Book</span> <span class="scope-active" hidden>Active</span></button>
+              <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Tab</span> <span class="scope-active" hidden>Active</span></button>
             </nav>
-            <div id="mode-cards"></div>
+            <section id="editor" role="tabpanel" aria-labelledby="scope-global">
+              <div class="scope-description">
+                <label id="override-control" class="override" hidden>
+                  <input id="override-enabled" type="checkbox" aria-describedby="scope-description" />
+                  <span id="override-label">Use custom settings for this book</span>
+                </label>
+                <p id="scope-description">Defaults for every book and worksheet without custom settings.</p>
+                <p id="scope-note" class="scope-note" hidden></p>
+              </div>
+              <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
+                <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true">Hovered</button>
+                <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="false" tabindex="-1">Selected</button>
+              </nav>
+              <div id="mode-cards"></div>
+            </section>
+            <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
+            <p id="error" class="error" role="alert" hidden></p>
+            <button id="reset-all" class="reset" type="button">Reset all settings</button>
+            <p class="reset-hint">Restore defaults and clear all overrides and recent spreadsheets.</p>
+          </div>
+          <section id="workbooks-view" hidden aria-labelledby="workbooks-title">
+            <button id="workbooks-back" class="workbooks-back" type="button">← Back to settings</button>
+            <h2 id="workbooks-title" tabindex="-1">Open / Recent</h2>
+            <div id="workbooks"></div>
           </section>
-          <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
-          <p id="error" class="error" role="alert" hidden></p>
-          <button id="reset-all" class="reset" type="button">Reset all settings</button>
-          <p class="reset-hint">Restore defaults and remove all book and worksheet overrides.</p>
         </main>
-        <footer><span id="version"></span><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
+        <footer><span id="version"></span><button id="workbooks-show" type="button">Open / Recent</button><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
       </div>
     </div>
     <template id="mode-template">

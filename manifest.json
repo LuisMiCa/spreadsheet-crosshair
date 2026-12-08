@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -60,7 +60,7 @@
   "background": {
     "service_worker": "scripts/background.js"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "commands": {
     "toggleRow": {
       "description": "__MSG_toggleRowDescription__"

@@ -78,8 +78,10 @@
               callback(structuredClone(settings))
             },
             set(items) {
+              const changes = Object.fromEntries(Object.entries(items).map(([key, newValue]) =>
+                [key, { oldValue: settings[key], newValue: structuredClone(newValue) }]))
               Object.assign(settings, structuredClone(items))
-              storageListeners.forEach((listener) => listener({}, 'local'))
+              storageListeners.forEach((listener) => listener(changes, 'local'))
             },
           },
           onChanged: {

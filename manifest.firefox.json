@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -58,9 +58,9 @@
     "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*"]
   }],
   "background": {
-    "scripts": ["scripts/Settings.js", "scripts/ToolbarAction.js", "scripts/background.js"]
+    "scripts": ["scripts/Settings.js", "scripts/ToolbarAction.js", "scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js", "scripts/background.js"]
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "commands": {
     "toggleRow": {
       "description": "__MSG_toggleRowDescription__"
