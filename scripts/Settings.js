@@ -16,16 +16,16 @@ class CrosshairSettings {
       version: this.version,
       global: {
         selected: {
-          mode: 'row', style: 'highlight', colorMode: 'custom',
+          mode: 'row', style: 'bordered', colorMode: 'balanced',
           rowPosition: 'below', columnPosition: 'right',
-          color: '#2ad5d5', opacity: 0.3, thickness: 1, contrastOutline: false,
+          color: '#8080ff', opacity: 0.3, thickness: 1, contrastOutline: false,
           patternSpacing: 12,
         },
         hovered: {
-          mode: 'crosshair', style: 'lines', colorMode: 'custom',
+          mode: 'crosshair', style: 'patterned-lines', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'left',
           color: '#5c0eec', opacity: 0.7, thickness: 1, contrastOutline: false,
-          patternSpacing: 12,
+          patternSpacing: 16,
         },
       },
       books: {},

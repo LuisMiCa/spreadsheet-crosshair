@@ -120,10 +120,11 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Contrast outline | Optional light or dark edge around Solid Lines using Overlay or Blend. Adds a thin edge outside the chosen line thickness; off by default. |
 | Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
-Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
-the column, with 70% opacity and 1 px thickness. Selected defaults to a teal
-(`#2ad5d5`) row Highlight with 30% opacity. Use **Reset settings & clear recents**
-to apply these defaults to an existing installation.
+Hovered defaults to Crosshair Patterned Lines Below the row and Left of the
+column, with 70% opacity, 1 px thickness, and 16 px pattern spacing. Selected
+defaults to a row Highlight with solid borders, using Blend with `#8080ff` tint
+and 30% opacity. Use **Reset settings & clear recents** to apply these defaults
+to an existing installation.
 Crosshair shows both controls so you can combine, for example, Below with Left.
 Both outlines the row with top and bottom edges, or the column with left and right
 edges. Selected and Hovered keep their choices independently.

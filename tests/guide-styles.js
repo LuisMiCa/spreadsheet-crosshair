@@ -59,7 +59,7 @@ function runGuideStyleTests() {
         }
       }
     }
-    renderer.options.selected = { ...renderer.options.selected, mode: 'row', style: 'highlight', opacity: 0.2, color: '#0eec24' }
+    renderer.options.selected = { ...renderer.options.selected, mode: 'row', style: 'highlight', colorMode: 'custom', opacity: 0.2, color: '#0eec24' }
     renderer.options.hovered = { ...renderer.options.hovered, mode: 'crosshair', style: 'lines', thickness: 3, opacity: 0.8, color: '#ec0e2f' }
     renderer.hoverPoint = { x: 320, y: 170 }
     const hoverRows = { above: [[90, 3]], below: [[132, 3]], both: [[90, 3], [132, 3]] }

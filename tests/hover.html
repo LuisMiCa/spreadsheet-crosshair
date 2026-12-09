@@ -105,10 +105,10 @@
       settings[CrosshairSettings.key] = CrosshairSettings.defaults()
       // Geometry fixtures use fixed profiles independently of product defaults.
       Object.assign(settings[CrosshairSettings.key].global.selected, {
-        mode: 'crosshair', color: '#0e65eb', opacity: 0.1,
+        mode: 'crosshair', style: 'highlight', colorMode: 'custom', color: '#0e65eb', opacity: 0.1,
       })
       Object.assign(settings[CrosshairSettings.key].global.hovered, {
-        mode: 'none', columnPosition: 'right', color: '#0e65eb', opacity: 0.5,
+        mode: 'none', style: 'lines', colorMode: 'custom', columnPosition: 'right', color: '#0e65eb', opacity: 0.5,
       })
     </script>
     <script src="../scripts/content/SheetGeometry.js"></script>

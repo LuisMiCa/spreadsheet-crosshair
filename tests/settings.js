@@ -82,8 +82,8 @@ function runSettingsTests() {
     mode: 'invalid', style: 'invalid', rowPosition: 'left', columnPosition: 'above',
     color: '#xyz', opacity: -8, thickness: 99,
   } } })
-  assert(normalized.global.selected.mode === 'row' && normalized.global.selected.style === 'highlight', 'Invalid guide enums restore defaults')
-  assert(normalized.global.selected.color === '#2ad5d5', 'Invalid colours restore a valid colour')
+  assert(normalized.global.selected.mode === 'row' && normalized.global.selected.style === 'bordered', 'Invalid guide enums restore defaults')
+  assert(normalized.global.selected.color === '#8080ff', 'Invalid colours restore a valid colour')
   assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 10, 'Opacity and thickness are clamped')
   assert(normalized.global.selected.contrastOutline === false &&
     CrosshairSettings.options({ hovered: { contrastOutline: 'false' } }).hovered.contrastOutline === false,
@@ -133,11 +133,11 @@ function runSettingsTests() {
   assert(CrosshairSettings.resolve(state, special).scope === 'book', 'Document keys cannot modify settings prototypes')
   const reset = CrosshairSettings.defaults()
   assert(Object.keys(reset.books).length === 0 && Object.keys(reset.tabs).length === 0, 'Reset clears all overrides')
-  assert(reset.global.selected.mode === 'row' && reset.global.selected.style === 'highlight' &&
-    reset.global.selected.color === '#2ad5d5' && reset.global.selected.opacity === 0.3,
-    'Reset restores the teal selected-row highlight at 30% opacity')
-  assert(reset.global.hovered.mode === 'crosshair' && reset.global.hovered.style === 'lines' &&
+  assert(reset.global.selected.mode === 'row' && reset.global.selected.style === 'bordered' &&
+    reset.global.selected.colorMode === 'balanced' && reset.global.selected.color === '#8080ff' && reset.global.selected.opacity === 0.3,
+    'Reset restores selected rows with solid borders, Blend, #8080ff tint, and 30% opacity')
+  assert(reset.global.hovered.mode === 'crosshair' && reset.global.hovered.style === 'patterned-lines' &&
     reset.global.hovered.rowPosition === 'below' && reset.global.hovered.columnPosition === 'left' &&
-    reset.global.hovered.color === '#5c0eec' && reset.global.hovered.opacity === 0.7 && reset.global.hovered.thickness === 1,
-    'Reset restores purple Below/Left hover crosshairs at 70% opacity and one-pixel thickness')
+    reset.global.hovered.opacity === 0.7 && reset.global.hovered.thickness === 1 && reset.global.hovered.patternSpacing === 16,
+    'Reset restores patterned Below/Left hover crosshairs at 70% opacity, one-pixel thickness, and 16px spacing')
 }

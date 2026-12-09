@@ -339,7 +339,7 @@ function installPanelContextMock(seed) {
     options = CrosshairSettings.resolve(harness.state, first).options
     check('tab', options, 'Patterned Lines with custom spacing')
     assert(options.selected.style === 'patterned-lines' && options.selected.patternSpacing === 18 &&
-      options.hovered.style === 'lines' && options.hovered.patternSpacing === 12,
+      options.hovered.style === 'lines' && options.hovered.patternSpacing === 16,
       'Pattern controls save independently for Selected and Hovered')
     await edit('selected', 'style', 'patterned-borders')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with patterned borders retains fill colour controls')
