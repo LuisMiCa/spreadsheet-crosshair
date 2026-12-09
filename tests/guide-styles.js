@@ -103,14 +103,14 @@ function runGuideStyleTests() {
     const firstValues = matrix.getAttribute('values')
     const shifts = firstValues.split(/\s+/).map(Number)
     assert(shifts[9] <= -0.15 && shifts[14] >= 0.15,
-      'Colour balance at 50% visibly shifts both light and dark fills')
+      'Balanced Colour at 50% visibly shifts both light and dark fills')
     assert(hoverLayer.style.opacity === '1' && hoverLayer.style.backdropFilter.includes('#' + matrix.parentElement.id),
-      'Colour balance uses the guide strength in a local SVG backdrop filter')
+      'Balanced Colour uses the guide strength in a local SVG backdrop filter')
     assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2,
       'One clipped filter covers the union of the row and column')
     assert(visible('hover').length === 2 && visible('hover').every(e => e.parentElement === hoverLayer &&
       e.style.backgroundColor === 'transparent' && !e.style.backdropFilter),
-      'Colour balance is applied on the parent once, including at the crosshair intersection')
+      'Balanced Colour is applied on the parent once, including at the crosshair intersection')
     renderer.options.hovered.opacity = 0.8
     renderer.update()
     assert(matrix.getAttribute('values') !== firstValues && container.querySelectorAll('feColorMatrix').length === 1,
@@ -123,7 +123,7 @@ function runGuideStyleTests() {
     renderer.options.hovered.opacity = 0
     renderer.update()
     assert(!renderer.isHoverEnabled && visible('hover').length === 0 && hoverLayer.style.display === 'none',
-      'Zero strength removes the Colour balance overlay')
+      'Zero strength removes the Balanced Colour overlay')
     renderer.options.selected.colorMode = 'custom'
     renderer.options.hovered.colorMode = 'custom'
     renderer.options.hovered.opacity = 0.8

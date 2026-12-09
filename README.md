@@ -22,7 +22,7 @@ listing yet.
 - Independent Selected and Hovered guides: Off, Row, Column, or Crosshair.
 - Lines with independent row and column edge positions, Highlight, or Highlight
   with borders using thin black-and-white edges.
-- Custom colour, Balanced tint, or Colour balance, with adjustable opacity or
+- Custom colour, Balanced tint, or Balanced Colour, with adjustable opacity or
   effect strength.
 - Independent line thickness and optional contrast outlines for coloured lines.
 - Global defaults with optional workbook and worksheet overrides.
@@ -110,9 +110,9 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Appearance | Lines along the chosen edges, Highlight, or Highlight with borders. |
 | Row lines | Above, Below, or Both; available in Row and Crosshair modes when using Lines. |
 | Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
-| Colour mode | Custom colour, Balanced tint, or Colour balance. |
-| Custom colour / Tint hue | Choose the exact colour for Custom colour, or the hue for Balanced tint and Colour balance. |
-| Opacity / Effect strength | Adjust the opacity for Custom colour and Balanced tint, or the strength of Colour balance. All range from 0–100%; 0 hides the whole guide, including borders. |
+| Colour mode | Custom colour, Balanced tint, or Balanced Colour. |
+| Custom colour / Tint hue | Choose the exact colour for Custom colour, or the hue for Balanced tint and Balanced Colour. |
+| Opacity / Effect strength | Adjust the opacity for Custom colour and Balanced tint, or the strength of Balanced Colour. All range from 0–100%; 0 hides the whole guide, including borders. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
 | Contrast outline | Optional light or dark edge around Custom colour and Balanced tint lines and boxes. Adds a thin edge outside the chosen line thickness; off by default. |
 | Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
@@ -140,13 +140,13 @@ for each colour when browser zoom is reduced.
 
 Balanced tint blends the chosen hue at 70% saturation with the sheet using
 Hard Light. It keeps opacity adjustable without the uniform grey midpoint of
-partial inversion. Colour balance shifts the underlying red, green, and blue
+partial inversion. Balanced Colour shifts the underlying red, green, and blue
 channels around mid-grey, making the effect more noticeable on white fills.
 Both use the hue of the chosen colour, balancing brightness and saturation
 automatically. Neutral colours without a hue use purple.
 
 Each guide applies its effect once where its row and column cross. Selected and
-Hovered remain independent and combine when they overlap. Colour balance uses
+Hovered remain independent and combine when they overlap. Balanced Colour uses
 an SVG backdrop filter over a clipped union of the guide bands. It needs testing
 in live spreadsheets, especially in Firefox: Firefox's screenshot APIs omit
 backdrop filters, so automated snapshots cannot establish the effect's visibility.

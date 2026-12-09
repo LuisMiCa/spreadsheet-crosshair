@@ -295,12 +295,12 @@ function installPanelContextMock(seed) {
     assert(!doc.getElementById('hovered-opacity').disabled &&
       doc.querySelector('[data-mode="hovered"] [data-opacity-label]').textContent === 'Effect strength' &&
       doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('underlying red, green, and blue'),
-      'Colour balance exposes its adjustable effect strength')
+      'Balanced Colour exposes its adjustable effect strength')
     doc.querySelector('[data-mode="hovered"] .color-presets button[aria-label="Use #ec0ed6"]').click()
     await tick()
     assert(CrosshairSettings.resolve(harness.state, first).options.hovered.color === '#ec0ed6',
-      'Colour balance can choose its hue using the normal colour controls')
-    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Colour balance settings')
+      'Balanced Colour can choose its hue using the normal colour controls')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balanced Colour settings')
     await edit('hovered', 'opacity', '50')
     await edit('hovered', 'colorMode', 'custom')
     assert(!doc.getElementById('hovered-opacity').disabled &&
