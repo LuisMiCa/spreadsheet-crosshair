@@ -38,10 +38,12 @@ function runGuideStyleTests() {
     for (const mode of CrosshairSettings.modes) {
       renderer.options.hovered.mode = 'none'
       const axes = CrosshairSettings.axes(mode)
-      renderer.options.selected = { ...renderer.options.selected, mode, style: 'highlight' }
-      renderer.update()
-      expect(intervals('active', 'row'), axes.row ? [[40, 20]] : [], `${mode} row highlight`)
-      expect(intervals('active', 'column'), axes.column ? [[100, 80]] : [], `${mode} column highlight`)
+      for (const style of ['highlight', 'bordered']) {
+        renderer.options.selected = { ...renderer.options.selected, mode, style }
+        renderer.update()
+        expect(intervals('active', 'row'), axes.row ? [[40, 20]] : [], `${mode} ${style} row highlight`)
+        expect(intervals('active', 'column'), axes.column ? [[100, 80]] : [], `${mode} ${style} column highlight`)
+      }
       for (const { thickness, rows, columns } of edges) {
         for (const rowPosition of CrosshairSettings.rowPositions) {
           for (const columnPosition of CrosshairSettings.columnPositions) {
@@ -78,11 +80,86 @@ function runGuideStyleTests() {
     assert(visible('hover')[0].style.backgroundColor === 'rgb(236, 14, 47)', 'Hovered colour remains independent')
     assert(container.querySelector('[data-layer="active"]').style.opacity === '0.2', 'Selected opacity applies to the complete guide')
     assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Hovered opacity remains independent')
-    renderer.options.hovered.colorMode = 'invert'
+    renderer.options.hovered.colorMode = 'balanced'
+    renderer.options.hovered.color = '#5c0eec'
+    const hoverLayer = container.querySelector('[data-layer="hover"]')
+    for (const opacity of [0, 0.25, 0.5, 0.75, 1]) {
+      renderer.options.hovered.opacity = opacity
+      renderer.update()
+      assert(hoverLayer.style.mixBlendMode === 'hard-light' && hoverLayer.style.opacity === String(opacity),
+        `Balanced tint uses its requested opacity at ${opacity * 100}%`)
+      assert(renderer.isHoverEnabled === (opacity > 0) && visible('hover').length === (opacity > 0 ? 2 : 0),
+        `Balanced tint visibility follows the opacity at ${opacity * 100}%`)
+      assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(101, 38, 217)'),
+        'Balanced tint uses the stronger saturated hue without blending with an inverse')
+    }
+    renderer.options.hovered.contrastOutline = true
     renderer.update()
-    assert(container.querySelector('[data-layer="hover"]').style.mixBlendMode === 'difference', 'Invert uses the underlying spreadsheet colours')
-    assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(255, 255, 255)'), 'Invert uses a white difference layer')
-    assert(container.querySelector('[data-layer="hover"]').style.opacity === '0.8', 'Invert still respects opacity')
+    assert([...container.querySelectorAll('[data-outline="hover"]')].some(e => e.style.display !== 'none'),
+      'Balanced tint lines support contrast outlines')
+    Object.assign(renderer.options.hovered, { colorMode: 'balance', mode: 'crosshair', style: 'highlight', opacity: 0.5 })
+    renderer.update()
+    const matrix = container.querySelector('feColorMatrix')
+    const firstValues = matrix.getAttribute('values')
+    const shifts = firstValues.split(/\s+/).map(Number)
+    assert(shifts[9] <= -0.15 && shifts[14] >= 0.15,
+      'Colour balance at 50% visibly shifts both light and dark fills')
+    assert(hoverLayer.style.opacity === '1' && hoverLayer.style.backdropFilter.includes('#' + matrix.parentElement.id),
+      'Colour balance uses the guide strength in a local SVG backdrop filter')
+    assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2,
+      'One clipped filter covers the union of the row and column')
+    assert(visible('hover').length === 2 && visible('hover').every(e => e.parentElement === hoverLayer &&
+      e.style.backgroundColor === 'transparent' && !e.style.backdropFilter),
+      'Colour balance is applied on the parent once, including at the crosshair intersection')
+    renderer.options.hovered.opacity = 0.8
+    renderer.update()
+    assert(matrix.getAttribute('values') !== firstValues && container.querySelectorAll('feColorMatrix').length === 1,
+      'Live strength edits update the existing filter without creating new definitions')
+    renderer.options.selected.colorMode = 'balance'
+    renderer.update()
+    const definitions = [...container.querySelectorAll('filter')]
+    assert(definitions.length === 2 && definitions[0].id !== definitions[1].id,
+      'Selected and Hovered have independent colour-balance filters')
+    renderer.options.hovered.opacity = 0
+    renderer.update()
+    assert(!renderer.isHoverEnabled && visible('hover').length === 0 && hoverLayer.style.display === 'none',
+      'Zero strength removes the Colour balance overlay')
+    renderer.options.selected.colorMode = 'custom'
+    renderer.options.hovered.colorMode = 'custom'
+    renderer.options.hovered.opacity = 0.8
+    renderer.update()
+    assert(hoverLayer.style.backdropFilter === 'none' && hoverLayer.style.clipPath === 'none' &&
+      hoverLayer.style.mixBlendMode === 'normal', 'Returning to Custom colour clears filter and blend styles')
+    Object.assign(renderer.options.selected, { mode: 'crosshair', style: 'bordered', opacity: 0.2 })
+    renderer.options.hovered.mode = 'none'
+    renderer.update()
+    const borderLayer = container.querySelector('[data-layer="active-border"]')
+    const borders = () => [...container.querySelectorAll('[data-border="active"]')].filter(e => e.style.display !== 'none')
+    assert(borderLayer.style.opacity === '1' && borderLayer.style.backdropFilter === 'none' &&
+      borderLayer.style.mixBlendMode === 'normal', 'Highlight borders stay opaque and independent of fill effects')
+    assert(container.querySelector('[data-layer="active"]').nextElementSibling === borderLayer &&
+      borderLayer.nextElementSibling === hoverLayer, 'Selected borders stay below the Hovered guide when created later')
+    assert(borders().some(e => e.style.backgroundColor === 'rgb(0, 0, 0)') &&
+      borders().some(e => e.style.backgroundColor === 'rgb(255, 255, 255)'), 'Highlight borders include both black and white')
+    const covers = (element, x, y) => x >= parseFloat(element.style.left) && y >= parseFloat(element.style.top) &&
+      x < parseFloat(element.style.left) + parseFloat(element.style.width) &&
+      y < parseFloat(element.style.top) + parseFloat(element.style.height)
+    assert(!borders().some(e => covers(e, 140, 40) || covers(e, 100, 50)),
+      'Crosshair borders do not draw internal edges through the row/column intersection')
+    for (const colorMode of CrosshairSettings.colorModes) {
+      renderer.options.selected.colorMode = colorMode
+      renderer.update()
+      assert(borders().length > 0 && borderLayer.style.opacity === '1' &&
+        borderLayer.style.clipPath.startsWith('path('), `${colorMode} supports opaque borders clipped to the highlight union`)
+    }
+    renderer.options.selected.colorMode = 'custom'
+    renderer.options.selected.opacity = 0
+    renderer.update()
+    assert(borders().length === 0 && borderLayer.style.display === 'none', 'Zero opacity also hides highlight borders')
+    renderer.options.selected.opacity = 0.2
+    renderer.options.selected.style = 'highlight'
+    renderer.update()
+    assert(borders().length === 0, 'Switching to plain Highlight removes the black-and-white borders')
     renderer.options.selected = { ...renderer.options.selected,
       mode: 'crosshair', style: 'lines', rowPosition: 'both', columnPosition: 'both', thickness: 3 }
     renderer.options.hovered.mode = 'none'
@@ -95,6 +172,27 @@ function runGuideStyleTests() {
     renderer.update()
     expect(intervals('active', 'row'), [], 'Clipped Above lines stay hidden with independent Right lines')
     expect(intervals('active', 'column'), [[177, 3]], 'Right column lines survive while the Above row line is clipped')
+    renderer.options.selected.contrastOutline = true
+    renderer.update()
+    const outlines = () => [...container.querySelectorAll('[data-outline="active"]')]
+      .filter(e => e.style.display !== 'none')
+    assert(outlines().length === 1 && outlines()[0].dataset.axis === 'column',
+      'A clipped row core cannot leave an outline at the frozen-pane boundary')
+    assert(outlines()[0].style.left === '176px' && outlines()[0].style.width === '5px',
+      'Contrast outlines add a one-pixel edge without moving the coloured core')
+    assert(outlines()[0].style.backgroundColor === 'rgb(0, 0, 0)', 'Light guide colours receive dark contrast outlines')
+    renderer.options.selected.color = '#5c0eec'
+    renderer.update()
+    assert(outlines()[0].style.backgroundColor === 'rgb(255, 255, 255)', 'Dark guide colours receive light contrast outlines')
+    clip = { x: 120, y: 50, width: 60, height: 250 }
+    renderer.update()
+    assert(outlines()[0].style.left === '176px' && outlines()[0].style.width === '4px',
+      'Contrast outlines stop at the pane edge instead of spilling across it')
+    renderer.options.selected.style = 'highlight'
+    renderer.update()
+    assert(outlines().length === 0, 'Filled highlights do not receive contrast outlines')
+    renderer.options.selected.style = 'lines'
+    renderer.options.selected.contrastOutline = false
     renderer.options.selected.opacity = 0
     renderer.update()
     assert(visible('active').length === 0, 'Fully transparent guides are not drawn')
@@ -136,6 +234,15 @@ function runGuideStyleTests() {
         renderer.update()
         expect(intervals('active', 'row'), [[40, 20]], 'Browser zoom keeps row highlights at cell height')
         expect(intervals('active', 'column'), [[100, 80]], 'Browser zoom keeps column highlights at cell width')
+        renderer.options.selected.style = 'bordered'
+        renderer.update()
+        assert(borders().filter(e => e.style.backgroundColor === 'rgb(255, 255, 255)').every(e =>
+          parseFloat(e.style[e.dataset.axis === 'row' ? 'height' : 'width']) * ratio >= 2 - 0.001),
+          `Highlight border strokes remain visible at ${ratio} screen pixel ratio`)
+        expect(intervals('active', 'row'), [[40, 20]], 'Bordered row highlights keep their cell height at reduced browser zoom')
+        expect(intervals('active', 'column'), [[100, 80]], 'Bordered column highlights keep their cell width at reduced browser zoom')
+        assert((borderLayer.style.clipPath.match(/Z/g) || []).length === 2,
+          'Highlight borders remain clipped to both guide bands at reduced browser zoom')
         renderer.options.selected.style = 'lines'
       }
     } finally {

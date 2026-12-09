@@ -98,25 +98,42 @@ const render = (force = false) => {
       for (const radio of card.element.querySelectorAll('[data-field="mode"]')) {
         radio.checked = radio.value === profile.mode
       }
-      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness']) {
+      const opacity = profile.opacity
+      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness', 'contrastOutline']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
-          input.value = field === 'opacity' ? Math.round(profile.opacity * 100) : profile[field]
+          if (input.type === 'checkbox') input.checked = profile[field]
+          else input.value = field === 'opacity' ? Math.round(opacity * 100) : profile[field]
         }
       }
       if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
-      if (mode !== guide || inherited || profile.mode === 'none' || profile.colorMode !== 'custom') card.picker.close()
-      card.element.querySelector('.custom-color').hidden = profile.colorMode !== 'custom'
-      card.element.querySelector('.invert-hint').hidden = profile.colorMode !== 'invert'
-      card.element.querySelector('.thickness-field').hidden = profile.style === 'highlight'
+      if (mode !== guide || inherited || profile.mode === 'none') card.picker.close()
+      const filtered = profile.colorMode === 'balance'
+      card.element.querySelector('[data-label="color"]').textContent = profile.colorMode === 'custom' ? 'Custom colour' : 'Tint hue'
+      const blendHint = card.element.querySelector('.blend-hint')
+      blendHint.hidden = profile.colorMode === 'custom'
+      blendHint.textContent = {
+        custom: '',
+        balanced: 'Uses a vivid version of the chosen hue. Lower opacity for a subtler tint.',
+        balance: 'Shifts the underlying red, green, and blue channels using the chosen hue.',
+      }[profile.colorMode]
+      card.element.querySelector('.thickness-field').hidden = profile.style !== 'lines'
+      card.element.querySelector('.outline-field').hidden = profile.style !== 'lines' || filtered
       const axes = CrosshairSettings.axes(profile.mode)
       card.element.querySelector('.row-position-field').hidden = profile.style !== 'lines' || !axes.row
       card.element.querySelector('.column-position-field').hidden = profile.style !== 'lines' || !axes.column
-      card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(profile.opacity * 100)}%`
+      card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(opacity * 100)}%`
+      card.element.querySelector('[data-opacity-label]').textContent = filtered ? 'Effect strength' : 'Opacity'
+      card.element.querySelector('.range-labels span:first-child').textContent = filtered ? 'No effect' : 'Invisible'
+      card.element.querySelector('.range-labels span:last-child').textContent = {
+        custom: 'Opaque', balanced: 'Full tint', balance: 'Full effect',
+      }[profile.colorMode]
       card.element.querySelector('[data-output="thickness"]').textContent = `${profile.thickness} px`
       card.element.querySelector('[data-hint="style"]').textContent = profile.style === 'lines'
         ? 'Choose Both to outline the row or column.'
-        : 'Fill the chosen row and/or column.'
+        : profile.style === 'bordered'
+          ? 'Fill the chosen row and/or column with thin black-and-white borders. Borders stay opaque; 0% hides the whole guide.'
+          : 'Fill the chosen row and/or column.'
       const appearance = card.element.querySelector('.appearance')
       appearance.hidden = profile.mode === 'none'
       for (const input of appearance.querySelectorAll('input, select, button')) {
@@ -177,7 +194,8 @@ for (const [mode, title, hint] of [
     input.id = `${mode}-${field}${input.type === 'radio' ? '-' + input.value : ''}`
     if (input.type === 'radio') input.name = `${mode}-mode`
     else element.querySelector(`[data-label="${field}"]`)?.setAttribute('for', input.id)
-    if (field !== 'color') input.addEventListener('input', () => updateField(mode, field, input.value))
+    if (field !== 'color') input.addEventListener('input', () => updateField(mode, field,
+      input.type === 'checkbox' ? input.checked : input.value))
   }
   const panel = document.createElement('section')
   panel.id = `guide-panel-${mode}`

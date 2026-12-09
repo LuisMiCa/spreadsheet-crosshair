@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guide contrast rendering checks</title>
+    <style>
+      body { margin: 0; background: #f5f7fb; color: #202b3c; font: 14px/1.5 system-ui, sans-serif; }
+      .caption { position: absolute; left: 40px; margin: 0; font-weight: 600; }
+      .sheet { position: absolute; left: 40px; width: 720px; height: 130px; }
+      .column { position: absolute; top: 0; width: 120px; height: 130px; }
+      .text { position: absolute; top: 56px; left: 8px; }
+      .swatch { position: absolute; top: 60px; left: 24px; width: 12px; height: 12px; }
+      .table-border { position: absolute; top: 86px; left: 0; width: 720px; height: 3px; background: black; }
+      .cell { position: absolute; top: 48px; left: 240px; width: 120px; height: 40px; }
+    </style>
+  </head>
+  <body>
+    <script src="../scripts/Settings.js"></script>
+    <script src="../scripts/content/SheetGeometry.js"></script>
+    <script src="../scripts/content/HoverCellLocator.js"></script>
+    <script src="../scripts/content/RowHighlighterApp.js"></script>
+    <script>
+      const fills = ['#ffffff', '#000000', '#808080', '#ec0ed6', '#ffff00', '#00ff00']
+      let cases = []
+      window.renderGuideContrast = (options = [
+        { label: 'Custom colour at 50% opacity', colorMode: 'custom', opacity: 0.5 },
+        { label: 'Stronger Balanced tint at 50% opacity', colorMode: 'balanced', opacity: 0.5 },
+        { label: 'Colour balance at 50% strength', colorMode: 'balance', opacity: 0.5 },
+        { label: 'Highlight with opaque black-and-white borders at 35% opacity', style: 'bordered', color: '#ec0ed6', opacity: 0.35 },
+      ]) => {
+        for (const item of cases) for (const element of item.elements) element.remove()
+        cases = options.map((option, index) => {
+          const top = 50 + index * 180
+          const caption = document.createElement('p')
+          caption.className = 'caption'; caption.style.top = `${top - 30}px`; caption.textContent = option.label
+          const root = document.createElement('div')
+          root.className = 'sheet'; root.style.top = `${top}px`
+          fills.forEach((fill, columnIndex) => {
+            const column = document.createElement('div')
+            column.className = 'column'; column.style.left = `${columnIndex * 120}px`; column.style.background = fill
+            const content = document.createElement('span')
+            content.className = columnIndex < 2 ? 'swatch' : 'text'
+            content.style[columnIndex < 2 ? 'backgroundColor' : 'color'] = [1, 4].includes(columnIndex) ? '#fff' : '#000'
+            if (columnIndex >= 2) content.textContent = 'Sample 123'
+            column.append(content); root.append(column)
+          })
+          const border = document.createElement('div'); border.className = 'table-border'
+          const cell = document.createElement('div'); cell.className = 'cell'; cell.setAttribute('role', 'gridcell')
+          root.append(border, cell)
+          const container = document.createElement('div')
+          document.body.append(caption, root, container)
+          const locator = {
+            getSheetContainer: () => root,
+            getHighlightRectList: () => [{ x: 240, y: 48, width: 120, height: 40, clip: option.clip }],
+            getSheetContainerStyle: () => {
+              const rect = root.getBoundingClientRect()
+              return { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`, zIndex: '1' }
+            },
+          }
+          const renderer = new RowHighlighterApp(container, locator)
+          const defaults = CrosshairSettings.defaults().global
+          const profile = { ...defaults.hovered, style: 'highlight', ...option }
+          renderer.setOptions({ selected: profile,
+            hovered: option.hovered ? { ...profile, ...option.hovered }
+              : option.overlap ? profile : { ...defaults.hovered, mode: 'none' } })
+          const cellRect = cell.getBoundingClientRect()
+          renderer.hoverPoint = { x: cellRect.left + 60, y: cellRect.top + 20 }
+          renderer.update()
+          return { option, root, renderer, elements: [caption, root, container] }
+        })
+        return cases.map(({ option, root }) => {
+          const rect = root.getBoundingClientRect()
+          const point = (x, y) => ({ x: rect.left + x, y: rect.top + y })
+          const columnX = option.columnPosition === 'right' ? 359 : 240
+          return { ...option, fills, background: fills.map((_, index) => point(index * 120 + 12, 82)),
+            foreground: [point(26, 65), point(146, 65)],
+            rowCore: point(150, 87), rowOutline: point(150, 86),
+            columnCore: point(columnX, 20), columnOutline: point(columnX - 1, 20), crossing: point(columnX, 87),
+            fillCentre: point(180, 65), borderWhite: point(180, 48), borderBlack: point(180, 49),
+            intersection: point(300, 65), outsideRow: point(180, 47), outsideColumn: point(239, 20),
+            outsideTop: point(150, -1), outsideRight: point(720, 87) }
+        })
+      }
+      // String arguments/return values also work through Firefox's script sandbox.
+      window.renderGuideContrastJSON = json => JSON.stringify(window.renderGuideContrast(JSON.parse(json)))
+      window.renderGuideContrast()
+    </script>
+  </body>
+</html>

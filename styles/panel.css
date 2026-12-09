@@ -59,14 +59,17 @@ main { padding: 12px 14px 0; }
 .appearance { margin-top: 14px; }
 .field { margin-top: 13px; }
 .field > label { display: flex; justify-content: space-between; align-items: center; color: #46566e; font-size: 11px; font-weight: 600; margin-bottom: 5px; }
+.outline-field .checkbox-field { justify-content: flex-start; gap: 8px; }
+.checkbox-field input { width: 15px; height: 15px; margin: 0; }
 select, .color-input { width: 100%; padding: 7px 10px; border: 1px solid #dce3ed; border-radius: 6px; background: #fff; color: #26364d; }
 .color-input { font: 12px/1.5 ui-monospace, monospace; }
 .color-presets { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
 .color-presets button { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff; outline: 1px solid #d9e0eb; padding: 0; }
 .field-hint { color: #8590a0; font-size: 10px; margin: 5px 0 0; line-height: 1.5; }
-.invert-hint { padding: 8px 9px; background: #f4f6fa; border-radius: 5px; }
+.blend-hint { padding: 8px 9px; background: #f4f6fa; border-radius: 5px; }
 .slider-field output { font-weight: 500; color: #6b778a; font-variant-numeric: tabular-nums; }
 input[type='range'] { display: block; width: 100%; height: 18px; margin: 0; padding: 0; }
+input[type='range']:disabled { opacity: 0.5; cursor: default; }
 .range-labels { display: flex; justify-content: space-between; color: #98a2b1; font-size: 9px; margin-top: 2px; }
 .guide-card:disabled { opacity: 0.6; }
 .guide-card:disabled input, .guide-card:disabled select, .guide-card:disabled label { cursor: default; }

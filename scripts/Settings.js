@@ -4,7 +4,8 @@ class CrosshairSettings {
   static version = 3
   static limit = 250
   static modes = ['none', 'row', 'column', 'crosshair']
-  static styles = ['lines', 'highlight']
+  static styles = ['lines', 'highlight', 'bordered']
+  static colorModes = ['custom', 'balanced', 'balance']
   static rowPositions = ['above', 'below', 'both']
   static columnPositions = ['left', 'right', 'both']
 
@@ -15,12 +16,12 @@ class CrosshairSettings {
         selected: {
           mode: 'row', style: 'highlight', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'right',
-          color: '#2ad5d5', opacity: 0.3, thickness: 1,
+          color: '#2ad5d5', opacity: 0.3, thickness: 1, contrastOutline: false,
         },
         hovered: {
           mode: 'crosshair', style: 'lines', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'left',
-          color: '#5c0eec', opacity: 0.7, thickness: 1,
+          color: '#5c0eec', opacity: 0.7, thickness: 1, contrastOutline: false,
         },
       },
       books: {},
@@ -48,10 +49,11 @@ class CrosshairSettings {
       style: this.styles.includes(input.style) ? input.style : fallback.style,
       rowPosition: this.rowPositions.includes(input.rowPosition) ? input.rowPosition : fallback.rowPosition,
       columnPosition: this.columnPositions.includes(input.columnPosition) ? input.columnPosition : fallback.columnPosition,
-      colorMode: ['custom', 'invert'].includes(input.colorMode) ? input.colorMode : fallback.colorMode,
+      colorMode: this.colorModes.includes(input.colorMode) ? input.colorMode : fallback.colorMode,
       color: /^#[\da-f]{6}$/i.test(color) ? color.toLowerCase() : fallback.color,
       opacity: number(input.opacity, fallback.opacity, 0, 1),
       thickness: Math.round(number(input.thickness, fallback.thickness, 1, 10)),
+      contrastOutline: typeof input.contrastOutline === 'boolean' ? input.contrastOutline : fallback.contrastOutline,
     }
   }
 

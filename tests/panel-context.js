@@ -125,10 +125,21 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} column controls appear only for column lines`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
+        assert(card.querySelector('[data-field="colorMode"]').value === profile.colorMode,
+          `${label}: ${mode} colour mode follows the worksheet`)
+        assert(!card.querySelector('.custom-color').hidden,
+          `${label}: ${mode} offers a colour or tint hue in every colour mode`)
         assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
           `${label}: ${mode} opacity follows the worksheet`)
+        assert(card.querySelector('[data-field="opacity"]').disabled === (profile.mode === 'none'),
+          `${label}: ${mode} opacity remains adjustable in every colour mode`)
+        assert(card.querySelector('[data-field="contrastOutline"]').checked === profile.contrastOutline &&
+          card.querySelector('.outline-field').hidden === (profile.style !== 'lines' || profile.colorMode === 'balance'),
+          `${label}: ${mode} contrast outline follows its settings and is available for Custom colour and Balanced tint lines`)
         assert(Number(card.querySelector('[data-field="thickness"]').value) === profile.thickness,
           `${label}: ${mode} thickness follows the worksheet`)
+        assert(card.querySelector('.thickness-field').hidden === (profile.style !== 'lines'),
+          `${label}: ${mode} thickness is only adjustable for Lines`)
       }
     }
     const switchTo = async (context, tabId) => {
@@ -245,7 +256,8 @@ function installPanelContextMock(seed) {
       if (field === 'mode') doc.getElementById(`${mode}-mode-${value}`).click()
       else {
         const input = doc.getElementById(`${mode}-${field}`)
-        input.value = value
+        if (input.type === 'checkbox') input.checked = value
+        else input.value = value
         input.dispatchEvent(new Event('input', { bubbles: true }))
       }
       await tick()
@@ -267,6 +279,36 @@ function installPanelContextMock(seed) {
       options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
       'Selected and Hovered save independent row/column combinations')
     check('tab', options, 'Independent crosshair line positions')
+    await edit('hovered', 'contrastOutline', true)
+    options = CrosshairSettings.resolve(harness.state, first).options
+    assert(options.hovered.contrastOutline && !options.selected.contrastOutline,
+      'Contrast outlines save independently for Hovered and Selected')
+    const customOpacity = options.hovered.opacity
+    await edit('hovered', 'colorMode', 'balanced')
+    assert(!doc.getElementById('hovered-opacity').disabled &&
+      Number(doc.getElementById('hovered-opacity').value) === Math.round(customOpacity * 100) &&
+      !doc.querySelector('[data-mode="hovered"] .outline-field').hidden,
+      'Balanced tint keeps the adjustable opacity and contrast outline')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balanced tint settings')
+    await edit('hovered', 'colorMode', 'balance')
+    await edit('hovered', 'opacity', '35')
+    assert(!doc.getElementById('hovered-opacity').disabled &&
+      doc.querySelector('[data-mode="hovered"] [data-opacity-label]').textContent === 'Effect strength' &&
+      doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('underlying red, green, and blue'),
+      'Colour balance exposes its adjustable effect strength')
+    doc.querySelector('[data-mode="hovered"] .color-presets button[aria-label="Use #ec0ed6"]').click()
+    await tick()
+    assert(CrosshairSettings.resolve(harness.state, first).options.hovered.color === '#ec0ed6',
+      'Colour balance can choose its hue using the normal colour controls')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Colour balance settings')
+    await edit('hovered', 'opacity', '50')
+    await edit('hovered', 'colorMode', 'custom')
+    assert(!doc.getElementById('hovered-opacity').disabled &&
+      Number(doc.getElementById('hovered-opacity').value) === 50 &&
+      doc.getElementById('hovered-contrastOutline').checked &&
+      !doc.querySelector('[data-mode="hovered"] .custom-color').hidden &&
+      doc.getElementById('hovered-color').value.replace(/^#/, '').toLowerCase() === 'ec0ed6',
+      'Returning to Custom colour retains the colour, edited opacity, and outline')
     for (const mode of ['row', 'column', 'none']) {
       await edit('selected', 'mode', mode)
       check('tab', CrosshairSettings.resolve(harness.state, first).options, `Selected ${mode} control visibility`)
@@ -274,6 +316,10 @@ function installPanelContextMock(seed) {
     await edit('selected', 'mode', 'crosshair')
     await edit('selected', 'style', 'highlight')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight hides line position controls')
+    await edit('selected', 'style', 'bordered')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with borders hides line position and thickness controls')
+    assert(doc.querySelector('[data-mode="selected"] [data-hint="style"]').textContent.includes('black-and-white'),
+      'Highlight with borders explains its independent opaque border')
     await edit('selected', 'style', 'lines')
     await edit('selected', 'rowPosition', 'both')
     await edit('selected', 'columnPosition', 'both')

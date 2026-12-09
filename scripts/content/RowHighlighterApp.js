@@ -5,6 +5,8 @@
 /// <reference path="../Settings.js" />
 
 class RowHighlighterApp {
+  static nextId = 0
+
   /**
    * @param {HTMLElement} appContainer
    * @param {ActiveCellLocator} locator
@@ -17,8 +19,10 @@ class RowHighlighterApp {
     this.options = CrosshairSettings.defaults().global
     /** @type {Map<string, { element: HTMLElement, elements: HTMLElement[], keys: string[], styleKey: string }>} */
     this.layers = new Map()
+    this.filters = new Map()
+    this.filterPrefix = `spreadsheet-crosshair-filter-${++RowHighlighterApp.nextId}`
     // Each guide layer blends with the sheet itself. A boxed parent would
-    // isolate difference blending from the underlying spreadsheet colours.
+    // isolate blending and backdrop filters from the spreadsheet colours.
     Object.assign(appContainer.style, { display: 'contents', pointerEvents: 'none' })
     /** @type {{ x: number, y: number } | null} */
     this.hoverPoint = null
@@ -66,45 +70,185 @@ class RowHighlighterApp {
       position: 'fixed',
       zoom: '1',
     }
-    this._paint('active', activeRects, viewport, this.options.selected, containerStyle)
-    this._paint('hover', hoverRects, viewport, this.options.hovered, containerStyle)
+    const guides = [
+      { source: 'active', rects: activeRects, profile: this.options.selected },
+      { source: 'hover', rects: hoverRects, profile: this.options.hovered },
+    ]
+    for (const { source, rects, profile } of guides) {
+      const filtered = profile.colorMode === 'balance'
+      const color = profile.colorMode === 'balanced'
+        ? '#' + this._hueColor(profile.color, 0.7).map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
+        : filtered ? 'transparent' : profile.color
+      const tasks = profile.opacity > 0
+        ? this._getHighlightTasks(rects, viewport, source, profile).map(task => ({ ...task, color })) : []
+      const path = tasks.map(({ rect: r }) => `M${r.x} ${r.y}h${r.width}v${r.height}h${-r.width}Z`).join(' ')
+      if (filtered) {
+        // Filter the union once. Filtering separate row/column bands would
+        // apply the effect twice where they cross.
+        const backdropFilter = tasks.length ? this._balanceFilter(source, profile) : 'none'
+        this._paint(source, tasks, {
+          ...containerStyle, opacity: '1', mixBlendMode: 'normal',
+          clipPath: path ? `path("${path}")` : 'none',
+          backdropFilter,
+        })
+      } else {
+        const outlines = tasks.length && profile.style === 'lines' && profile.contrastOutline
+          ? this._getHighlightTasks(rects, viewport, source, profile, Math.max(1, 1 / (window.devicePixelRatio || 1)))
+            .map(task => ({ ...task, color: this._outlineColor(color), outline: true })) : []
+        // Draw every outline before every core, so crossing lines retain their
+        // chosen colour. Group opacity also keeps the core free of a white backing.
+        this._paint(source, [...outlines, ...tasks], {
+          ...containerStyle, opacity: String(profile.opacity),
+          mixBlendMode: profile.colorMode === 'balanced' ? 'hard-light' : 'normal',
+          backdropFilter: 'none', clipPath: 'none',
+        })
+      }
+      const borderTasks = profile.style === 'bordered' ? this._getBorderTasks(tasks) : []
+      if (borderTasks.length || this.layers.has(`${source}-border`)) {
+        // Keep borders outside the tint/filter group, fully opaque and clipped
+        // inside the visible union. They never cover headings or scrollbars.
+        this._paint(`${source}-border`, borderTasks, {
+          ...containerStyle, opacity: '1', mixBlendMode: 'normal', backdropFilter: 'none',
+          clipPath: path ? `path("${path}")` : 'none',
+        })
+      }
+    }
   }
 
-  _paint(source, rects, viewport, profile, containerStyle) {
+  _hueColor(color, saturation) {
+    const [r, g, b] = color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
+    const high = Math.max(r, g, b), low = Math.min(r, g, b), delta = high - low
+    // Neutral input has no hue; use the default purple hue in tint modes.
+    const hue = delta ? (((high === r ? (g - b) / delta
+      : high === g ? (b - r) / delta + 2 : (r - g) / delta + 4) * 60 + 360) % 360) : 260
+    const c = saturation, x = c * (1 - Math.abs((hue / 60) % 2 - 1)), m = (1 - c) / 2
+    const channels = hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x]
+      : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x]
+    return channels.map(channel => Math.round((channel + m) * 255) / 255)
+  }
+
+  _balanceFilter(source, profile) {
+    let filter = this.filters.get(source)
+    if (!filter) {
+      const namespace = 'http://www.w3.org/2000/svg'
+      const svg = document.createElementNS(namespace, 'svg')
+      svg.setAttribute('width', '0')
+      svg.setAttribute('height', '0')
+      svg.setAttribute('aria-hidden', 'true')
+      Object.assign(svg.style, { position: 'absolute', width: '0px', height: '0px', pointerEvents: 'none' })
+      const definition = document.createElementNS(namespace, 'filter')
+      definition.id = `${this.filterPrefix}-${source}`
+      definition.setAttribute('color-interpolation-filters', 'sRGB')
+      for (const [name, value] of Object.entries({ x: '0%', y: '0%', width: '100%', height: '100%' })) {
+        definition.setAttribute(name, value)
+      }
+      const matrix = document.createElementNS(namespace, 'feColorMatrix')
+      definition.appendChild(matrix)
+      svg.appendChild(definition)
+      this.appContainer.appendChild(svg)
+      filter = { id: definition.id, matrix, key: '' }
+      this.filters.set(source, filter)
+    }
+    const key = `${profile.color}/${profile.opacity}`
+    if (filter.key !== key) {
+      const pure = this._hueColor(profile.color, 1)
+      // Centre shifts on mid-grey so white fills darken visibly instead of
+      // clipping most of a brightness-preserving shift back to white.
+      const [r, g, b] = pure.map(channel => (channel - 0.5) * 0.8 * profile.opacity)
+      filter.matrix.setAttribute('values', `1 0 0 0 ${r} 0 1 0 0 ${g} 0 0 1 0 ${b} 0 0 0 1 0`)
+      filter.key = key
+    }
+    // Absolute document URLs also work when Excel supplies a different <base>.
+    const url = new URL(location.href)
+    url.hash = filter.id
+    return `url("${url.href}")`
+  }
+
+  _outlineColor(color) {
+    const channels = color.slice(1).match(/../g).map(channel => {
+      const value = parseInt(channel, 16) / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    return luminance > 0.179 ? '#000000' : '#ffffff'
+  }
+
+  _getBorderTasks(tasks) {
+    const edges = []
+    for (const { rect, axis, source } of tasks) {
+      for (const [horizontal, trailing] of [[true, false], [true, true], [false, false], [false, true]]) {
+        const dim = horizontal ? 'x' : 'y', size = horizontal ? 'width' : 'height'
+        const cross = horizontal ? 'y' : 'x', crossSize = horizontal ? 'height' : 'width'
+        const boundary = rect[cross] + (trailing ? rect[crossSize] : 0)
+        let intervals = [[rect[dim], rect[dim] + rect[size]]]
+        for (const { rect: other } of tasks) {
+          if (other === rect) continue
+          // Remove shared and interior edges, including at a crosshair's
+          // intersection. Only the outside boundary of the union is painted.
+          const covered = trailing
+            ? other[cross] <= boundary && other[cross] + other[crossSize] > boundary
+            : other[cross] < boundary && other[cross] + other[crossSize] >= boundary
+          if (!covered) continue
+          const low = other[dim], high = low + other[size]
+          intervals = intervals.flatMap(([start, end]) => high <= start || low >= end ? [[start, end]]
+            : [[start, Math.min(end, low)], [Math.max(start, high), end]].filter(([a, b]) => b > a))
+        }
+        for (const [start, end] of intervals) edges.push({ horizontal, boundary, start, end, axis, source })
+      }
+    }
+    const pixel = Math.max(1, 1 / (window.devicePixelRatio || 1))
+    return [{ padding: 2 * pixel, color: '#000000' }, { padding: pixel, color: '#ffffff' }].flatMap(({ padding, color }) =>
+      edges.map(({ horizontal, boundary, start, end, axis, source }) => ({
+        rect: horizontal
+          ? { x: start, y: boundary - padding, width: end - start, height: 2 * padding }
+          : { x: boundary - padding, y: start, width: 2 * padding, height: end - start },
+        axis, source, color, border: true,
+      })))
+  }
+
+  _paint(source, tasks, containerStyle) {
     let layer = this.layers.get(source)
     if (!layer) {
       const element = document.createElement('div')
       element.dataset.layer = source
-      this.appContainer.appendChild(element)
+      const fill = source.endsWith('-border') ? this.layers.get(source.slice(0, -7)) : null
+      if (fill) fill.element.after(element)
+      else this.appContainer.appendChild(element)
       layer = { element, elements: [], keys: [], styleKey: '' }
       this.layers.set(source, layer)
     }
     const style = {
       ...containerStyle,
-      // Opacity is applied once to the whole guide, including intersections.
-      opacity: String(profile.opacity),
-      mixBlendMode: profile.colorMode === 'invert' ? 'difference' : 'normal',
+      display: tasks.length ? 'block' : 'none',
     }
     const styleKey = JSON.stringify(style)
     if (layer.styleKey !== styleKey) {
       Object.assign(layer.element.style, style)
       layer.styleKey = styleKey
     }
-    const tasks = profile.opacity > 0
-      ? this._getHighlightTasks(rects, viewport, source, profile) : []
-    const color = profile.colorMode === 'invert' ? '#ffffff' : profile.color
-    tasks.forEach(({ rect, axis }, index) => {
+    tasks.forEach(({ rect, axis, source: guide, color, outline = false, border = false }, index) => {
       let element = layer.elements[index]
       if (!element) {
         element = document.createElement('div')
         layer.elements.push(element)
         layer.element.appendChild(element)
       }
-      const key = JSON.stringify([rect, axis, color])
+      const key = JSON.stringify([rect, axis, guide, color, outline, border])
       if (layer.keys[index] === key) return
       layer.keys[index] = key
       element.dataset.axis = axis
-      element.dataset.source = source
+      delete element.dataset.border
+      if (border) {
+        delete element.dataset.source
+        delete element.dataset.outline
+        element.dataset.border = guide
+      } else if (outline) {
+        delete element.dataset.source
+        element.dataset.outline = guide
+      } else {
+        delete element.dataset.outline
+        element.dataset.source = guide
+      }
       Object.assign(element.style, {
         position: 'absolute', pointerEvents: 'none', display: 'block',
         backgroundColor: color,
@@ -125,9 +269,10 @@ class RowHighlighterApp {
    * span all visible columns; column bands span all visible rows.
    * @param {Array<HighlightRect>} rectList
    * @param {HighlightRect} viewport
-   * @param {'active' | 'hover'} source
+   * @param {string} source
+   * @param {number} [padding] Extra outline width, clipped to the source pane.
    */
-  _getHighlightTasks(rectList, viewport, source, profile) {
+  _getHighlightTasks(rectList, viewport, source, profile, padding = 0) {
     /** @type {Array<HighlightRect>} */
     const rows = []
     /** @type {Array<HighlightRect>} */
@@ -139,7 +284,7 @@ class RowHighlighterApp {
     const minimumThickness = 1 / (window.devicePixelRatio || 1)
     const ranges = (start, size, position) => {
       const thickness = Math.min(Math.max(profile.thickness, minimumThickness), size)
-      if (profile.style === 'highlight') return [[start, size]]
+      if (profile.style !== 'lines') return [[start, size]]
       if (position === 'above' || position === 'left') return [[start, thickness]]
       if (position === 'below' || position === 'right') return [[start + size - thickness, thickness]]
       return [[start, thickness], [start + size - thickness, thickness]]
@@ -154,15 +299,18 @@ class RowHighlighterApp {
       const right = Math.min(viewport.x + viewport.width, clip.x + clip.width)
       if (axes.row && rect.height > 0) {
         for (const [start, size] of ranges(rect.y, rect.height, profile.rowPosition)) {
-          const y = Math.max(start, top)
-          const height = Math.min(start + size, bottom) - y
+          // A hidden core must not leave an outline on a frozen-pane boundary.
+          if (Math.min(start + size, bottom) <= Math.max(start, top)) continue
+          const y = Math.max(start - padding, top)
+          const height = Math.min(start + size + padding, bottom) - y
           if (height > 0) rows.push({ x: viewport.x, y, width: viewport.width, height })
         }
       }
       if (axes.column && rect.width > 0) {
         for (const [start, size] of ranges(rect.x, rect.width, profile.columnPosition)) {
-          const x = Math.max(start, left)
-          const width = Math.min(start + size, right) - x
+          if (Math.min(start + size, right) <= Math.max(start, left)) continue
+          const x = Math.max(start - padding, left)
+          const width = Math.min(start + size + padding, right) - x
           if (width > 0) columns.push({ x, y: viewport.y, width, height: viewport.height })
         }
       }

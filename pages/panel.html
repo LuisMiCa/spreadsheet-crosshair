@@ -77,6 +77,7 @@
             <select data-field="style">
               <option value="lines">Lines</option>
               <option value="highlight">Highlight</option>
+              <option value="bordered">Highlight with borders</option>
             </select>
             <p class="field-hint" data-hint="style"></p>
           </div>
@@ -98,22 +99,26 @@
           </div>
           <div class="field">
             <label data-label="colorMode">Colour mode</label>
-            <select data-field="colorMode"><option value="custom">Custom colour</option><option value="invert">Invert underlying colours</option></select>
+            <select data-field="colorMode"><option value="custom">Custom colour</option><option value="balanced">Balanced tint</option><option value="balance">Colour balance</option></select>
           </div>
           <div class="field custom-color">
             <label data-label="color">Custom colour</label>
             <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" />
             <div class="color-presets" aria-label="Quick colours"></div>
           </div>
-          <p class="field-hint invert-hint" hidden>Inverts the spreadsheet colours underneath. Opacity still applies.</p>
+          <p class="field-hint blend-hint" hidden></p>
           <div class="field slider-field">
-            <label data-label="opacity">Opacity <output data-output="opacity">10%</output></label>
+            <label data-label="opacity"><span data-opacity-label>Opacity</span> <output data-output="opacity">10%</output></label>
             <input data-field="opacity" type="range" min="0" max="100" step="1" />
             <div class="range-labels"><span>Invisible</span><span>Opaque</span></div>
           </div>
           <div class="field slider-field thickness-field">
             <label data-label="thickness">Line thickness <output data-output="thickness">1 px</output></label>
             <input data-field="thickness" type="range" min="1" max="10" step="1" />
+          </div>
+          <div class="field outline-field">
+            <label class="checkbox-field" data-label="contrastOutline"><input data-field="contrastOutline" type="checkbox" /><span>Contrast outline</span></label>
+            <p class="field-hint">Add a thin light or dark edge to keep lines visible over cell borders.</p>
           </div>
         </div>
       </fieldset>

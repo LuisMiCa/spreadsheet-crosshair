@@ -20,9 +20,11 @@ listing yet.
 - A shared Open / Recent list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
 - Independent Selected and Hovered guides: Off, Row, Column, or Crosshair.
-- Lines with independent row and column edge positions, or a filled Highlight.
-- Custom colours or inversion of the spreadsheet colours underneath.
-- Independent opacity and line thickness for each guide mode.
+- Lines with independent row and column edge positions, Highlight, or Highlight
+  with borders using thin black-and-white edges.
+- Custom colour, Balanced tint, or Colour balance, with adjustable opacity or
+  effect strength.
+- Independent line thickness and optional contrast outlines for coloured lines.
 - Global defaults with optional workbook and worksheet overrides.
 - Keyboard commands toggle the selected row, column, or both.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
@@ -105,12 +107,14 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Control | Effect |
 | --- | --- |
 | Off / Row / Column / Crosshair | Choose which guides are drawn. |
-| Appearance | Lines along the chosen edges, or a filled Highlight. |
+| Appearance | Lines along the chosen edges, Highlight, or Highlight with borders. |
 | Row lines | Above, Below, or Both; available in Row and Crosshair modes when using Lines. |
 | Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
-| Custom colour / Invert underlying colours | Use a colour or invert the spreadsheet colours underneath the guide. |
-| Opacity | 0% is invisible; 100% is opaque. This also applies to inversion. |
+| Colour mode | Custom colour, Balanced tint, or Colour balance. |
+| Custom colour / Tint hue | Choose the exact colour for Custom colour, or the hue for Balanced tint and Colour balance. |
+| Opacity / Effect strength | Adjust the opacity for Custom colour and Balanced tint, or the strength of Colour balance. All range from 0–100%; 0 hides the whole guide, including borders. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
+| Contrast outline | Optional light or dark edge around Custom colour and Balanced tint lines and boxes. Adds a thin edge outside the chosen line thickness; off by default. |
 | Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
 Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
@@ -122,6 +126,30 @@ Both outlines the row with top and bottom edges, or the column with left and rig
 edges. Selected and Hovered keep their choices independently.
 Thin lines retain a minimum thickness of one screen pixel when browser zoom is
 reduced, keeping both horizontal and vertical guides visible in Firefox.
+
+Contrast outline chooses a light edge for dark guide colours and a dark edge for
+light guide colours. It helps distinguish guides from cell borders, stays clipped
+to the grid and frozen panes, and uses the guide's opacity.
+
+Highlight with borders adds one thin white and one thin black edge inside the
+highlight's outer boundary. The borders stay opaque as fill opacity or filter
+strength changes, so guides remain visible over matching fills. They stay clipped
+to the visible grid, do not cross through the row/column intersection, and work
+with every colour mode. Their thickness is fixed, with at least one screen pixel
+for each colour when browser zoom is reduced.
+
+Balanced tint blends the chosen hue at 70% saturation with the sheet using
+Hard Light. It keeps opacity adjustable without the uniform grey midpoint of
+partial inversion. Colour balance shifts the underlying red, green, and blue
+channels around mid-grey, making the effect more noticeable on white fills.
+Both use the hue of the chosen colour, balancing brightness and saturation
+automatically. Neutral colours without a hue use purple.
+
+Each guide applies its effect once where its row and column cross. Selected and
+Hovered remain independent and combine when they overlap. Colour balance uses
+an SVG backdrop filter over a clipped union of the guide bands. It needs testing
+in live spreadsheets, especially in Firefox: Firefox's screenshot APIs omit
+backdrop filters, so automated snapshots cannot establish the effect's visibility.
 
 Incompatible earlier beta settings formats reset to defaults; no migration is
 performed.
@@ -213,11 +241,14 @@ cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
 They also cover scope inheritance, settings format validation, independent guide
-styles, thickness, opacity, inversion layers, and live panel hover previews.
+styles, thickness, opacity, blend layers, filter updates, and live panel hover previews.
 Frozen-pane selection checks include Excel's repeated overlays for the active
 cell in the top, left, corner, and scrolling panes, before and after scrolling.
 Line-position checks cover every row/column combination for selected and hovered
 guides, including outlines, thickness, and partially clipped edges.
+Open [tests/guide-contrast.html](tests/guide-contrast.html) for a visual comparison
+of all three colour modes and Highlight with borders. The style fixtures also
+cover outlined lines over black borders and opaque highlight borders.
 
 To check the panel's worksheet switching and floating host, serve the project locally:
 

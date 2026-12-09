@@ -29,7 +29,7 @@ function runSettingsTests() {
   CrosshairSettings.override(state, 'book', context, true)
   assert(CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb', 'Re-enabling Book copies the current Global settings')
   CrosshairSettings.update(state, 'book', context, 'hovered', {
-    rowPosition: 'above', columnPosition: 'right', thickness: 6, opacity: 0.45,
+    rowPosition: 'above', columnPosition: 'right', thickness: 6, opacity: 0.45, contrastOutline: true, colorMode: 'balanced',
   })
   CrosshairSettings.override(state, 'tab', context, true)
   assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 6 &&
@@ -38,6 +38,10 @@ function runSettingsTests() {
   assert(CrosshairSettings.resolve(state, context).options.hovered.rowPosition === 'above' &&
     CrosshairSettings.resolve(state, context).options.hovered.columnPosition === 'right',
     'Worksheet copies include independent row and column edges')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.contrastOutline === true,
+    'Worksheet presets copy the parent contrast outline option')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.colorMode === 'balanced',
+    'Worksheet presets copy the parent blend mode')
   CrosshairSettings.update(state, 'tab', context, 'hovered', { opacity: 0.9 })
   assert(CrosshairSettings.record(state, 'book', context).options.hovered.opacity === 0.45 && state.global.hovered.opacity === 0.7,
     'Editing copied worksheet settings does not mutate either parent')
@@ -77,6 +81,26 @@ function runSettingsTests() {
   assert(normalized.global.selected.mode === 'row' && normalized.global.selected.style === 'highlight', 'Invalid guide enums restore defaults')
   assert(normalized.global.selected.color === '#2ad5d5', 'Invalid colours restore a valid colour')
   assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 10, 'Opacity and thickness are clamped')
+  assert(normalized.global.selected.contrastOutline === false &&
+    CrosshairSettings.options({ hovered: { contrastOutline: 'false' } }).hovered.contrastOutline === false,
+    'Contrast outlines default to off and require a boolean setting')
+  for (const colorMode of CrosshairSettings.colorModes) {
+    CrosshairSettings.update(state, 'tab', context, 'hovered', { colorMode, opacity: 0.5 })
+    const saved = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
+    const profile = CrosshairSettings.resolve(saved, context).options.hovered
+    assert(profile.colorMode === colorMode && profile.opacity === 0.5,
+      `${colorMode} and its adjustable opacity survive saving a worksheet override`)
+    assert(CrosshairSettings.options({ hovered: { colorMode, opacity: 0 } }).hovered.opacity === 0,
+      `${colorMode} permits a fully disabled effect at zero opacity`)
+  }
+  assert(CrosshairSettings.options({ hovered: { colorMode: 'invalid' } }).hovered.colorMode === 'custom',
+    'Unknown colour modes restore Custom colour')
+  for (const style of CrosshairSettings.styles) {
+    CrosshairSettings.update(state, 'tab', context, 'hovered', { style })
+    const saved = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
+    assert(CrosshairSettings.resolve(saved, context).options.hovered.style === style,
+      `${style} appearance survives saving a worksheet override`)
+  }
   for (const thickness of [1, 2, 5, 9, 10]) {
     CrosshairSettings.update(state, 'tab', context, 'hovered', { thickness })
     const saved = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
