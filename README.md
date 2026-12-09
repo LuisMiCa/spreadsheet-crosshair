@@ -73,6 +73,11 @@ Use the **×** button or the extension icon to hide it. **Escape** closes the pa
 while its controls have focus; if a colour picker is open, Escape closes that first.
 Clicking a cell keeps the panel open.
 
+Overlay offers a colour preview and hex field that open a continuous colour
+picker. The larger quick-colour swatches mark the current choice with a tick.
+Blend and Balance show a keyboard-accessible hue slider instead, since those
+modes calculate saturation and brightness automatically. Opacity stays separate.
+
 The panel overlays the page without resizing the spreadsheet. Its position is
 kept along with its chosen height while the page remains open. Both are clamped
 inside the window when resized.
@@ -321,7 +326,7 @@ and a draft store description.
 [MIT License](LICENSE). Copyright &copy; 2024 matsu7089; modifications copyright
 &copy; 2026 Luis Carvalho. The original licence and attribution are retained.
 
-The bundled colour picker is Huebee by Metafizzy; see
+The bundled colour picker is Coloris by Mohammed Bassit; see
 [third-party notices](THIRD_PARTY_NOTICES.md). The Pointer Guides icon was created
 for this fork; its [source artwork and generation prompt](images/source/README.md)
 are included. This fork is maintained independently of the original author.

@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Spreadsheet Crosshair settings</title>
-    <link rel="stylesheet" href="../libraries/huebee@2.1.0/huebee.css" />
+    <link rel="stylesheet" href="../libraries/coloris@0.26.0/coloris.css" />
     <link rel="stylesheet" href="../styles/panel.css" />
     <link rel="stylesheet" href="../styles/workbooks.css" />
-    <script src="../libraries/huebee@2.1.0/huebee.pkgd.js" defer></script>
+    <script src="../libraries/coloris@0.26.0/coloris.js" defer></script>
     <script src="../scripts/Settings.js" defer></script>
     <script src="../scripts/WorkbookList.js" defer></script>
     <script src="../scripts/panel.js" defer></script>
@@ -105,9 +105,15 @@
             <select data-field="colorMode"><option value="custom">Overlay</option><option value="balanced">Blend</option><option value="balance">Balance</option></select>
           </div>
           <div class="field custom-color">
-            <label data-label="color">Colour</label>
-            <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" />
-            <div class="color-presets" aria-label="Quick colours"></div>
+            <label data-label="color"><span data-color-label>Colour</span><output data-output="hue" hidden></output></label>
+            <div class="color-editor">
+              <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="Hex colour" />
+            </div>
+            <div class="hue-control" hidden>
+              <span class="hue-preview" aria-hidden="true"></span>
+              <input class="hue-slider" data-hue-input type="range" min="0" max="359" step="1" />
+            </div>
+            <div class="color-presets" role="group" aria-label="Quick colours"></div>
           </div>
           <p class="field-hint blend-hint" hidden></p>
           <div class="field slider-field">

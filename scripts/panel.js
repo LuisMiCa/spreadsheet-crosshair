@@ -1,6 +1,9 @@
 const extension = globalThis.browser ?? chrome
 const scopeNames = { global: 'Global', book: 'This Workbook', tab: 'This Worksheet' }
-const colors = ['#0e65eb', '#5c0eec', '#ec0ed6', '#ec0e2f', '#ec930e', '#9eec0e', '#0eec24', '#0eeccb']
+const colors = [
+  ['#0e65eb', 'Blue'], ['#5c0eec', 'Purple'], ['#ec0ed6', 'Magenta'], ['#ec0e2f', 'Red'],
+  ['#ec930e', 'Orange'], ['#9eec0e', 'Lime'], ['#0eec24', 'Green'], ['#0eeccb', 'Teal'],
+]
 const cards = new Map()
 let state = CrosshairSettings.defaults()
 let context = null
@@ -19,9 +22,46 @@ let writeRequest = 0
 let pendingWrites = 0
 let rendering = false
 let workbookList = null
+let openColorInput = null
+
+const closeColorPicker = () => { if (openColorInput) Coloris.close() }
+
+const positionColorPicker = () => {
+  if (!openColorInput) return
+  const picker = document.getElementById('clr-picker')
+  picker.classList.remove('picker-contained')
+  Coloris.updatePosition()
+  const bounds = picker.getBoundingClientRect()
+  // Keep the entire picker inside the extension's small, resizable frame.
+  if (bounds.top < 52 || bounds.bottom > innerHeight - 12 || bounds.left < 12 || bounds.right > innerWidth - 12) {
+    picker.classList.add('picker-contained')
+    Coloris.updatePosition()
+  }
+}
+
+const normalizeColor = value => {
+  let hex = value.trim().replace(/^#/, '')
+  if (/^[\da-f]{3}$/i.test(hex)) hex = [...hex].map(channel => channel + channel).join('')
+  return /^[\da-f]{6}$/i.test(hex) ? `#${hex.toLowerCase()}` : null
+}
+
+const colorHue = color => {
+  const [r, g, b] = color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
+  const high = Math.max(r, g, b), delta = high - Math.min(r, g, b)
+  // Match the guide renderer's purple fallback for colours with no hue.
+  return delta ? ((high === r ? (g - b) / delta : high === g ? (b - r) / delta + 2
+    : (r - g) / delta + 4) * 60 + 360) % 360 : 260
+}
+
+const hueColor = hue => {
+  const x = 1 - Math.abs((hue / 60) % 2 - 1)
+  const channels = hue < 60 ? [1, x, 0] : hue < 120 ? [x, 1, 0] : hue < 180 ? [0, 1, x]
+    : hue < 240 ? [0, x, 1] : hue < 300 ? [x, 0, 1] : [1, 0, x]
+  return '#' + channels.map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
+}
 
 const showWorkbooks = (active, focus = true) => {
-  for (const card of cards.values()) card.picker.close()
+  closeColorPicker()
   document.getElementById('settings-view').hidden = active
   document.getElementById('workbooks-view').hidden = !active
   document.getElementById('workbooks-show').hidden = active
@@ -106,15 +146,35 @@ const render = (force = false) => {
           else input.value = field === 'opacity' ? Math.round(opacity * 100) : profile[field]
         }
       }
-      if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
       const lines = CrosshairSettings.lineStyles.includes(profile.style)
       const patternedLines = profile.style === 'patterned-lines'
       const neutral = profile.style === 'patterned' || patternedLines
-      if (mode !== guide || inherited || profile.mode === 'none' || neutral) card.picker.close()
+      const hueOnly = profile.colorMode !== 'custom'
+      const colorChanged = normalizeColor(card.colorInput.value) !== profile.color
+      if (openColorInput === card.colorInput && (mode !== guide || inherited || profile.mode === 'none' || neutral || hueOnly || colorChanged)) closeColorPicker()
+      if (force || document.activeElement !== card.colorInput || colorChanged) card.colorInput.value = profile.color
+      card.colorInput.closest('.clr-field').style.color = profile.color
       const filtered = profile.colorMode === 'balance' && !neutral
       card.element.querySelector('.color-mode-field').hidden = neutral
       card.element.querySelector('.custom-color').hidden = neutral
-      card.element.querySelector('[data-label="color"]').textContent = profile.colorMode === 'custom' ? 'Colour' : 'Tint hue'
+      card.element.querySelector('[data-color-label]').textContent = hueOnly ? 'Tint hue' : 'Colour'
+      card.element.querySelector('[data-label="color"]').htmlFor = hueOnly ? card.hueInput.id : card.colorInput.id
+      card.element.querySelector('.color-editor').hidden = hueOnly
+      card.element.querySelector('.hue-control').hidden = !hueOnly
+      const hue = colorHue(profile.color)
+      const roundedHue = Math.round(hue) % 360
+      card.hueInput.value = roundedHue
+      card.hueInput.setAttribute('aria-valuetext', `${roundedHue} degrees`)
+      card.hueInput.style.setProperty('--hue-color', hueColor(hue))
+      card.element.querySelector('.hue-preview').style.backgroundColor = hueColor(hue)
+      const hueOutput = card.element.querySelector('[data-output="hue"]')
+      hueOutput.hidden = !hueOnly
+      hueOutput.value = `${roundedHue}°`
+      for (const button of card.element.querySelectorAll('.color-presets button')) {
+        const distance = Math.abs(colorHue(button.dataset.color) - hue)
+        const selected = hueOnly ? Math.min(distance, 360 - distance) < 1 : button.dataset.color === profile.color
+        button.setAttribute('aria-pressed', String(selected))
+      }
       const blendHint = card.element.querySelector('.blend-hint')
       blendHint.hidden = profile.colorMode === 'custom' || neutral
       blendHint.textContent = {
@@ -217,19 +277,69 @@ for (const [mode, title, hint] of [
   panel.appendChild(element)
   document.getElementById('mode-cards').appendChild(panel)
   const colorInput = element.querySelector('[data-field="color"]')
-  const picker = new Huebee(colorInput, { notation: 'hex', customColors: colors, hues: 6, shades: 3 })
-  picker.on('change', color => updateField(mode, 'color', color))
-  for (const color of colors) {
+  const hueInput = element.querySelector('[data-hue-input]')
+  hueInput.id = `${mode}-hue`
+  hueInput.addEventListener('input', () => updateField(mode, 'color', hueColor(Number(hueInput.value))))
+  colorInput.addEventListener('input', () => {
+    const color = normalizeColor(colorInput.value)
+    if (color && color !== CrosshairSettings.editor(state, scope, context)[mode].color) updateField(mode, 'color', color)
+  })
+  colorInput.addEventListener('change', () => {
+    colorInput.value = CrosshairSettings.editor(state, scope, context)[mode].color
+    colorInput.closest('.clr-field').style.color = colorInput.value
+  })
+  colorInput.addEventListener('open', () => {
+    openColorInput?.previousElementSibling.setAttribute('aria-expanded', 'false')
+    openColorInput = colorInput
+    colorInput.previousElementSibling.setAttribute('aria-expanded', 'true')
+    positionColorPicker()
+  })
+  colorInput.addEventListener('close', () => {
+    openColorInput = null
+    colorInput.previousElementSibling.setAttribute('aria-expanded', 'false')
+  })
+  for (const [color, name] of colors) {
     const button = document.createElement('button')
     button.type = 'button'
+    button.dataset.color = color
     button.style.backgroundColor = color
-    button.setAttribute('aria-label', `Use ${color}`)
-    button.title = color
-    button.addEventListener('click', () => picker.setColor(color))
+    button.setAttribute('aria-label', `Use ${name.toLowerCase()}`)
+    button.title = `${name} (${color})`
+    button.addEventListener('click', () => {
+      closeColorPicker()
+      updateField(mode, 'color', color)
+    })
     element.querySelector('.color-presets').appendChild(button)
   }
-  cards.set(mode, { element, panel, colorInput, picker })
+  cards.set(mode, { element, panel, colorInput, hueInput })
 }
+
+Coloris({
+  el: '.color-input', format: 'hex', alpha: false, margin: 8,
+  closeButton: true, closeLabel: 'Done', selectInput: true,
+  a11y: { open: 'Choose colour', close: 'Done choosing colour', input: 'Hex colour' },
+})
+document.getElementById('clr-picker').setAttribute('role', 'dialog')
+document.getElementById('clr-picker').setAttribute('aria-label', 'Colour picker')
+const pickerHexInput = document.getElementById('clr-color-value')
+pickerHexInput.maxLength = 7
+pickerHexInput.autocomplete = 'off'
+pickerHexInput.addEventListener('change', event => {
+  const color = normalizeColor(pickerHexInput.value)
+  if (color) pickerHexInput.value = color
+  else {
+    // Reject incomplete/invalid hex before Coloris can turn it into black.
+    event.stopImmediatePropagation()
+    pickerHexInput.value = openColorInput?.value ?? ''
+  }
+}, true)
+for (const card of cards.values()) {
+  const button = card.colorInput.previousElementSibling
+  button.setAttribute('aria-controls', 'clr-picker')
+  button.setAttribute('aria-expanded', 'false')
+}
+document.getElementById('panel-scroll').addEventListener('scroll', closeColorPicker)
+window.addEventListener('resize', closeColorPicker)
 
 const emphasizeScope = () => {
   scopeAttention?.cancel()
@@ -245,8 +355,8 @@ const emphasizeScope = () => {
 for (const button of document.querySelectorAll('[data-scope]')) {
   button.addEventListener('click', () => {
     if (scope === button.dataset.scope) return
+    closeColorPicker()
     scope = button.dataset.scope
-    for (const card of cards.values()) card.picker.close()
     render()
     emphasizeScope()
   })
@@ -262,7 +372,7 @@ for (const button of document.querySelectorAll('[data-scope]')) {
   })
 }
 for (const button of document.querySelectorAll('[data-guide]')) {
-  button.addEventListener('click', () => { guide = button.dataset.guide; render() })
+  button.addEventListener('click', () => { closeColorPicker(); guide = button.dataset.guide; render() })
   button.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
@@ -275,6 +385,7 @@ for (const button of document.querySelectorAll('[data-guide]')) {
 }
 
 document.getElementById('override-enabled').addEventListener('change', (event) => {
+  closeColorPicker()
   const targetScope = scope
   const targetContext = context && { ...context }
   const enabled = event.target.checked
@@ -282,6 +393,7 @@ document.getElementById('override-enabled').addEventListener('change', (event) =
     () => CrosshairSettings.override(state, targetScope, targetContext, enabled))
 })
 document.getElementById('reset-all').addEventListener('click', () => {
+  closeColorPicker()
   void persist({ type: 'settings:reset' }, () => { state = CrosshairSettings.defaults(); scope = 'global' })
 })
 
@@ -294,10 +406,10 @@ const refreshContext = async () => {
     const nextContext = response.context ?? null
     const changed = context?.bookKey !== nextContext?.bookKey ||
       context?.tabKey !== nextContext?.tabKey
+    if (changed) closeColorPicker()
     context = nextContext
     if (changed) {
       scope = CrosshairSettings.resolve(state, context).scope
-      for (const card of cards.values()) card.picker.close()
     }
     if (!context?.bookKey || (scope === 'tab' && !context.tabKey)) scope = 'global'
     // A previous worksheet's focused control may still have a save in flight.
@@ -357,7 +469,7 @@ window.addEventListener('message', event => {
   reportHeader()
   reportContentHeight()
   if (!visible) {
-    for (const card of cards.values()) card.picker.close()
+    closeColorPicker()
     previewHover(false)
   }
   // The host also notifies when its worksheet changes. Fetch current metadata
@@ -371,10 +483,11 @@ postHost('ready')
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
   event.preventDefault()
-  const open = [...cards.values()].filter(card => card.picker.isOpen)
-  if (open.length) open.forEach(card => card.picker.close())
+  // Capture Escape before Coloris's default handler, which would revert the colour.
+  event.stopImmediatePropagation()
+  if (openColorInput) closeColorPicker()
   else postHost('close')
-})
+}, true)
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
 render()
 send({ type: 'settings:get' }).then(response => {

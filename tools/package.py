@@ -27,8 +27,9 @@ def build(browser, tag=None, output_dir=None):
         "styles/*.css",
         "scripts/*.js",
         "scripts/content/*.js",
-        "libraries/huebee@2.1.0/*.js",
-        "libraries/huebee@2.1.0/*.css",
+        "libraries/coloris@0.26.0/*.js",
+        "libraries/coloris@0.26.0/*.css",
+        "libraries/coloris@0.26.0/LICENSE",
     ):
         files.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern))
 

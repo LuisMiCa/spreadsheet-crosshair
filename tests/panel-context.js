@@ -132,6 +132,9 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} colour mode follows the worksheet`)
         assert(card.querySelector('.custom-color').hidden === neutral && card.querySelector('.color-mode-field').hidden === neutral,
           `${label}: ${mode} only offers colour controls for appearances that use them`)
+        const hueOnly = profile.colorMode !== 'custom'
+        assert(card.querySelector('.color-editor').hidden === hueOnly && card.querySelector('.hue-control').hidden === !hueOnly,
+          `${label}: ${mode} offers a full picker for Overlay and only hue for Blend and Balance`)
         assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
           `${label}: ${mode} opacity follows the worksheet`)
         assert(card.querySelector('[data-field="opacity"]').disabled === (profile.mode === 'none'),
@@ -303,10 +306,10 @@ function installPanelContextMock(seed) {
       doc.querySelector('[data-mode="hovered"] [data-opacity-label]').textContent === 'Effect strength' &&
       doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('underlying red, green, and blue'),
       'Balance exposes its adjustable effect strength')
-    doc.querySelector('[data-mode="hovered"] .color-presets button[aria-label="Use #ec0ed6"]').click()
+    doc.querySelector('[data-mode="hovered"] .color-presets button[data-color="#ec0ed6"]').click()
     await tick()
     assert(CrosshairSettings.resolve(harness.state, first).options.hovered.color === '#ec0ed6',
-      'Balance can choose its hue using the normal colour controls')
+      'Balance can choose its hue using the quick-colour swatches')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balance settings')
     await edit('hovered', 'opacity', '50')
     await edit('hovered', 'colorMode', 'custom')
@@ -360,6 +363,87 @@ function installPanelContextMock(seed) {
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Returning to solid lines restores the saved colour controls')
     assert(doc.querySelector('[data-mode="selected"] [data-pattern-spacing-label]').textContent === 'Pattern spacing',
       'Line patterns retain the spacing label')
+
+    await edit('selected', 'colorMode', 'custom')
+    const colorInput = doc.getElementById('selected-color')
+    const colorButton = colorInput.previousElementSibling
+    const colorPicker = doc.getElementById('clr-picker')
+    const customHex = '#345678'
+    colorButton.click()
+    assert(colorPicker.classList.contains('clr-open') && colorButton.getAttribute('aria-expanded') === 'true' &&
+      win.getComputedStyle(doc.getElementById('clr-alpha-slider').parentElement).display === 'none',
+      'The preview button opens Coloris without a duplicate opacity control')
+    const pickerInput = doc.getElementById('clr-color-value')
+    pickerInput.value = customHex
+    pickerInput.dispatchEvent(new Event('change', { bubbles: true }))
+    await tick()
+    assert(CrosshairSettings.resolve(harness.state, first).options.selected.color === customHex &&
+      colorInput.value === customHex && colorInput.closest('.clr-field').style.color === 'rgb(52, 86, 120)',
+      'A precise hex edit in Coloris saves immediately and updates the colour preview')
+    pickerInput.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await tick()
+    assert(!colorPicker.classList.contains('clr-open') && colorButton.getAttribute('aria-expanded') === 'false' &&
+      CrosshairSettings.resolve(harness.state, first).options.selected.color === customHex,
+      'Escape closes the picker and keeps the colour that was previewed and saved')
+    colorButton.click()
+    const writesBeforeInvalidPicker = harness.writes.length
+    pickerInput.value = '#zzzzzz'
+    pickerInput.dispatchEvent(new Event('change', { bubbles: true }))
+    assert(harness.writes.length === writesBeforeInvalidPicker && pickerInput.value === customHex && colorInput.value === customHex,
+      'Invalid hex in the picker keeps the last valid colour instead of saving black')
+    harness.state.tabs[CrosshairSettings.target('tab', first)].options.selected.color = '#778899'
+    harness.storageChanged()
+    await tick()
+    assert(!colorPicker.classList.contains('clr-open') && colorInput.value === '#778899' &&
+      harness.writes.length === writesBeforeInvalidPicker,
+      'An external colour change closes the stale picker and updates the preview without another save')
+    await edit('selected', 'color', '#abc')
+    colorInput.dispatchEvent(new Event('change', { bubbles: true }))
+    assert(colorInput.value === '#aabbcc', 'The hex field accepts and normalizes shorthand colours')
+    const writesBeforeInvalid = harness.writes.length
+    await edit('selected', 'color', '#zzzzzz')
+    colorInput.dispatchEvent(new Event('change', { bubbles: true }))
+    assert(harness.writes.length === writesBeforeInvalid && colorInput.value === '#aabbcc',
+      'Invalid hex text never overwrites the saved colour and restores the last valid value')
+    const preset = doc.querySelector('[data-mode="selected"] .color-presets button[data-color="#0e65eb"]')
+    preset.click()
+    await tick()
+    assert(preset.getAttribute('aria-pressed') === 'true' &&
+      doc.querySelectorAll('[data-mode="selected"] .color-presets button[aria-pressed="true"]').length === 1,
+      'Quick colours display one selected swatch')
+    await edit('selected', 'colorMode', 'balanced')
+    const hueInput = doc.getElementById('selected-hue')
+    const opacityBeforeHue = CrosshairSettings.resolve(harness.state, first).options.selected.opacity
+    hueInput.value = '120'
+    hueInput.dispatchEvent(new Event('input', { bubbles: true }))
+    await tick()
+    assert(CrosshairSettings.resolve(harness.state, first).options.selected.color === '#00ff00' &&
+      CrosshairSettings.resolve(harness.state, first).options.selected.opacity === opacityBeforeHue &&
+      hueInput.getAttribute('aria-valuetext') === '120 degrees' &&
+      doc.querySelector('[data-mode="selected"] [data-output="hue"]').value === '120°',
+      'The hue slider saves the chosen tint, describes its value, and preserves opacity')
+    await edit('selected', 'colorMode', 'balance')
+    assert(hueInput.value === '120', 'Blend and Balance share the same saved hue')
+    hueInput.focus()
+    harness.state.tabs[CrosshairSettings.target('tab', first)].options.selected.color = '#808080'
+    harness.storageChanged()
+    await tick()
+    assert(hueInput.value === '260', 'A focused hue slider follows external colour changes and matches the renderer\'s neutral-colour fallback')
+    hueInput.value = '120'
+    hueInput.dispatchEvent(new Event('input', { bubbles: true }))
+    await tick()
+    await edit('selected', 'colorMode', 'custom')
+    assert(colorInput.value === '#00ff00', 'Returning to Overlay exposes the saved colour in the full picker')
+    colorButton.click()
+    hoveredGuide.click()
+    assert(!colorPicker.classList.contains('clr-open'), 'Switching guides closes the picker')
+    selectedGuide.click()
+    colorButton.click()
+    await switchTo(second)
+    assert(!colorPicker.classList.contains('clr-open') &&
+      doc.getElementById('selected-color').value === CrosshairSettings.resolve(harness.state, second).options.selected.color,
+      'Switching worksheets closes the picker and displays the new worksheet colour')
+    await switchTo(first)
 
     doc.getElementById('override-enabled').click()
     await tick()
