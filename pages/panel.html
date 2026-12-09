@@ -75,9 +75,12 @@
           <div class="field">
             <label data-label="style">Appearance</label>
             <select data-field="style">
-              <option value="lines">Lines</option>
+              <option value="lines">Solid Lines</option>
+              <option value="patterned-lines">Patterned Lines</option>
               <option value="highlight">Highlight</option>
-              <option value="bordered">Highlight with borders</option>
+              <option value="bordered">Highlight with solid borders</option>
+              <option value="patterned-borders">Highlight with patterned borders</option>
+              <option value="patterned">Checkered highlight</option>
             </select>
             <p class="field-hint" data-hint="style"></p>
           </div>
@@ -97,12 +100,12 @@
               <option value="both">Both</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field color-mode-field">
             <label data-label="colorMode">Colour mode</label>
-            <select data-field="colorMode"><option value="custom">Custom colour</option><option value="balanced">Balanced tint</option><option value="balance">Balanced Colour</option></select>
+            <select data-field="colorMode"><option value="custom">Overlay</option><option value="balanced">Blend</option><option value="balance">Balance</option></select>
           </div>
           <div class="field custom-color">
-            <label data-label="color">Custom colour</label>
+            <label data-label="color">Colour</label>
             <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" />
             <div class="color-presets" aria-label="Quick colours"></div>
           </div>
@@ -115,6 +118,11 @@
           <div class="field slider-field thickness-field">
             <label data-label="thickness">Line thickness <output data-output="thickness">1 px</output></label>
             <input data-field="thickness" type="range" min="1" max="10" step="1" />
+          </div>
+          <div class="field slider-field pattern-spacing-field">
+            <label data-label="patternSpacing"><span data-pattern-spacing-label>Pattern spacing</span> <output data-output="patternSpacing">12 px</output></label>
+            <input data-field="patternSpacing" type="range" min="6" max="32" step="1" />
+            <p class="field-hint pattern-spacing-hint">Wider spacing leaves more room for text.</p>
           </div>
           <div class="field outline-field">
             <label class="checkbox-field" data-label="contrastOutline"><input data-field="contrastOutline" type="checkbox" /><span>Contrast outline</span></label>

@@ -20,9 +20,11 @@ listing yet.
 - A shared Open / Recent list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
 - Independent Selected and Hovered guides: Off, Row, Column, or Crosshair.
-- Lines with independent row and column edge positions, Highlight, or Highlight
-  with borders using thin black-and-white edges.
-- Custom colour, Balanced tint, or Balanced Colour, with adjustable opacity or
+- Six appearances: Solid Lines, Patterned Lines, Highlight, Highlight with solid
+  borders, Highlight with patterned borders, and Checkered highlight.
+- Independent row/column line positions and thickness; static black-and-white
+  patterns with adjustable opacity and spacing or pattern size.
+- Overlay, Blend, or Balance, with adjustable opacity or
   effect strength.
 - Independent line thickness and optional contrast outlines for coloured lines.
 - Global defaults with optional workbook and worksheet overrides.
@@ -107,14 +109,15 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Control | Effect |
 | --- | --- |
 | Off / Row / Column / Crosshair | Choose which guides are drawn. |
-| Appearance | Lines along the chosen edges, Highlight, or Highlight with borders. |
-| Row lines | Above, Below, or Both; available in Row and Crosshair modes when using Lines. |
-| Column lines | Left, Right, or Both; available in Column and Crosshair modes when using Lines. |
-| Colour mode | Custom colour, Balanced tint, or Balanced Colour. |
-| Custom colour / Tint hue | Choose the exact colour for Custom colour, or the hue for Balanced tint and Balanced Colour. |
-| Opacity / Effect strength | Adjust the opacity for Custom colour and Balanced tint, or the strength of Balanced Colour. All range from 0–100%; 0 hides the whole guide, including borders. |
-| Line thickness | 1–10 viewport pixels in whole-pixel steps, available for lines and boxes. |
-| Contrast outline | Optional light or dark edge around Custom colour and Balanced tint lines and boxes. Adds a thin edge outside the chosen line thickness; off by default. |
+| Appearance | Solid Lines, Patterned Lines, Highlight, Highlight with solid borders, Highlight with patterned borders, or Checkered highlight. |
+| Row lines | Above, Below, or Both; available in Row and Crosshair modes for both line appearances. |
+| Column lines | Left, Right, or Both; available in Column and Crosshair modes for both line appearances. |
+| Colour mode | Overlay, Blend, or Balance; hidden for black-and-white Checkered highlight and Patterned Lines. |
+| Colour / Tint hue | Choose the exact colour for Overlay, or the hue for Blend and Balance. |
+| Opacity / Effect strength | Adjust opacity for Overlay, Blend, and black-and-white patterns, or effect strength for Balance fills. All range from 0–100%; 0 hides the whole guide, including borders. |
+| Line thickness | 1–10 viewport pixels in whole-pixel steps, available for Solid Lines and Patterned Lines. |
+| Pattern spacing / Pattern size | 6–32 px in whole-pixel steps. Controls segment spacing for line/border patterns, or repeating tile size for Checkered highlight. Each checker tile contains four alternating squares. |
+| Contrast outline | Optional light or dark edge around Solid Lines using Overlay or Blend. Adds a thin edge outside the chosen line thickness; off by default. |
 | Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
 Hovered defaults to purple (`#5c0eec`) Crosshair lines Below the row and Left of
@@ -131,22 +134,38 @@ Contrast outline chooses a light edge for dark guide colours and a dark edge for
 light guide colours. It helps distinguish guides from cell borders, stays clipped
 to the grid and frozen panes, and uses the guide's opacity.
 
-Highlight with borders adds one thin white and one thin black edge inside the
-highlight's outer boundary. The borders stay opaque as fill opacity or filter
-strength changes, so guides remain visible over matching fills. They stay clipped
+**Highlight with solid borders** and **Highlight with patterned borders** add
+thin white and black edges inside the highlight's outer boundary. The borders
+stay opaque as fill opacity or filter strength changes, so guides remain visible
+over matching fills. They stay clipped
 to the visible grid, do not cross through the row/column intersection, and work
 with every colour mode. Their thickness is fixed, with at least one screen pixel
 for each colour when browser zoom is reduced.
 
-Balanced tint blends the chosen hue at 70% saturation with the sheet using
+Choose **Patterned Lines** or **Highlight with patterned borders** directly from
+Appearance to use static alternating black-and-white segments. Patterned Lines
+retain the chosen row/column edges, thickness, and opacity. Patterned borders
+around a filled highlight stay opaque, independently of the fill's colour mode
+and opacity; 0% hides the whole guide. Each segment shares the same grid origin,
+keeping the pattern aligned through separate visible pieces.
+
+**Checkered highlight** uses alternating black-and-white squares. It has opacity
+and pattern-size controls; colour controls are hidden because the checks use
+fixed neutral colours. Lower opacity keeps text clearer. Pattern size controls
+the repeating tile, with each square half that width and height. The row/column
+union is painted once, so their intersection does not become darker. Patterns
+expand at reduced browser zoom to retain visible screen pixels. They are static
+and never animate.
+
+Blend combines the chosen hue at 70% saturation with the sheet using
 Hard Light. It keeps opacity adjustable without the uniform grey midpoint of
-partial inversion. Balanced Colour shifts the underlying red, green, and blue
+partial inversion. Balance shifts the underlying red, green, and blue
 channels around mid-grey, making the effect more noticeable on white fills.
 Both use the hue of the chosen colour, balancing brightness and saturation
 automatically. Neutral colours without a hue use purple.
 
 Each guide applies its effect once where its row and column cross. Selected and
-Hovered remain independent and combine when they overlap. Balanced Colour uses
+Hovered remain independent and combine when they overlap. Balance uses
 an SVG backdrop filter over a clipped union of the guide bands. It needs testing
 in live spreadsheets, especially in Firefox: Firefox's screenshot APIs omit
 backdrop filters, so automated snapshots cannot establish the effect's visibility.
@@ -247,8 +266,9 @@ cell in the top, left, corner, and scrolling panes, before and after scrolling.
 Line-position checks cover every row/column combination for selected and hovered
 guides, including outlines, thickness, and partially clipped edges.
 Open [tests/guide-contrast.html](tests/guide-contrast.html) for a visual comparison
-of all three colour modes and Highlight with borders. The style fixtures also
-cover outlined lines over black borders and opaque highlight borders.
+of all three colour modes and all six appearances. The style fixtures also
+cover outlined lines over black borders, opaque highlight borders, patterned
+Lines, patterned highlight borders, checkered fills, pattern cleanup, and reduced zoom.
 
 To check the panel's worksheet switching and floating host, serve the project locally:
 

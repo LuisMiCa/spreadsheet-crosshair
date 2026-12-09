@@ -30,6 +30,7 @@ function runSettingsTests() {
   assert(CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb', 'Re-enabling Book copies the current Global settings')
   CrosshairSettings.update(state, 'book', context, 'hovered', {
     rowPosition: 'above', columnPosition: 'right', thickness: 6, opacity: 0.45, contrastOutline: true, colorMode: 'balanced',
+    style: 'patterned-lines', patternSpacing: 18,
   })
   CrosshairSettings.override(state, 'tab', context, true)
   assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 6 &&
@@ -42,6 +43,9 @@ function runSettingsTests() {
     'Worksheet presets copy the parent contrast outline option')
   assert(CrosshairSettings.resolve(state, context).options.hovered.colorMode === 'balanced',
     'Worksheet presets copy the parent blend mode')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.style === 'patterned-lines' &&
+    CrosshairSettings.resolve(state, context).options.hovered.patternSpacing === 18,
+    'Worksheet presets copy the parent pattern and spacing')
   CrosshairSettings.update(state, 'tab', context, 'hovered', { opacity: 0.9 })
   assert(CrosshairSettings.record(state, 'book', context).options.hovered.opacity === 0.45 && state.global.hovered.opacity === 0.7,
     'Editing copied worksheet settings does not mutate either parent')
@@ -94,12 +98,18 @@ function runSettingsTests() {
       `${colorMode} permits a fully disabled effect at zero opacity`)
   }
   assert(CrosshairSettings.options({ hovered: { colorMode: 'invalid' } }).hovered.colorMode === 'custom',
-    'Unknown colour modes restore Custom colour')
+    'Unknown colour modes restore Overlay')
+  assert(CrosshairSettings.options({ selected: { patternSpacing: 0 } }).selected.patternSpacing === 6 &&
+    CrosshairSettings.options({ selected: { patternSpacing: 99 } }).selected.patternSpacing === 32 &&
+    CrosshairSettings.options({ selected: { patternSpacing: 12.6 } }).selected.patternSpacing === 13 &&
+    CrosshairSettings.options({ selected: { patternSpacing: 'invalid' } }).selected.patternSpacing === 12,
+    'Pattern spacing uses whole pixels with bounded density and valid defaults')
   for (const style of CrosshairSettings.styles) {
-    CrosshairSettings.update(state, 'tab', context, 'hovered', { style })
+    CrosshairSettings.update(state, 'tab', context, 'hovered', { style, patternSpacing: 21 })
     const saved = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
-    assert(CrosshairSettings.resolve(saved, context).options.hovered.style === style,
-      `${style} appearance survives saving a worksheet override`)
+    const profile = CrosshairSettings.resolve(saved, context).options.hovered
+    assert(profile.style === style && profile.patternSpacing === 21,
+      `${style} appearance and spacing survive saving a worksheet override`)
   }
   for (const thickness of [1, 2, 5, 9, 10]) {
     CrosshairSettings.update(state, 'tab', context, 'hovered', { thickness })

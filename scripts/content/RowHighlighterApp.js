@@ -75,14 +75,30 @@ class RowHighlighterApp {
       { source: 'hover', rects: hoverRects, profile: this.options.hovered },
     ]
     for (const { source, rects, profile } of guides) {
-      const filtered = profile.colorMode === 'balance'
-      const color = profile.colorMode === 'balanced'
+      const patternedLines = profile.style === 'patterned-lines'
+      const checker = profile.style === 'patterned'
+      const neutral = patternedLines || checker
+      const pixel = Math.max(1, 1 / (window.devicePixelRatio || 1))
+      const spacing = profile.patternSpacing * pixel
+      const filtered = profile.colorMode === 'balance' && !neutral
+      const color = neutral ? 'transparent' : profile.colorMode === 'balanced'
         ? '#' + this._hueColor(profile.color, 0.7).map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
         : filtered ? 'transparent' : profile.color
       const tasks = profile.opacity > 0
-        ? this._getHighlightTasks(rects, viewport, source, profile).map(task => ({ ...task, color })) : []
+        ? this._getHighlightTasks(rects, viewport, source, profile).map(task => ({ ...task, color,
+          pattern: patternedLines ? { horizontal: task.axis === 'row', reverse: false, spacing } : null,
+        })) : []
       const path = tasks.map(({ rect: r }) => `M${r.x} ${r.y}h${r.width}v${r.height}h${-r.width}Z`).join(' ')
-      if (filtered) {
+      if (checker) {
+        // Paint one grid-anchored checker over the union, with no doubled
+        // opacity where the row and column intersect.
+        this._paint(source, tasks, {
+          ...containerStyle, opacity: String(profile.opacity), mixBlendMode: 'normal', backdropFilter: 'none',
+          clipPath: path ? `path("${path}")` : 'none',
+          backgroundImage: 'repeating-conic-gradient(#000 0% 25%, #fff 0% 50%)',
+          backgroundSize: `${spacing}px ${spacing}px`,
+        })
+      } else if (filtered) {
         // Filter the union once. Filtering separate row/column bands would
         // apply the effect twice where they cross.
         const backdropFilter = tasks.length ? this._balanceFilter(source, profile) : 'none'
@@ -93,17 +109,18 @@ class RowHighlighterApp {
         })
       } else {
         const outlines = tasks.length && profile.style === 'lines' && profile.contrastOutline
-          ? this._getHighlightTasks(rects, viewport, source, profile, Math.max(1, 1 / (window.devicePixelRatio || 1)))
+          ? this._getHighlightTasks(rects, viewport, source, profile, pixel)
             .map(task => ({ ...task, color: this._outlineColor(color), outline: true })) : []
         // Draw every outline before every core, so crossing lines retain their
         // chosen colour. Group opacity also keeps the core free of a white backing.
         this._paint(source, [...outlines, ...tasks], {
           ...containerStyle, opacity: String(profile.opacity),
-          mixBlendMode: profile.colorMode === 'balanced' ? 'hard-light' : 'normal',
+          mixBlendMode: profile.colorMode === 'balanced' && !neutral ? 'hard-light' : 'normal',
           backdropFilter: 'none', clipPath: 'none',
         })
       }
-      const borderTasks = profile.style === 'bordered' ? this._getBorderTasks(tasks) : []
+      const borderTasks = CrosshairSettings.borderedStyles.includes(profile.style)
+        ? this._getBorderTasks(tasks, profile.style === 'patterned-borders' ? spacing : 0) : []
       if (borderTasks.length || this.layers.has(`${source}-border`)) {
         // Keep borders outside the tint/filter group, fully opaque and clipped
         // inside the visible union. They never cover headings or scrollbars.
@@ -173,7 +190,7 @@ class RowHighlighterApp {
     return luminance > 0.179 ? '#000000' : '#ffffff'
   }
 
-  _getBorderTasks(tasks) {
+  _getBorderTasks(tasks, spacing = 0) {
     const edges = []
     for (const { rect, axis, source } of tasks) {
       for (const [horizontal, trailing] of [[true, false], [true, true], [false, false], [false, true]]) {
@@ -203,6 +220,7 @@ class RowHighlighterApp {
           ? { x: start, y: boundary - padding, width: end - start, height: 2 * padding }
           : { x: boundary - padding, y: start, width: 2 * padding, height: end - start },
         axis, source, color, border: true,
+        pattern: spacing ? { horizontal, reverse: color === '#ffffff', spacing } : null,
       })))
   }
 
@@ -218,6 +236,7 @@ class RowHighlighterApp {
       this.layers.set(source, layer)
     }
     const style = {
+      backgroundImage: 'none', backgroundSize: 'auto', backgroundPosition: '0px 0px',
       ...containerStyle,
       display: tasks.length ? 'block' : 'none',
     }
@@ -226,14 +245,14 @@ class RowHighlighterApp {
       Object.assign(layer.element.style, style)
       layer.styleKey = styleKey
     }
-    tasks.forEach(({ rect, axis, source: guide, color, outline = false, border = false }, index) => {
+    tasks.forEach(({ rect, axis, source: guide, color, outline = false, border = false, pattern = null }, index) => {
       let element = layer.elements[index]
       if (!element) {
         element = document.createElement('div')
         layer.elements.push(element)
         layer.element.appendChild(element)
       }
-      const key = JSON.stringify([rect, axis, guide, color, outline, border])
+      const key = JSON.stringify([rect, axis, guide, color, outline, border, pattern])
       if (layer.keys[index] === key) return
       layer.keys[index] = key
       element.dataset.axis = axis
@@ -249,9 +268,14 @@ class RowHighlighterApp {
         delete element.dataset.outline
         element.dataset.source = guide
       }
+      const colors = pattern?.reverse ? ['#fff', '#000'] : ['#000', '#fff']
       Object.assign(element.style, {
         position: 'absolute', pointerEvents: 'none', display: 'block',
-        backgroundColor: color,
+        backgroundColor: pattern ? 'transparent' : color,
+        backgroundImage: pattern
+          ? `repeating-linear-gradient(${pattern.horizontal ? 'to right' : 'to bottom'}, ${colors[0]} 0 ${pattern.spacing / 2}px, ${colors[1]} ${pattern.spacing / 2}px ${pattern.spacing}px)` : 'none',
+        backgroundSize: pattern ? `${pattern.spacing}px ${pattern.spacing}px` : 'auto',
+        backgroundPosition: pattern ? `${-rect.x}px ${-rect.y}px` : '0px 0px',
         left: `${rect.x}px`, top: `${rect.y}px`,
         width: `${rect.width}px`, height: `${rect.height}px`,
       })
@@ -284,7 +308,7 @@ class RowHighlighterApp {
     const minimumThickness = 1 / (window.devicePixelRatio || 1)
     const ranges = (start, size, position) => {
       const thickness = Math.min(Math.max(profile.thickness, minimumThickness), size)
-      if (profile.style !== 'lines') return [[start, size]]
+      if (!CrosshairSettings.lineStyles.includes(profile.style)) return [[start, size]]
       if (position === 'above' || position === 'left') return [[start, thickness]]
       if (position === 'below' || position === 'right') return [[start + size - thickness, thickness]]
       return [[start, thickness], [start + size - thickness, thickness]]

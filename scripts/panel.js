@@ -99,7 +99,7 @@ const render = (force = false) => {
         radio.checked = radio.value === profile.mode
       }
       const opacity = profile.opacity
-      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness', 'contrastOutline']) {
+      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness', 'contrastOutline', 'patternSpacing']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
           if (input.type === 'checkbox') input.checked = profile[field]
@@ -107,33 +107,46 @@ const render = (force = false) => {
         }
       }
       if (force || document.activeElement !== card.colorInput || pendingWrites === 0) card.picker.setColor(profile.color)
-      if (mode !== guide || inherited || profile.mode === 'none') card.picker.close()
-      const filtered = profile.colorMode === 'balance'
-      card.element.querySelector('[data-label="color"]').textContent = profile.colorMode === 'custom' ? 'Custom colour' : 'Tint hue'
+      const lines = CrosshairSettings.lineStyles.includes(profile.style)
+      const patternedLines = profile.style === 'patterned-lines'
+      const neutral = profile.style === 'patterned' || patternedLines
+      if (mode !== guide || inherited || profile.mode === 'none' || neutral) card.picker.close()
+      const filtered = profile.colorMode === 'balance' && !neutral
+      card.element.querySelector('.color-mode-field').hidden = neutral
+      card.element.querySelector('.custom-color').hidden = neutral
+      card.element.querySelector('[data-label="color"]').textContent = profile.colorMode === 'custom' ? 'Colour' : 'Tint hue'
       const blendHint = card.element.querySelector('.blend-hint')
-      blendHint.hidden = profile.colorMode === 'custom'
+      blendHint.hidden = profile.colorMode === 'custom' || neutral
       blendHint.textContent = {
         custom: '',
         balanced: 'Uses a vivid version of the chosen hue. Lower opacity for a subtler tint.',
         balance: 'Shifts the underlying red, green, and blue channels using the chosen hue.',
       }[profile.colorMode]
-      card.element.querySelector('.thickness-field').hidden = profile.style !== 'lines'
+      card.element.querySelector('.thickness-field').hidden = !lines
       card.element.querySelector('.outline-field').hidden = profile.style !== 'lines' || filtered
+      card.element.querySelector('.pattern-spacing-field').hidden = !['patterned', 'patterned-lines', 'patterned-borders'].includes(profile.style)
       const axes = CrosshairSettings.axes(profile.mode)
-      card.element.querySelector('.row-position-field').hidden = profile.style !== 'lines' || !axes.row
-      card.element.querySelector('.column-position-field').hidden = profile.style !== 'lines' || !axes.column
+      card.element.querySelector('.row-position-field').hidden = !lines || !axes.row
+      card.element.querySelector('.column-position-field').hidden = !lines || !axes.column
       card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(opacity * 100)}%`
       card.element.querySelector('[data-opacity-label]').textContent = filtered ? 'Effect strength' : 'Opacity'
       card.element.querySelector('.range-labels span:first-child').textContent = filtered ? 'No effect' : 'Invisible'
       card.element.querySelector('.range-labels span:last-child').textContent = {
-        custom: 'Opaque', balanced: 'Full tint', balance: 'Full effect',
-      }[profile.colorMode]
+        custom: 'Opaque', balanced: 'Full blend', balance: 'Full effect',
+      }[neutral ? 'custom' : profile.colorMode]
       card.element.querySelector('[data-output="thickness"]').textContent = `${profile.thickness} px`
-      card.element.querySelector('[data-hint="style"]').textContent = profile.style === 'lines'
-        ? 'Choose Both to outline the row or column.'
-        : profile.style === 'bordered'
-          ? 'Fill the chosen row and/or column with thin black-and-white borders. Borders stay opaque; 0% hides the whole guide.'
-          : 'Fill the chosen row and/or column.'
+      card.element.querySelector('[data-output="patternSpacing"]').textContent = `${profile.patternSpacing} px`
+      card.element.querySelector('[data-pattern-spacing-label]').textContent = profile.style === 'patterned' ? 'Pattern size' : 'Pattern spacing'
+      card.element.querySelector('.pattern-spacing-hint').textContent = profile.style === 'patterned'
+        ? 'Increase size for larger checks.' : 'Wider spacing leaves more room for text.'
+      card.element.querySelector('[data-hint="style"]').textContent = lines
+        ? patternedLines ? 'Static black-and-white segments. Choose Both to outline the row or column.'
+          : 'Choose Both to outline the row or column.'
+        : CrosshairSettings.borderedStyles.includes(profile.style)
+          ? `Fill the chosen row and/or column with ${profile.style === 'patterned-borders' ? 'patterned' : 'thin'} black-and-white borders. Borders stay opaque; 0% hides the whole guide.`
+          : profile.style === 'patterned'
+            ? 'Black-and-white checks. Adjust opacity and pattern size to keep text readable.'
+            : 'Fill the chosen row and/or column.'
       const appearance = card.element.querySelector('.appearance')
       appearance.hidden = profile.mode === 'none'
       for (const input of appearance.querySelectorAll('input, select, button')) {
@@ -171,7 +184,7 @@ const updateField = (mode, field, value) => {
   if (rendering) return
   previewHover(true)
   const patch = field === 'opacity' ? { opacity: Number(value) / 100 }
-    : { [field]: field === 'thickness' ? Number(value) : value }
+    : { [field]: ['thickness', 'patternSpacing'].includes(field) ? Number(value) : value }
   const targetScope = scope
   const targetContext = context && { ...context }
   void persist({ type: 'settings:update', scope: targetScope, context: targetContext, mode, patch },

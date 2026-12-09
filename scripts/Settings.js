@@ -4,7 +4,9 @@ class CrosshairSettings {
   static version = 3
   static limit = 250
   static modes = ['none', 'row', 'column', 'crosshair']
-  static styles = ['lines', 'highlight', 'bordered']
+  static styles = ['lines', 'patterned-lines', 'highlight', 'bordered', 'patterned-borders', 'patterned']
+  static lineStyles = ['lines', 'patterned-lines']
+  static borderedStyles = ['bordered', 'patterned-borders']
   static colorModes = ['custom', 'balanced', 'balance']
   static rowPositions = ['above', 'below', 'both']
   static columnPositions = ['left', 'right', 'both']
@@ -17,11 +19,13 @@ class CrosshairSettings {
           mode: 'row', style: 'highlight', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'right',
           color: '#2ad5d5', opacity: 0.3, thickness: 1, contrastOutline: false,
+          patternSpacing: 12,
         },
         hovered: {
           mode: 'crosshair', style: 'lines', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'left',
           color: '#5c0eec', opacity: 0.7, thickness: 1, contrastOutline: false,
+          patternSpacing: 12,
         },
       },
       books: {},
@@ -53,6 +57,7 @@ class CrosshairSettings {
       color: /^#[\da-f]{6}$/i.test(color) ? color.toLowerCase() : fallback.color,
       opacity: number(input.opacity, fallback.opacity, 0, 1),
       thickness: Math.round(number(input.thickness, fallback.thickness, 1, 10)),
+      patternSpacing: Math.round(number(input.patternSpacing, fallback.patternSpacing, 6, 32)),
       contrastOutline: typeof input.contrastOutline === 'boolean' ? input.contrastOutline : fallback.contrastOutline,
     }
   }

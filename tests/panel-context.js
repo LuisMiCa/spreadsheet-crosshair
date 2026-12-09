@@ -119,27 +119,33 @@ function installPanelContextMock(seed) {
           card.querySelector('[data-field="columnPosition"]').value === profile.columnPosition,
           `${label}: ${mode} row and column positions follow the worksheet`)
         const axes = CrosshairSettings.axes(profile.mode)
-        assert(card.querySelector('.row-position-field').hidden === (profile.style !== 'lines' || !axes.row),
+        const lines = ['lines', 'patterned-lines'].includes(profile.style)
+        const patternedLines = profile.style === 'patterned-lines'
+        const neutral = profile.style === 'patterned' || patternedLines
+        assert(card.querySelector('.row-position-field').hidden === (!lines || !axes.row),
           `${label}: ${mode} row controls appear only for row lines`)
-        assert(card.querySelector('.column-position-field').hidden === (profile.style !== 'lines' || !axes.column),
+        assert(card.querySelector('.column-position-field').hidden === (!lines || !axes.column),
           `${label}: ${mode} column controls appear only for column lines`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
         assert(card.querySelector('[data-field="colorMode"]').value === profile.colorMode,
           `${label}: ${mode} colour mode follows the worksheet`)
-        assert(!card.querySelector('.custom-color').hidden,
-          `${label}: ${mode} offers a colour or tint hue in every colour mode`)
+        assert(card.querySelector('.custom-color').hidden === neutral && card.querySelector('.color-mode-field').hidden === neutral,
+          `${label}: ${mode} only offers colour controls for appearances that use them`)
         assert(Number(card.querySelector('[data-field="opacity"]').value) === Math.round(profile.opacity * 100),
           `${label}: ${mode} opacity follows the worksheet`)
         assert(card.querySelector('[data-field="opacity"]').disabled === (profile.mode === 'none'),
           `${label}: ${mode} opacity remains adjustable in every colour mode`)
         assert(card.querySelector('[data-field="contrastOutline"]').checked === profile.contrastOutline &&
           card.querySelector('.outline-field').hidden === (profile.style !== 'lines' || profile.colorMode === 'balance'),
-          `${label}: ${mode} contrast outline follows its settings and is available for Custom colour and Balanced tint lines`)
+          `${label}: ${mode} contrast outline follows its settings and is available for Overlay and Blend lines`)
         assert(Number(card.querySelector('[data-field="thickness"]').value) === profile.thickness,
           `${label}: ${mode} thickness follows the worksheet`)
-        assert(card.querySelector('.thickness-field').hidden === (profile.style !== 'lines'),
+        assert(card.querySelector('.thickness-field').hidden === !lines,
           `${label}: ${mode} thickness is only adjustable for Lines`)
+        assert(Number(card.querySelector('[data-field="patternSpacing"]').value) === profile.patternSpacing &&
+          card.querySelector('.pattern-spacing-field').hidden === !['patterned', 'patterned-lines', 'patterned-borders'].includes(profile.style),
+          `${label}: ${mode} spacing is available for active patterns`)
       }
     }
     const switchTo = async (context, tabId) => {
@@ -150,6 +156,7 @@ function installPanelContextMock(seed) {
       await tick()
     }
     check('global', initial.global, 'Initial inherited worksheet')
+    assert(!doc.querySelector('[data-field="borderPattern"]'), 'Appearance replaces the separate line/border pattern selector')
     assert(!doc.getElementById('panel-collapse') && !doc.getElementById('panel-expand'), 'The collapse and expand controls are removed')
     assert(!doc.getElementById('guide-panel-hovered').hidden && doc.getElementById('guide-panel-selected').hidden,
       'Only Hovered settings are displayed initially')
@@ -288,19 +295,19 @@ function installPanelContextMock(seed) {
     assert(!doc.getElementById('hovered-opacity').disabled &&
       Number(doc.getElementById('hovered-opacity').value) === Math.round(customOpacity * 100) &&
       !doc.querySelector('[data-mode="hovered"] .outline-field').hidden,
-      'Balanced tint keeps the adjustable opacity and contrast outline')
-    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balanced tint settings')
+      'Blend keeps the adjustable opacity and contrast outline')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Blend settings')
     await edit('hovered', 'colorMode', 'balance')
     await edit('hovered', 'opacity', '35')
     assert(!doc.getElementById('hovered-opacity').disabled &&
       doc.querySelector('[data-mode="hovered"] [data-opacity-label]').textContent === 'Effect strength' &&
       doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('underlying red, green, and blue'),
-      'Balanced Colour exposes its adjustable effect strength')
+      'Balance exposes its adjustable effect strength')
     doc.querySelector('[data-mode="hovered"] .color-presets button[aria-label="Use #ec0ed6"]').click()
     await tick()
     assert(CrosshairSettings.resolve(harness.state, first).options.hovered.color === '#ec0ed6',
-      'Balanced Colour can choose its hue using the normal colour controls')
-    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balanced Colour settings')
+      'Balance can choose its hue using the normal colour controls')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balance settings')
     await edit('hovered', 'opacity', '50')
     await edit('hovered', 'colorMode', 'custom')
     assert(!doc.getElementById('hovered-opacity').disabled &&
@@ -308,7 +315,7 @@ function installPanelContextMock(seed) {
       doc.getElementById('hovered-contrastOutline').checked &&
       !doc.querySelector('[data-mode="hovered"] .custom-color').hidden &&
       doc.getElementById('hovered-color').value.replace(/^#/, '').toLowerCase() === 'ec0ed6',
-      'Returning to Custom colour retains the colour, edited opacity, and outline')
+      'Returning to Overlay retains the colour, edited opacity, and outline')
     for (const mode of ['row', 'column', 'none']) {
       await edit('selected', 'mode', mode)
       check('tab', CrosshairSettings.resolve(harness.state, first).options, `Selected ${mode} control visibility`)
@@ -317,9 +324,9 @@ function installPanelContextMock(seed) {
     await edit('selected', 'style', 'highlight')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight hides line position controls')
     await edit('selected', 'style', 'bordered')
-    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with borders hides line position and thickness controls')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with solid borders hides line position and thickness controls')
     assert(doc.querySelector('[data-mode="selected"] [data-hint="style"]').textContent.includes('black-and-white'),
-      'Highlight with borders explains its independent opaque border')
+      'Highlight with solid borders explains its independent opaque border')
     await edit('selected', 'style', 'lines')
     await edit('selected', 'rowPosition', 'both')
     await edit('selected', 'columnPosition', 'both')
@@ -327,6 +334,32 @@ function installPanelContextMock(seed) {
     check('tab', options, 'Both provides the row and column outline')
     assert(options.hovered.rowPosition === 'above' && options.hovered.columnPosition === 'right',
       'Changing Selected outlines leaves Hovered line positions unchanged')
+    await edit('selected', 'style', 'patterned-lines')
+    await edit('selected', 'patternSpacing', '18')
+    options = CrosshairSettings.resolve(harness.state, first).options
+    check('tab', options, 'Patterned Lines with custom spacing')
+    assert(options.selected.style === 'patterned-lines' && options.selected.patternSpacing === 18 &&
+      options.hovered.style === 'lines' && options.hovered.patternSpacing === 12,
+      'Pattern controls save independently for Selected and Hovered')
+    await edit('selected', 'style', 'patterned-borders')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with patterned borders retains fill colour controls')
+    await edit('selected', 'style', 'bordered')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Highlight with solid borders hides pattern spacing')
+    await edit('selected', 'style', 'patterned')
+    await edit('selected', 'patternSpacing', '24')
+    await edit('selected', 'opacity', '40')
+    options = CrosshairSettings.resolve(harness.state, first).options
+    check('tab', options, 'Checkered highlight controls')
+    assert(doc.querySelector('[data-mode="selected"] [data-opacity-label]').textContent === 'Opacity' &&
+      doc.querySelector('[data-mode="selected"] [data-hint="style"]').textContent.toLowerCase().includes('black-and-white'),
+      'Checkered highlights explain their fixed neutral colours and adjustable opacity')
+    assert(doc.querySelector('[data-mode="selected"] [data-pattern-spacing-label]').textContent === 'Pattern size' &&
+      doc.querySelector('[data-mode="selected"] [data-output="patternSpacing"]').textContent === '24 px',
+      'Checker size has its own label and preserves the live size output')
+    await edit('selected', 'style', 'lines')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Returning to solid lines restores the saved colour controls')
+    assert(doc.querySelector('[data-mode="selected"] [data-pattern-spacing-label]').textContent === 'Pattern spacing',
+      'Line patterns retain the spacing label')
 
     doc.getElementById('override-enabled').click()
     await tick()

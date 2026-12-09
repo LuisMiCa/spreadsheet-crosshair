@@ -38,21 +38,23 @@ function runGuideStyleTests() {
     for (const mode of CrosshairSettings.modes) {
       renderer.options.hovered.mode = 'none'
       const axes = CrosshairSettings.axes(mode)
-      for (const style of ['highlight', 'bordered']) {
+      for (const style of ['highlight', 'bordered', 'patterned-borders', 'patterned']) {
         renderer.options.selected = { ...renderer.options.selected, mode, style }
         renderer.update()
         expect(intervals('active', 'row'), axes.row ? [[40, 20]] : [], `${mode} ${style} row highlight`)
         expect(intervals('active', 'column'), axes.column ? [[100, 80]] : [], `${mode} ${style} column highlight`)
       }
-      for (const { thickness, rows, columns } of edges) {
-        for (const rowPosition of CrosshairSettings.rowPositions) {
-          for (const columnPosition of CrosshairSettings.columnPositions) {
-            renderer.options.selected = { ...renderer.options.selected,
-              mode, style: 'lines', rowPosition, columnPosition, thickness }
-            renderer.update()
-            const label = `${mode}/${rowPosition}/${columnPosition}/${thickness}px`
-            expect(intervals('active', 'row'), axes.row ? rows[rowPosition] : [], `${label} row lines`)
-            expect(intervals('active', 'column'), axes.column ? columns[columnPosition] : [], `${label} column lines`)
+      for (const style of ['lines', 'patterned-lines']) {
+        for (const { thickness, rows, columns } of edges) {
+          for (const rowPosition of CrosshairSettings.rowPositions) {
+            for (const columnPosition of CrosshairSettings.columnPositions) {
+              renderer.options.selected = { ...renderer.options.selected,
+                mode, style, rowPosition, columnPosition, thickness }
+              renderer.update()
+              const label = `${style}/${mode}/${rowPosition}/${columnPosition}/${thickness}px`
+              expect(intervals('active', 'row'), axes.row ? rows[rowPosition] : [], `${label} row lines`)
+              expect(intervals('active', 'column'), axes.column ? columns[columnPosition] : [], `${label} column lines`)
+            }
           }
         }
       }
@@ -87,30 +89,30 @@ function runGuideStyleTests() {
       renderer.options.hovered.opacity = opacity
       renderer.update()
       assert(hoverLayer.style.mixBlendMode === 'hard-light' && hoverLayer.style.opacity === String(opacity),
-        `Balanced tint uses its requested opacity at ${opacity * 100}%`)
+        `Blend uses its requested opacity at ${opacity * 100}%`)
       assert(renderer.isHoverEnabled === (opacity > 0) && visible('hover').length === (opacity > 0 ? 2 : 0),
-        `Balanced tint visibility follows the opacity at ${opacity * 100}%`)
+        `Blend visibility follows the opacity at ${opacity * 100}%`)
       assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(101, 38, 217)'),
-        'Balanced tint uses the stronger saturated hue without blending with an inverse')
+        'Blend uses the stronger saturated hue without blending with an inverse')
     }
     renderer.options.hovered.contrastOutline = true
     renderer.update()
     assert([...container.querySelectorAll('[data-outline="hover"]')].some(e => e.style.display !== 'none'),
-      'Balanced tint lines support contrast outlines')
+      'Blend lines support contrast outlines')
     Object.assign(renderer.options.hovered, { colorMode: 'balance', mode: 'crosshair', style: 'highlight', opacity: 0.5 })
     renderer.update()
     const matrix = container.querySelector('feColorMatrix')
     const firstValues = matrix.getAttribute('values')
     const shifts = firstValues.split(/\s+/).map(Number)
     assert(shifts[9] <= -0.15 && shifts[14] >= 0.15,
-      'Balanced Colour at 50% visibly shifts both light and dark fills')
+      'Balance at 50% visibly shifts both light and dark fills')
     assert(hoverLayer.style.opacity === '1' && hoverLayer.style.backdropFilter.includes('#' + matrix.parentElement.id),
-      'Balanced Colour uses the guide strength in a local SVG backdrop filter')
+      'Balance uses the guide strength in a local SVG backdrop filter')
     assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2,
       'One clipped filter covers the union of the row and column')
     assert(visible('hover').length === 2 && visible('hover').every(e => e.parentElement === hoverLayer &&
       e.style.backgroundColor === 'transparent' && !e.style.backdropFilter),
-      'Balanced Colour is applied on the parent once, including at the crosshair intersection')
+      'Balance is applied on the parent once, including at the crosshair intersection')
     renderer.options.hovered.opacity = 0.8
     renderer.update()
     assert(matrix.getAttribute('values') !== firstValues && container.querySelectorAll('feColorMatrix').length === 1,
@@ -123,13 +125,13 @@ function runGuideStyleTests() {
     renderer.options.hovered.opacity = 0
     renderer.update()
     assert(!renderer.isHoverEnabled && visible('hover').length === 0 && hoverLayer.style.display === 'none',
-      'Zero strength removes the Balanced Colour overlay')
+      'Zero strength removes the Balance overlay')
     renderer.options.selected.colorMode = 'custom'
     renderer.options.hovered.colorMode = 'custom'
     renderer.options.hovered.opacity = 0.8
     renderer.update()
     assert(hoverLayer.style.backdropFilter === 'none' && hoverLayer.style.clipPath === 'none' &&
-      hoverLayer.style.mixBlendMode === 'normal', 'Returning to Custom colour clears filter and blend styles')
+      hoverLayer.style.mixBlendMode === 'normal', 'Returning to Overlay clears filter and blend styles')
     Object.assign(renderer.options.selected, { mode: 'crosshair', style: 'bordered', opacity: 0.2 })
     renderer.options.hovered.mode = 'none'
     renderer.update()
@@ -160,6 +162,48 @@ function runGuideStyleTests() {
     renderer.options.selected.style = 'highlight'
     renderer.update()
     assert(borders().length === 0, 'Switching to plain Highlight removes the black-and-white borders')
+    Object.assign(renderer.options.selected, {
+      style: 'patterned-borders', colorMode: 'balance', patternSpacing: 12,
+    })
+    renderer.update()
+    assert(borders().length > 0 && borders().every(e => e.style.backgroundImage.includes('repeating-linear-gradient')) &&
+      borderLayer.style.opacity === '1', 'Patterned highlight borders stay opaque over every fill effect')
+    assert(borders().every(e => parseFloat(e.style.backgroundPositionX) === -parseFloat(e.style.left) &&
+      parseFloat(e.style.backgroundPositionY) === -parseFloat(e.style.top)),
+      'Separated border segments share the same grid-anchored pattern phase')
+    renderer.options.selected.patternSpacing = 18
+    renderer.update()
+    assert(borders().every(e => e.style.backgroundSize === '18px 18px'), 'Live spacing edits update every existing border segment')
+    renderer.options.selected.style = 'bordered'
+    renderer.update()
+    assert(borders().every(e => e.style.backgroundImage === 'none'), 'Returning to solid borders removes the cached patterns')
+    Object.assign(renderer.options.selected, { style: 'patterned-lines', contrastOutline: true })
+    renderer.update()
+    const activeLayer = container.querySelector('[data-layer="active"]')
+    assert(activeLayer.style.backdropFilter === 'none' && activeLayer.style.mixBlendMode === 'normal' &&
+      visible('active').every(e => e.style.backgroundImage.includes('repeating-linear-gradient')),
+      'Patterned Lines use black-and-white segments independently of the saved fill colour mode')
+    assert(![...container.querySelectorAll('[data-outline="active"]')].some(e => e.style.display !== 'none'),
+      'Patterned Lines do not retain coloured-line contrast outlines')
+    Object.assign(renderer.options.selected, { style: 'patterned', opacity: 0.35, patternSpacing: 12 })
+    renderer.update()
+    assert(activeLayer.style.backgroundImage.includes('repeating-conic-gradient') && activeLayer.style.opacity === '0.35' &&
+      activeLayer.style.backdropFilter === 'none' && activeLayer.style.mixBlendMode === 'normal',
+      'Checkered highlights use adjustable-opacity black-and-white squares')
+    assert((activeLayer.style.clipPath.match(/Z/g) || []).length === 2 &&
+      visible('active').every(e => e.style.backgroundColor === 'transparent' && e.style.backgroundImage === 'none'),
+      'One clipped checker covers the row/column union without darker crossings')
+    const firstCheckerSize = activeLayer.style.backgroundSize
+    renderer.options.selected.patternSpacing = 24
+    renderer.update()
+    assert(activeLayer.style.backgroundSize !== firstCheckerSize, 'Live size edits resize the checks without new guide layers')
+    renderer.options.selected.opacity = 0
+    renderer.update()
+    assert(activeLayer.style.display === 'none' && visible('active').length === 0, 'Zero opacity removes all checks')
+    Object.assign(renderer.options.selected, { style: 'highlight', colorMode: 'custom', opacity: 0.2 })
+    renderer.update()
+    assert(activeLayer.style.backgroundImage === 'none' && activeLayer.style.clipPath === 'none' &&
+      visible('active').every(e => e.style.backgroundImage === 'none'), 'Plain highlights clear every pattern style on reused layers')
     renderer.options.selected = { ...renderer.options.selected,
       mode: 'crosshair', style: 'lines', rowPosition: 'both', columnPosition: 'both', thickness: 3 }
     renderer.options.hovered.mode = 'none'
@@ -243,6 +287,15 @@ function runGuideStyleTests() {
         expect(intervals('active', 'column'), [[100, 80]], 'Bordered column highlights keep their cell width at reduced browser zoom')
         assert((borderLayer.style.clipPath.match(/Z/g) || []).length === 2,
           'Highlight borders remain clipped to both guide bands at reduced browser zoom')
+        renderer.options.selected.style = 'patterned-borders'
+        renderer.options.selected.patternSpacing = 12
+        renderer.update()
+        assert(borders().every(e => parseFloat(e.style.backgroundSize) * ratio >= 12 - 0.001),
+          'Border segments keep readable spacing at reduced screen pixel ratios')
+        renderer.options.selected.style = 'patterned'
+        renderer.update()
+        assert(parseFloat(activeLayer.style.backgroundSize) / 2 * ratio >= 6 - 0.001,
+          'Checker squares retain their readable screen size at reduced zoom')
         renderer.options.selected.style = 'lines'
       }
     } finally {

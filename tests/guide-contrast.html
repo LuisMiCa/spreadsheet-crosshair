@@ -23,10 +23,14 @@
       const fills = ['#ffffff', '#000000', '#808080', '#ec0ed6', '#ffff00', '#00ff00']
       let cases = []
       window.renderGuideContrast = (options = [
-        { label: 'Custom colour at 50% opacity', colorMode: 'custom', opacity: 0.5 },
-        { label: 'Stronger Balanced tint at 50% opacity', colorMode: 'balanced', opacity: 0.5 },
-        { label: 'Balanced Colour at 50% strength', colorMode: 'balance', opacity: 0.5 },
-        { label: 'Highlight with opaque black-and-white borders at 35% opacity', style: 'bordered', color: '#ec0ed6', opacity: 0.35 },
+        { label: 'Overlay at 50% opacity', colorMode: 'custom', opacity: 0.5 },
+        { label: 'Blend at 50% opacity', colorMode: 'balanced', opacity: 0.5 },
+        { label: 'Balance at 50% strength', colorMode: 'balance', opacity: 0.5 },
+        { label: 'Highlight with solid borders at 35% opacity', style: 'bordered', color: '#ec0ed6', opacity: 0.35 },
+        { label: 'Solid Lines at 35% opacity', style: 'lines', opacity: 0.35, thickness: 2 },
+        { label: 'Patterned Lines at 35% opacity', style: 'patterned-lines', opacity: 0.35, thickness: 2 },
+        { label: 'Highlight with patterned borders at 35% opacity', style: 'patterned-borders', color: '#ec0ed6', opacity: 0.35 },
+        { label: 'Checkered highlight at 35% opacity and 12 px pattern size', style: 'patterned', opacity: 0.35, patternSpacing: 12 },
       ]) => {
         for (const item of cases) for (const element of item.elements) element.remove()
         cases = options.map((option, index) => {
