@@ -66,10 +66,49 @@
         <legend></legend>
         <p class="mode-hint"></p>
         <div class="mode-options" role="radiogroup" aria-label="Guide direction">
-          <label><input type="radio" data-field="mode" value="none" /><span>Off</span></label>
-          <label><input type="radio" data-field="mode" value="row" /><span>Row</span></label>
-          <label><input type="radio" data-field="mode" value="column" /><span>Column</span></label>
-          <label><input type="radio" data-field="mode" value="crosshair" /><span>Crosshair</span></label>
+          <label>
+            <input type="radio" data-field="mode" value="none" />
+            <span class="mode-option">
+              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
+                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
+              </svg>
+              <span class="mode-label">Off</span>
+            </span>
+          </label>
+          <label>
+            <input type="radio" data-field="mode" value="row" />
+            <span class="mode-option">
+              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
+                <rect class="mode-highlight" x="1" y="13" width="30" height="6" />
+                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
+              </svg>
+              <span class="mode-label">Row</span>
+            </span>
+          </label>
+          <label>
+            <input type="radio" data-field="mode" value="column" />
+            <span class="mode-option">
+              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
+                <rect class="mode-highlight" x="13" y="1" width="6" height="30" />
+                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
+              </svg>
+              <span class="mode-label">Column</span>
+            </span>
+          </label>
+          <label>
+            <input type="radio" data-field="mode" value="crosshair" />
+            <span class="mode-option">
+              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
+                <path class="mode-highlight" d="M13 1h6v12h12v6H19v12h-6V19H1v-6h12Z" />
+                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
+              </svg>
+              <span class="mode-label">Crosshair</span>
+            </span>
+          </label>
         </div>
         <div class="appearance">
           <div class="field">

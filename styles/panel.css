@@ -53,9 +53,16 @@ main { padding: 12px 14px 0; }
 .mode-options { display: flex; gap: 3px; padding: 3px; background: #f1f4f8; border-radius: 7px; }
 .mode-options label { position: relative; flex: 1; min-width: 0; cursor: pointer; }
 .mode-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.mode-options span { display: block; padding: 6px 0; text-align: center; border-radius: 5px; font-size: 11px; color: #69768a; }
-.mode-options input:checked + span { background: #fff; color: #1d4ed8; font-weight: 650; box-shadow: 0 1px 3px #162b4b16; }
-.mode-options input:focus-visible + span { outline: 2px solid #2563eb; }
+.mode-option { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 2px 6px; border: 1px solid transparent; border-radius: 5px; color: #69768a; }
+.mode-icon { display: block; flex-shrink: 0; pointer-events: none; }
+.mode-grid { fill: #f7f9fc; stroke: #b8c4d5; }
+.mode-grid-lines { fill: none; stroke: #b8c4d5; }
+.mode-highlight { fill: #a9c8f7; }
+.mode-label { font-size: 10px; line-height: 1.2; text-align: center; }
+.mode-options label:hover input:not(:disabled) + .mode-option { background: #e9eef6; }
+.mode-options input:checked + .mode-option { border-color: #2563eb; background: #fff; color: #1d4ed8; font-weight: 650; box-shadow: 0 1px 3px #162b4b16; }
+.mode-options input:checked + .mode-option .mode-highlight { fill: #8bb5f7; }
+.mode-options input:focus-visible + .mode-option { outline: 2px solid #2563eb; outline-offset: 1px; }
 .appearance { margin-top: 14px; }
 .field { margin-top: 13px; }
 .field > label { display: flex; justify-content: space-between; align-items: center; color: #46566e; font-size: 11px; font-weight: 600; margin-bottom: 5px; }
