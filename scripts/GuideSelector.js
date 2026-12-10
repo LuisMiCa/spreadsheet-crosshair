@@ -176,7 +176,7 @@ class GuideSelector {
     this.diagram.dataset.preview = target ?? ''
     if (!target) {
       group.replaceChildren()
-      this.hint.textContent = this.disabled ? 'Enable custom settings to edit.' : 'Hover to preview · Click to toggle'
+      this.hint.textContent = this.disabled ? 'Guide controls are read-only in this scope.' : 'Hover to preview · Click to toggle'
       return
     }
     const { kind, keys, label } = GuideSelector.targets[target]

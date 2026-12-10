@@ -96,6 +96,10 @@ function installPanelContextMock(seed) {
       document.body.appendChild(frame)
       await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
         'panel initial context')
+      frame.contentWindow.dispatchEvent(new frame.contentWindow.MessageEvent('message', {
+        source: window,
+        data: { type: 'spreadsheet-crosshair:panel-state', open: true, visible: true },
+      }))
       await tick()
       return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness }
     }
@@ -111,6 +115,7 @@ function installPanelContextMock(seed) {
       for (const mode of ['selected', 'hovered']) {
         const card = doc.querySelector(`[data-mode="${mode}"]`)
         const profile = options[mode]
+        assert(card.disabled === (scope !== applied), `${label}: ${mode} can only be edited in the active scope`)
         assert(card.querySelector('.guide-diagram').dataset.mode === profile.mode &&
           card.querySelector('[data-guides-enabled]').getAttribute('aria-checked') === String(profile.mode !== 'none'),
           `${label}: ${mode} direction follows the worksheet`)
@@ -223,6 +228,34 @@ function installPanelContextMock(seed) {
     await tick()
     check('global', harness.state.global, 'Manual scope survives a settings refresh')
     assert(doc.getElementById('scope-tab').dataset.active === 'true', 'Effective scope badge remains accurate while editing Global')
+    const lockedWrites = harness.writes.length
+    doc.getElementById('selected-opacity').value = '99'
+    doc.getElementById('selected-opacity').dispatchEvent(new win.Event('input', { bubbles: true }))
+    await tick()
+    assert(harness.writes.length === lockedWrites && doc.querySelector('[data-mode="selected"]').disabled,
+      'Even a dispatched input event cannot save guide settings in an inactive Global scope')
+    doc.getElementById('scope-book').click()
+    assert(doc.getElementById('override-enabled').disabled && !doc.getElementById('scope-use-active').hidden &&
+      doc.getElementById('scope-use-active').textContent === 'Go to the active scope' &&
+      doc.getElementById('scope-note').contains(doc.getElementById('scope-use-active')),
+      'A worksheet override locks workbook changes and offers a route to the active scope')
+    doc.getElementById('scope-use-active').click()
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Return to active scope')
+    doc.getElementById('scope-global').click()
+    const panelState = (open, visible) => win.dispatchEvent(new win.MessageEvent('message', {
+      source: window,
+      data: { type: 'spreadsheet-crosshair:panel-state', open, visible },
+    }))
+    panelState(true, false)
+    panelState(true, true)
+    await tick()
+    assert(selectedScope() === 'global', 'Temporarily hiding an open panel preserves its viewed scope')
+    panelState(false, false)
+    panelState(true, true)
+    win.dispatchEvent(new win.Event('focus'))
+    await tick()
+    assert(selectedScope() === 'tab', 'Reopening selects the active scope even when a focus refresh follows')
+    doc.getElementById('scope-global').click()
     harness.state.books[first.bookKey].enabled = false
     harness.storageChanged()
     await switchTo(disabled)
@@ -251,6 +284,7 @@ function installPanelContextMock(seed) {
       'An older context response cannot restore the previous worksheet or scope')
     harness.holdContexts = false
 
+    doc.getElementById('scope-use-active').click()
     selectedGuide.click()
     const opacity = doc.getElementById('selected-opacity')
     opacity.focus()
@@ -264,7 +298,7 @@ function installPanelContextMock(seed) {
     harness.saves[0]()
     await tick()
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Previous worksheet save completing')
-    assert(harness.writes.length === 1 && harness.writes[0].scope === 'global' &&
+    assert(harness.writes.length === 1 && harness.writes[0].scope === 'book' &&
       harness.writes[0].context.tabKey === disabled.tabKey, 'A pending edit retains its original scope and worksheet')
 
     harness.holdWrites = false
@@ -466,11 +500,23 @@ function installPanelContextMock(seed) {
 
     await activate('selected', 'below-right')
     const remembered = structuredClone(profileFor('selected'))
+    const scrollport = doc.getElementById('panel-scroll')
+    const previousFrameHeight = panel.frame.style.height
+    panel.frame.style.height = '520px'
+    scrollport.scrollTop = 100
+    const beforeGuideOffScroll = scrollport.scrollTop
+    const beforeGuideOffHeight = doc.getElementById('panel-content').getBoundingClientRect().height
+    assert(beforeGuideOffScroll > 0, 'The guide-off regression starts in a scrolled panel')
     switchGuides.click()
     await tick()
     assert(profileFor('selected').mode === 'none' && profileFor('selected').lastMode === remembered.mode &&
-      selectedCard.querySelector('.appearance').hidden,
-      'Guides Off preserves the selection and hides the additional controls')
+      selectedCard.querySelector('.appearance').getAttribute('aria-disabled') === 'true' &&
+      !selectedCard.querySelector('.appearance').hidden,
+      'Guides Off preserves the selection and leaves the additional controls visible but disabled')
+    assert(scrollport.scrollTop === beforeGuideOffScroll &&
+      doc.getElementById('panel-content').getBoundingClientRect().height === beforeGuideOffHeight,
+      'Turning off the last guide preserves panel content height and scroll position')
+    panel.frame.style.height = previousFrameHeight
     const restoredPanel = await createPanel(first, harness.state)
     restoredPanel.doc.getElementById('guide-tab-selected').click()
     restoredPanel.doc.querySelector('[data-mode="selected"] [data-guides-enabled]').click()
@@ -481,6 +527,17 @@ function installPanelContextMock(seed) {
     restoredPanel.frame.remove()
     switchGuides.click()
     await tick()
+
+    await chooseEdges(['below'])
+    scrollport.scrollTop = 100
+    const beforeLastEdgeScroll = scrollport.scrollTop
+    const beforeLastEdgeHeight = doc.getElementById('panel-content').getBoundingClientRect().height
+    await activate('selected', 'below')
+    assert(profileFor('selected').mode === 'none' && beforeLastEdgeScroll > 0 &&
+      scrollport.scrollTop === beforeLastEdgeScroll &&
+      doc.getElementById('panel-content').getBoundingClientRect().height === beforeLastEdgeHeight,
+      'Deselecting the final diagram edge preserves scroll position and panel content height')
+    await chooseEdges(['below', 'right'])
 
     const beforePreview = JSON.stringify(harness.state)
     const writesBeforePreview = harness.writes.length
@@ -651,6 +708,11 @@ function installPanelContextMock(seed) {
       'Enabling worksheet custom settings copies the latest parent values for both guide modes')
     check('tab', options, 'Fresh worksheet custom preset')
     doc.getElementById('scope-book').click()
+    const writesBeforeLockedOverride = harness.writes.length
+    doc.getElementById('override-enabled').click()
+    assert(harness.writes.length === writesBeforeLockedOverride && doc.getElementById('override-enabled').disabled,
+      'Workbook overrides cannot be changed while a worksheet override is active')
+    await switchTo(second)
     doc.getElementById('override-enabled').click()
     await tick()
     harness.state.global.selected.color = '#ec930e'
@@ -662,7 +724,7 @@ function installPanelContextMock(seed) {
     const bookOptions = CrosshairSettings.record(harness.state, 'book', first).options
     assert(bookOptions.selected.color === '#ec930e' && bookOptions.hovered.opacity === 0.54 &&
       CrosshairSettings.resolve(harness.state, first).options.hovered.opacity === 0.62,
-      'Enabling book custom settings copies Global while the active worksheet remains independent')
+      'Enabling book custom settings copies Global while another worksheet override remains independent')
     check('book', bookOptions, 'Fresh book custom preset')
     const reopened = await createPanel(first)
     assert(reopened.doc.querySelector('[data-scope][aria-selected="true"]').dataset.scope === 'tab',
@@ -735,6 +797,11 @@ function installPanelContextMock(seed) {
       'Fixed selector styles do not overwrite or save the actual spreadsheet guide settings')
     await showFixed({ mode: 'none' })
     assert(drawing.childElementCount === 0, 'Fixed selection styles still disappear when Guides is switched off')
+    fixed.doc.getElementById('reset-all').click()
+    await tick()
+    assert(JSON.stringify(fixed.harness.state) === JSON.stringify(CrosshairSettings.defaults()) &&
+      fixed.doc.getElementById('scope-global').getAttribute('aria-selected') === 'true',
+      'Reset settings restores guide defaults and returns to the Global scope')
     fixed.frame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'

@@ -60,13 +60,17 @@ may cause overlapping highlights; disable the original when trying this fork.
 
 Keep the panel open while working in the grid. It follows the active workbook and
 worksheet; every change saves and applies immediately.
-On first opening, and when switching workbooks or worksheets, the panel opens the
+On every opening, and when switching workbooks or worksheets, the panel opens the
 settings group that applies: This Worksheet, then This Workbook, then Global.
-You can still choose another group to edit; it stays selected while you remain
-on that worksheet.
+Other scopes can be viewed, but their guide controls are read-only. Use the
+**Go to the active scope** button to return to editable controls. Enable a
+workbook or worksheet override to make it active; a worksheet override must be disabled before
+changing its workbook override.
 
 The panel initially fits the visible controls and keeps adjusting as you switch
-guide tabs or reveal options. It uses the available window height and scrolls
+guide tabs or reveal options. Turning guides off leaves their settings visible
+but disabled, preserving the panel height and scroll position. It uses the
+available window height and scrolls
 when the controls cannot all fit. Only the settings below the header scroll;
 the title and close button stay visible. Drag the bottom edge to choose a height;
 automatic fitting then stops for that page. Drag the header to move the panel.
@@ -101,7 +105,8 @@ settings replaces any previous custom options: a workbook copies Global, and a
 worksheet copies This Workbook when enabled, otherwise Global. Disabling custom
 settings restores inheritance. The panel shows
 which scope currently applies, including when a worksheet override takes priority
-over the scope being edited. A green dot marks the applied scope, with an
+over the scope being viewed. Only the applied scope's guides can be edited. A
+green dot marks the applied scope, with an
 **In use for this worksheet** tooltip and accessible label. The scope tabs use
 the same bordered style as Hovered and Selected; a blue top border marks the
 group being edited. Their labels wrap when needed. The scope's explanatory
@@ -126,12 +131,12 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Opacity / Effect strength | Adjust opacity for Overlay, Blend, and black-and-white patterns, or effect strength for Balance fills. All range from 0–100%; 0 hides the whole guide, including borders. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for Solid Lines and Patterned Lines. |
 | Pattern spacing / Pattern size | 6–32 px in whole-pixel steps. Controls segment spacing for line/border patterns, or repeating tile size for Checkered highlight. Each checker tile contains four alternating squares. |
-| Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
+| Reset settings | Restore guide defaults and remove workbook and worksheet overrides. Recent spreadsheets and the Remember preference are kept. |
 
 Hovered defaults to Crosshair Patterned Lines Below the row and Left of the
 column, with 70% opacity, 1 px thickness, and 16 px pattern spacing. Selected
 defaults to a row Highlight with solid borders, using Blend with `#8080ff` tint
-and 30% opacity. Use **Reset settings & clear recents** to apply these defaults
+and 30% opacity. Use **Reset settings** to apply these defaults
 to an existing installation.
 Clicking a line target switches to lines; clicking a cell target switches to
 highlights. These are mutually exclusive within each guide. Select multiple
@@ -210,7 +215,8 @@ Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
 **Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
 to open the same list; **Back to settings** returns to the chosen scope and guide tab.
 Closing and reopening the floating panel returns to settings, even when
-Open / Recent was showing. The chosen scope and guide tab are retained.
+Open / Recent was showing. Reopening selects the active scope and retains the
+chosen guide tab.
 
 The toolbar popup uses the maximum available height, up to 600 px
 ([Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Popups),
@@ -234,8 +240,8 @@ Already-open recent workbooks appear only in the Open section. Use **×** beside
 entry in Recent to remove it, **Clear** to clear the list, or turn off **Remember
 recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
-**Reset settings & clear recents** clears recents and restores remembering to
-its default, on.
+**Reset settings** leaves recents and the Remember preference unchanged. Manage
+recent spreadsheets from Open / Recent.
 Private windows show only their open workbooks and never add or show recents.
 
 The list saves normal document links, rather than Excel's internal editor or WOPI
@@ -251,7 +257,7 @@ Preferences are stored in local extension storage. Custom settings additionally
 save document identifiers or URLs, worksheet IDs or names, and timestamps for up
 to 250 workbook overrides and 250 worksheet overrides. Disabling an override can
 retain its stored entry; re-enabling it replaces its options with the current
-parent settings. **Reset settings & clear recents** removes all entries. When
+parent settings. **Reset settings** removes all workbook and worksheet overrides. When
 enabled, recents additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
 

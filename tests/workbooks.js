@@ -358,6 +358,9 @@ function installWorkbookPageMock(ownerId, embedded) {
       source: window,
       data: { type: 'spreadsheet-crosshair:panel-state', open, visible },
     }))
+    panelState(true, true)
+    await tick()
+    panel.doc.getElementById('scope-book').click()
     panelState(true, false)
     panelState(true, true)
     await tick()
@@ -369,14 +372,16 @@ function installWorkbookPageMock(ownerId, embedded) {
     await tick()
     assert(!panel.doc.getElementById('settings-view').hidden && panel.doc.getElementById('workbooks-view').hidden,
       'Closing and reopening Open / Recent returns to settings')
-    assert(panel.doc.getElementById('scope-book').getAttribute('aria-selected') === 'true' &&
+    assert(panel.doc.getElementById('scope-global').getAttribute('aria-selected') === 'true' &&
       panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
-      'Reopening preserves the edited scope and Selected guide tab')
+      'Reopening selects the active scope and preserves the Selected guide tab')
     assert(panel.doc.getElementById('panel-scroll').scrollTop === 0,
       'Returning from a closed list starts at the settings controls')
     panel.doc.getElementById('workbooks-show').click()
+    assert(panel.doc.getElementById('workbooks-back').getBoundingClientRect().height >= 36,
+      'Back to settings uses a full-sized navigation button')
     panel.doc.getElementById('workbooks-back').click()
-    assert(panel.doc.getElementById('scope-book').getAttribute('aria-selected') === 'true' &&
+    assert(panel.doc.getElementById('scope-global').getAttribute('aria-selected') === 'true' &&
       panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true', 'Back preserves the edited scope and Selected guide tab')
     assert(panel.doc.activeElement.id === 'workbooks-show', 'Back returns keyboard focus to the list button')
     panel.doc.getElementById('workbooks-show').click()

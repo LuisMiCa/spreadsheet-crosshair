@@ -81,7 +81,6 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return
   }
   if (!message || !['settings:get', 'settings:update', 'settings:override', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
-  if (message.type === 'settings:reset') workbooks.generation++
   const operation = message.type === 'preview:hover'
     ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }, { frameId: message.frameId }).then(() => ({}))
     : message.type === 'context:get'
@@ -90,14 +89,19 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (message.type === 'settings:get') return { state: await readSettings() }
         if (message.type === 'settings:reset') {
           const state = CrosshairSettings.defaults()
-          await extension.storage.local.clear()
           await extension.storage.local.set({ [CrosshairSettings.key]: state })
           return { state }
         }
         return save(state => {
           if (message.type === 'settings:override') {
+            if (message.scope === 'book' && CrosshairSettings.resolve(state, message.context).scope === 'tab') {
+              throw new Error('This Worksheet is active. Disable its custom settings before using This Workbook.')
+            }
             CrosshairSettings.override(state, message.scope, message.context, message.enabled)
           } else {
+            if (message.scope !== CrosshairSettings.resolve(state, message.context).scope) {
+              throw new Error('Open the active settings scope to edit guides.')
+            }
             CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
           }
         })

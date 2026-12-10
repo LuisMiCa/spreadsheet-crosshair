@@ -180,6 +180,42 @@
     assert(harness.actionCalls === calls, 'A closed tab is not revived by a delayed response')
     assert(JSON.stringify(harness.storage) === saved, 'Toolbar navigation does not change settings or save browsing data')
 
+    const scoped = CrosshairSettings.defaults()
+    CrosshairSettings.override(scoped, 'book', workbook, true)
+    CrosshairSettings.override(scoped, 'tab', workbook, true)
+    harness.storage[CrosshairSettings.key] = scoped
+    const scopedBefore = JSON.stringify(scoped)
+    const lockedUpdate = await request({ type: 'settings:update', scope: 'global', context: workbook,
+      mode: 'selected', patch: { color: '#123456' } })
+    assert(lockedUpdate.ok === false && JSON.stringify(harness.storage[CrosshairSettings.key]) === scopedBefore,
+      'The background rejects edits to a scope that is no longer active')
+    const lockedBook = await request({ type: 'settings:override', scope: 'book', context: workbook, enabled: false })
+    assert(lockedBook.ok === false && JSON.stringify(harness.storage[CrosshairSettings.key]) === scopedBefore,
+      'A worksheet override prevents changes to its inactive workbook override')
+    const activeUpdate = await request({ type: 'settings:update', scope: 'tab', context: workbook,
+      mode: 'selected', patch: { color: '#123456' } })
+    assert(activeUpdate.ok && activeUpdate.state.tabs[CrosshairSettings.target('tab', workbook)].options.selected.color === '#123456',
+      'The active scope still accepts guide edits')
+    await request({ type: 'settings:override', scope: 'tab', context: workbook, enabled: false })
+    const bookUpdate = await request({ type: 'settings:update', scope: 'book', context: workbook,
+      mode: 'selected', patch: { opacity: 0.25 } })
+    assert(bookUpdate.ok && bookUpdate.state.books[workbook.bookKey].options.selected.opacity === 0.25,
+      'Disabling a worksheet override makes the workbook scope editable')
+    for (const remember of [true, false]) {
+      const recents = { remember, recent: remember ? [{
+        key: 'sheets:remembered-book', provider: 'sheets', name: 'Remembered workbook',
+        url: 'https://docs.google.com/spreadsheets/d/remembered-book/edit', visitedAt: 123,
+      }] : [] }
+      harness.storage.crosshairWorkbooks = structuredClone(recents)
+      harness.storage.unrelatedPreference = { keep: true }
+      const reset = await request({ type: 'settings:reset' })
+      assert(reset.ok && JSON.stringify(reset.state) === JSON.stringify(CrosshairSettings.defaults()),
+        'Reset restores guide defaults and removes all custom scopes')
+      assert(JSON.stringify(harness.storage.crosshairWorkbooks) === JSON.stringify(recents) &&
+        harness.storage.unrelatedPreference.keep === true,
+        `Reset preserves recent spreadsheets and the Remember preference when remembering is ${remember ? 'on' : 'off'}`)
+    }
+
     // Native popups can start with a tiny viewport while their content is
     // measured. The helper must request its own width rather than inherit it.
     const markup = await (await fetch('../pages/start.html')).text()

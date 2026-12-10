@@ -15,6 +15,8 @@ const owner = {
   frameId: ownerParams.has('frameId') ? Number(ownerParams.get('frameId')) : null,
 }
 let visible = true
+let panelOpen = false
+let chooseActiveScope = false
 let initialized = false
 let scopeAttention = null
 let contextRequest = 0
@@ -105,7 +107,7 @@ const render = (force = false) => {
       const active = button.dataset.scope === effective.scope
       button.dataset.active = String(active)
       button.querySelector('.scope-active').hidden = !active
-      button.title = active ? 'In use for this worksheet' : `Edit ${scopeNames[button.dataset.scope]} settings`
+      button.title = active ? 'In use for this worksheet' : `View ${scopeNames[button.dataset.scope]} settings`
       button.disabled = button.dataset.scope === 'book' ? !supported
         : button.dataset.scope === 'tab' ? !context?.tabKey : false
     }
@@ -113,6 +115,8 @@ const render = (force = false) => {
     document.getElementById('override-control').hidden = scope === 'global'
     const record = CrosshairSettings.record(state, scope, context)
     document.getElementById('override-enabled').checked = record?.enabled === true
+    const overridden = scope === 'book' && effective.scope === 'tab'
+    document.getElementById('override-enabled').disabled = overridden
     document.getElementById('override-label').textContent = scope === 'book'
       ? 'Use custom settings for this workbook' : 'Use custom settings for this worksheet'
     document.getElementById('scope-description').textContent = {
@@ -122,11 +126,11 @@ const render = (force = false) => {
     }[scope]
     const note = document.getElementById('scope-note')
     const inherited = scope !== 'global' && !record?.enabled
-    note.textContent = inherited
-      ? `Using ${scope === 'tab' && CrosshairSettings.record(state, 'book', context)?.enabled ? 'This Workbook' : 'Global'}. Enable custom settings to edit.`
-      : supported && scope !== effective.scope
-        ? `This worksheet currently uses ${scopeNames[effective.scope]}. Changes here apply where these settings are used.` : ''
-    note.hidden = !note.textContent
+    const inactive = scope !== effective.scope
+    const readOnly = inherited || inactive
+    note.hidden = !inactive
+    const activeButton = document.getElementById('scope-use-active')
+    activeButton.hidden = !inactive
     const options = CrosshairSettings.editor(state, scope, context)
     for (const button of document.querySelectorAll('[data-guide]')) {
       const selected = button.dataset.guide === guide
@@ -136,7 +140,7 @@ const render = (force = false) => {
     for (const [mode, card] of cards) {
       const profile = options[mode]
       card.panel.hidden = mode !== guide
-      card.element.disabled = inherited
+      card.element.disabled = readOnly
       const opacity = profile.opacity
       for (const radio of card.element.querySelectorAll('[data-field="colorMode"]')) {
         radio.checked = radio.value === profile.colorMode
@@ -153,7 +157,7 @@ const render = (force = false) => {
       const neutral = profile.style === 'patterned' || patternedLines
       const hueOnly = profile.colorMode !== 'custom'
       const colorChanged = normalizeColor(card.colorInput.value) !== profile.color
-      if (openColorInput === card.colorInput && (mode !== guide || inherited || profile.mode === 'none' || neutral || hueOnly || colorChanged)) closeColorPicker()
+      if (openColorInput === card.colorInput && (mode !== guide || readOnly || profile.mode === 'none' || neutral || hueOnly || colorChanged)) closeColorPicker()
       if (force || document.activeElement !== card.colorInput || colorChanged) card.colorInput.value = profile.color
       card.colorInput.closest('.clr-field').style.color = profile.color
       const filtered = profile.colorMode === 'balance' && !neutral
@@ -206,11 +210,12 @@ const render = (force = false) => {
             ? 'Black-and-white checks. Adjust opacity and pattern size to keep text readable.'
             : 'Fill the chosen row and/or column.'
       const appearance = card.element.querySelector('.appearance')
-      appearance.hidden = profile.mode === 'none'
+      // Keep the content height stable when the last guide is switched off.
+      appearance.setAttribute('aria-disabled', String(profile.mode === 'none'))
       for (const input of appearance.querySelectorAll('input, select, button')) {
         input.disabled = profile.mode === 'none'
       }
-      card.selector.render(profile, inherited)
+      card.selector.render(profile, readOnly)
     }
   } finally { rendering = false }
 }
@@ -241,6 +246,7 @@ const persist = async (message, apply) => {
 
 const updateProfile = (mode, patch) => {
   if (rendering) return
+  if (scope !== CrosshairSettings.resolve(state, context).scope) { render(true); return }
   previewHover(true)
   const targetScope = scope
   const targetContext = context && { ...context }
@@ -386,7 +392,16 @@ for (const button of document.querySelectorAll('[data-guide]')) {
   })
 }
 
+document.getElementById('scope-use-active').addEventListener('click', () => {
+  closeColorPicker()
+  clearGuidePreviews()
+  scope = CrosshairSettings.resolve(state, context).scope
+  render(true)
+  document.getElementById(`scope-${scope}`).focus()
+})
+
 document.getElementById('override-enabled').addEventListener('change', (event) => {
+  if (event.target.disabled) { render(true); return }
   closeColorPicker()
   const targetScope = scope
   const targetContext = context && { ...context }
@@ -410,8 +425,9 @@ const refreshContext = async () => {
       context?.tabKey !== nextContext?.tabKey
     if (changed) { closeColorPicker(); clearGuidePreviews() }
     context = nextContext
-    if (changed) {
+    if (changed || chooseActiveScope) {
       scope = CrosshairSettings.resolve(state, context).scope
+      chooseActiveScope = false
     }
     if (!context?.bookKey || (scope === 'tab' && !context.tabKey)) scope = 'global'
     // A previous worksheet's focused control may still have a save in flight.
@@ -462,6 +478,12 @@ const reportHeader = () => {
 new ResizeObserver(reportHeader).observe(dragHandle)
 window.addEventListener('message', event => {
   if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
+  const reopening = event.data.open === true && !panelOpen
+  if (typeof event.data.open === 'boolean') panelOpen = event.data.open
+  if (reopening) {
+    chooseActiveScope = true
+    document.getElementById('panel-scroll').scrollTop = 0
+  }
   visible = event.data.visible === true
   if (event.data.open === false && !document.getElementById('workbooks-view').hidden) {
     // Closing ends list navigation; temporary tab hiding keeps its current view.

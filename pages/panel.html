@@ -41,7 +41,10 @@
                   <span id="override-label">Use custom settings for this workbook</span>
                 </label>
                 <p id="scope-description">Defaults for every workbook and worksheet without custom settings.</p>
-                <p id="scope-note" class="scope-note" hidden></p>
+                <div id="scope-note" class="scope-note" hidden>
+                  <p id="scope-note-text">This is not the active scope. Guide controls are read-only here.</p>
+                  <button id="scope-use-active" class="panel-button" type="button" hidden>Go to the active scope</button>
+                </div>
               </div>
               <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
                 <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true">Hovered</button>
@@ -51,11 +54,11 @@
             </section>
             <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
             <p id="error" class="error" role="alert" hidden></p>
-            <button id="reset-all" class="reset" type="button">Reset settings &amp; clear recents</button>
-            <p class="reset-hint">Restore defaults and clear all overrides and recent spreadsheets.</p>
+            <button id="reset-all" class="reset" type="button">Reset settings</button>
+            <p class="reset-hint">Restore guide defaults and clear all overrides. Recent spreadsheets are kept.</p>
           </div>
           <section id="workbooks-view" hidden aria-labelledby="workbooks-title">
-            <button id="workbooks-back" class="workbooks-back" type="button">← Back to settings</button>
+            <button id="workbooks-back" class="workbooks-back panel-button" type="button">← Back to settings</button>
             <h2 id="workbooks-title" tabindex="-1">Open / Recent</h2>
             <div id="workbooks"></div>
           </section>

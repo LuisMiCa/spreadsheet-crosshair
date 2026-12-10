@@ -50,14 +50,13 @@ information handled by those services.
 ## Storage and deletion
 
 Preferences and saved document identifiers stay in the current browser profile
-until you press **Reset settings & clear recents**, remove the extension, or
+until you press **Reset settings**, remove the extension, or
 clear its extension storage. Disabling a workbook or worksheet override restores inherited
 settings and keeps the disabled custom entry. Re-enabling custom settings
 replaces its options with a fresh copy of the current parent settings. There is
 no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
-**Reset settings & clear recents** restores defaults and removes all saved
-workbook and worksheet entries, recent workbooks, and the Remember preference
-(restoring it to on).
+**Reset settings** restores guide defaults and removes saved workbook and
+worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
 The Open / Recent view also offers individual **Remove** buttons, **Clear**, and
 **Remember recent spreadsheets**. Turning remembering off clears recents and
 stops recording them. These list controls do not remove guide settings. Removing
