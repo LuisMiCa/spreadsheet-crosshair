@@ -16,13 +16,13 @@ class CrosshairSettings {
       version: this.version,
       global: {
         selected: {
-          mode: 'row', style: 'bordered', colorMode: 'balanced',
+          mode: 'row', lastMode: 'row', style: 'bordered', colorMode: 'balanced',
           rowPosition: 'below', columnPosition: 'right',
           color: '#8080ff', opacity: 0.3, thickness: 1, contrastOutline: false,
           patternSpacing: 12,
         },
         hovered: {
-          mode: 'crosshair', style: 'patterned-lines', colorMode: 'custom',
+          mode: 'crosshair', lastMode: 'crosshair', style: 'patterned-lines', colorMode: 'custom',
           rowPosition: 'below', columnPosition: 'left',
           color: '#5c0eec', opacity: 0.7, thickness: 1, contrastOutline: false,
           patternSpacing: 16,
@@ -48,8 +48,12 @@ class CrosshairSettings {
       Number.isFinite(Number(value)) ? Math.min(max, Math.max(min, Number(value))) : defaultValue
     let color = typeof input.color === 'string' ? input.color : fallback.color
     if (/^#[\da-f]{3}$/i.test(color)) color = '#' + [...color.slice(1)].map(c => c + c).join('')
+    const mode = this.modes.includes(input.mode) ? input.mode : fallback.mode
     return {
-      mode: this.modes.includes(input.mode) ? input.mode : fallback.mode,
+      mode,
+      // Keep the last direction when guides are switched off, including across reloads.
+      lastMode: mode !== 'none' ? mode : this.modes.includes(input.lastMode) && input.lastMode !== 'none'
+        ? input.lastMode : fallback.lastMode,
       style: this.styles.includes(input.style) ? input.style : fallback.style,
       rowPosition: this.rowPositions.includes(input.rowPosition) ? input.rowPosition : fallback.rowPosition,
       columnPosition: this.columnPositions.includes(input.columnPosition) ? input.columnPosition : fallback.columnPosition,

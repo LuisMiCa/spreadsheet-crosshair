@@ -88,10 +88,10 @@ function installPanelContextMock(seed) {
     CrosshairSettings.update(initial, 'tab', first, 'hovered', { mode: 'column', color: '#0eeccb' })
     CrosshairSettings.override(initial, 'tab', disabled, false)
     CrosshairSettings.override(initial, 'book', first, false)
-    const createPanel = async context => {
+    const createPanel = async (context, seedState = initial) => {
       const frame = document.createElement('iframe')
       const base = new URL('../pages/', location.href).href
-      const setup = `(${installPanelContextMock})(${JSON.stringify({ state: initial, context })})`
+      const setup = `(${installPanelContextMock})(${JSON.stringify({ state: seedState, context })})`
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${setup}<\/script>`)
       document.body.appendChild(frame)
       await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
@@ -111,21 +111,29 @@ function installPanelContextMock(seed) {
       for (const mode of ['selected', 'hovered']) {
         const card = doc.querySelector(`[data-mode="${mode}"]`)
         const profile = options[mode]
-        assert(card.querySelector('[data-field="mode"]:checked').value === profile.mode,
+        assert(card.querySelector('.guide-diagram').dataset.mode === profile.mode &&
+          card.querySelector('[data-guides-enabled]').getAttribute('aria-checked') === String(profile.mode !== 'none'),
           `${label}: ${mode} direction follows the worksheet`)
-        assert(card.querySelector('[data-field="style"]').value === profile.style,
-          `${label}: ${mode} style follows the worksheet`)
-        assert(card.querySelector('[data-field="rowPosition"]').value === profile.rowPosition &&
-          card.querySelector('[data-field="columnPosition"]').value === profile.columnPosition,
-          `${label}: ${mode} row and column positions follow the worksheet`)
         const axes = CrosshairSettings.axes(profile.mode)
         const lines = ['lines', 'patterned-lines'].includes(profile.style)
         const patternedLines = profile.style === 'patterned-lines'
         const neutral = profile.style === 'patterned' || patternedLines
-        assert(card.querySelector('.row-position-field').hidden === (!lines || !axes.row),
-          `${label}: ${mode} row controls appear only for row lines`)
-        assert(card.querySelector('.column-position-field').hidden === (!lines || !axes.column),
-          `${label}: ${mode} column controls appear only for column lines`)
+        const lineStyle = patternedLines ? 'patterned' : profile.contrastOutline && profile.colorMode !== 'balance' ? 'outlined' : 'solid'
+        assert(card.querySelector('[data-line-style]:checked').value === lineStyle &&
+          card.querySelector('[data-fill-style]:checked').value === (profile.style === 'patterned' ? 'checkered' : 'solid') &&
+          card.querySelector('[data-border-style]:checked').value === ({ bordered: 'solid', 'patterned-borders': 'patterned' }[profile.style] ?? 'none'),
+          `${label}: ${mode} style controls follow the worksheet`)
+        const expectedEdges = [
+          ['above', axes.row && profile.rowPosition !== 'below'], ['below', axes.row && profile.rowPosition !== 'above'],
+          ['left', axes.column && profile.columnPosition !== 'right'], ['right', axes.column && profile.columnPosition !== 'left'],
+        ].filter(([, active]) => lines && active && profile.opacity > 0).map(([edge]) => edge).sort()
+        const paintedEdges = [...card.querySelectorAll('.selected-guides [data-line]')].map(path => path.dataset.line).sort()
+        assert(JSON.stringify(paintedEdges) === JSON.stringify(expectedEdges),
+          `${label}: ${mode} diagram paints the saved line positions`)
+        assert(card.querySelector('.line-style-field').hidden === !lines &&
+          card.querySelector('.fill-style-field').hidden === lines &&
+          card.querySelector('.border-style-field').hidden === (lines || profile.style === 'patterned'),
+          `${label}: ${mode} shows only relevant style controls`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
         assert(card.querySelector('[data-field="colorMode"]').value === profile.colorMode,
@@ -139,8 +147,8 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} opacity follows the worksheet`)
         assert(card.querySelector('[data-field="opacity"]').disabled === (profile.mode === 'none'),
           `${label}: ${mode} opacity remains adjustable in every colour mode`)
-        assert(card.querySelector('[data-field="contrastOutline"]').checked === profile.contrastOutline &&
-          card.querySelector('.outline-field').hidden === (profile.style !== 'lines' || profile.colorMode === 'balance'),
+        assert(card.querySelector('[data-line-style][value="outlined"]').disabled ===
+          (profile.mode === 'none' || profile.colorMode === 'balance'),
           `${label}: ${mode} contrast outline follows its settings and is available for Overlay and Blend lines`)
         assert(Number(card.querySelector('[data-field="thickness"]').value) === profile.thickness,
           `${label}: ${mode} thickness follows the worksheet`)
@@ -261,9 +269,56 @@ function installPanelContextMock(seed) {
       harness.writes[0].context.tabKey === disabled.tabKey, 'A pending edit retains its original scope and worksheet')
 
     harness.holdWrites = false
+    const profileFor = mode => CrosshairSettings.editor(harness.state, selectedScope(), harness.context)[mode]
+    const target = (mode, name) => doc.querySelector(`[data-mode="${mode}"] [data-guide-target="${name}"]`)
+    const activate = async (mode, name) => { target(mode, name).click(); await tick() }
     const edit = async (mode, field, value) => {
       doc.getElementById(`guide-tab-${mode}`).click()
-      if (field === 'mode') doc.getElementById(`${mode}-mode-${value}`).click()
+      const profile = structuredClone(profileFor(mode))
+      const lineMode = ['lines', 'patterned-lines'].includes(profile.style)
+      if (field === 'mode') {
+        if (value === 'none') {
+          if (profile.mode !== 'none') doc.querySelector(`[data-mode="${mode}"] [data-guides-enabled]`).click()
+        } else {
+          const axes = CrosshairSettings.axes(value)
+          if (lineMode) {
+            for (const [edge, enabled] of [
+              ['above', axes.row && profile.rowPosition !== 'below'], ['below', axes.row && profile.rowPosition !== 'above'],
+              ['left', axes.column && profile.columnPosition !== 'right'], ['right', axes.column && profile.columnPosition !== 'left'],
+            ].sort((a, b) => Number(b[1]) - Number(a[1]))) {
+              if ((target(mode, edge).getAttribute('aria-pressed') === 'true') !== enabled) await activate(mode, edge)
+            }
+          } else {
+            for (const [name, enabled] of [['row-left', axes.row], ['column-top', axes.column]]) {
+              if ((target(mode, name).getAttribute('aria-pressed') === 'true') !== enabled) await activate(mode, name)
+            }
+          }
+        }
+      } else if (field === 'rowPosition' || field === 'columnPosition') {
+        const row = field === 'rowPosition'
+        for (const edge of row ? ['above', 'below'] : ['left', 'right']) {
+          if ((value === 'both' || value === edge) && target(mode, edge).getAttribute('aria-pressed') !== 'true') await activate(mode, edge)
+        }
+        for (const edge of row ? ['above', 'below'] : ['left', 'right']) {
+          if (value !== 'both' && value !== edge && target(mode, edge).getAttribute('aria-pressed') === 'true') await activate(mode, edge)
+        }
+      } else if (field === 'style') {
+        const newLines = ['lines', 'patterned-lines'].includes(value)
+        if (newLines !== lineMode) {
+          await activate(mode, newLines ? profile.rowPosition === 'above' ? 'above' : 'below' : 'row-left')
+          await edit(mode, 'mode', profile.mode)
+          if (newLines) {
+            if (CrosshairSettings.axes(profile.mode).row) await edit(mode, 'rowPosition', profile.rowPosition)
+            if (CrosshairSettings.axes(profile.mode).column) await edit(mode, 'columnPosition', profile.columnPosition)
+          }
+        }
+        if (newLines) doc.getElementById(`${mode}-line-style-${value === 'patterned-lines' ? 'patterned'
+          : profile.contrastOutline && profile.colorMode !== 'balance' ? 'outlined' : 'solid'}`).click()
+        else {
+          doc.getElementById(`${mode}-fill-style-${value === 'patterned' ? 'checkered' : 'solid'}`).click()
+          if (value !== 'patterned') doc.getElementById(`${mode}-border-style-${{ bordered: 'solid', 'patterned-borders': 'patterned' }[value] ?? 'none'}`).click()
+        }
+      } else if (field === 'contrastOutline') doc.getElementById(`${mode}-line-style-${value ? 'outlined' : 'solid'}`).click()
       else {
         const input = doc.getElementById(`${mode}-${field}`)
         if (input.type === 'checkbox') input.checked = value
@@ -297,7 +352,7 @@ function installPanelContextMock(seed) {
     await edit('hovered', 'colorMode', 'balanced')
     assert(!doc.getElementById('hovered-opacity').disabled &&
       Number(doc.getElementById('hovered-opacity').value) === Math.round(customOpacity * 100) &&
-      !doc.querySelector('[data-mode="hovered"] .outline-field').hidden,
+      !doc.getElementById('hovered-line-style-outlined').disabled,
       'Blend keeps the adjustable opacity and contrast outline')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Blend settings')
     await edit('hovered', 'colorMode', 'balance')
@@ -315,7 +370,7 @@ function installPanelContextMock(seed) {
     await edit('hovered', 'colorMode', 'custom')
     assert(!doc.getElementById('hovered-opacity').disabled &&
       Number(doc.getElementById('hovered-opacity').value) === 50 &&
-      doc.getElementById('hovered-contrastOutline').checked &&
+      doc.getElementById('hovered-line-style-outlined').checked &&
       !doc.querySelector('[data-mode="hovered"] .custom-color').hidden &&
       doc.getElementById('hovered-color').value.replace(/^#/, '').toLowerCase() === 'ec0ed6',
       'Returning to Overlay retains the colour, edited opacity, and outline')
@@ -363,6 +418,132 @@ function installPanelContextMock(seed) {
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Returning to solid lines restores the saved colour controls')
     assert(doc.querySelector('[data-mode="selected"] [data-pattern-spacing-label]').textContent === 'Pattern spacing',
       'Line patterns retain the spacing label')
+
+    const selectedCard = doc.querySelector('[data-mode="selected"]')
+    const diagram = selectedCard.querySelector('.guide-diagram')
+    const summary = selectedCard.querySelector('.guide-summary')
+    const switchGuides = selectedCard.querySelector('[data-guides-enabled]')
+    assert(!doc.querySelector('.mode-options, .row-position-field, .column-position-field, [data-field="style"]'),
+      'The diagram and style groups replace the separate direction, position, and appearance selectors')
+    const hoverBeforeDiagram = JSON.stringify(profileFor('hovered'))
+    const globalBeforeDiagram = JSON.stringify(harness.state.global)
+    const edges = ['above', 'below', 'left', 'right']
+    const chooseEdges = async names => {
+      for (const edge of edges) {
+        if ((target('selected', edge).getAttribute('aria-pressed') === 'true') !== names.includes(edge)) await activate('selected', edge)
+      }
+    }
+    for (let mask = 0; mask < 16; mask++) {
+      const expected = edges.filter((_, bit) => mask & (1 << bit))
+      await chooseEdges(expected)
+      const saved = profileFor('selected')
+      const painted = [...diagram.querySelectorAll('.selected-guides [data-line]')].map(path => path.dataset.line).sort()
+      assert(JSON.stringify(painted) === JSON.stringify([...expected].sort()),
+        `Diagram clicks save and paint line combination ${mask}`)
+      assert(saved.mode === CrosshairSettings.mode(Boolean(mask & 3), Boolean(mask & 12)),
+        `Line combination ${mask} uses the corresponding row and column directions`)
+    }
+    await chooseEdges(['above'])
+    assert(target('selected', 'above-left').getAttribute('aria-pressed') === 'mixed',
+      'An intersection describes a partially selected pair')
+    await activate('selected', 'above-left')
+    assert(profileFor('selected').mode === 'crosshair' && profileFor('selected').columnPosition === 'left' &&
+      target('selected', 'above-left').getAttribute('aria-pressed') === 'true',
+      'Clicking a partially selected intersection enables both lines')
+    await activate('selected', 'above-left')
+    assert(profileFor('selected').mode === 'none', 'Clicking a fully selected intersection disables both lines')
+
+    await activate('selected', 'below-right')
+    const remembered = structuredClone(profileFor('selected'))
+    switchGuides.click()
+    await tick()
+    assert(profileFor('selected').mode === 'none' && profileFor('selected').lastMode === remembered.mode &&
+      summary.textContent.startsWith('Off · saved:') && selectedCard.querySelector('.appearance').hidden,
+      'Guides Off preserves the selection and hides the additional controls')
+    const restoredPanel = await createPanel(first, harness.state)
+    restoredPanel.doc.getElementById('guide-tab-selected').click()
+    restoredPanel.doc.querySelector('[data-mode="selected"] [data-guides-enabled]').click()
+    await tick()
+    const restoredProfile = CrosshairSettings.resolve(restoredPanel.harness.state, first).options.selected
+    assert(JSON.stringify(restoredProfile) === JSON.stringify(remembered),
+      'Turning guides back on after reopening restores the complete saved profile')
+    restoredPanel.frame.remove()
+    switchGuides.click()
+    await tick()
+
+    const beforePreview = JSON.stringify(harness.state)
+    const writesBeforePreview = harness.writes.length
+    const selectedDrawing = diagram.querySelector('.selected-guides').innerHTML
+    for (const button of diagram.querySelectorAll('[data-guide-target]')) {
+      button.dispatchEvent(new win.PointerEvent('pointerenter', { pointerType: 'mouse' }))
+      const name = button.dataset.guideTarget
+      assert(diagram.dataset.preview === name && diagram.querySelector('.preview-guides').childElementCount > 0,
+        `Hovering ${name} shows a temporary preview`)
+      assert(diagram.querySelector('.selected-guides').innerHTML === selectedDrawing,
+        `Hovering ${name} preserves the saved drawing`)
+      button.dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }))
+      assert(diagram.dataset.preview === '' && diagram.querySelector('.preview-guides').childElementCount === 0,
+        `Leaving ${name} clears its temporary preview`)
+    }
+    target('selected', 'above-left').focus()
+    assert(diagram.dataset.preview === 'above-left' && diagram.querySelectorAll('.preview-guides [data-line]').length === 2,
+      'Keyboard focus previews both lines at an intersection')
+    target('selected', 'above-left').blur()
+    assert(harness.writes.length === writesBeforePreview && JSON.stringify(harness.state) === beforePreview,
+      'Pointer and keyboard previews never save or change settings')
+
+    diagram.scrollIntoView({ block: 'center' })
+    const bounds = diagram.getBoundingClientRect()
+    for (const [name, x, y] of [
+      ['above', 0.5, 1 / 3], ['below', 0.5, 2 / 3], ['left', 1 / 3, 0.5], ['right', 2 / 3, 0.5],
+      ['above-left', 1 / 3, 1 / 3], ['above-right', 2 / 3, 1 / 3],
+      ['below-left', 1 / 3, 2 / 3], ['below-right', 2 / 3, 2 / 3],
+      ['row-left', 1 / 6, 0.5], ['row-right', 5 / 6, 0.5],
+      ['column-top', 0.5, 1 / 6], ['column-bottom', 0.5, 5 / 6], ['crosshair', 0.5, 0.5],
+    ]) {
+      assert(doc.elementFromPoint(bounds.left + bounds.width * x, bounds.top + bounds.height * y)
+        ?.closest('[data-guide-target]')?.dataset.guideTarget === name,
+      `The ${name} area receives pointer events without overlapping another target`)
+    }
+    const beforeFillClick = harness.writes.length
+    await activate('selected', 'row-left')
+    assert(profileFor('selected').style === 'highlight' && profileFor('selected').mode === 'row' &&
+      harness.writes.length === beforeFillClick + 1 && !diagram.querySelector('.selected-guides [data-line]') &&
+      diagram.querySelector('.selected-guides [data-fill="row"]'),
+      'Clicking a fill switches from lines in one save and draws only the chosen fill')
+    assert(target('selected', 'row-right').getAttribute('aria-pressed') === 'true',
+      'Both row targets reflect the same row selection')
+    await activate('selected', 'crosshair')
+    assert(profileFor('selected').mode === 'crosshair', 'The centre completes a partially selected highlight crosshair')
+    await activate('selected', 'crosshair')
+    assert(profileFor('selected').mode === 'none', 'The centre disables a fully selected highlight crosshair')
+    await activate('selected', 'column-bottom')
+    assert(profileFor('selected').mode === 'column' && target('selected', 'column-top').getAttribute('aria-pressed') === 'true',
+      'Both column targets reflect the same column selection')
+    await activate('selected', 'above-left')
+    assert(profileFor('selected').style === 'lines' && profileFor('selected').mode === 'crosshair' &&
+      !diagram.querySelector('.selected-guides [data-fill]') && summary.textContent.includes('above + left'),
+      'Clicking an intersection switches from highlights to the corresponding lines and updates the summary')
+    assert(JSON.stringify(profileFor('hovered')) === hoverBeforeDiagram && JSON.stringify(harness.state.global) === globalBeforeDiagram,
+      'Diagram edits leave the other guide and parent scope unchanged')
+
+    await edit('selected', 'mode', 'none')
+    await edit('selected', 'mode', 'row')
+    harness.holdWrites = true
+    harness.saves = []
+    target('selected', 'below').click()
+    target('selected', 'right').click()
+    await until(() => harness.saves.length === 2, 'two rapid diagram saves')
+    const afterRapidEdits = JSON.stringify(profileFor('selected'))
+    harness.saves[1]()
+    await tick()
+    harness.saves[0]()
+    await tick()
+    assert(JSON.stringify(profileFor('selected')) === afterRapidEdits &&
+      target('selected', 'below').getAttribute('aria-pressed') === 'true' &&
+      target('selected', 'right').getAttribute('aria-pressed') === 'true',
+      'Rapid clicks retain both changes when save responses finish out of order')
+    harness.holdWrites = false
 
     await edit('selected', 'colorMode', 'custom')
     const colorInput = doc.getElementById('selected-color')

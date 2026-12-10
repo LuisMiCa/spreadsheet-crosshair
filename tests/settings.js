@@ -73,6 +73,27 @@ function runSettingsTests() {
   const stored = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
   assert(JSON.stringify(stored) === JSON.stringify(CrosshairSettings.normalize(state)),
     'The current settings format round-trips all scopes and line positions')
+  const compatible = CrosshairSettings.defaults()
+  compatible.global.selected.mode = 'column'
+  delete compatible.global.selected.lastMode
+  const upgraded = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: compatible })
+  assert(upgraded.global.selected.mode === 'column' && upgraded.global.selected.lastMode === 'column',
+    'Existing settings gain a remembered direction without resetting their selection')
+  for (const scope of ['global', 'book', 'tab']) {
+    const paused = CrosshairSettings.defaults()
+    if (scope !== 'global') CrosshairSettings.override(paused, scope, context, true)
+    CrosshairSettings.update(paused, scope, context, 'hovered', { mode: 'column', columnPosition: 'both' })
+    CrosshairSettings.update(paused, scope, context, 'hovered', { mode: 'none' })
+    const reloaded = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: JSON.parse(JSON.stringify(paused)) })
+    const profile = CrosshairSettings.resolve(reloaded, context).options.hovered
+    assert(profile.mode === 'none' && profile.lastMode === 'column' && profile.columnPosition === 'both',
+      `${scope} remembers its guide selection while off and after reloading`)
+    CrosshairSettings.update(reloaded, scope, context, 'hovered', { mode: profile.lastMode })
+    assert(CrosshairSettings.resolve(reloaded, context).options.hovered.mode === 'column',
+      `${scope} can restore the remembered selection`)
+  }
+  assert(CrosshairSettings.options({ hovered: { mode: 'none', lastMode: 'none' } }).hovered.lastMode === 'crosshair',
+    'Invalid remembered directions cannot make the Guides switch stay off')
   const outdated = structuredClone(state)
   outdated.version = CrosshairSettings.version - 1
   assert(JSON.stringify(CrosshairSettings.fromStorage({ [CrosshairSettings.key]: outdated })) ===

@@ -25,6 +25,7 @@ let workbookList = null
 let openColorInput = null
 
 const closeColorPicker = () => { if (openColorInput) Coloris.close() }
+const clearGuidePreviews = () => { for (const card of cards.values()) card.selector.clearPreview() }
 
 const positionColorPicker = () => {
   if (!openColorInput) return
@@ -62,6 +63,7 @@ const hueColor = hue => {
 
 const showWorkbooks = (active, focus = true) => {
   closeColorPicker()
+  clearGuidePreviews()
   document.getElementById('settings-view').hidden = active
   document.getElementById('workbooks-view').hidden = !active
   document.getElementById('workbooks-show').hidden = active
@@ -135,11 +137,8 @@ const render = (force = false) => {
       const profile = options[mode]
       card.panel.hidden = mode !== guide
       card.element.disabled = inherited
-      for (const radio of card.element.querySelectorAll('[data-field="mode"]')) {
-        radio.checked = radio.value === profile.mode
-      }
       const opacity = profile.opacity
-      for (const field of ['style', 'rowPosition', 'columnPosition', 'colorMode', 'opacity', 'thickness', 'contrastOutline', 'patternSpacing']) {
+      for (const field of ['colorMode', 'opacity', 'thickness', 'patternSpacing']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
           if (input.type === 'checkbox') input.checked = profile[field]
@@ -183,11 +182,7 @@ const render = (force = false) => {
         balance: 'Shifts the underlying red, green, and blue channels using the chosen hue.',
       }[profile.colorMode]
       card.element.querySelector('.thickness-field').hidden = !lines
-      card.element.querySelector('.outline-field').hidden = profile.style !== 'lines' || filtered
       card.element.querySelector('.pattern-spacing-field').hidden = !['patterned', 'patterned-lines', 'patterned-borders'].includes(profile.style)
-      const axes = CrosshairSettings.axes(profile.mode)
-      card.element.querySelector('.row-position-field').hidden = !lines || !axes.row
-      card.element.querySelector('.column-position-field').hidden = !lines || !axes.column
       card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(opacity * 100)}%`
       card.element.querySelector('[data-opacity-label]').textContent = filtered ? 'Effect strength' : 'Opacity'
       card.element.querySelector('.range-labels span:first-child').textContent = filtered ? 'No effect' : 'Invisible'
@@ -200,8 +195,8 @@ const render = (force = false) => {
       card.element.querySelector('.pattern-spacing-hint').textContent = profile.style === 'patterned'
         ? 'Increase size for larger checks.' : 'Wider spacing leaves more room for text.'
       card.element.querySelector('[data-hint="style"]').textContent = lines
-        ? patternedLines ? 'Static black-and-white segments. Choose Both to outline the row or column.'
-          : 'Choose Both to outline the row or column.'
+        ? patternedLines ? 'Static black-and-white segments. Select edges in the diagram above.'
+          : 'Select edges in the diagram above. Outlined adds a thin contrasting rim.'
         : CrosshairSettings.borderedStyles.includes(profile.style)
           ? `Fill the chosen row and/or column with ${profile.style === 'patterned-borders' ? 'patterned' : 'thin'} black-and-white borders. Borders stay opaque; 0% hides the whole guide.`
           : profile.style === 'patterned'
@@ -212,6 +207,7 @@ const render = (force = false) => {
       for (const input of appearance.querySelectorAll('input, select, button')) {
         input.disabled = profile.mode === 'none'
       }
+      card.selector.render(profile, inherited)
     }
   } finally { rendering = false }
 }
@@ -240,16 +236,18 @@ const persist = async (message, apply) => {
   }
 }
 
-const updateField = (mode, field, value) => {
+const updateProfile = (mode, patch) => {
   if (rendering) return
   previewHover(true)
-  const patch = field === 'opacity' ? { opacity: Number(value) / 100 }
-    : { [field]: ['thickness', 'patternSpacing'].includes(field) ? Number(value) : value }
   const targetScope = scope
   const targetContext = context && { ...context }
   void persist({ type: 'settings:update', scope: targetScope, context: targetContext, mode, patch },
     () => CrosshairSettings.update(state, targetScope, targetContext, mode, patch))
 }
+
+const updateField = (mode, field, value) => updateProfile(mode,
+  field === 'opacity' ? { opacity: Number(value) / 100 }
+    : { [field]: ['thickness', 'patternSpacing'].includes(field) ? Number(value) : value })
 
 for (const [mode, title, hint] of [
   ['hovered', 'Hovered', 'Hover a cell, then adjust its guides here.'],
@@ -261,7 +259,6 @@ for (const [mode, title, hint] of [
   legend.textContent = title
   legend.className = 'visually-hidden'
   element.querySelector('.mode-hint').textContent = hint
-  element.querySelector('[role="radiogroup"]').setAttribute('aria-label', `${title} guide direction`)
   for (const input of element.querySelectorAll('[data-field]')) {
     const field = input.dataset.field
     input.id = `${mode}-${field}${input.type === 'radio' ? '-' + input.value : ''}`
@@ -311,7 +308,8 @@ for (const [mode, title, hint] of [
     })
     element.querySelector('.color-presets').appendChild(button)
   }
-  cards.set(mode, { element, panel, colorInput, hueInput })
+  const selector = new GuideSelector(element, mode, patch => updateProfile(mode, patch))
+  cards.set(mode, { element, panel, colorInput, hueInput, selector })
 }
 
 Coloris({
@@ -356,6 +354,7 @@ for (const button of document.querySelectorAll('[data-scope]')) {
   button.addEventListener('click', () => {
     if (scope === button.dataset.scope) return
     closeColorPicker()
+    clearGuidePreviews()
     scope = button.dataset.scope
     render()
     emphasizeScope()
@@ -372,7 +371,7 @@ for (const button of document.querySelectorAll('[data-scope]')) {
   })
 }
 for (const button of document.querySelectorAll('[data-guide]')) {
-  button.addEventListener('click', () => { closeColorPicker(); guide = button.dataset.guide; render() })
+  button.addEventListener('click', () => { closeColorPicker(); clearGuidePreviews(); guide = button.dataset.guide; render() })
   button.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
@@ -406,7 +405,7 @@ const refreshContext = async () => {
     const nextContext = response.context ?? null
     const changed = context?.bookKey !== nextContext?.bookKey ||
       context?.tabKey !== nextContext?.tabKey
-    if (changed) closeColorPicker()
+    if (changed) { closeColorPicker(); clearGuidePreviews() }
     context = nextContext
     if (changed) {
       scope = CrosshairSettings.resolve(state, context).scope
@@ -426,7 +425,7 @@ extension.storage.onChanged.addListener((changes, area) => {
   }
 })
 window.addEventListener('focus', () => { void refreshContext(); previewHover(true) })
-window.addEventListener('blur', () => previewHover(false))
+window.addEventListener('blur', () => { previewHover(false); clearGuidePreviews() })
 window.addEventListener('pagehide', () => previewHover(false))
 document.body.addEventListener('pointerenter', () => previewHover(true))
 document.body.addEventListener('pointerleave', () => { if (!document.hasFocus()) previewHover(false) })
@@ -470,6 +469,7 @@ window.addEventListener('message', event => {
   reportContentHeight()
   if (!visible) {
     closeColorPicker()
+    clearGuidePreviews()
     previewHover(false)
   }
   // The host also notifies when its worksheet changes. Fetch current metadata

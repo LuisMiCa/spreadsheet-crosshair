@@ -6,10 +6,12 @@
     <title>Spreadsheet Crosshair settings</title>
     <link rel="stylesheet" href="../libraries/coloris@0.26.0/coloris.css" />
     <link rel="stylesheet" href="../styles/panel.css" />
+    <link rel="stylesheet" href="../styles/guide-selector.css" />
     <link rel="stylesheet" href="../styles/workbooks.css" />
     <script src="../libraries/coloris@0.26.0/coloris.js" defer></script>
     <script src="../scripts/Settings.js" defer></script>
     <script src="../scripts/WorkbookList.js" defer></script>
+    <script src="../scripts/GuideSelector.js" defer></script>
     <script src="../scripts/panel.js" defer></script>
   </head>
   <body>
@@ -65,79 +67,57 @@
       <fieldset class="guide-card">
         <legend></legend>
         <p class="mode-hint"></p>
-        <div class="mode-options" role="radiogroup" aria-label="Guide direction">
-          <label>
-            <input type="radio" data-field="mode" value="none" />
-            <span class="mode-option">
-              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
-                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
-              </svg>
-              <span class="mode-label">Off</span>
-            </span>
-          </label>
-          <label>
-            <input type="radio" data-field="mode" value="row" />
-            <span class="mode-option">
-              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
-                <rect class="mode-highlight" x="1" y="13" width="30" height="6" />
-                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
-              </svg>
-              <span class="mode-label">Row</span>
-            </span>
-          </label>
-          <label>
-            <input type="radio" data-field="mode" value="column" />
-            <span class="mode-option">
-              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
-                <rect class="mode-highlight" x="13" y="1" width="6" height="30" />
-                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
-              </svg>
-              <span class="mode-label">Column</span>
-            </span>
-          </label>
-          <label>
-            <input type="radio" data-field="mode" value="crosshair" />
-            <span class="mode-option">
-              <svg class="mode-icon" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-                <rect class="mode-grid" x="1" y="1" width="30" height="30" rx="2" />
-                <path class="mode-highlight" d="M13 1h6v12h12v6H19v12h-6V19H1v-6h12Z" />
-                <path class="mode-grid-lines" d="M7 1v30M13 1v30M19 1v30M25 1v30M1 7h30M1 13h30M1 19h30M1 25h30" />
-              </svg>
-              <span class="mode-label">Crosshair</span>
-            </span>
-          </label>
+        <div class="guide-selector">
+          <div class="guide-selector-header">
+            <span>Guides</span>
+            <button type="button" class="guide-toggle" data-guides-enabled role="switch" aria-checked="true">
+              <span class="switch-track" aria-hidden="true"></span><span data-guides-status>On</span>
+            </button>
+          </div>
+          <p class="selector-key"><span class="line-key">Edges: lines</span><span class="fill-key">Cells: highlights</span></p>
+          <div class="guide-diagram" role="group">
+            <svg class="guide-drawing" viewBox="0 0 300 210" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <pattern data-pattern="lines" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff" /><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#111" /></pattern>
+                <pattern data-pattern="checks" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff" /><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#111" /></pattern>
+              </defs>
+              <rect class="diagram-paper" x="0.5" y="0.5" width="299" height="209" />
+              <path class="diagram-grid" d="M100 0V210M200 0V210M0 70H300M0 140H300" />
+              <rect class="diagram-cell" x="100" y="70" width="100" height="70" />
+              <g class="selected-guides"></g>
+              <g class="preview-guides"></g>
+            </svg>
+          </div>
+          <p class="guide-preview-hint">Hover to preview · Click to toggle</p>
+          <p class="guide-summary" role="status" aria-live="polite"></p>
         </div>
         <div class="appearance">
-          <div class="field">
-            <label data-label="style">Appearance</label>
-            <select data-field="style">
-              <option value="lines">Solid Lines</option>
-              <option value="patterned-lines">Patterned Lines</option>
-              <option value="highlight">Highlight</option>
-              <option value="bordered">Highlight with solid borders</option>
-              <option value="patterned-borders">Highlight with patterned borders</option>
-              <option value="patterned">Checkered highlight</option>
-            </select>
+          <fieldset class="style-field line-style-field">
+            <legend>Line style</legend>
+            <div class="style-options">
+              <label><input type="radio" data-line-style value="solid" /><span>Solid</span></label>
+              <label><input type="radio" data-line-style value="outlined" /><span>Outlined</span></label>
+              <label><input type="radio" data-line-style value="patterned" /><span>Patterned</span></label>
+            </div>
+            <p class="field-hint outline-hint" hidden>Outlined lines are available with Overlay or Blend.</p>
+          </fieldset>
+          <fieldset class="style-field fill-style-field">
+            <legend>Fill style</legend>
+            <div class="style-options">
+              <label><input type="radio" data-fill-style value="solid" /><span>Solid</span></label>
+              <label><input type="radio" data-fill-style value="checkered" /><span>Checkered</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="style-field border-style-field">
+            <legend>Borders</legend>
+            <div class="style-options">
+              <label><input type="radio" data-border-style value="none" /><span>None</span></label>
+              <label><input type="radio" data-border-style value="solid" /><span>Solid</span></label>
+              <label><input type="radio" data-border-style value="patterned" /><span>Patterned</span></label>
+            </div>
+          </fieldset>
+          <div class="style-description">
             <p class="field-hint" data-hint="style"></p>
-          </div>
-          <div class="field row-position-field">
-            <label data-label="rowPosition">Row lines</label>
-            <select data-field="rowPosition">
-              <option value="above">Above</option>
-              <option value="below">Below</option>
-              <option value="both">Both</option>
-            </select>
-          </div>
-          <div class="field column-position-field">
-            <label data-label="columnPosition">Column lines</label>
-            <select data-field="columnPosition">
-              <option value="left">Left</option>
-              <option value="right">Right</option>
-              <option value="both">Both</option>
-            </select>
           </div>
           <div class="field color-mode-field">
             <label data-label="colorMode">Colour mode</label>
@@ -168,10 +148,6 @@
             <label data-label="patternSpacing"><span data-pattern-spacing-label>Pattern spacing</span> <output data-output="patternSpacing">12 px</output></label>
             <input data-field="patternSpacing" type="range" min="6" max="32" step="1" />
             <p class="field-hint pattern-spacing-hint">Wider spacing leaves more room for text.</p>
-          </div>
-          <div class="field outline-field">
-            <label class="checkbox-field" data-label="contrastOutline"><input data-field="contrastOutline" type="checkbox" /><span>Contrast outline</span></label>
-            <p class="field-hint">Add a thin light or dark edge to keep lines visible over cell borders.</p>
           </div>
         </div>
       </fieldset>

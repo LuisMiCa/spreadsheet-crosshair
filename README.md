@@ -19,7 +19,8 @@ listing yet.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
 - A shared Open / Recent list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
-- Independent Selected and Hovered guides: Off, Row, Column, or Crosshair.
+- Independent Selected and Hovered guides with an interactive selector for
+  individual line edges, row highlights, column highlights, or both.
 - Six appearances: Solid Lines, Patterned Lines, Highlight, Highlight with solid
   borders, Highlight with patterned borders, and Checkered highlight.
 - Independent row/column line positions and thickness; static black-and-white
@@ -113,16 +114,19 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 
 | Control | Effect |
 | --- | --- |
-| Off / Row / Column / Crosshair | Choose which guides are drawn. |
-| Appearance | Solid Lines, Patterned Lines, Highlight, Highlight with solid borders, Highlight with patterned borders, or Checkered highlight. |
-| Row lines | Above, Below, or Both; available in Row and Crosshair modes for both line appearances. |
-| Column lines | Left, Right, or Both; available in Column and Crosshair modes for both line appearances. |
+| Guides On / Off | Hide guides while remembering their selection and appearance, including after reopening the panel or reloading. |
+| Diagram edges | Hover to preview a line; click to toggle the full line above, below, left, or right of the reference cell. |
+| Diagram intersections | Preview or toggle the two meeting lines together. A partially selected pair enables both; a fully selected pair disables both. |
+| Diagram cells | Choose a row highlight at either side, a column highlight above or below, or both at the centre. Clicking the centre completes a partial crosshair or turns a complete one off. |
+| Selection summary | Shows the saved edges or highlight directions and their style below the diagram. Hover previews do not save changes. |
+| Line style | Solid, Outlined, or Patterned. Outlined adds the contrast rim available with Overlay and Blend. |
+| Fill style | Solid or Checkered. |
+| Borders | None, Solid, or Patterned; available for solid highlights. |
 | Colour mode | Overlay, Blend, or Balance; hidden for black-and-white Checkered highlight and Patterned Lines. |
 | Colour / Tint hue | Choose the exact colour for Overlay, or the hue for Blend and Balance. |
 | Opacity / Effect strength | Adjust opacity for Overlay, Blend, and black-and-white patterns, or effect strength for Balance fills. All range from 0–100%; 0 hides the whole guide, including borders. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for Solid Lines and Patterned Lines. |
 | Pattern spacing / Pattern size | 6–32 px in whole-pixel steps. Controls segment spacing for line/border patterns, or repeating tile size for Checkered highlight. Each checker tile contains four alternating squares. |
-| Contrast outline | Optional light or dark edge around Solid Lines using Overlay or Blend. Adds a thin edge outside the chosen line thickness; off by default. |
 | Reset settings & clear recents | Restore defaults and remove all overrides, recent spreadsheets, and the Remember preference. |
 
 Hovered defaults to Crosshair Patterned Lines Below the row and Left of the
@@ -130,13 +134,16 @@ column, with 70% opacity, 1 px thickness, and 16 px pattern spacing. Selected
 defaults to a row Highlight with solid borders, using Blend with `#8080ff` tint
 and 30% opacity. Use **Reset settings & clear recents** to apply these defaults
 to an existing installation.
-Crosshair shows both controls so you can combine, for example, Below with Left.
-Both outlines the row with top and bottom edges, or the column with left and right
-edges. Selected and Hovered keep their choices independently.
+Clicking a line target switches to lines; clicking a cell target switches to
+highlights. These are mutually exclusive within each guide. Select multiple
+edges to combine, for example, Below with Left, or outline both sides of a row
+or column. The settings below the diagram follow the selected type. Keyboard
+focus previews the same targets; Enter or Space activates them. Selected and
+Hovered keep their choices independently, as do the existing settings scopes.
 Thin lines retain a minimum thickness of one screen pixel when browser zoom is
 reduced, keeping both horizontal and vertical guides visible in Firefox.
 
-Contrast outline chooses a light edge for dark guide colours and a dark edge for
+Outlined chooses a light edge for dark guide colours and a dark edge for
 light guide colours. It helps distinguish guides from cell borders, stays clipped
 to the grid and frozen panes, and uses the guide's opacity.
 
@@ -148,8 +155,8 @@ to the visible grid, do not cross through the row/column intersection, and work
 with every colour mode. Their thickness is fixed, with at least one screen pixel
 for each colour when browser zoom is reduced.
 
-Choose **Patterned Lines** or **Highlight with patterned borders** directly from
-Appearance to use static alternating black-and-white segments. Patterned Lines
+Choose **Patterned** under Line style or Borders to use static alternating
+black-and-white segments. Patterned Lines
 retain the chosen row/column edges, thickness, and opacity. Patterned borders
 around a filled highlight stay opaque, independently of the fill's colour mode
 and opacity; 0% hides the whole guide. Each segment shares the same grid origin,
@@ -285,6 +292,9 @@ python -m http.server 8000 --bind 127.0.0.1
 Open `http://127.0.0.1:8000/tests/panel-context.html` for the real controls with
 simulated extension messages. It checks scope selection, displayed options,
 manual scope choices, rapid switching, pending saves, and workbook-frame binding.
+It also checks all diagram edge combinations, intersection and highlight
+toggles, temporary pointer and keyboard previews, target hit areas, exclusive
+line/highlight switching, and restoring an off selection after reopening.
 Open `http://127.0.0.1:8000/tests/panel-host.html` for movement, vertical resizing, close,
 page interaction, and message-source checks.
 Open `http://127.0.0.1:8000/tests/toolbar.html` for toolbar readiness, navigation,
