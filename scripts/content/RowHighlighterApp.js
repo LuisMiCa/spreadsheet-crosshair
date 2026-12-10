@@ -119,14 +119,17 @@ class RowHighlighterApp {
           backdropFilter: 'none', clipPath: 'none',
         })
       }
-      const borderTasks = CrosshairSettings.borderedStyles.includes(profile.style)
-        ? this._getBorderTasks(tasks, profile.style === 'patterned-borders' ? spacing : 0) : []
-      if (borderTasks.length || this.layers.has(`${source}-border`)) {
-        // Keep borders outside the tint/filter group, fully opaque and clipped
-        // inside the visible union. They never cover headings or scrollbars.
-        this._paint(`${source}-border`, borderTasks, {
+      const balanceOutline = filtered && profile.style === 'lines' && profile.contrastOutline
+      const edgeTasks = balanceOutline && tasks.length
+        ? this._getBalanceOutlineTasks(rects, viewport, source, profile, tasks, pixel)
+        : CrosshairSettings.borderedStyles.includes(profile.style)
+          ? this._getBorderTasks(tasks, profile.style === 'patterned-borders' ? spacing : 0) : []
+      if (edgeTasks.length || this.layers.has(`${source}-border`)) {
+        // Both styles use opaque black-and-white edges outside the effect layer.
+        // Balance rims exclude every filtered core, including crossing lines.
+        this._paint(`${source}-border`, edgeTasks, {
           ...containerStyle, opacity: '1', mixBlendMode: 'normal', backdropFilter: 'none',
-          clipPath: path ? `path("${path}")` : 'none',
+          clipPath: !balanceOutline && path ? `path("${path}")` : 'none',
         })
       }
     }
@@ -188,6 +191,27 @@ class RowHighlighterApp {
     })
     const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
     return luminance > 0.179 ? '#000000' : '#ffffff'
+  }
+
+  _getBalanceOutlineTasks(rectList, viewport, source, profile, cores, pixel) {
+    // Subtract the entire core union so the opaque rim never paints over the
+    // backdrop filter. Build padded bands through the normal pane clipping path.
+    const subtract = (rect, cut) => {
+      const left = Math.max(rect.x, cut.x), top = Math.max(rect.y, cut.y)
+      const right = Math.min(rect.x + rect.width, cut.x + cut.width)
+      const bottom = Math.min(rect.y + rect.height, cut.y + cut.height)
+      if (right <= left || bottom <= top) return [rect]
+      return [
+        { x: rect.x, y: rect.y, width: rect.width, height: top - rect.y },
+        { x: rect.x, y: bottom, width: rect.width, height: rect.y + rect.height - bottom },
+        { x: rect.x, y: top, width: left - rect.x, height: bottom - top },
+        { x: right, y: top, width: rect.x + rect.width - right, height: bottom - top },
+      ].filter(piece => piece.width > 0 && piece.height > 0)
+    }
+    return [{ padding: 2 * pixel, color: '#000000' }, { padding: pixel, color: '#ffffff' }]
+      .flatMap(({ padding, color }) => this._getHighlightTasks(rectList, viewport, source, profile, padding)
+        .flatMap(task => cores.reduce((pieces, core) => pieces.flatMap(rect => subtract(rect, core.rect)), [task.rect])
+          .map(rect => ({ ...task, rect, color, outline: true }))))
   }
 
   _getBorderTasks(tasks, spacing = 0) {

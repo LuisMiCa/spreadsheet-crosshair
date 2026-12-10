@@ -38,7 +38,6 @@
 .guide-target.column-top { top: calc(var(--target-size) / 2); }
 .guide-target.column-bottom { top: calc(66.666667% + var(--target-size) / 2); }
 .guide-preview-hint { margin: 7px 0 8px; color: #627087; text-align: center; font-size: 10px; min-height: 15px; }
-.guide-summary { margin: 0; padding: 9px 10px; border-radius: 6px; background: #f1f4f9; color: #46566e; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
 .style-field { margin: 12px 0 0; padding: 0; border: 0; min-width: 0; }
 .style-field legend { margin: 0 0 5px; padding: 0; color: #46566e; font-size: 11px; font-weight: 600; }
 .style-options { display: flex; gap: 5px; }

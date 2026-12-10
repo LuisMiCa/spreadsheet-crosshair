@@ -58,7 +58,6 @@ class GuideSelector {
     this.element = element
     this.onChange = onChange
     this.diagram = element.querySelector('.guide-diagram')
-    this.summary = element.querySelector('.guide-summary')
     this.hint = element.querySelector('.guide-preview-hint')
     this.enabled = element.querySelector('[data-guides-enabled]')
     this.enabled.setAttribute('aria-label', `${title} guides`)
@@ -138,7 +137,7 @@ class GuideSelector {
     this.element.querySelector('.line-style-field').hidden = !lines
     this.element.querySelector('.fill-style-field').hidden = lines
     this.element.querySelector('.border-style-field').hidden = lines || profile.style === 'patterned'
-    const outlined = lines && profile.contrastOutline && profile.colorMode !== 'balance'
+    const outlined = lines && profile.contrastOutline
     const values = {
       'line-style': profile.style === 'patterned-lines' ? 'patterned' : outlined ? 'outlined' : 'solid',
       'fill-style': profile.style === 'patterned' ? 'checkered' : 'solid',
@@ -147,17 +146,10 @@ class GuideSelector {
     for (const [name, value] of Object.entries(values)) {
       for (const input of this.element.querySelectorAll(`[data-${name}]`)) {
         input.checked = input.value === value
-        input.disabled = !on || (name === 'line-style' && input.value === 'outlined' && profile.colorMode === 'balance')
+        input.disabled = !on
       }
     }
-    this.element.querySelector('.outline-hint').hidden = profile.colorMode !== 'balance'
-    const saved = GuideSelector.selection(on ? profile : { ...profile, mode: profile.lastMode })
-    const parts = lines ? ['above', 'below', 'left', 'right'].filter(key => saved[key])
-      : ['row', 'column'].filter(key => saved[key])
-    const style = lines ? values['line-style'] : profile.style === 'patterned' ? 'checkered'
-      : values['border-style'] === 'none' ? 'solid' : `solid, ${values['border-style']} borders`
-    const text = `${on ? '' : 'Off · saved: '}${lines ? 'Lines' : 'Highlight'}: ${parts.join(' + ')} · ${style}`
-    if (this.summary.textContent !== text) this.summary.textContent = text
+    this.element.querySelector('.outline-hint').hidden = profile.style !== 'lines' || !outlined || profile.colorMode !== 'balance'
     // Show the selection clearly even when the real guides are white or invisible.
     // The spreadsheet itself remains the live preview of appearance settings.
     this.paint(this.element.querySelector('.selected-guides'), {

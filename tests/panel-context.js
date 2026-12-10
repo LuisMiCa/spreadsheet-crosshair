@@ -118,7 +118,7 @@ function installPanelContextMock(seed) {
         const lines = ['lines', 'patterned-lines'].includes(profile.style)
         const patternedLines = profile.style === 'patterned-lines'
         const neutral = profile.style === 'patterned' || patternedLines
-        const lineStyle = patternedLines ? 'patterned' : profile.contrastOutline && profile.colorMode !== 'balance' ? 'outlined' : 'solid'
+        const lineStyle = patternedLines ? 'patterned' : profile.contrastOutline ? 'outlined' : 'solid'
         assert(card.querySelector('[data-line-style]:checked').value === lineStyle &&
           card.querySelector('[data-fill-style]:checked').value === (profile.style === 'patterned' ? 'checkered' : 'solid') &&
           card.querySelector('[data-border-style]:checked').value === ({ bordered: 'solid', 'patterned-borders': 'patterned' }[profile.style] ?? 'none'),
@@ -147,9 +147,8 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} opacity follows the worksheet`)
         assert(card.querySelector('[data-field="opacity"]').disabled === (profile.mode === 'none'),
           `${label}: ${mode} opacity remains adjustable in every colour mode`)
-        assert(card.querySelector('[data-line-style][value="outlined"]').disabled ===
-          (profile.mode === 'none' || profile.colorMode === 'balance'),
-          `${label}: ${mode} contrast outline follows its settings and is available for Overlay and Blend lines`)
+        assert(card.querySelector('[data-line-style][value="outlined"]').disabled === (profile.mode === 'none'),
+          `${label}: ${mode} contrast outline is available in every colour mode`)
         assert(Number(card.querySelector('[data-field="thickness"]').value) === profile.thickness,
           `${label}: ${mode} thickness follows the worksheet`)
         assert(card.querySelector('.thickness-field').hidden === !lines,
@@ -313,7 +312,7 @@ function installPanelContextMock(seed) {
           }
         }
         if (newLines) doc.getElementById(`${mode}-line-style-${value === 'patterned-lines' ? 'patterned'
-          : profile.contrastOutline && profile.colorMode !== 'balance' ? 'outlined' : 'solid'}`).click()
+          : profile.contrastOutline ? 'outlined' : 'solid'}`).click()
         else {
           doc.getElementById(`${mode}-fill-style-${value === 'patterned' ? 'checkered' : 'solid'}`).click()
           if (value !== 'patterned') doc.getElementById(`${mode}-border-style-${{ bordered: 'solid', 'patterned-borders': 'patterned' }[value] ?? 'none'}`).click()
@@ -367,6 +366,18 @@ function installPanelContextMock(seed) {
     assert(CrosshairSettings.resolve(harness.state, first).options.hovered.color === '#ec0ed6',
       'Balance can choose its hue using the quick-colour swatches')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Balance settings')
+    assert(!doc.getElementById('hovered-line-style-outlined').disabled &&
+      doc.getElementById('hovered-line-style-outlined').checked &&
+      !doc.querySelector('[data-mode="hovered"] .outline-hint').hidden,
+      'Balance retains the Outlined selection and explains its black-and-white rim')
+    await edit('hovered', 'contrastOutline', false)
+    assert(!CrosshairSettings.resolve(harness.state, first).options.hovered.contrastOutline,
+      'Balance can switch back to solid lines')
+    await edit('hovered', 'contrastOutline', true)
+    assert(CrosshairSettings.resolve(harness.state, first).options.hovered.contrastOutline &&
+      CrosshairSettings.resolve(harness.state, first).options.hovered.colorMode === 'balance' &&
+      CrosshairSettings.resolve(harness.state, first).options.hovered.opacity === 0.35,
+      'Balance can enable Outlined without changing colour mode or effect strength')
     await edit('hovered', 'opacity', '50')
     await edit('hovered', 'colorMode', 'custom')
     assert(!doc.getElementById('hovered-opacity').disabled &&
@@ -422,7 +433,6 @@ function installPanelContextMock(seed) {
 
     const selectedCard = doc.querySelector('[data-mode="selected"]')
     const diagram = selectedCard.querySelector('.guide-diagram')
-    const summary = selectedCard.querySelector('.guide-summary')
     const switchGuides = selectedCard.querySelector('[data-guides-enabled]')
     assert(!doc.querySelector('.mode-options, .row-position-field, .column-position-field, [data-field="style"]'),
       'The diagram and style groups replace the separate direction, position, and appearance selectors')
@@ -459,7 +469,7 @@ function installPanelContextMock(seed) {
     switchGuides.click()
     await tick()
     assert(profileFor('selected').mode === 'none' && profileFor('selected').lastMode === remembered.mode &&
-      summary.textContent.startsWith('Off · saved:') && selectedCard.querySelector('.appearance').hidden,
+      selectedCard.querySelector('.appearance').hidden,
       'Guides Off preserves the selection and hides the additional controls')
     const restoredPanel = await createPanel(first, harness.state)
     restoredPanel.doc.getElementById('guide-tab-selected').click()
@@ -523,8 +533,9 @@ function installPanelContextMock(seed) {
       'Both column targets reflect the same column selection')
     await activate('selected', 'above-left')
     assert(profileFor('selected').style === 'lines' && profileFor('selected').mode === 'crosshair' &&
-      !diagram.querySelector('.selected-guides [data-fill]') && summary.textContent.includes('above + left'),
-      'Clicking an intersection switches from highlights to the corresponding lines and updates the summary')
+      !diagram.querySelector('.selected-guides [data-fill]') && diagram.querySelector('.selected-guides [data-line="above"]') &&
+      diagram.querySelector('.selected-guides [data-line="left"]'),
+      'Clicking an intersection switches from highlights to the corresponding lines')
     assert(JSON.stringify(profileFor('hovered')) === hoverBeforeDiagram && JSON.stringify(harness.state.global) === globalBeforeDiagram,
       'Diagram edits leave the other guide and parent scope unchanged')
 

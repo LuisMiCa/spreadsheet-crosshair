@@ -241,6 +241,111 @@ function runGuideStyleTests() {
     renderer.update()
     assert(visible('active').length === 0, 'Fully transparent guides are not drawn')
 
+    const beforeBalanceOutlines = structuredClone(renderer.options)
+    const selectionBeforeBalanceOutlines = locator.getHighlightRectList
+    const balanceRatio = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
+    const rim = source => [...container.querySelectorAll(`[data-outline="${source}"]`)]
+      .filter(element => element.style.display !== 'none')
+    const rectOf = element => ({ x: parseFloat(element.style.left), y: parseFloat(element.style.top),
+      width: parseFloat(element.style.width), height: parseFloat(element.style.height) })
+    const overlaps = (a, b) => Math.min(a.x + a.width, b.x + b.width) > Math.max(a.x, b.x) &&
+      Math.min(a.y + a.height, b.y + b.height) > Math.max(a.y, b.y)
+    const clearCores = source => rim(source).every(edge => visible(source).every(core => !overlaps(rectOf(edge), rectOf(core))))
+    const balanceProfile = { ...beforeBalanceOutlines.selected, mode: 'crosshair', style: 'lines',
+      colorMode: 'balance', contrastOutline: true, opacity: 0.35, thickness: 1, rowPosition: 'above', columnPosition: 'left' }
+    try {
+      clip = { x: 0, y: 0, width: 600, height: 300 }
+      for (const [guide, source, otherGuide] of [['selected', 'active', 'hovered'], ['hovered', 'hover', 'selected']]) {
+        renderer.options[otherGuide].mode = 'none'
+        renderer.options[guide] = { ...balanceProfile }
+        for (const mode of ['row', 'column', 'crosshair']) {
+          for (const rowPosition of CrosshairSettings.rowPositions) {
+            for (const columnPosition of CrosshairSettings.columnPositions) {
+              Object.assign(renderer.options[guide], { mode, rowPosition, columnPosition })
+              renderer.update()
+              const edgeLayer = container.querySelector(`[data-layer="${source}-border"]`)
+              const coreLayer = container.querySelector(`[data-layer="${source}"]`)
+              const label = `${guide} Balance ${mode}/${rowPosition}/${columnPosition}`
+              assert(rim(source).some(edge => edge.style.backgroundColor === 'rgb(0, 0, 0)') &&
+                rim(source).some(edge => edge.style.backgroundColor === 'rgb(255, 255, 255)'), `${label} draws both rim colours`)
+              assert(clearCores(source), `${label} never paints an opaque edge over a filtered core`)
+              assert(edgeLayer.style.opacity === '1' && edgeLayer.style.backdropFilter === 'none' &&
+                edgeLayer.style.mixBlendMode === 'normal' && coreLayer.style.backdropFilter.includes('url(') &&
+                coreLayer.nextElementSibling === edgeLayer, `${label} keeps the rim separate from the filter`)
+              assert(rim(source).every(edge => {
+                const rect = rectOf(edge)
+                return rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= 600 && rect.y + rect.height <= 300
+              }), `${label} stays inside the spreadsheet viewport`)
+            }
+          }
+        }
+      }
+      renderer.options.hovered.mode = 'none'
+      renderer.options.selected = { ...balanceProfile, mode: 'row' }
+      renderer.update()
+      const rimColour = (x, y) => rim('active').filter(edge => covers(edge, x, y)).at(-1)?.style.backgroundColor
+      assert(rimColour(200, 38.5) === 'rgb(0, 0, 0)' && rimColour(200, 39.5) === 'rgb(255, 255, 255)' &&
+        rimColour(200, 40.5) === undefined && rimColour(200, 41.5) === 'rgb(255, 255, 255)' &&
+        rimColour(200, 42.5) === 'rgb(0, 0, 0)', 'Balance puts a white inner rim and black outer rim on both sides of the clear core')
+      for (const strength of [0.01, 0.5, 1]) {
+        renderer.options.selected.opacity = strength
+        renderer.update()
+        assert(rim('active').length > 0 && borderLayer.style.opacity === '1' && clearCores('active'),
+          `Balance rims stay opaque without covering the core at ${strength * 100}% strength`)
+      }
+      for (const ratio of [0.2, 0.5, 1, 2]) {
+        Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: ratio })
+        renderer.update()
+        assert(rim('active').filter(edge => edge.style.backgroundColor === 'rgb(255, 255, 255)').every(edge =>
+          parseFloat(edge.style.height) * ratio >= 1 - 0.001) && clearCores('active'),
+          `Balance rims retain a screen pixel at ${ratio} pixel ratio without hiding the line`)
+      }
+      if (balanceRatio) Object.defineProperty(window, 'devicePixelRatio', balanceRatio)
+      else delete window.devicePixelRatio
+      Object.assign(renderer.options.selected, { mode: 'crosshair', columnPosition: 'right', thickness: 3 })
+      clip = { x: 120, y: 50, width: 60, height: 250 }
+      renderer.update()
+      assert(rim('active').length > 0 && rim('active').every(edge => {
+        const rect = rectOf(edge)
+        return edge.dataset.axis === 'column' && rect.x >= 120 && rect.x + rect.width <= 180
+      }) && clearCores('active'), 'Balance outlines respect frozen-pane clipping and omit a fully clipped row')
+      clip = { x: 178, y: 50, width: 2, height: 250 }
+      renderer.update()
+      assert(rim('active').length === 0 && visible('active').length === 1,
+        'Clipping both outer rims does not paint a replacement rim over a partially visible core')
+
+      clip = { x: 0, y: 0, width: 600, height: 300 }
+      locator.getHighlightRectList = () => [
+        { x: 100, y: 40, width: 80, height: 20, clip },
+        { x: 140, y: 55, width: 60, height: 40, clip },
+        { x: 100, y: 40, width: 80, height: 20, clip },
+      ]
+      renderer.options.selected = { ...balanceProfile, rowPosition: 'both', columnPosition: 'both' }
+      renderer.options.hovered = { ...balanceProfile }
+      renderer.update()
+      assert(clearCores('active') && clearCores('hover'),
+        'Multiple and repeated selections leave every filtered core clear in both guide sources')
+      assert(container.querySelector('[data-layer="active"]').nextElementSibling === borderLayer &&
+        borderLayer.nextElementSibling === hoverLayer, 'Balance selected outlines stay below the Hovered guide')
+      renderer.options.hovered.mode = 'none'
+      for (const patch of [
+        { contrastOutline: false }, { opacity: 0 }, { mode: 'none' }, { style: 'highlight' },
+        { style: 'patterned-lines' }, { colorMode: 'custom' }, { colorMode: 'balanced' }, { style: 'bordered' },
+      ]) {
+        renderer.options.selected = { ...balanceProfile, ...patch }
+        renderer.update()
+        assert(![...borderLayer.querySelectorAll('[data-outline="active"]')].some(edge => edge.style.display !== 'none'),
+          `Changing ${JSON.stringify(patch)} removes the separate Balance rim`)
+      }
+    } finally {
+      if (balanceRatio) Object.defineProperty(window, 'devicePixelRatio', balanceRatio)
+      else delete window.devicePixelRatio
+      renderer.options = beforeBalanceOutlines
+      locator.getHighlightRectList = selectionBeforeBalanceOutlines
+      clip = { x: 120, y: 50, width: 60, height: 250 }
+      renderer.update()
+    }
+
     const originalRatio = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')
     try {
       clip = { x: 0, y: 0, width: 600, height: 300 }

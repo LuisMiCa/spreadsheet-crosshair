@@ -118,8 +118,7 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Diagram edges | Hover to preview a line; click to toggle the full line above, below, left, or right of the reference cell. |
 | Diagram intersections | Preview or toggle the two meeting lines together. A partially selected pair enables both; a fully selected pair disables both. |
 | Diagram cells | Choose a row highlight at either side, a column highlight above or below, or both at the centre. Clicking the centre completes a partial crosshair or turns a complete one off. |
-| Selection summary | Shows the saved edges or highlight directions and their style below the diagram. Hover previews do not save changes. |
-| Line style | Solid, Outlined, or Patterned. Outlined adds the contrast rim available with Overlay and Blend. |
+| Line style | Solid, Outlined, or Patterned. Outlined adds a contrast rim in every colour mode. |
 | Fill style | Solid or Checkered. |
 | Borders | None, Solid, or Patterned; available for solid highlights. |
 | Colour mode | Overlay, Blend, or Balance buttons; hidden for black-and-white Checkered highlight and Patterned Lines. |
@@ -138,8 +137,9 @@ Clicking a line target switches to lines; clicking a cell target switches to
 highlights. These are mutually exclusive within each guide. Select multiple
 edges to combine, for example, Below with Left, or outline both sides of a row
 or column. The settings below the diagram follow the selected type. Keyboard
-focus previews the same targets; Enter or Space activates them. Selected and
-Hovered keep their choices independently, as do the existing settings scopes.
+focus previews the same targets; Enter or Space activates them. Previews do not
+save changes. Selected and Hovered keep their choices independently, as do the
+existing settings scopes.
 The diagram uses fixed, visible selection styles rather than matching the real
 guide colours and opacity: all selected lines are solid black at 100% opacity
 and 5 px thickness, solid highlights use `#38759b` at 50%, and checkered highlights
@@ -149,9 +149,13 @@ guide appearance as settings change.
 Thin lines retain a minimum thickness of one screen pixel when browser zoom is
 reduced, keeping both horizontal and vertical guides visible in Firefox.
 
-Outlined chooses a light edge for dark guide colours and a dark edge for
-light guide colours. It helps distinguish guides from cell borders, stays clipped
-to the grid and frozen panes, and uses the guide's opacity.
+Outlined uses a light edge for dark guide colours and a dark edge for light guide
+colours in Overlay and Blend, following the guide's opacity. Balance uses a
+separate, opaque black-and-white rim around the filtered line. Its white inner
+edge and black outer edge stay visible as effect strength changes, with at least
+one screen pixel per edge at reduced zoom; 0% hides the whole guide. The rim
+never covers the filtered core or crosses another line's core, and stays clipped
+to the grid and frozen panes.
 
 **Highlight with solid borders** and **Highlight with patterned borders** add
 thin white and black edges inside the highlight's outer boundary. The borders
