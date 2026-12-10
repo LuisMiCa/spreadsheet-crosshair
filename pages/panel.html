@@ -78,8 +78,7 @@
           <div class="guide-diagram" role="group">
             <svg class="guide-drawing" viewBox="0 0 300 210" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <defs>
-                <pattern data-pattern="lines" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff" /><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#111" /></pattern>
-                <pattern data-pattern="checks" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff" /><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#111" /></pattern>
+                <pattern data-pattern="checks" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff" /><path d="M0 0H8V8H0ZM8 8H16V16H8Z" fill="#111" /></pattern>
               </defs>
               <rect class="diagram-paper" x="0.5" y="0.5" width="299" height="209" />
               <path class="diagram-grid" d="M100 0V210M200 0V210M0 70H300M0 140H300" />
@@ -119,10 +118,14 @@
           <div class="style-description">
             <p class="field-hint" data-hint="style"></p>
           </div>
-          <div class="field color-mode-field">
-            <label data-label="colorMode">Colour mode</label>
-            <select data-field="colorMode"><option value="custom">Overlay</option><option value="balanced">Blend</option><option value="balance">Balance</option></select>
-          </div>
+          <fieldset class="style-field color-mode-field">
+            <legend>Colour mode</legend>
+            <div class="style-options">
+              <label><input type="radio" data-field="colorMode" value="custom" /><span>Overlay</span></label>
+              <label><input type="radio" data-field="colorMode" value="balanced" /><span>Blend</span></label>
+              <label><input type="radio" data-field="colorMode" value="balance" /><span>Balance</span></label>
+            </div>
+          </fieldset>
           <div class="field custom-color">
             <label data-label="color"><span data-color-label>Colour</span><output data-output="hue" hidden></output></label>
             <div class="color-editor">

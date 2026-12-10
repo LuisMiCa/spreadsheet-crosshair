@@ -138,7 +138,10 @@ const render = (force = false) => {
       card.panel.hidden = mode !== guide
       card.element.disabled = inherited
       const opacity = profile.opacity
-      for (const field of ['colorMode', 'opacity', 'thickness', 'patternSpacing']) {
+      for (const radio of card.element.querySelectorAll('[data-field="colorMode"]')) {
+        radio.checked = radio.value === profile.colorMode
+      }
+      for (const field of ['opacity', 'thickness', 'patternSpacing']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (force || document.activeElement !== input || pendingWrites === 0) {
           if (input.type === 'checkbox') input.checked = profile[field]
@@ -262,7 +265,7 @@ for (const [mode, title, hint] of [
   for (const input of element.querySelectorAll('[data-field]')) {
     const field = input.dataset.field
     input.id = `${mode}-${field}${input.type === 'radio' ? '-' + input.value : ''}`
-    if (input.type === 'radio') input.name = `${mode}-mode`
+    if (input.type === 'radio') input.name = `${mode}-${field}`
     else element.querySelector(`[data-label="${field}"]`)?.setAttribute('for', input.id)
     if (field !== 'color') input.addEventListener('input', () => updateField(mode, field,
       input.type === 'checkbox' ? input.checked : input.value))

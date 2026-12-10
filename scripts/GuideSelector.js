@@ -69,9 +69,14 @@ class GuideSelector {
       pattern.id = `${source}-pattern-${pattern.dataset.pattern}`
       pattern.setAttribute('viewBox', '0 0 16 16')
     }
-    this.patternIds = {
-      lines: `${source}-pattern-lines`, checks: `${source}-pattern-checks`,
-    }
+    this.checkerId = `${source}-pattern-checks`
+    // Keep checker tiles at 12 CSS pixels as the SVG fits the floating panel.
+    const checker = element.querySelector('[data-pattern="checks"]')
+    this.checkerSizeObserver = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (width > 0 && height > 0) checker.setAttribute('patternTransform', `scale(${300 / width} ${210 / height})`)
+    })
+    this.checkerSizeObserver.observe(this.diagram)
     for (const [target, definition] of Object.entries(GuideSelector.targets)) {
       const button = document.createElement('button')
       button.type = 'button'
@@ -146,10 +151,6 @@ class GuideSelector {
       }
     }
     this.element.querySelector('.outline-hint').hidden = profile.colorMode !== 'balance'
-    for (const pattern of this.element.querySelectorAll('[data-pattern]')) {
-      pattern.setAttribute('width', profile.patternSpacing)
-      pattern.setAttribute('height', profile.patternSpacing)
-    }
     const saved = GuideSelector.selection(on ? profile : { ...profile, mode: profile.lastMode })
     const parts = lines ? ['above', 'below', 'left', 'right'].filter(key => saved[key])
       : ['row', 'column'].filter(key => saved[key])
@@ -157,7 +158,17 @@ class GuideSelector {
       : values['border-style'] === 'none' ? 'solid' : `solid, ${values['border-style']} borders`
     const text = `${on ? '' : 'Off · saved: '}${lines ? 'Lines' : 'Highlight'}: ${parts.join(' + ')} · ${style}`
     if (this.summary.textContent !== text) this.summary.textContent = text
-    this.paint(this.element.querySelector('.selected-guides'), profile)
+    // Show the selection clearly even when the real guides are white or invisible.
+    // The spreadsheet itself remains the live preview of appearance settings.
+    this.paint(this.element.querySelector('.selected-guides'), {
+      ...profile,
+      style: lines ? 'lines' : profile.style,
+      color: lines ? '#000000' : '#38759b',
+      opacity: lines ? 1 : profile.style === 'patterned' ? 0.3 : 0.5,
+      thickness: 5,
+      contrastOutline: false,
+      patternSpacing: 12,
+    })
     this.preview()
   }
 
@@ -206,12 +217,8 @@ class GuideSelector {
       for (const [edge, path] of Object.entries({ above: 'M0 70H300', below: 'M0 140H300', left: 'M100 0V210', right: 'M200 0V210' })) {
         if (!selection[edge]) continue
         const common = { d: path, fill: 'none', 'vector-effect': 'non-scaling-stroke' }
-        if (profile.style === 'lines' && profile.contrastOutline && profile.colorMode !== 'balance') {
-          // A neutral rim keeps the outline distinct on this miniature grid.
-          append('path', { ...common, stroke: '#fff', 'stroke-width': profile.thickness + 2 })
-        }
         append('path', { ...common, 'data-line': edge,
-          stroke: profile.style === 'patterned-lines' ? `url(#${this.patternIds.lines})` : profile.color,
+          stroke: profile.color,
           'stroke-width': profile.thickness,
         })
       }
@@ -220,7 +227,7 @@ class GuideSelector {
     const path = selection.row && selection.column ? 'M100 0H200V70H300V140H200V210H100V140H0V70H100Z'
       : selection.row ? 'M0 70H300V140H0Z' : 'M100 0H200V210H100Z'
     append('path', { d: path, 'data-fill': profile.mode,
-      fill: profile.style === 'patterned' ? `url(#${this.patternIds.checks})` : profile.color,
+      fill: profile.style === 'patterned' ? `url(#${this.checkerId})` : profile.color,
     })
     if (CrosshairSettings.borderedStyles.includes(profile.style)) {
       // Borders use their own opacity, as they do over the spreadsheet.

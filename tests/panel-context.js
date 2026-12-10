@@ -126,7 +126,7 @@ function installPanelContextMock(seed) {
         const expectedEdges = [
           ['above', axes.row && profile.rowPosition !== 'below'], ['below', axes.row && profile.rowPosition !== 'above'],
           ['left', axes.column && profile.columnPosition !== 'right'], ['right', axes.column && profile.columnPosition !== 'left'],
-        ].filter(([, active]) => lines && active && profile.opacity > 0).map(([edge]) => edge).sort()
+        ].filter(([, active]) => lines && active).map(([edge]) => edge).sort()
         const paintedEdges = [...card.querySelectorAll('.selected-guides [data-line]')].map(path => path.dataset.line).sort()
         assert(JSON.stringify(paintedEdges) === JSON.stringify(expectedEdges),
           `${label}: ${mode} diagram paints the saved line positions`)
@@ -136,7 +136,7 @@ function installPanelContextMock(seed) {
           `${label}: ${mode} shows only relevant style controls`)
         assert(card.querySelector('[data-field="color"]').value.replace(/^#/, '').toLowerCase() === profile.color.slice(1),
           `${label}: ${mode} colour follows the worksheet`)
-        assert(card.querySelector('[data-field="colorMode"]').value === profile.colorMode,
+        assert(card.querySelector('[data-field="colorMode"]:checked').value === profile.colorMode,
           `${label}: ${mode} colour mode follows the worksheet`)
         assert(card.querySelector('.custom-color').hidden === neutral && card.querySelector('.color-mode-field').hidden === neutral,
           `${label}: ${mode} only offers colour controls for appearances that use them`)
@@ -318,7 +318,8 @@ function installPanelContextMock(seed) {
           doc.getElementById(`${mode}-fill-style-${value === 'patterned' ? 'checkered' : 'solid'}`).click()
           if (value !== 'patterned') doc.getElementById(`${mode}-border-style-${{ bordered: 'solid', 'patterned-borders': 'patterned' }[value] ?? 'none'}`).click()
         }
-      } else if (field === 'contrastOutline') doc.getElementById(`${mode}-line-style-${value ? 'outlined' : 'solid'}`).click()
+      } else if (field === 'colorMode') doc.getElementById(`${mode}-colorMode-${value}`).click()
+      else if (field === 'contrastOutline') doc.getElementById(`${mode}-line-style-${value ? 'outlined' : 'solid'}`).click()
       else {
         const input = doc.getElementById(`${mode}-${field}`)
         if (input.type === 'checkbox') input.checked = value
@@ -656,6 +657,74 @@ function installPanelContextMock(seed) {
     assert(reopened.doc.querySelector('[data-scope][aria-selected="true"]').dataset.scope === 'tab',
       'Opening the panel selects the current worksheet override')
     reopened.frame.remove()
+
+    const visibilityState = structuredClone(harness.state)
+    CrosshairSettings.update(visibilityState, 'tab', first, 'selected', {
+      mode: 'crosshair', style: 'lines', color: '#ffffff', opacity: 0,
+      rowPosition: 'both', columnPosition: 'both', thickness: 1, patternSpacing: 32,
+    })
+    const fixed = await createPanel(first, visibilityState)
+    fixed.doc.getElementById('guide-tab-selected').click()
+    const fixedCard = fixed.doc.querySelector('[data-mode="selected"]')
+    const drawing = fixedCard.querySelector('.selected-guides')
+    const showFixed = async patch => {
+      CrosshairSettings.update(fixed.harness.state, 'tab', first, 'selected', patch)
+      fixed.harness.storageChanged()
+      await tick()
+    }
+    for (const patch of [
+      { style: 'lines', opacity: 0, thickness: 1, contrastOutline: false },
+      { style: 'lines', opacity: 0.01, thickness: 10, contrastOutline: true },
+      { style: 'patterned-lines', opacity: 0, thickness: 10, patternSpacing: 32 },
+    ]) {
+      await showFixed(patch)
+      const paths = [...drawing.querySelectorAll('[data-line]')]
+      assert(paths.length === 4 && drawing.getAttribute('opacity') === '1' &&
+        paths.every(path => path.getAttribute('stroke') === '#000000' && path.getAttribute('stroke-width') === '5') &&
+        drawing.childElementCount === 4,
+        'Selected lines stay solid black, fully opaque, and 5px thick regardless of their real appearance')
+    }
+    const lineTarget = fixedCard.querySelector('[data-guide-target="above"]')
+    lineTarget.dispatchEvent(new fixed.win.PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    assert(fixedCard.querySelector('.preview-guides [data-line]').getAttribute('stroke-width') === '3' &&
+      drawing.querySelector('[data-line]').getAttribute('stroke-width') === '5',
+      'The temporary hover line remains thinner than a selected line')
+    lineTarget.dispatchEvent(new fixed.win.PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    for (const style of ['highlight', 'bordered', 'patterned-borders']) {
+      for (const mode of ['row', 'column', 'crosshair']) {
+        await showFixed({ style, mode, color: '#ffffff', opacity: 0 })
+        const fill = drawing.querySelector('[data-fill]')
+        assert(fill?.dataset.fill === mode && fill.getAttribute('fill') === '#38759b' &&
+          (fill.getAttribute('opacity') ?? drawing.getAttribute('opacity')) === '0.5',
+          `${style} ${mode} stays visible using the fixed blue overlay at 50% opacity`)
+        assert(drawing.querySelectorAll('path[fill="none"]').length === (style === 'highlight' ? 0 : 2),
+          `${style} retains its chosen highlight border style in the selector`)
+      }
+    }
+    for (const opacity of [0, 0.9]) {
+      await showFixed({ style: 'patterned', opacity, patternSpacing: 32 })
+      const pattern = fixedCard.querySelector('[data-pattern="checks"]')
+      assert(drawing.querySelector('[data-fill]').getAttribute('fill') === `url(#${pattern.id})` &&
+        drawing.getAttribute('opacity') === '0.3' && pattern.getAttribute('width') === '12' && pattern.getAttribute('height') === '12',
+        'Checkered highlights use fixed 30% opacity and a 12px pattern independently of real settings')
+    }
+    for (const width of [340, 260]) {
+      fixed.frame.style.width = `${width}px`
+      await tick()
+      const pattern = fixedCard.querySelector('[data-pattern="checks"]')
+      const patternScale = pattern.patternTransform.baseVal.consolidate().matrix
+      const screenScale = pattern.ownerSVGElement.getScreenCTM()
+      assert(Math.abs(pattern.width.baseVal.value * patternScale.a * screenScale.a - 12) < 0.01 &&
+        Math.abs(pattern.height.baseVal.value * patternScale.d * screenScale.d - 12) < 0.01,
+        `Checker tiles remain 12 screen pixels in a ${width}px panel`)
+    }
+    const realProfile = CrosshairSettings.resolve(fixed.harness.state, first).options.selected
+    assert(realProfile.color === '#ffffff' && realProfile.opacity === 0.9 && realProfile.patternSpacing === 32 &&
+      fixed.harness.writes.length === 0,
+      'Fixed selector styles do not overwrite or save the actual spreadsheet guide settings')
+    await showFixed({ mode: 'none' })
+    assert(drawing.childElementCount === 0, 'Fixed selection styles still disappear when Guides is switched off')
+    fixed.frame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

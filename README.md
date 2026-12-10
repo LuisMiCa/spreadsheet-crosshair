@@ -122,7 +122,7 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 | Line style | Solid, Outlined, or Patterned. Outlined adds the contrast rim available with Overlay and Blend. |
 | Fill style | Solid or Checkered. |
 | Borders | None, Solid, or Patterned; available for solid highlights. |
-| Colour mode | Overlay, Blend, or Balance; hidden for black-and-white Checkered highlight and Patterned Lines. |
+| Colour mode | Overlay, Blend, or Balance buttons; hidden for black-and-white Checkered highlight and Patterned Lines. |
 | Colour / Tint hue | Choose the exact colour for Overlay, or the hue for Blend and Balance. |
 | Opacity / Effect strength | Adjust opacity for Overlay, Blend, and black-and-white patterns, or effect strength for Balance fills. All range from 0–100%; 0 hides the whole guide, including borders. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for Solid Lines and Patterned Lines. |
@@ -140,6 +140,12 @@ edges to combine, for example, Below with Left, or outline both sides of a row
 or column. The settings below the diagram follow the selected type. Keyboard
 focus previews the same targets; Enter or Space activates them. Selected and
 Hovered keep their choices independently, as do the existing settings scopes.
+The diagram uses fixed, visible selection styles rather than matching the real
+guide colours and opacity: all selected lines are solid black at 100% opacity
+and 5 px thickness, solid highlights use `#38759b` at 50%, and checkered highlights
+use 30% opacity with a 12 px pattern. Highlight borders still show their selected
+style. The floating panel leaves the spreadsheet available to judge the actual
+guide appearance as settings change.
 Thin lines retain a minimum thickness of one screen pixel when browser zoom is
 reduced, keeping both horizontal and vertical guides visible in Firefox.
 
