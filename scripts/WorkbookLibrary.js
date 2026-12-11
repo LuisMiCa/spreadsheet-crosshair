@@ -91,7 +91,7 @@ class WorkbookLibrary {
 
   async change(action, value, tabId) {
     if (Number.isInteger(tabId) && (await this.extension.tabs.get(tabId)).incognito) {
-      throw new Error('Recents are unavailable in private browsing.')
+      throw new Error(ExtensionI18n.t('private_error'))
     }
     this.generation++
     return this.serialize(async () => {
@@ -101,13 +101,13 @@ class WorkbookLibrary {
         if (!state.remember) state.recent = []
       } else if (action === 'remove') state.recent = state.recent.filter(item => item.key !== value)
       else if (action === 'clear') state.recent = []
-      else throw new Error('Unknown recent-list action')
+      else throw new Error(ExtensionI18n.t('recent_action_unknown'))
       await this.extension.storage.local.set({ [WorkbookLibrary.key]: state })
     })
   }
 
   async open(key, ownerTabId) {
-    if (typeof key !== 'string' || key.length > 8192) throw new Error('Invalid spreadsheet')
+    if (typeof key !== 'string' || key.length > 8192) throw new Error(ExtensionI18n.t('workbook_invalid'))
     const owner = Number.isInteger(ownerTabId) ? await this.extension.tabs.get(ownerTabId) : null
     const requestKey = `${!!owner?.incognito}:${key}`
     if (this.opening.has(requestKey)) return this.opening.get(requestKey)
@@ -126,7 +126,7 @@ class WorkbookLibrary {
       return
     }
     const recent = state.recent.find(item => item.key === key)
-    if (!recent) throw new Error('That spreadsheet is no longer available in this list.')
+    if (!recent) throw new Error(ExtensionI18n.t('workbook_unavailable'))
     const owner = Number.isInteger(ownerTabId) ? await this.extension.tabs.get(ownerTabId) : null
     await this.extension.tabs.create({ url: recent.url, active: true,
       ...(Number.isInteger(owner?.windowId) ? { windowId: owner.windowId } : {}) })

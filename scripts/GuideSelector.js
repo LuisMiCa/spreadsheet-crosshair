@@ -2,19 +2,19 @@
 // Hover/focus previews live only in this control; only activation saves settings.
 class GuideSelector {
   static targets = {
-    above: { kind: 'lines', keys: ['above'], label: 'Line above', position: 'horizontal above' },
-    below: { kind: 'lines', keys: ['below'], label: 'Line below', position: 'horizontal below' },
-    left: { kind: 'lines', keys: ['left'], label: 'Line left', position: 'vertical left' },
-    right: { kind: 'lines', keys: ['right'], label: 'Line right', position: 'vertical right' },
-    'above-left': { kind: 'lines', keys: ['above', 'left'], label: 'Lines above and left', position: 'junction above left' },
-    'above-right': { kind: 'lines', keys: ['above', 'right'], label: 'Lines above and right', position: 'junction above right' },
-    'below-left': { kind: 'lines', keys: ['below', 'left'], label: 'Lines below and left', position: 'junction below left' },
-    'below-right': { kind: 'lines', keys: ['below', 'right'], label: 'Lines below and right', position: 'junction below right' },
-    'row-left': { kind: 'fill', keys: ['row'], label: 'Row highlight', text: 'Row', position: 'fill row-left' },
-    'row-right': { kind: 'fill', keys: ['row'], label: 'Row highlight', text: 'Row', position: 'fill row-right' },
-    'column-top': { kind: 'fill', keys: ['column'], label: 'Column highlight', text: 'Column', position: 'fill column-top' },
-    'column-bottom': { kind: 'fill', keys: ['column'], label: 'Column highlight', text: 'Column', position: 'fill column-bottom' },
-    crosshair: { kind: 'fill', keys: ['row', 'column'], label: 'Row and column highlights', text: 'Both', position: 'fill crosshair' },
+    above: { kind: 'lines', keys: ['above'], label: 'line_above', position: 'horizontal above' },
+    below: { kind: 'lines', keys: ['below'], label: 'line_below', position: 'horizontal below' },
+    left: { kind: 'lines', keys: ['left'], label: 'line_left', position: 'vertical left' },
+    right: { kind: 'lines', keys: ['right'], label: 'line_right', position: 'vertical right' },
+    'above-left': { kind: 'lines', keys: ['above', 'left'], label: 'lines_above_left', position: 'junction above left' },
+    'above-right': { kind: 'lines', keys: ['above', 'right'], label: 'lines_above_right', position: 'junction above right' },
+    'below-left': { kind: 'lines', keys: ['below', 'left'], label: 'lines_below_left', position: 'junction below left' },
+    'below-right': { kind: 'lines', keys: ['below', 'right'], label: 'lines_below_right', position: 'junction below right' },
+    'row-left': { kind: 'fill', keys: ['row'], label: 'row_highlight', text: 'row', position: 'fill row-left' },
+    'row-right': { kind: 'fill', keys: ['row'], label: 'row_highlight', text: 'row', position: 'fill row-right' },
+    'column-top': { kind: 'fill', keys: ['column'], label: 'column_highlight', text: 'column', position: 'fill column-top' },
+    'column-bottom': { kind: 'fill', keys: ['column'], label: 'column_highlight', text: 'column', position: 'fill column-bottom' },
+    crosshair: { kind: 'fill', keys: ['row', 'column'], label: 'crosshair_highlight', text: 'both', position: 'fill crosshair' },
   }
 
   static isLines(profile) {
@@ -54,14 +54,12 @@ class GuideSelector {
   }
 
   constructor(element, source, onChange) {
-    const title = source[0].toUpperCase() + source.slice(1)
+    this.source = source
     this.element = element
     this.onChange = onChange
     this.diagram = element.querySelector('.guide-diagram')
     this.hint = element.querySelector('.guide-preview-hint')
     this.enabled = element.querySelector('[data-guides-enabled]')
-    this.enabled.setAttribute('aria-label', `${title} guides`)
-    this.diagram.setAttribute('aria-label', `${title} guide selection: edges choose lines, cells choose highlights`)
     this.hint.id = `${source}-diagram-hint`
     this.diagram.setAttribute('aria-describedby', this.hint.id)
     for (const pattern of element.querySelectorAll('[data-pattern]')) {
@@ -81,11 +79,9 @@ class GuideSelector {
       button.type = 'button'
       button.className = `guide-target ${definition.position}`
       button.dataset.guideTarget = target
-      button.setAttribute('aria-label', definition.label)
-      button.title = `Toggle ${definition.label.toLowerCase()}`
       if (definition.text) {
         const label = document.createElement('span')
-        label.textContent = definition.text
+        label.textContent = ExtensionI18n.t(definition.text)
         button.appendChild(label)
       } else if (definition.keys.length === 1) {
         for (let i = 0; i < 3; i++) button.appendChild(document.createElement('i'))
@@ -119,13 +115,28 @@ class GuideSelector {
     }
   }
 
+  localize() {
+    if (this.locale === ExtensionI18n.locale) return
+    this.locale = ExtensionI18n.locale
+    this.enabled.setAttribute('aria-label', ExtensionI18n.t(`guides_${this.source}`))
+    this.diagram.setAttribute('aria-label', ExtensionI18n.t(`diagram_${this.source}`))
+    for (const button of this.diagram.querySelectorAll('[data-guide-target]')) {
+      const definition = GuideSelector.targets[button.dataset.guideTarget]
+      const label = ExtensionI18n.t(definition.label)
+      button.setAttribute('aria-label', label)
+      button.title = ExtensionI18n.t('toggle_target', [label.toLowerCase()])
+      if (definition.text) button.querySelector('span').textContent = ExtensionI18n.t(definition.text)
+    }
+  }
+
   render(profile, disabled) {
+    this.localize()
     this.profile = profile
     this.disabled = disabled
     const lines = GuideSelector.isLines(profile)
     const on = profile.mode !== 'none'
     this.enabled.setAttribute('aria-checked', String(on))
-    this.element.querySelector('[data-guides-status]').textContent = on ? 'On' : 'Off'
+    this.element.querySelector('[data-guides-status]').textContent = ExtensionI18n.t(on ? 'guides_on' : 'guides_off')
     this.diagram.dataset.family = lines ? 'lines' : 'fill'
     this.diagram.dataset.mode = profile.mode
     const selection = GuideSelector.selection(profile)
@@ -176,12 +187,12 @@ class GuideSelector {
     this.diagram.dataset.preview = target ?? ''
     if (!target) {
       group.replaceChildren()
-      this.hint.textContent = this.disabled ? 'Guide controls are read-only in this scope.' : 'Hover to preview · Click to toggle'
+      this.hint.textContent = ExtensionI18n.t(this.disabled ? 'scope_read_only' : 'diagram_hint')
       return
     }
     const { kind, keys, label } = GuideSelector.targets[target]
     const selected = GuideSelector.selection(this.profile)
-    this.hint.textContent = `${keys.every(key => selected[key]) ? 'Hide' : 'Show'} ${label.toLowerCase()}`
+    this.hint.textContent = ExtensionI18n.t(keys.every(key => selected[key]) ? 'hide_target' : 'show_target', [ExtensionI18n.t(label).toLowerCase()])
     const profile = { ...this.profile, style: kind === 'lines' ? 'lines' : 'highlight',
       mode: kind === 'lines'
         ? CrosshairSettings.mode(keys.includes('above') || keys.includes('below'), keys.includes('left') || keys.includes('right'))

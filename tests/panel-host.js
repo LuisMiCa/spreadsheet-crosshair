@@ -24,6 +24,13 @@
     const inside = panel.frame.contentWindow
     await until(() => inside.panelStates.at(-1)?.visible === true)
     assert(inside.panelStates.at(-1).open === true, 'The frame receives the explicit open state')
+    inside.send('labels', { panelTitle: 'Definições', move: 'Mover definições', resize: 'Ajustar altura' })
+    await tick()
+    assert(panel.frame.title === 'Definições' && panel.handle.title === 'Mover definições' && panel.resizeHandle.title === 'Ajustar altura',
+      'The extension frame can translate the host accessibility label and drag tooltips')
+    inside.send('labels', { panelTitle: 'Invalid', move: 123, resize: 'Invalid' })
+    await tick()
+    assert(panel.frame.title === 'Definições', 'Invalid host-label messages cannot partially overwrite labels')
     let pageKeys = 0
     document.addEventListener('keydown', () => pageKeys++)
     inside.document.getElementById('field').dispatchEvent(new inside.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))

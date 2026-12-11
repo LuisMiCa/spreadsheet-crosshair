@@ -1,5 +1,6 @@
 // Exercise the real background listeners, including asynchronous navigation races.
 ;(async () => {
+  await ExtensionI18n.ready
   let assertions = 0
   const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
   const tick = () => new Promise(resolve => setTimeout(resolve, 10))

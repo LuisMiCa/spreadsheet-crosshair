@@ -58,6 +58,14 @@ may cause overlapping highlights; disable the original when trying this fork.
 
 ## Settings panel and scopes
 
+Use the flag button between **Beta** and **Close** to choose **English**,
+**Português (Portugal)**, or **Browser language**. The saved choice overrides the
+browser language for the extension interface and updates other open panels,
+the toolbar popup, and About immediately. It is shared across workbooks and
+remains after Reset settings. Browser language uses Portuguese for Portuguese
+browser locales and English otherwise. The browser's own extension listing and
+keyboard-command descriptions continue to use its language setting.
+
 Keep the panel open while working in the grid. It follows the active workbook and
 worksheet; every change saves and applies immediately.
 On every opening, and when switching workbooks or worksheets, the panel opens the
@@ -320,6 +328,12 @@ Open `http://127.0.0.1:8000/tests/workbooks.html` for workbook-link recognition,
 deduplication, recent-list limits, private browsing, tab reuse, deletion races,
 and the shared popup/panel controls, including Firefox's embedded frame without
 direct access to the tabs API.
+Open `http://127.0.0.1:8000/tests/localization.html` for English/Portuguese
+switching, browser-language overrides, persistence across pages, translated
+controls and accessibility labels, colour-picker text, and Reset behavior.
+Translation catalogs live in `_locales/en/messages.json` and
+`_locales/pt_PT/messages.json`. Keep their keys and substitution tokens aligned;
+the packaging tests check these and include both catalogs and flag assets.
 
 Run the release-package checks with Python 3.10 or later:
 

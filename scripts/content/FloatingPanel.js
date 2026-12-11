@@ -168,6 +168,13 @@ class FloatingPanel {
       this.frameReady = true
       this.notify()
     }
+    else if (action === 'labels') {
+      const { panelTitle, move, resize } = event.data
+      if (![panelTitle, move, resize].every(value => typeof value === 'string' && value.length > 0 && value.length <= 256)) return
+      this.frame.title = panelTitle
+      this.handle.title = move
+      this.resizeHandle.title = resize
+    }
     else if (action === 'close') this.close()
     else if (action === 'content-height' && this.autoHeight && this.isOpen && this.available && Number.isFinite(height) && height > 0) {
       this.height = Math.ceil(height) + this.panel.offsetHeight - this.frame.offsetHeight

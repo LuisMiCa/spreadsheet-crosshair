@@ -1,0 +1,545 @@
+{
+  "extensionDescription": {
+    "message": "Acompanhe as células apontadas e selecionadas com guias de linha e coluna no Google Sheets e no Microsoft Excel Online."
+  },
+  "toggleRowDescription": {
+    "message": "Ativar ou desativar o realce da linha"
+  },
+  "toggleColumnDescription": {
+    "message": "Ativar ou desativar o realce da coluna"
+  },
+  "toggleBothDescription": {
+    "message": "Ativar ou desativar o realce da linha e da coluna"
+  },
+  "panel_title": {
+    "message": "Definições do Spreadsheet Crosshair"
+  },
+  "panel_move": {
+    "message": "Arraste para mover as definições"
+  },
+  "panel_resize": {
+    "message": "Arraste para ajustar a altura das definições"
+  },
+  "panel_close": {
+    "message": "Fechar definições"
+  },
+  "scope_group": {
+    "message": "Contexto das definições"
+  },
+  "scope_global": {
+    "message": "Global"
+  },
+  "scope_book": {
+    "message": "Este livro"
+  },
+  "scope_tab": {
+    "message": "Esta folha"
+  },
+  "scope_in_use": {
+    "message": "Em utilização nesta folha"
+  },
+  "scope_view": {
+    "message": "Ver definições: $1"
+  },
+  "scope_book_enable": {
+    "message": "Usar definições próprias para este livro"
+  },
+  "scope_tab_enable": {
+    "message": "Usar definições próprias para esta folha"
+  },
+  "scope_global_description": {
+    "message": "Predefinições para todos os livros e folhas sem definições próprias."
+  },
+  "scope_book_description": {
+    "message": "Aplica-se a este livro, exceto às folhas com definições próprias."
+  },
+  "scope_tab_description": {
+    "message": "Aplica-se apenas a esta folha e tem prioridade sobre Este livro e Global."
+  },
+  "scope_inactive": {
+    "message": "Este não é o contexto ativo. Os controlos das guias estão aqui apenas para consulta."
+  },
+  "scope_go_active": {
+    "message": "Ir para o contexto ativo"
+  },
+  "scope_read_only": {
+    "message": "Os controlos das guias estão apenas para consulta neste contexto."
+  },
+  "guide_settings": {
+    "message": "Definições das guias"
+  },
+  "guide_hovered": {
+    "message": "Apontada"
+  },
+  "guide_selected": {
+    "message": "Selecionada"
+  },
+  "guide_hovered_hint": {
+    "message": "Passe o rato sobre uma célula e ajuste aqui as respetivas guias."
+  },
+  "guide_selected_hint": {
+    "message": "Guias que acompanham as células selecionadas."
+  },
+  "guides": {
+    "message": "Guias"
+  },
+  "guides_hovered": {
+    "message": "Guias da célula apontada"
+  },
+  "guides_selected": {
+    "message": "Guias da seleção"
+  },
+  "diagram_hovered": {
+    "message": "Guias da célula apontada: os limites escolhem linhas e as células escolhem realces"
+  },
+  "diagram_selected": {
+    "message": "Guias da seleção: os limites escolhem linhas e as células escolhem realces"
+  },
+  "guides_on": {
+    "message": "Ligadas"
+  },
+  "guides_off": {
+    "message": "Desligadas"
+  },
+  "diagram_edges": {
+    "message": "Limites: linhas"
+  },
+  "diagram_cells": {
+    "message": "Células: realces"
+  },
+  "diagram_hint": {
+    "message": "Passe o rato para pré-visualizar · Clique para alternar"
+  },
+  "line_above": {
+    "message": "Linha acima"
+  },
+  "line_below": {
+    "message": "Linha abaixo"
+  },
+  "line_left": {
+    "message": "Linha à esquerda"
+  },
+  "line_right": {
+    "message": "Linha à direita"
+  },
+  "lines_above_left": {
+    "message": "Linhas acima e à esquerda"
+  },
+  "lines_above_right": {
+    "message": "Linhas acima e à direita"
+  },
+  "lines_below_left": {
+    "message": "Linhas abaixo e à esquerda"
+  },
+  "lines_below_right": {
+    "message": "Linhas abaixo e à direita"
+  },
+  "row_highlight": {
+    "message": "Realce da linha"
+  },
+  "column_highlight": {
+    "message": "Realce da coluna"
+  },
+  "crosshair_highlight": {
+    "message": "Realces da linha e da coluna"
+  },
+  "toggle_target": {
+    "message": "Alternar: $1"
+  },
+  "show_target": {
+    "message": "Mostrar: $1"
+  },
+  "hide_target": {
+    "message": "Ocultar: $1"
+  },
+  "row": {
+    "message": "Linha"
+  },
+  "column": {
+    "message": "Coluna"
+  },
+  "both": {
+    "message": "Ambas"
+  },
+  "line_style": {
+    "message": "Estilo das linhas"
+  },
+  "fill_style": {
+    "message": "Estilo do preenchimento"
+  },
+  "borders": {
+    "message": "Contornos"
+  },
+  "solid": {
+    "message": "Sólido"
+  },
+  "outlined": {
+    "message": "Com contorno"
+  },
+  "patterned": {
+    "message": "Com padrão"
+  },
+  "checkered": {
+    "message": "Axadrezado"
+  },
+  "none": {
+    "message": "Nenhum"
+  },
+  "balance_outline_hint": {
+    "message": "Os contornos em Equilíbrio mantêm-se a preto e branco ao alterar a intensidade; 0% oculta toda a guia."
+  },
+  "color_mode": {
+    "message": "Modo de cor"
+  },
+  "mode_overlay": {
+    "message": "Sobreposição"
+  },
+  "mode_blend": {
+    "message": "Mistura"
+  },
+  "mode_balance": {
+    "message": "Equilíbrio"
+  },
+  "color": {
+    "message": "Cor"
+  },
+  "tint_hue": {
+    "message": "Matiz"
+  },
+  "hex_color": {
+    "message": "Cor hexadecimal"
+  },
+  "quick_colors": {
+    "message": "Cores rápidas"
+  },
+  "color_blue": {
+    "message": "Azul"
+  },
+  "color_purple": {
+    "message": "Roxo"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Vermelho"
+  },
+  "color_orange": {
+    "message": "Laranja"
+  },
+  "color_lime": {
+    "message": "Verde-lima"
+  },
+  "color_green": {
+    "message": "Verde"
+  },
+  "color_teal": {
+    "message": "Verde-azulado"
+  },
+  "use_color": {
+    "message": "Usar $1"
+  },
+  "hue_degrees": {
+    "message": "$1 graus"
+  },
+  "opacity": {
+    "message": "Opacidade"
+  },
+  "effect_strength": {
+    "message": "Intensidade do efeito"
+  },
+  "invisible": {
+    "message": "Invisível"
+  },
+  "opaque": {
+    "message": "Opaco"
+  },
+  "no_effect": {
+    "message": "Sem efeito"
+  },
+  "full_blend": {
+    "message": "Mistura total"
+  },
+  "full_effect": {
+    "message": "Efeito total"
+  },
+  "line_thickness": {
+    "message": "Espessura das linhas"
+  },
+  "pattern_spacing": {
+    "message": "Espaçamento do padrão"
+  },
+  "pattern_size": {
+    "message": "Tamanho do padrão"
+  },
+  "pattern_spacing_hint": {
+    "message": "Um espaçamento maior deixa mais espaço para o texto."
+  },
+  "pattern_size_hint": {
+    "message": "Aumente o tamanho para obter quadrados maiores."
+  },
+  "blend_hint": {
+    "message": "Usa uma versão viva da matiz escolhida. Reduza a opacidade para um tom mais discreto."
+  },
+  "balance_hint": {
+    "message": "Altera os canais vermelho, verde e azul das células com a matiz escolhida."
+  },
+  "style_patterned_lines": {
+    "message": "Segmentos fixos a preto e branco. Selecione os limites no diagrama acima."
+  },
+  "style_lines": {
+    "message": "Selecione os limites no diagrama acima. Com contorno acrescenta um rebordo fino de contraste."
+  },
+  "style_bordered": {
+    "message": "Preenche a linha e/ou coluna escolhida com contornos finos a preto e branco. Os contornos mantêm-se opacos; 0% oculta toda a guia."
+  },
+  "style_patterned_borders": {
+    "message": "Preenche a linha e/ou coluna escolhida com contornos de padrão a preto e branco. Os contornos mantêm-se opacos; 0% oculta toda a guia."
+  },
+  "style_checkered": {
+    "message": "Quadrados a preto e branco. Ajuste a opacidade e o tamanho do padrão para manter o texto legível."
+  },
+  "style_highlight": {
+    "message": "Preenche a linha e/ou coluna escolhida."
+  },
+  "saving": {
+    "message": "A guardar…"
+  },
+  "saved": {
+    "message": "As alterações são aplicadas de imediato."
+  },
+  "reset_settings": {
+    "message": "Repor definições"
+  },
+  "reset_hint": {
+    "message": "Repõe as predefinições das guias e remove todas as definições próprias. As folhas recentes são mantidas."
+  },
+  "back_settings": {
+    "message": "← Voltar às definições"
+  },
+  "open_recent": {
+    "message": "Abertos / Recentes"
+  },
+  "about_link": {
+    "message": "Acerca de, créditos e privacidade"
+  },
+  "connection_error": {
+    "message": "Não foi possível ligar à extensão. Recarregue-a e tente novamente."
+  },
+  "color_picker": {
+    "message": "Seletor de cor"
+  },
+  "picker_open": {
+    "message": "Escolher cor"
+  },
+  "picker_done": {
+    "message": "Concluir"
+  },
+  "picker_close": {
+    "message": "Concluir a escolha da cor"
+  },
+  "picker_hue": {
+    "message": "Controlo de matiz"
+  },
+  "picker_alpha": {
+    "message": "Controlo de opacidade"
+  },
+  "picker_instruction": {
+    "message": "Saturação e brilho. Use as setas para cima, baixo, esquerda e direita para selecionar."
+  },
+  "picker_swatch": {
+    "message": "Amostra de cor"
+  },
+  "picker_clear": {
+    "message": "Limpar cor"
+  },
+  "picker_format": {
+    "message": "Formato da cor"
+  },
+  "picker_marker": {
+    "message": "Saturação: {s}. Brilho: {v}."
+  },
+  "language_choose": {
+    "message": "Escolher idioma"
+  },
+  "language_current": {
+    "message": "Idioma: $1. Escolher idioma."
+  },
+  "language_browser": {
+    "message": "Idioma do navegador"
+  },
+  "language_save_error": {
+    "message": "Não foi possível guardar o idioma. Tente novamente."
+  },
+  "open_spreadsheets": {
+    "message": "Folhas de cálculo abertas"
+  },
+  "recent_spreadsheets": {
+    "message": "Folhas de cálculo recentes"
+  },
+  "refresh": {
+    "message": "Atualizar"
+  },
+  "clear": {
+    "message": "Limpar"
+  },
+  "remember_recents": {
+    "message": "Memorizar folhas de cálculo recentes"
+  },
+  "recents_hint": {
+    "message": "Usadas recentemente com o Crosshair e guardadas apenas neste navegador. Desativar esta opção limpa a lista."
+  },
+  "open_empty": {
+    "message": "Não há folhas de cálculo abertas neste navegador."
+  },
+  "recents_empty": {
+    "message": "As folhas de cálculo que utilizar aparecerão aqui depois de as fechar."
+  },
+  "recents_off": {
+    "message": "A memorização de folhas de cálculo recentes está desativada."
+  },
+  "recents_all_open": {
+    "message": "Todas as folhas de cálculo recentes já estão abertas acima."
+  },
+  "private_recents": {
+    "message": "Navegação privada: são mostradas apenas as folhas de cálculo abertas. Nada é adicionado aos Recentes."
+  },
+  "workbooks_load_error": {
+    "message": "Não foi possível carregar as folhas de cálculo. Tente atualizar a lista."
+  },
+  "switch_workbook": {
+    "message": "Mudar para $1"
+  },
+  "open_workbook": {
+    "message": "Abrir $1"
+  },
+  "workbook_current": {
+    "message": "Separador atual"
+  },
+  "workbook_open": {
+    "message": "Aberto"
+  },
+  "workbook_recent": {
+    "message": "Recente"
+  },
+  "workbook_tabs": {
+    "message": "$1 separadores"
+  },
+  "remove_workbook": {
+    "message": "Remover $1 dos Recentes"
+  },
+  "workbook_removed": {
+    "message": "Removido dos Recentes."
+  },
+  "recents_cleared": {
+    "message": "A lista de folhas de cálculo recentes foi limpa."
+  },
+  "recents_remembering": {
+    "message": "As folhas de cálculo recentes serão memorizadas."
+  },
+  "recents_stopped": {
+    "message": "A lista de folhas de cálculo recentes foi limpa. A memorização está desativada."
+  },
+  "private_error": {
+    "message": "Os Recentes não estão disponíveis na navegação privada."
+  },
+  "workbook_invalid": {
+    "message": "Folha de cálculo inválida"
+  },
+  "workbook_unavailable": {
+    "message": "Essa folha de cálculo já não está disponível nesta lista."
+  },
+  "recent_action_unknown": {
+    "message": "Ação desconhecida na lista de recentes"
+  },
+  "workbook_action_unknown": {
+    "message": "Ação desconhecida na lista de folhas de cálculo"
+  },
+  "scope_book_blocked": {
+    "message": "Esta folha está ativa. Desative as respetivas definições próprias antes de usar Este livro."
+  },
+  "scope_edit_blocked": {
+    "message": "Abra o contexto ativo das definições para editar as guias."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — abra um livro do Google Sheets ou Excel"
+  },
+  "toolbar_ready": {
+    "message": "Definições do Spreadsheet Crosshair"
+  },
+  "start_title": {
+    "message": "Disponível apenas em folhas de cálculo"
+  },
+  "start_description": {
+    "message": "Quando estiver a ver uma folha de cálculo no Google Sheets ou no Excel Online, clique no mesmo botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair num painel flutuante."
+  },
+  "services_title": {
+    "message": "Abrir um serviço de folhas de cálculo"
+  },
+  "open_sheets": {
+    "message": "Abrir Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Folhas de cálculo Google"
+  },
+  "open_excel": {
+    "message": "Abrir Excel"
+  },
+  "start_hint": {
+    "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
+  },
+  "about_title": {
+    "message": "Acerca do Spreadsheet Crosshair"
+  },
+  "maintained_by": {
+    "message": "Mantido por"
+  },
+  "independent_fork": {
+    "message": "Uma versão derivada independente de"
+  },
+  "by": {
+    "message": "por"
+  },
+  "fork_changes": {
+    "message": ", com guias para a célula apontada e melhorias na deslocação e nos painéis fixos."
+  },
+  "privacy": {
+    "message": "Privacidade"
+  },
+  "privacy_processing": {
+    "message": "As guias são calculadas no seu dispositivo com base na disposição visível da folha de cálculo, em amostras temporárias de píxeis e na posição do rato. As preferências são guardadas localmente. As definições próprias também guardam identificadores de documentos, endereços ou nomes de folhas e datas de utilização, até 250 livros e 250 folhas. A extensão não envia dados."
+  },
+  "privacy_recents": {
+    "message": "Abertos / Recentes lê os endereços e títulos dos separadores para encontrar os livros e mudar para eles. Com a memorização ativa, guarda localmente até 10 nomes de livros, ligações, serviços e datas de utilização. Remova entradas, limpe a lista ou desative a memorização em Abertos / Recentes. As janelas privadas mostram apenas livros abertos e não registam recentes."
+  },
+  "privacy_reset_intro": {
+    "message": "Use"
+  },
+  "privacy_reset_detail": {
+    "message": "para repor as predefinições das guias e remover definições próprias. Os livros recentes e a preferência de memorização são mantidos; pode geri-los em Abertos / Recentes. Desativar definições próprias repõe as definições herdadas."
+  },
+  "privacy_no_tracking": {
+    "message": "Não há análises de utilização nem publicidade."
+  },
+  "privacy_full": {
+    "message": "Ler a política de privacidade completa"
+  },
+  "credits": {
+    "message": "Créditos e licença"
+  },
+  "modifications_copyright": {
+    "message": "Direitos de autor das alterações"
+  },
+  "distributed_under": {
+    "message": "Distribuído ao abrigo da"
+  },
+  "mit_license": {
+    "message": "Licença MIT"
+  },
+  "coloris_credit": {
+    "message": "Seletor de cor: Coloris 0.26.0, de Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Avisos de terceiros"
+  }
+}

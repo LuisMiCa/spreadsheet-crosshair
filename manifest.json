@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.28",
+  "version": "0.6.29",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -44,7 +44,7 @@
     }
   ],
   "action": {
-    "default_title": "Spreadsheet Crosshair — open a Google Sheets or Excel workbook",
+    "default_title": "__MSG_toolbar_idle__",
     "default_popup": "pages/start.html",
     "default_icon": {
       "16": "images/icon-idle16.png",

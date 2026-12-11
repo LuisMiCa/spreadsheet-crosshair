@@ -17,6 +17,23 @@ spec.loader.exec_module(package)
 
 
 class PackageTests(unittest.TestCase):
+    def test_locales_have_matching_messages_and_substitutions(self):
+        locales = ROOT / '_locales'
+        self.assertEqual({path.name for path in locales.iterdir() if (path / 'messages.json').exists()}, {'en', 'pt_PT'})
+        english = json.loads((locales / 'en/messages.json').read_text(encoding='utf-8'))
+        portuguese = json.loads((locales / 'pt_PT/messages.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(english), set(portuguese))
+        for key in english:
+            self.assertTrue(portuguese[key]['message'].strip(), key)
+            self.assertEqual(set(re.findall(r'\$[1-9]|\{[sv]\}', english[key]['message'])),
+                             set(re.findall(r'\$[1-9]|\{[sv]\}', portuguese[key]['message'])), key)
+        used = set()
+        for path in [*ROOT.glob('pages/*.html'), *ROOT.glob('scripts/*.js')]:
+            source = path.read_text(encoding='utf-8')
+            used.update(re.findall(r'data-i18n(?:-(?:title|aria-label|placeholder))?="([\w]+)"', source))
+            used.update(re.findall(r"(?:ExtensionI18n\.t|\bt)\('([\w]+)'", source))
+        self.assertFalse(used - set(english), f'Missing messages: {used - set(english)}')
+
     def test_excel_hosts_load_the_app_and_geometry_bridge_in_frames(self):
         urls = (
             "https://excel.cloud.microsoft/",
@@ -62,6 +79,10 @@ class PackageTests(unittest.TestCase):
                         self.assertEqual(manifest["action"]["default_popup"], "pages/start.html")
                         self.assertTrue(set(manifest["action"]["default_icon"].values()) <= names)
                         self.assertIn("scripts/ToolbarAction.js", names)
+                        self.assertTrue({'scripts/I18n.js', 'styles/language.css', 'images/flags/gb.svg',
+                                         'images/flags/pt.svg', '_locales/en/messages.json',
+                                         '_locales/pt_PT/messages.json'} <= names)
+                        self.assertNotIn('_locales/ja/messages.json', names)
                         self.assertEqual(manifest["permissions"], ["storage", "tabs"])
                         self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js",
                                          "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)

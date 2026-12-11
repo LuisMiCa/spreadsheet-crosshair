@@ -1,7 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Follow hovered and selected cells with row and column guides in Google Sheets and Microsoft Excel Online.",
-    "description": "Description of the extension."
+    "message": "Follow hovered and selected cells with row and column guides in Google Sheets and Microsoft Excel Online."
   },
   "toggleRowDescription": {
     "message": "Toggle row highlight"
@@ -11,5 +10,536 @@
   },
   "toggleBothDescription": {
     "message": "Toggle row and column highlight"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair settings"
+  },
+  "panel_move": {
+    "message": "Drag to move settings"
+  },
+  "panel_resize": {
+    "message": "Drag to resize settings vertically"
+  },
+  "panel_close": {
+    "message": "Close settings"
+  },
+  "scope_group": {
+    "message": "Settings scope"
+  },
+  "scope_global": {
+    "message": "Global"
+  },
+  "scope_book": {
+    "message": "This Workbook"
+  },
+  "scope_tab": {
+    "message": "This Worksheet"
+  },
+  "scope_in_use": {
+    "message": "In use for this worksheet"
+  },
+  "scope_view": {
+    "message": "View $1 settings"
+  },
+  "scope_book_enable": {
+    "message": "Use custom settings for this workbook"
+  },
+  "scope_tab_enable": {
+    "message": "Use custom settings for this worksheet"
+  },
+  "scope_global_description": {
+    "message": "Defaults for every workbook and worksheet without custom settings."
+  },
+  "scope_book_description": {
+    "message": "Applies to this workbook, except worksheets with their own settings."
+  },
+  "scope_tab_description": {
+    "message": "Applies only to this worksheet, overriding This Workbook and Global."
+  },
+  "scope_inactive": {
+    "message": "This is not the active scope. Guide controls are read-only here."
+  },
+  "scope_go_active": {
+    "message": "Go to the active scope"
+  },
+  "scope_read_only": {
+    "message": "Guide controls are read-only in this scope."
+  },
+  "guide_settings": {
+    "message": "Guide settings"
+  },
+  "guide_hovered": {
+    "message": "Hovered"
+  },
+  "guide_selected": {
+    "message": "Selected"
+  },
+  "guide_hovered_hint": {
+    "message": "Hover a cell, then adjust its guides here."
+  },
+  "guide_selected_hint": {
+    "message": "Guides that follow your selected cells."
+  },
+  "guides": {
+    "message": "Guides"
+  },
+  "guides_hovered": {
+    "message": "Hovered guides"
+  },
+  "guides_selected": {
+    "message": "Selected guides"
+  },
+  "diagram_hovered": {
+    "message": "Hovered guide selection: edges choose lines, cells choose highlights"
+  },
+  "diagram_selected": {
+    "message": "Selected guide selection: edges choose lines, cells choose highlights"
+  },
+  "guides_on": {
+    "message": "On"
+  },
+  "guides_off": {
+    "message": "Off"
+  },
+  "diagram_edges": {
+    "message": "Edges: lines"
+  },
+  "diagram_cells": {
+    "message": "Cells: highlights"
+  },
+  "diagram_hint": {
+    "message": "Hover to preview · Click to toggle"
+  },
+  "line_above": {
+    "message": "Line above"
+  },
+  "line_below": {
+    "message": "Line below"
+  },
+  "line_left": {
+    "message": "Line left"
+  },
+  "line_right": {
+    "message": "Line right"
+  },
+  "lines_above_left": {
+    "message": "Lines above and left"
+  },
+  "lines_above_right": {
+    "message": "Lines above and right"
+  },
+  "lines_below_left": {
+    "message": "Lines below and left"
+  },
+  "lines_below_right": {
+    "message": "Lines below and right"
+  },
+  "row_highlight": {
+    "message": "Row highlight"
+  },
+  "column_highlight": {
+    "message": "Column highlight"
+  },
+  "crosshair_highlight": {
+    "message": "Row and column highlights"
+  },
+  "toggle_target": {
+    "message": "Toggle $1"
+  },
+  "show_target": {
+    "message": "Show $1"
+  },
+  "hide_target": {
+    "message": "Hide $1"
+  },
+  "row": {
+    "message": "Row"
+  },
+  "column": {
+    "message": "Column"
+  },
+  "both": {
+    "message": "Both"
+  },
+  "line_style": {
+    "message": "Line style"
+  },
+  "fill_style": {
+    "message": "Fill style"
+  },
+  "borders": {
+    "message": "Borders"
+  },
+  "solid": {
+    "message": "Solid"
+  },
+  "outlined": {
+    "message": "Outlined"
+  },
+  "patterned": {
+    "message": "Patterned"
+  },
+  "checkered": {
+    "message": "Checkered"
+  },
+  "none": {
+    "message": "None"
+  },
+  "balance_outline_hint": {
+    "message": "Balance outlines stay black and white as effect strength changes; 0% hides the whole guide."
+  },
+  "color_mode": {
+    "message": "Colour mode"
+  },
+  "mode_overlay": {
+    "message": "Overlay"
+  },
+  "mode_blend": {
+    "message": "Blend"
+  },
+  "mode_balance": {
+    "message": "Balance"
+  },
+  "color": {
+    "message": "Colour"
+  },
+  "tint_hue": {
+    "message": "Tint hue"
+  },
+  "hex_color": {
+    "message": "Hex colour"
+  },
+  "quick_colors": {
+    "message": "Quick colours"
+  },
+  "color_blue": {
+    "message": "Blue"
+  },
+  "color_purple": {
+    "message": "Purple"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Red"
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_lime": {
+    "message": "Lime"
+  },
+  "color_green": {
+    "message": "Green"
+  },
+  "color_teal": {
+    "message": "Teal"
+  },
+  "use_color": {
+    "message": "Use $1"
+  },
+  "hue_degrees": {
+    "message": "$1 degrees"
+  },
+  "opacity": {
+    "message": "Opacity"
+  },
+  "effect_strength": {
+    "message": "Effect strength"
+  },
+  "invisible": {
+    "message": "Invisible"
+  },
+  "opaque": {
+    "message": "Opaque"
+  },
+  "no_effect": {
+    "message": "No effect"
+  },
+  "full_blend": {
+    "message": "Full blend"
+  },
+  "full_effect": {
+    "message": "Full effect"
+  },
+  "line_thickness": {
+    "message": "Line thickness"
+  },
+  "pattern_spacing": {
+    "message": "Pattern spacing"
+  },
+  "pattern_size": {
+    "message": "Pattern size"
+  },
+  "pattern_spacing_hint": {
+    "message": "Wider spacing leaves more room for text."
+  },
+  "pattern_size_hint": {
+    "message": "Increase size for larger checks."
+  },
+  "blend_hint": {
+    "message": "Uses a vivid version of the chosen hue. Lower opacity for a subtler tint."
+  },
+  "balance_hint": {
+    "message": "Shifts the underlying red, green, and blue channels using the chosen hue."
+  },
+  "style_patterned_lines": {
+    "message": "Static black-and-white segments. Select edges in the diagram above."
+  },
+  "style_lines": {
+    "message": "Select edges in the diagram above. Outlined adds a thin contrasting rim."
+  },
+  "style_bordered": {
+    "message": "Fill the chosen row and/or column with thin black-and-white borders. Borders stay opaque; 0% hides the whole guide."
+  },
+  "style_patterned_borders": {
+    "message": "Fill the chosen row and/or column with patterned black-and-white borders. Borders stay opaque; 0% hides the whole guide."
+  },
+  "style_checkered": {
+    "message": "Black-and-white checks. Adjust opacity and pattern size to keep text readable."
+  },
+  "style_highlight": {
+    "message": "Fill the chosen row and/or column."
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "saved": {
+    "message": "Changes apply immediately."
+  },
+  "reset_settings": {
+    "message": "Reset settings"
+  },
+  "reset_hint": {
+    "message": "Restore guide defaults and clear all overrides. Recent spreadsheets are kept."
+  },
+  "back_settings": {
+    "message": "← Back to settings"
+  },
+  "open_recent": {
+    "message": "Open / Recent"
+  },
+  "about_link": {
+    "message": "About, credits & privacy"
+  },
+  "connection_error": {
+    "message": "Could not connect to the extension. Reload it and try again."
+  },
+  "color_picker": {
+    "message": "Colour picker"
+  },
+  "picker_open": {
+    "message": "Choose colour"
+  },
+  "picker_done": {
+    "message": "Done"
+  },
+  "picker_close": {
+    "message": "Done choosing colour"
+  },
+  "picker_hue": {
+    "message": "Hue slider"
+  },
+  "picker_alpha": {
+    "message": "Opacity slider"
+  },
+  "picker_instruction": {
+    "message": "Saturation and brightness. Use up, down, left and right arrow keys to select."
+  },
+  "picker_swatch": {
+    "message": "Color swatch"
+  },
+  "picker_clear": {
+    "message": "Clear color"
+  },
+  "picker_format": {
+    "message": "Color format"
+  },
+  "picker_marker": {
+    "message": "Saturation: {s}. Brightness: {v}."
+  },
+  "language_choose": {
+    "message": "Choose language"
+  },
+  "language_current": {
+    "message": "Language: $1. Choose language."
+  },
+  "language_browser": {
+    "message": "Browser language"
+  },
+  "language_save_error": {
+    "message": "Could not save the language. Please try again."
+  },
+  "open_spreadsheets": {
+    "message": "Open spreadsheets"
+  },
+  "recent_spreadsheets": {
+    "message": "Recent spreadsheets"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "remember_recents": {
+    "message": "Remember recent spreadsheets"
+  },
+  "recents_hint": {
+    "message": "Recently used with Crosshair and saved only in this browser. Turning this off clears the list."
+  },
+  "open_empty": {
+    "message": "No spreadsheets open in this browser."
+  },
+  "recents_empty": {
+    "message": "Spreadsheets you use will appear here after you close them."
+  },
+  "recents_off": {
+    "message": "Remembering recent spreadsheets is off."
+  },
+  "recents_all_open": {
+    "message": "All your recent spreadsheets are already open above."
+  },
+  "private_recents": {
+    "message": "Private browsing: only open spreadsheets are shown. Nothing is added to Recents."
+  },
+  "workbooks_load_error": {
+    "message": "Could not load spreadsheets. Try refreshing the list."
+  },
+  "switch_workbook": {
+    "message": "Switch to $1"
+  },
+  "open_workbook": {
+    "message": "Open $1"
+  },
+  "workbook_current": {
+    "message": "Current tab"
+  },
+  "workbook_open": {
+    "message": "Open"
+  },
+  "workbook_recent": {
+    "message": "Recent"
+  },
+  "workbook_tabs": {
+    "message": "$1 tabs"
+  },
+  "remove_workbook": {
+    "message": "Remove $1 from Recents"
+  },
+  "workbook_removed": {
+    "message": "Removed from Recents."
+  },
+  "recents_cleared": {
+    "message": "Recent spreadsheets cleared."
+  },
+  "recents_remembering": {
+    "message": "Recent spreadsheets will be remembered."
+  },
+  "recents_stopped": {
+    "message": "Recent spreadsheets cleared. Remembering is off."
+  },
+  "private_error": {
+    "message": "Recents are unavailable in private browsing."
+  },
+  "workbook_invalid": {
+    "message": "Invalid spreadsheet"
+  },
+  "workbook_unavailable": {
+    "message": "That spreadsheet is no longer available in this list."
+  },
+  "recent_action_unknown": {
+    "message": "Unknown recent-list action"
+  },
+  "workbook_action_unknown": {
+    "message": "Unknown spreadsheet-list action"
+  },
+  "scope_book_blocked": {
+    "message": "This Worksheet is active. Disable its custom settings before using This Workbook."
+  },
+  "scope_edit_blocked": {
+    "message": "Open the active settings scope to edit guides."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — open a Google Sheets or Excel workbook"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair settings"
+  },
+  "start_title": {
+    "message": "Only available in spreadsheets"
+  },
+  "start_description": {
+    "message": "When you’re viewing a Google Sheets or Excel Online spreadsheet, click the same toolbar button you just used to open Spreadsheet Crosshair settings in a floating panel."
+  },
+  "services_title": {
+    "message": "Open a spreadsheet service"
+  },
+  "open_sheets": {
+    "message": "Open Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google spreadsheets"
+  },
+  "open_excel": {
+    "message": "Open Excel"
+  },
+  "start_hint": {
+    "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
+  },
+  "about_title": {
+    "message": "About Spreadsheet Crosshair"
+  },
+  "maintained_by": {
+    "message": "Maintained by"
+  },
+  "independent_fork": {
+    "message": "An independent fork of"
+  },
+  "by": {
+    "message": "by"
+  },
+  "fork_changes": {
+    "message": ", with mouse-hover guides and improvements to scrolling and frozen panes."
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "privacy_processing": {
+    "message": "Guides are calculated on your device using the visible spreadsheet layout, temporary canvas pixel samples, and mouse position. Preferences are saved locally. Custom workbook and worksheet settings also save document identifiers, URLs or worksheet names, and timestamps, for up to 250 workbooks and 250 worksheets. No data is uploaded by the extension."
+  },
+  "privacy_recents": {
+    "message": "Open / Recent reads tab URLs and titles to find workbook tabs and switch to them. When remembering is enabled, up to 10 workbook names, document links, services, and last-used times are saved locally. Remove or clear entries, or turn remembering off, in Open / Recent. Private windows show only open workbooks and do not record recents."
+  },
+  "privacy_reset_intro": {
+    "message": "Use"
+  },
+  "privacy_reset_detail": {
+    "message": "to restore guide defaults and clear saved overrides. Recent workbooks and the Remember preference are kept; manage those in Open / Recent. Disabling a custom override restores inherited settings."
+  },
+  "privacy_no_tracking": {
+    "message": "There are no analytics or ads."
+  },
+  "privacy_full": {
+    "message": "Read the full privacy policy"
+  },
+  "credits": {
+    "message": "Credits and licence"
+  },
+  "modifications_copyright": {
+    "message": "Modifications copyright"
+  },
+  "distributed_under": {
+    "message": "Distributed under the"
+  },
+  "mit_license": {
+    "message": "MIT License"
+  },
+  "coloris_credit": {
+    "message": "Colour picker: Coloris 0.26.0 by Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Third-party notices"
   }
 }

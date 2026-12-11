@@ -37,7 +37,13 @@ function installPanelContextMock(seed) {
         return response
       },
     },
-    storage: { onChanged: event() },
+    storage: { onChanged: event(), local: {
+      async get(key) { return { [key]: seed.language ?? 'en' } },
+      async set(items) {
+        seed.language = items.crosshairLanguage
+        api.storage.onChanged.emit({ crosshairLanguage: { newValue: seed.language } }, 'local')
+      },
+    } },
   }
   harness.switchTo = (context, tabId = 10, frameId = 0) => {
     if (tabId === 10 && frameId === 0) harness.context = context

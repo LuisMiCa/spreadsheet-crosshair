@@ -57,6 +57,8 @@ replaces its options with a fresh copy of the current parent settings. There is
 no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
 **Reset settings** restores guide defaults and removes saved workbook and
 worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
+The language selected with the flag button is also saved locally and kept when
+guide settings are reset. It is used only to choose the extension's interface language.
 The Open / Recent view also offers individual **Remove** buttons, **Clear**, and
 **Remember recent spreadsheets**. Turning remembering off clears recents and
 stops recording them. These list controls do not remove guide settings. Removing

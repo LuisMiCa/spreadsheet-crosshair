@@ -1,8 +1,8 @@
 // Keep each tab's icon and click behaviour in step with its workbook readiness.
 class ToolbarAction {
   static popup = 'pages/start.html'
-  static idleTitle = 'Spreadsheet Crosshair — open a Google Sheets or Excel workbook'
-  static readyTitle = 'Spreadsheet Crosshair settings'
+  static get idleTitle() { return ExtensionI18n.t('toolbar_idle') }
+  static get readyTitle() { return ExtensionI18n.t('toolbar_ready') }
 
   constructor(extension, readContext) {
     this.extension = extension
@@ -27,6 +27,7 @@ class ToolbarAction {
   }
 
   async apply(tabId, ready, revision) {
+    await ExtensionI18n.ready
     const previous = this.pending.get(tabId) ?? Promise.resolve()
     const update = previous.catch(() => {}).then(async () => {
       if (this.revisions.get(tabId) !== revision) return

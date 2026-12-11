@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Spreadsheet Crosshair settings</title>
+    <link rel="stylesheet" href="../styles/language.css" />
+    <script src="../scripts/I18n.js" defer></script>
+    <title data-i18n="toolbar_ready">Spreadsheet Crosshair settings</title>
     <link rel="stylesheet" href="../libraries/coloris@0.26.0/coloris.css" />
     <link rel="stylesheet" href="../styles/panel.css" />
     <link rel="stylesheet" href="../styles/guide-selector.css" />
@@ -16,12 +18,13 @@
   </head>
   <body>
     <header class="app-header">
-      <div id="panel-drag" class="panel-drag" title="Drag to move settings">
+      <div id="panel-drag" class="panel-drag" title="Drag to move settings" data-i18n-title="panel_move">
         <span class="drag-grip" aria-hidden="true">⠿</span>
         <img src="../images/icon32.png" width="20" height="20" alt="" />
         <h1>Spreadsheet Crosshair</h1><span class="beta">Beta</span>
       </div>
-      <button id="panel-close" class="panel-tool" type="button" aria-label="Close settings" title="Close settings">
+      <div id="language-switcher"></div>
+      <button id="panel-close" class="panel-tool" type="button" aria-label="Close settings" data-i18n-aria-label="panel_close" title="Close settings" data-i18n-title="panel_close">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 4L16 16M16 4L4 16" /></svg>
       </button>
     </header>
@@ -29,41 +32,41 @@
       <div id="panel-content" class="panel-content">
         <main>
           <div id="settings-view">
-            <nav class="scopes" role="tablist" aria-label="Settings scope">
-              <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span>Global</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
-              <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span>This Workbook</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
-              <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span>This Worksheet</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" hidden></span></span></button>
+            <nav class="scopes" role="tablist" aria-label="Settings scope" data-i18n-aria-label="scope_group">
+              <button id="scope-global" type="button" role="tab" data-scope="global" aria-controls="editor" aria-selected="true"><span data-i18n="scope_global">Global</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" data-i18n-aria-label="scope_in_use" hidden></span></span></button>
+              <button id="scope-book" type="button" role="tab" data-scope="book" aria-controls="editor" aria-selected="false"><span data-i18n="scope_book">This Workbook</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" data-i18n-aria-label="scope_in_use" hidden></span></span></button>
+              <button id="scope-tab" type="button" role="tab" data-scope="tab" aria-controls="editor" aria-selected="false"><span data-i18n="scope_tab">This Worksheet</span><span class="scope-status"><span class="scope-active" role="img" aria-label="In use for this worksheet" data-i18n-aria-label="scope_in_use" hidden></span></span></button>
             </nav>
             <section id="editor" role="tabpanel" aria-labelledby="scope-global">
               <div class="scope-description">
                 <label id="override-control" class="override" hidden>
                   <input id="override-enabled" type="checkbox" aria-describedby="scope-description" />
-                  <span id="override-label">Use custom settings for this workbook</span>
+                  <span id="override-label" data-i18n="scope_book_enable">Use custom settings for this workbook</span>
                 </label>
-                <p id="scope-description">Defaults for every workbook and worksheet without custom settings.</p>
+                <p id="scope-description" data-i18n="scope_global_description">Defaults for every workbook and worksheet without custom settings.</p>
                 <div id="scope-note" class="scope-note" hidden>
-                  <p id="scope-note-text">This is not the active scope. Guide controls are read-only here.</p>
-                  <button id="scope-use-active" class="panel-button" type="button" hidden>Go to the active scope</button>
+                  <p id="scope-note-text" data-i18n="scope_inactive">This is not the active scope. Guide controls are read-only here.</p>
+                  <button id="scope-use-active" class="panel-button" type="button" hidden data-i18n="scope_go_active">Go to the active scope</button>
                 </div>
               </div>
-              <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings">
-                <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true">Hovered</button>
-                <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="false" tabindex="-1">Selected</button>
+              <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings" data-i18n-aria-label="guide_settings">
+                <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true" data-i18n="guide_hovered">Hovered</button>
+                <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="false" tabindex="-1" data-i18n="guide_selected">Selected</button>
               </nav>
               <div id="mode-cards"></div>
             </section>
-            <p id="save-status" class="save-status" role="status" aria-live="polite">Changes apply immediately.</p>
+            <p id="save-status" class="save-status" role="status" aria-live="polite" data-i18n="saved">Changes apply immediately.</p>
             <p id="error" class="error" role="alert" hidden></p>
-            <button id="reset-all" class="reset" type="button">Reset settings</button>
-            <p class="reset-hint">Restore guide defaults and clear all overrides. Recent spreadsheets are kept.</p>
+            <button id="reset-all" class="reset" type="button" data-i18n="reset_settings">Reset settings</button>
+            <p class="reset-hint" data-i18n="reset_hint">Restore guide defaults and clear all overrides. Recent spreadsheets are kept.</p>
           </div>
           <section id="workbooks-view" hidden aria-labelledby="workbooks-title">
-            <button id="workbooks-back" class="workbooks-back panel-button" type="button">← Back to settings</button>
-            <h2 id="workbooks-title" tabindex="-1">Open / Recent</h2>
+            <button id="workbooks-back" class="workbooks-back panel-button" type="button" data-i18n="back_settings">← Back to settings</button>
+            <h2 id="workbooks-title" tabindex="-1" data-i18n="open_recent">Open / Recent</h2>
             <div id="workbooks"></div>
           </section>
         </main>
-        <footer><span id="version"></span><button id="workbooks-show" type="button">Open / Recent</button><a href="about.html" target="_blank" rel="noopener">About, credits &amp; privacy</a></footer>
+        <footer><span id="version"></span><button id="workbooks-show" type="button" data-i18n="open_recent">Open / Recent</button><a href="about.html" target="_blank" rel="noopener" data-i18n="about_link">About, credits &amp; privacy</a></footer>
       </div>
     </div>
     <template id="mode-template">
@@ -72,12 +75,12 @@
         <p class="mode-hint"></p>
         <div class="guide-selector">
           <div class="guide-selector-header">
-            <span>Guides</span>
+            <span data-i18n="guides">Guides</span>
             <button type="button" class="guide-toggle" data-guides-enabled role="switch" aria-checked="true">
-              <span class="switch-track" aria-hidden="true"></span><span data-guides-status>On</span>
+              <span class="switch-track" aria-hidden="true"></span><span data-guides-status data-i18n="guides_on">On</span>
             </button>
           </div>
-          <p class="selector-key"><span class="line-key">Edges: lines</span><span class="fill-key">Cells: highlights</span></p>
+          <p class="selector-key"><span class="line-key" data-i18n="diagram_edges">Edges: lines</span><span class="fill-key" data-i18n="diagram_cells">Cells: highlights</span></p>
           <div class="guide-diagram" role="group">
             <svg class="guide-drawing" viewBox="0 0 300 210" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <defs>
@@ -90,69 +93,69 @@
               <g class="preview-guides"></g>
             </svg>
           </div>
-          <p class="guide-preview-hint">Hover to preview · Click to toggle</p>
+          <p class="guide-preview-hint" data-i18n="diagram_hint">Hover to preview · Click to toggle</p>
         </div>
         <div class="appearance">
           <fieldset class="style-field line-style-field">
-            <legend>Line style</legend>
+            <legend data-i18n="line_style">Line style</legend>
             <div class="style-options">
-              <label><input type="radio" data-line-style value="solid" /><span>Solid</span></label>
-              <label><input type="radio" data-line-style value="outlined" /><span>Outlined</span></label>
-              <label><input type="radio" data-line-style value="patterned" /><span>Patterned</span></label>
+              <label><input type="radio" data-line-style value="solid" /><span data-i18n="solid">Solid</span></label>
+              <label><input type="radio" data-line-style value="outlined" /><span data-i18n="outlined">Outlined</span></label>
+              <label><input type="radio" data-line-style value="patterned" /><span data-i18n="patterned">Patterned</span></label>
             </div>
-            <p class="field-hint outline-hint" hidden>Balance outlines stay black and white as effect strength changes; 0% hides the whole guide.</p>
+            <p class="field-hint outline-hint" hidden data-i18n="balance_outline_hint">Balance outlines stay black and white as effect strength changes; 0% hides the whole guide.</p>
           </fieldset>
           <fieldset class="style-field fill-style-field">
-            <legend>Fill style</legend>
+            <legend data-i18n="fill_style">Fill style</legend>
             <div class="style-options">
-              <label><input type="radio" data-fill-style value="solid" /><span>Solid</span></label>
-              <label><input type="radio" data-fill-style value="checkered" /><span>Checkered</span></label>
+              <label><input type="radio" data-fill-style value="solid" /><span data-i18n="solid">Solid</span></label>
+              <label><input type="radio" data-fill-style value="checkered" /><span data-i18n="checkered">Checkered</span></label>
             </div>
           </fieldset>
           <fieldset class="style-field border-style-field">
-            <legend>Borders</legend>
+            <legend data-i18n="borders">Borders</legend>
             <div class="style-options">
-              <label><input type="radio" data-border-style value="none" /><span>None</span></label>
-              <label><input type="radio" data-border-style value="solid" /><span>Solid</span></label>
-              <label><input type="radio" data-border-style value="patterned" /><span>Patterned</span></label>
+              <label><input type="radio" data-border-style value="none" /><span data-i18n="none">None</span></label>
+              <label><input type="radio" data-border-style value="solid" /><span data-i18n="solid">Solid</span></label>
+              <label><input type="radio" data-border-style value="patterned" /><span data-i18n="patterned">Patterned</span></label>
             </div>
           </fieldset>
           <div class="style-description">
             <p class="field-hint" data-hint="style"></p>
           </div>
           <fieldset class="style-field color-mode-field">
-            <legend>Colour mode</legend>
+            <legend data-i18n="color_mode">Colour mode</legend>
             <div class="style-options">
-              <label><input type="radio" data-field="colorMode" value="custom" /><span>Overlay</span></label>
-              <label><input type="radio" data-field="colorMode" value="balanced" /><span>Blend</span></label>
-              <label><input type="radio" data-field="colorMode" value="balance" /><span>Balance</span></label>
+              <label><input type="radio" data-field="colorMode" value="custom" /><span data-i18n="mode_overlay">Overlay</span></label>
+              <label><input type="radio" data-field="colorMode" value="balanced" /><span data-i18n="mode_blend">Blend</span></label>
+              <label><input type="radio" data-field="colorMode" value="balance" /><span data-i18n="mode_balance">Balance</span></label>
             </div>
           </fieldset>
           <div class="field custom-color">
-            <label data-label="color"><span data-color-label>Colour</span><output data-output="hue" hidden></output></label>
+            <label data-label="color"><span data-color-label data-i18n="color">Colour</span><output data-output="hue" hidden></output></label>
             <div class="color-editor">
-              <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="Hex colour" />
+              <input data-field="color" class="color-input" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="Hex colour" data-i18n-aria-label="hex_color" />
             </div>
             <div class="hue-control" hidden>
               <span class="hue-preview" aria-hidden="true"></span>
               <input class="hue-slider" data-hue-input type="range" min="0" max="359" step="1" />
             </div>
-            <div class="color-presets" role="group" aria-label="Quick colours"></div>
+            <div class="color-presets" role="group" aria-label="Quick colours" data-i18n-aria-label="quick_colors"></div>
           </div>
           <p class="field-hint blend-hint" hidden></p>
           <div class="field slider-field">
-            <label data-label="opacity"><span data-opacity-label>Opacity</span> <output data-output="opacity">10%</output></label>
+            <label data-label="opacity"><span data-opacity-label data-i18n="opacity">Opacity</span> <output data-output="opacity">10%</output></label>
             <input data-field="opacity" type="range" min="0" max="100" step="1" />
-            <div class="range-labels"><span>Invisible</span><span>Opaque</span></div>
+            <div class="range-labels"><span data-i18n="invisible">Invisible</span><span data-i18n="opaque">Opaque</span></div>
           </div>
           <div class="field slider-field thickness-field">
-            <label data-label="thickness">Line thickness <output data-output="thickness">1 px</output></label>
+            <label data-label="thickness"><span data-i18n="line_thickness">Line thickness</span> <output data-output="thickness">1 px</output></label>
             <input data-field="thickness" type="range" min="1" max="10" step="1" />
           </div>
           <div class="field slider-field pattern-spacing-field">
-            <label data-label="patternSpacing"><span data-pattern-spacing-label>Pattern spacing</span> <output data-output="patternSpacing">12 px</output></label>
+            <label data-label="patternSpacing"><span data-pattern-spacing-label data-i18n="pattern_spacing">Pattern spacing</span> <output data-output="patternSpacing">12 px</output></label>
             <input data-field="patternSpacing" type="range" min="6" max="32" step="1" />
-            <p class="field-hint pattern-spacing-hint">Wider spacing leaves more room for text.</p>
+            <p class="field-hint pattern-spacing-hint" data-i18n="pattern_spacing_hint">Wider spacing leaves more room for text.</p>
           </div>
         </div>
       </fieldset>

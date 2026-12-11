@@ -1,8 +1,13 @@
+;(async () => {
+await ExtensionI18n.ready
+ExtensionI18n.apply(document)
+const languageControl = ExtensionI18n.mountSwitcher(document.getElementById('language-switcher'))
+const t = (key, values) => ExtensionI18n.t(key, values)
 const extension = globalThis.browser ?? chrome
-const scopeNames = { global: 'Global', book: 'This Workbook', tab: 'This Worksheet' }
+const scopeNames = { global: 'scope_global', book: 'scope_book', tab: 'scope_tab' }
 const colors = [
-  ['#0e65eb', 'Blue'], ['#5c0eec', 'Purple'], ['#ec0ed6', 'Magenta'], ['#ec0e2f', 'Red'],
-  ['#ec930e', 'Orange'], ['#9eec0e', 'Lime'], ['#0eec24', 'Green'], ['#0eeccb', 'Teal'],
+  ['#0e65eb', 'color_blue'], ['#5c0eec', 'color_purple'], ['#ec0ed6', 'color_magenta'], ['#ec0e2f', 'color_red'],
+  ['#ec930e', 'color_orange'], ['#9eec0e', 'color_lime'], ['#0eec24', 'color_green'], ['#0eeccb', 'color_teal'],
 ]
 const cards = new Map()
 let state = CrosshairSettings.defaults()
@@ -25,6 +30,7 @@ let pendingWrites = 0
 let rendering = false
 let workbookList = null
 let openColorInput = null
+let lastError = null
 
 const closeColorPicker = () => { if (openColorInput) Coloris.close() }
 const clearGuidePreviews = () => { for (const card of cards.values()) card.selector.clearPreview() }
@@ -79,13 +85,14 @@ const showWorkbooks = (active, focus = true) => {
 
 const send = async (message) => {
   const response = await extension.runtime.sendMessage(message)
-  if (!response?.ok) throw new Error(response?.error ?? 'Could not connect to the extension. Reload it and try again.')
+  if (!response?.ok) throw new Error(response?.error ?? t('connection_error'))
   return response
 }
 
 const showError = (error) => {
+  lastError = error
   const element = document.getElementById('error')
-  element.textContent = error?.message ?? ''
+  element.textContent = ExtensionI18n.error(error)
   element.hidden = !error
 }
 
@@ -107,7 +114,7 @@ const render = (force = false) => {
       const active = button.dataset.scope === effective.scope
       button.dataset.active = String(active)
       button.querySelector('.scope-active').hidden = !active
-      button.title = active ? 'In use for this worksheet' : `View ${scopeNames[button.dataset.scope]} settings`
+      button.title = active ? t('scope_in_use') : t('scope_view', [t(scopeNames[button.dataset.scope])])
       button.disabled = button.dataset.scope === 'book' ? !supported
         : button.dataset.scope === 'tab' ? !context?.tabKey : false
     }
@@ -117,13 +124,8 @@ const render = (force = false) => {
     document.getElementById('override-enabled').checked = record?.enabled === true
     const overridden = scope === 'book' && effective.scope === 'tab'
     document.getElementById('override-enabled').disabled = overridden
-    document.getElementById('override-label').textContent = scope === 'book'
-      ? 'Use custom settings for this workbook' : 'Use custom settings for this worksheet'
-    document.getElementById('scope-description').textContent = {
-      global: 'Defaults for every workbook and worksheet without custom settings.',
-      book: 'Applies to this workbook, except worksheets with their own settings.',
-      tab: 'Applies only to this worksheet, overriding This Workbook and Global.',
-    }[scope]
+    document.getElementById('override-label').textContent = t(scope === 'book' ? 'scope_book_enable' : 'scope_tab_enable')
+    document.getElementById('scope-description').textContent = t(`scope_${scope}_description`)
     const note = document.getElementById('scope-note')
     const inherited = scope !== 'global' && !record?.enabled
     const inactive = scope !== effective.scope
@@ -163,20 +165,23 @@ const render = (force = false) => {
       const filtered = profile.colorMode === 'balance' && !neutral
       card.element.querySelector('.color-mode-field').hidden = neutral
       card.element.querySelector('.custom-color').hidden = neutral
-      card.element.querySelector('[data-color-label]').textContent = hueOnly ? 'Tint hue' : 'Colour'
+      card.element.querySelector('[data-color-label]').textContent = t(hueOnly ? 'tint_hue' : 'color')
       card.element.querySelector('[data-label="color"]').htmlFor = hueOnly ? card.hueInput.id : card.colorInput.id
       card.element.querySelector('.color-editor').hidden = hueOnly
       card.element.querySelector('.hue-control').hidden = !hueOnly
       const hue = colorHue(profile.color)
       const roundedHue = Math.round(hue) % 360
       card.hueInput.value = roundedHue
-      card.hueInput.setAttribute('aria-valuetext', `${roundedHue} degrees`)
+      card.hueInput.setAttribute('aria-valuetext', t('hue_degrees', [roundedHue]))
       card.hueInput.style.setProperty('--hue-color', hueColor(hue))
       card.element.querySelector('.hue-preview').style.backgroundColor = hueColor(hue)
       const hueOutput = card.element.querySelector('[data-output="hue"]')
       hueOutput.hidden = !hueOnly
       hueOutput.value = `${roundedHue}°`
       for (const button of card.element.querySelectorAll('.color-presets button')) {
+        const name = t(button.dataset.colorName)
+        button.setAttribute('aria-label', t('use_color', [name.toLowerCase()]))
+        button.title = `${name} (${button.dataset.color})`
         const distance = Math.abs(colorHue(button.dataset.color) - hue)
         const selected = hueOnly ? Math.min(distance, 360 - distance) < 1 : button.dataset.color === profile.color
         button.setAttribute('aria-pressed', String(selected))
@@ -185,30 +190,26 @@ const render = (force = false) => {
       blendHint.hidden = profile.colorMode === 'custom' || neutral
       blendHint.textContent = {
         custom: '',
-        balanced: 'Uses a vivid version of the chosen hue. Lower opacity for a subtler tint.',
-        balance: 'Shifts the underlying red, green, and blue channels using the chosen hue.',
+        balanced: t('blend_hint'),
+        balance: t('balance_hint'),
       }[profile.colorMode]
       card.element.querySelector('.thickness-field').hidden = !lines
       card.element.querySelector('.pattern-spacing-field').hidden = !['patterned', 'patterned-lines', 'patterned-borders'].includes(profile.style)
       card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(opacity * 100)}%`
-      card.element.querySelector('[data-opacity-label]').textContent = filtered ? 'Effect strength' : 'Opacity'
-      card.element.querySelector('.range-labels span:first-child').textContent = filtered ? 'No effect' : 'Invisible'
+      card.element.querySelector('[data-opacity-label]').textContent = t(filtered ? 'effect_strength' : 'opacity')
+      card.element.querySelector('.range-labels span:first-child').textContent = t(filtered ? 'no_effect' : 'invisible')
       card.element.querySelector('.range-labels span:last-child').textContent = {
-        custom: 'Opaque', balanced: 'Full blend', balance: 'Full effect',
+        custom: t('opaque'), balanced: t('full_blend'), balance: t('full_effect'),
       }[neutral ? 'custom' : profile.colorMode]
       card.element.querySelector('[data-output="thickness"]').textContent = `${profile.thickness} px`
       card.element.querySelector('[data-output="patternSpacing"]').textContent = `${profile.patternSpacing} px`
-      card.element.querySelector('[data-pattern-spacing-label]').textContent = profile.style === 'patterned' ? 'Pattern size' : 'Pattern spacing'
-      card.element.querySelector('.pattern-spacing-hint').textContent = profile.style === 'patterned'
-        ? 'Increase size for larger checks.' : 'Wider spacing leaves more room for text.'
+      card.element.querySelector('[data-pattern-spacing-label]').textContent = t(profile.style === 'patterned' ? 'pattern_size' : 'pattern_spacing')
+      card.element.querySelector('.pattern-spacing-hint').textContent = t(profile.style === 'patterned' ? 'pattern_size_hint' : 'pattern_spacing_hint')
       card.element.querySelector('[data-hint="style"]').textContent = lines
-        ? patternedLines ? 'Static black-and-white segments. Select edges in the diagram above.'
-          : 'Select edges in the diagram above. Outlined adds a thin contrasting rim.'
+        ? t(patternedLines ? 'style_patterned_lines' : 'style_lines')
         : CrosshairSettings.borderedStyles.includes(profile.style)
-          ? `Fill the chosen row and/or column with ${profile.style === 'patterned-borders' ? 'patterned' : 'thin'} black-and-white borders. Borders stay opaque; 0% hides the whole guide.`
-          : profile.style === 'patterned'
-            ? 'Black-and-white checks. Adjust opacity and pattern size to keep text readable.'
-            : 'Fill the chosen row and/or column.'
+          ? t(profile.style === 'patterned-borders' ? 'style_patterned_borders' : 'style_bordered')
+          : t(profile.style === 'patterned' ? 'style_checkered' : 'style_highlight')
       const appearance = card.element.querySelector('.appearance')
       // Keep the content height stable when the last guide is switched off.
       appearance.setAttribute('aria-disabled', String(profile.mode === 'none'))
@@ -227,7 +228,7 @@ const persist = async (message, apply) => {
     apply()
     render()
     showError(null)
-    document.getElementById('save-status').textContent = 'Saving…'
+    document.getElementById('save-status').textContent = t('saving')
     const response = await send(message)
     if (request === writeRequest) {
       state = CrosshairSettings.normalize(response.state)
@@ -240,7 +241,7 @@ const persist = async (message, apply) => {
     }
   } finally {
     pendingWrites--
-    if (pendingWrites === 0) document.getElementById('save-status').textContent = 'Changes apply immediately.'
+    if (pendingWrites === 0) document.getElementById('save-status').textContent = t('saved')
   }
 }
 
@@ -258,16 +259,14 @@ const updateField = (mode, field, value) => updateProfile(mode,
   field === 'opacity' ? { opacity: Number(value) / 100 }
     : { [field]: ['thickness', 'patternSpacing'].includes(field) ? Number(value) : value })
 
-for (const [mode, title, hint] of [
-  ['hovered', 'Hovered', 'Hover a cell, then adjust its guides here.'],
-  ['selected', 'Selected', 'Guides that follow your selected cells.'],
-]) {
+for (const mode of ['hovered', 'selected']) {
   const element = document.getElementById('mode-template').content.firstElementChild.cloneNode(true)
   element.dataset.mode = mode
   const legend = element.querySelector('legend')
-  legend.textContent = title
+  legend.dataset.i18n = `guide_${mode}`
   legend.className = 'visually-hidden'
-  element.querySelector('.mode-hint').textContent = hint
+  element.querySelector('.mode-hint').dataset.i18n = `guide_${mode}_hint`
+  ExtensionI18n.apply(element)
   for (const input of element.querySelectorAll('[data-field]')) {
     const field = input.dataset.field
     input.id = `${mode}-${field}${input.type === 'radio' ? '-' + input.value : ''}`
@@ -309,8 +308,7 @@ for (const [mode, title, hint] of [
     button.type = 'button'
     button.dataset.color = color
     button.style.backgroundColor = color
-    button.setAttribute('aria-label', `Use ${name.toLowerCase()}`)
-    button.title = `${name} (${color})`
+    button.dataset.colorName = name
     button.addEventListener('click', () => {
       closeColorPicker()
       updateField(mode, 'color', color)
@@ -321,13 +319,16 @@ for (const [mode, title, hint] of [
   cards.set(mode, { element, panel, colorInput, hueInput, selector })
 }
 
-Coloris({
+const localizeColorPicker = () => Coloris({
   el: '.color-input', format: 'hex', alpha: false, margin: 8,
-  closeButton: true, closeLabel: 'Done', selectInput: true,
-  a11y: { open: 'Choose colour', close: 'Done choosing colour', input: 'Hex colour' },
+  closeButton: true, closeLabel: t('picker_done'), selectInput: true,
+  a11y: { open: t('picker_open'), close: t('picker_close'), input: t('hex_color'),
+    hueSlider: t('picker_hue'), alphaSlider: t('picker_alpha'), instruction: t('picker_instruction'),
+    marker: t('picker_marker'), swatch: t('picker_swatch'), clear: t('picker_clear'), format: t('picker_format') },
 })
+localizeColorPicker()
 document.getElementById('clr-picker').setAttribute('role', 'dialog')
-document.getElementById('clr-picker').setAttribute('aria-label', 'Colour picker')
+document.getElementById('clr-picker').setAttribute('aria-label', t('color_picker'))
 const pickerHexInput = document.getElementById('clr-color-value')
 pickerHexInput.maxLength = 7
 pickerHexInput.autocomplete = 'off'
@@ -449,7 +450,7 @@ window.addEventListener('pagehide', () => previewHover(false))
 document.body.addEventListener('pointerenter', () => previewHover(true))
 document.body.addEventListener('pointerleave', () => { if (!document.hasFocus()) previewHover(false) })
 
-// Only panel state and refresh signals cross the page boundary. Settings stay
+// Only panel layout, interface labels, and refresh signals cross the page boundary. Settings stay
 // in extension messages and storage, isolated from the spreadsheet's scripts.
 const postHost = (action, detail = {}) => {
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
@@ -493,6 +494,7 @@ window.addEventListener('message', event => {
   reportHeader()
   reportContentHeight()
   if (!visible) {
+    languageControl.close()
     closeColorPicker()
     clearGuidePreviews()
     previewHover(false)
@@ -507,6 +509,9 @@ postHost('ready')
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return
+  if (!document.querySelector('.language-menu').hidden) {
+    event.preventDefault(); event.stopImmediatePropagation(); languageControl.close(true); return
+  }
   event.preventDefault()
   // Capture Escape before Coloris's default handler, which would revert the colour.
   event.stopImmediatePropagation()
@@ -514,6 +519,18 @@ document.addEventListener('keydown', event => {
   else postHost('close')
 }, true)
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
+ExtensionI18n.onChange(() => {
+  closeColorPicker()
+  localizeColorPicker()
+  document.getElementById('clr-picker').setAttribute('aria-label', t('color_picker'))
+  render(true)
+  showError(lastError)
+  document.getElementById('save-status').textContent = t(pendingWrites ? 'saving' : 'saved')
+  postHost('labels', { panelTitle: t('panel_title'), move: t('panel_move'), resize: t('panel_resize') })
+  reportHeader()
+  reportContentHeight()
+})
+postHost('labels', { panelTitle: t('panel_title'), move: t('panel_move'), resize: t('panel_resize') })
 render()
 send({ type: 'settings:get' }).then(response => {
   state = CrosshairSettings.normalize(response.state)
@@ -521,3 +538,4 @@ send({ type: 'settings:get' }).then(response => {
   initialized = true
   return refreshContext()
 }).catch(showError)
+})().catch(error => { console.error(error); const target = document.getElementById('error'); if (target) { target.textContent = error.message; target.hidden = false } })

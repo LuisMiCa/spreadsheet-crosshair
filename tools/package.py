@@ -23,6 +23,7 @@ def build(browser, tag=None, output_dir=None):
         "_locales/*/messages.json",
         "images/icon*.png",
         "images/services/*.svg",
+        "images/flags/*.svg",
         "pages/*.html",
         "styles/*.css",
         "scripts/*.js",

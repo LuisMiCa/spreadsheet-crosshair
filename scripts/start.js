@@ -1,3 +1,7 @@
+;(async () => {
+await ExtensionI18n.ready
+ExtensionI18n.apply(document)
+ExtensionI18n.mountSwitcher(document.getElementById('language-switcher'))
 const extension = globalThis.browser ?? chrome
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
 // Request the native maximum, then fit a smaller viewport if the browser
@@ -25,3 +29,4 @@ extension.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) =
 }).catch(() => {
   new WorkbookList(document.getElementById('workbooks'), { onOpen: () => window.close() }).show()
 })
+})()

@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('Settings.js', 'ToolbarAction.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
+if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -32,6 +32,9 @@ const getContext = async (tabId, frameId) => {
 const toolbar = new ToolbarAction(extension, getContext)
 const workbooks = new WorkbookLibrary(extension, getContext, serialize)
 const refreshToolbar = tabId => toolbar.refresh(tabId).catch(() => {})
+ExtensionI18n.onChange(() => {
+  extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
+})
 const rememberWorkbook = tabId => workbooks.visit(tabId).catch(() => {})
 extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId); void rememberWorkbook(tabId) })
 extension.tabs.onUpdated.addListener((tabId, change, tab) => {
@@ -54,11 +57,11 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!sender.url?.startsWith(extension.runtime.getURL('pages/'))) return
     const action = message.type.slice('workbooks:'.length)
     const operation = sender.incognito && !['list', 'open'].includes(action)
-      ? Promise.reject(new Error('Recents are unavailable in private browsing.'))
+      ? Promise.reject(new Error(ExtensionI18n.t('private_error')))
       : action === 'list' ? workbooks.list(message.tabId)
       : action === 'open' ? workbooks.open(message.key, message.tabId)
       : ['remember', 'remove', 'clear'].includes(action) ? workbooks.change(action, action === 'remember' ? message.enabled : message.key, message.tabId)
-      : Promise.reject(new Error('Unknown spreadsheet-list action'))
+      : Promise.reject(new Error(ExtensionI18n.t('workbook_action_unknown')))
     operation.then(result => sendResponse({ ok: true, ...(result ?? {}) }),
       error => sendResponse({ ok: false, error: error.message }))
     return true
@@ -86,6 +89,7 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     : message.type === 'context:get'
     ? getContext(message.tabId, message.frameId).then(context => ({ context }))
     : serialize(async () => {
+        await ExtensionI18n.ready
         if (message.type === 'settings:get') return { state: await readSettings() }
         if (message.type === 'settings:reset') {
           const state = CrosshairSettings.defaults()
@@ -95,12 +99,12 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return save(state => {
           if (message.type === 'settings:override') {
             if (message.scope === 'book' && CrosshairSettings.resolve(state, message.context).scope === 'tab') {
-              throw new Error('This Worksheet is active. Disable its custom settings before using This Workbook.')
+              throw new Error(ExtensionI18n.t('scope_book_blocked'))
             }
             CrosshairSettings.override(state, message.scope, message.context, message.enabled)
           } else {
             if (message.scope !== CrosshairSettings.resolve(state, message.context).scope) {
-              throw new Error('Open the active settings scope to edit guides.')
+              throw new Error(ExtensionI18n.t('scope_edit_blocked'))
             }
             CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
           }

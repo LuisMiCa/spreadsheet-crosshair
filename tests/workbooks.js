@@ -13,6 +13,7 @@ function installWorkbookPageMock(ownerId, embedded) {
 }
 
 ;(async () => {
+  await ExtensionI18n.ready
   let assertions = 0
   const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
   const equal = (actual, expected, message) => assert(JSON.stringify(actual) === JSON.stringify(expected), message)

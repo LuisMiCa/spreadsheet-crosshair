@@ -3,38 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>About Spreadsheet Crosshair</title>
+    <link rel="stylesheet" href="../styles/language.css" />
+    <script src="../scripts/I18n.js" defer></script>
+    <title data-i18n="about_title">About Spreadsheet Crosshair</title>
     <link rel="stylesheet" href="../styles/about.css" />
     <script src="../scripts/about.js" defer></script>
   </head>
   <body>
     <main>
-      <h1>Spreadsheet Crosshair</h1>
+      <div class="about-heading"><h1>Spreadsheet Crosshair</h1><div id="language-switcher"></div></div>
       <p class="version">
         <span class="beta">Beta</span>
         <span id="version"></span>
       </p>
-      <p>Maintained by <strong>Luis Carvalho</strong>.</p>
+      <p><span data-i18n="maintained_by">Maintained by</span> <strong>Luis Carvalho</strong>.</p>
       <p>
-        An independent fork of
+        <span data-i18n="independent_fork">An independent fork of</span>
         <a href="https://github.com/matsu7089/sheets-row-highlighter"
           >Sheets Row Highlighter</a
         >
-        by
+        <span data-i18n="by">by</span>
         <a href="https://addons.mozilla.org/ja/firefox/user/16565021/"
           >matsu7089</a
-        >,
-        with mouse-hover guides and improvements to scrolling and frozen panes.
+        ><span data-i18n="fork_changes">, with mouse-hover guides and improvements to scrolling and frozen panes.</span>
       </p>
-      <h2>Privacy</h2>
-      <p>
+      <h2 data-i18n="privacy">Privacy</h2>
+      <p data-i18n="privacy_processing">
         Guides are calculated on your device using the visible spreadsheet layout,
         temporary canvas pixel samples, and mouse position. Preferences are saved
         locally. Custom workbook and worksheet settings also save document identifiers,
         URLs or worksheet names, and timestamps, for up to 250 workbooks and 250
         worksheets. No data is uploaded by the extension.
       </p>
-      <p>
+      <p data-i18n="privacy_recents">
         Open / Recent reads tab URLs and titles to find workbook tabs and switch
         to them. When remembering is enabled, up to 10 workbook names, document
         links, services, and last-used times are saved locally. Remove or clear
@@ -42,21 +43,20 @@
         only open workbooks and do not record recents.
       </p>
       <p>
-        Use <strong>Reset settings</strong> to restore guide defaults and clear
-        saved overrides. Recent workbooks and the Remember preference are kept;
-        manage those in Open / Recent. Disabling a custom override restores inherited settings.
-        There are no analytics or ads.
-        <a href="../PRIVACY.md">Read the full privacy policy</a>.
+        <span data-i18n="privacy_reset_intro">Use</span> <strong data-i18n="reset_settings">Reset settings</strong>
+        <span data-i18n="privacy_reset_detail">to restore guide defaults and clear saved overrides. Recent workbooks and the Remember preference are kept; manage those in Open / Recent. Disabling a custom override restores inherited settings.</span>
+        <span data-i18n="privacy_no_tracking">There are no analytics or ads.</span>
+        <a href="../PRIVACY.md" data-i18n="privacy_full">Read the full privacy policy</a>.
       </p>
-      <h2>Credits and licence</h2>
+      <h2 data-i18n="credits">Credits and licence</h2>
       <p>
         Copyright &copy; 2024 matsu7089.<br />
-        Modifications copyright &copy; 2026 Luis Carvalho.<br />
-        Distributed under the <a href="../LICENSE">MIT License</a>.
+        <span data-i18n="modifications_copyright">Modifications copyright</span> &copy; 2026 Luis Carvalho.<br />
+        <span data-i18n="distributed_under">Distributed under the</span> <a href="../LICENSE" data-i18n="mit_license">MIT License</a>.
       </p>
       <p>
-        Colour picker: Coloris 0.26.0 by Mohammed Bassit.
-        <a href="../THIRD_PARTY_NOTICES.md">Third-party notices</a>.
+        <span data-i18n="coloris_credit">Colour picker: Coloris 0.26.0 by Mohammed Bassit.</span>
+        <a href="../THIRD_PARTY_NOTICES.md" data-i18n="third_party">Third-party notices</a>.
       </p>
     </main>
   </body>
