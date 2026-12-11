@@ -99,6 +99,20 @@
     await tick()
     const saved = JSON.stringify(harness.storage)
 
+    const docspaceMetadata = await request({ type: 'onlyoffice:document' }, {
+      url: 'https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html',
+      tab: { id: 20, url: 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234&token=temporary',
+        title: 'Budget.xlsx — ONLYOFFICE DocSpace' },
+    })
+    assert(docspaceMetadata.bookKey === 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234' &&
+      docspaceMetadata.bookName === 'Budget.xlsx', 'An ONLYOFFICE child frame receives its stable top-level DocSpace identity')
+    let leakedMetadata = false
+    for (const listener of api.runtime.onMessage.listeners) listener({ type: 'onlyoffice:document' }, {
+      url: 'https://unrelated.example/web-apps/apps/spreadsheeteditor/main/index.html',
+      tab: { id: 20, url: 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234' },
+    }, () => { leakedMetadata = true })
+    assert(!leakedMetadata, 'Unrelated frames cannot request DocSpace document metadata')
+
     harness.active = 2
     await api.action.onClicked.emit({ id: 2 })
     assert(harness.panelFrames.length === 1 && harness.panelFrames[0].frameId === 7,

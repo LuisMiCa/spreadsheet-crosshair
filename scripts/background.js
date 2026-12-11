@@ -53,6 +53,13 @@ const save = async (work) => {
 }
 
 extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'onlyoffice:document') {
+    if (!Number.isInteger(sender.tab?.id) || !WorkbookLinks.onlyofficeHost(sender.url, true)) return
+    const link = WorkbookLinks.parse(sender.tab.url, true)
+    sendResponse(link?.provider === 'onlyoffice'
+      ? { bookKey: link.key, bookName: WorkbookLinks.name(sender.tab.title, link) } : null)
+    return
+  }
   if (message?.type?.startsWith('workbooks:')) {
     if (!sender.url?.startsWith(extension.runtime.getURL('pages/'))) return
     const action = message.type.slice('workbooks:'.length)

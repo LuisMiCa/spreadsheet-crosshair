@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Follow hovered and selected cells with row and column guides in Google Sheets and Microsoft Excel Online."
+    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online and ONLYOFFICE DocSpace."
   },
   "toggleRowDescription": {
     "message": "Toggle row highlight"
@@ -462,7 +462,7 @@
     "message": "Open the active settings scope to edit guides."
   },
   "toolbar_idle": {
-    "message": "Spreadsheet Crosshair — open a Google Sheets or Excel workbook"
+    "message": "Spreadsheet Crosshair — open a Google Sheets, Excel or ONLYOFFICE workbook"
   },
   "toolbar_ready": {
     "message": "Spreadsheet Crosshair settings"
@@ -471,7 +471,7 @@
     "message": "Only available in spreadsheets"
   },
   "start_description": {
-    "message": "When you’re viewing a Google Sheets or Excel Online spreadsheet, click the same toolbar button you just used to open Spreadsheet Crosshair settings in a floating panel."
+    "message": "When you’re viewing a Google Sheets, Excel Online or ONLYOFFICE DocSpace spreadsheet, click the same toolbar button to open Spreadsheet Crosshair settings in a floating panel."
   },
   "services_title": {
     "message": "Open a spreadsheet service"
@@ -485,6 +485,12 @@
   "open_excel": {
     "message": "Open Excel"
   },
+  "open_onlyoffice": {
+    "message": "Open ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
   "start_hint": {
     "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
   },
@@ -492,7 +498,7 @@
     "message": "About Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Row and column guides for Google Sheets and Microsoft Excel Online."
+    "message": "Row and column guides for Google Sheets, Microsoft Excel Online and ONLYOFFICE DocSpace."
   },
   "about_features": {
     "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."

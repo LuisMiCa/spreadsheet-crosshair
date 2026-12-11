@@ -126,10 +126,11 @@ class WorkbookList {
     button.disabled = this.busy
     button.title = ExtensionI18n.t(open ? 'switch_workbook' : 'open_workbook', [item.name])
     const icon = document.createElement('span')
-    icon.className = `workbook-icon ${item.provider === 'sheets' ? 'workbook-sheets' : 'workbook-excel'}`
+    const provider = ['sheets', 'excel', 'onlyoffice'].includes(item.provider) ? item.provider : 'excel'
+    icon.className = `workbook-icon workbook-${provider}`
     icon.setAttribute('aria-hidden', 'true')
     const serviceImage = document.createElement('img')
-    serviceImage.src = `../images/services/${item.provider === 'sheets' ? 'sheets' : 'excel'}.svg`
+    serviceImage.src = `../images/services/${provider}.svg`
     serviceImage.alt = ''
     serviceImage.width = serviceImage.height = 24
     icon.append(serviceImage)
@@ -138,7 +139,7 @@ class WorkbookList {
     const name = document.createElement('strong')
     name.textContent = item.name
     const detail = document.createElement('small')
-    detail.textContent = [item.provider === 'sheets' ? 'Google Sheets' : 'Excel',
+    detail.textContent = [{ sheets: 'Google Sheets', excel: 'Excel', onlyoffice: 'ONLYOFFICE' }[provider],
       open ? item.current ? ExtensionI18n.t('workbook_current') : ExtensionI18n.t('workbook_open') : ExtensionI18n.t('workbook_recent'), item.tabCount > 1 ? ExtensionI18n.t('workbook_tabs', [item.tabCount]) : ''].filter(Boolean).join(' · ')
     text.append(name, detail)
     button.append(icon, text)

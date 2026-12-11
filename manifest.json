@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.30",
+  "version": "0.6.33",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -24,15 +24,32 @@
     },
     {
       "matches": [
+        "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",
+        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*"
+      ],
+      "js": ["scripts/content/OnlyOfficeSdkGeometry.js", "scripts/content/OnlyOfficeGeometryBridge.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.onlyoffice.com/doceditor*"],
+      "js": ["scripts/content/OnlyOfficeDocumentHost.js"]
+    },
+    {
+      "matches": [
         "https://docs.google.com/spreadsheets/d/*",
         "https://*.officeapps.live.com/x/*",
-        "https://excel.cloud.microsoft/*"
+        "https://excel.cloud.microsoft/*",
+        "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",
+        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*"
       ],
       "js": [
         "scripts/Settings.js",
         "scripts/content/SheetGeometry.js",
         "scripts/content/SheetsActiveCellLocator.js",
         "scripts/content/ExcelActiveCellLocator.js",
+        "scripts/content/OnlyOfficeActiveCellLocator.js",
         "scripts/content/SheetContext.js",
         "scripts/content/HoverCellLocator.js",
         "scripts/content/RowHighlighterApp.js",
@@ -55,7 +72,7 @@
   },
   "web_accessible_resources": [{
     "resources": ["pages/panel.html"],
-    "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*"]
+    "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"]
   }],
   "background": {
     "service_worker": "scripts/background.js"

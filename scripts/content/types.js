@@ -17,4 +17,9 @@
  * @property {(canvas: HTMLCanvasElement, point: { x: number, y: number }, axes: { row?: boolean, column?: boolean }) => HighlightRect | undefined} [getHoverCanvasRect]
  * @property {() => Partial<CSSStyleDeclaration>} getSheetContainerStyle
  * @property {() => string} getSheetKey
+ * @property {() => HighlightRect} [getViewport]
+ * @property {(point: { x: number, y: number }) => HighlightRect | undefined} [getHoverRect]
+ * @property {() => HTMLElement | null} [getTabRoot]
+ * @property {() => any} [getContext]
+ * @property {string} [changeEvent]
  */

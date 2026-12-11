@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ONLYOFFICE geometry and context tests</title>
+    <style>
+      #editor_sdk { position: absolute; left: 40px; top: 60px; width: 600px; height: 300px; }
+      #ws-canvas { width: 100%; height: 100%; }
+      #results { position: absolute; top: 390px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="editor_sdk"><canvas id="ws-canvas" width="1200" height="600"></canvas></div>
+    <div id="statusbar"><button class="active">January</button></div>
+    <pre id="results">Running…</pre>
+    <script>
+      const callbacks = new Map(), frameCallbacks = [], runtimeListeners = [], storageListeners = []
+      window.requestAnimationFrame = callback => frameCallbacks.push(callback)
+      window.cancelAnimationFrame = () => {}
+      const settings = {}
+      let docspaceKey = 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234'
+      Object.assign((window.chrome ??= {}), {
+        runtime: {
+          async sendMessage(message) {
+            if (message.type === 'onlyoffice:document') return { bookKey: docspaceKey, bookName: 'Budget.xlsx' }
+            if (message.type === 'sheet:availability') return { ok: true }
+            if (message.type === 'frame:identify') return { ok: true, tabId: 10, frameId: 3 }
+            throw new Error(`Unexpected message ${message.type}`)
+          },
+          onMessage: { addListener(listener) { runtimeListeners.push(listener) } },
+        },
+        storage: {
+          local: {
+            get(_keys, callback) { callback(structuredClone(settings)) },
+            set(items) {
+              const changes = Object.fromEntries(Object.entries(items).map(([key, newValue]) => [key, { newValue }]))
+              Object.assign(settings, structuredClone(items))
+              storageListeners.forEach(listener => listener(changes, 'local'))
+            },
+          },
+          onChanged: { addListener(listener) { storageListeners.push(listener) } },
+        },
+      })
+      let documentId = 'temporary-version-key', worksheetId = 'sheet-17', worksheetName = 'January'
+      let metrics = new Map([
+        ['1:2', { left: 180, top: 140, width: 160, height: 80 }],
+        ['2:3', { left: 340, top: 220, width: 200, height: 40 }],
+      ])
+      let merged = null, hitColumn = 2, hitRow = 3, lastHit = {}, rightToLeft = false, preview = false
+      const view = {
+        cellsLeft: 60, cellsTop: 40, visibleRange: { c1: 0, r1: 0, c2: 5, r2: 8 },
+        model: { selectionRange: { ranges: [{ c1: 1, r1: 2, c2: 1, r2: 2 }] } },
+        getCellMetrics(col, row, merge) { return merge && merged ? merged : metrics.get(`${col}:${row}`) ?? null },
+        _findColUnderCursor(x) { lastHit.x = x; return { col: hitColumn } },
+        _findRowUnderCursor(y) { lastHit.y = y; return { row: hitRow } },
+        getFrozenPaneOffset() { return this.frozenOffset ?? { offsetX: 0, offsetY: 0 } },
+        getRightToLeft() { return rightToLeft },
+      }
+      window.Asc = { editor: {
+        wb: { wsActive: 0, wsViews: [view], printPreviewState: { isStart: () => preview } },
+        DocInfo: {
+          get_Id: () => documentId, get_Title: () => 'Budget.xlsx',
+          get_Url: () => { throw new Error('Document download URLs must not be read') },
+          get_Token: () => { throw new Error('Tokens must not be read') },
+        },
+        asc_getActiveWorksheetIndex: () => 0,
+        asc_getWorksheetId: () => worksheetId, asc_getWorksheetName: () => worksheetName,
+        asc_registerCallback(name, callback) { if (!callbacks.has(name)) callbacks.set(name, new Set()); callbacks.get(name).add(callback) },
+        asc_unregisterCallback(name, callback) { callbacks.get(name)?.delete(callback) },
+        asc_SetDocumentPlaceChangedEnabled(value) { this.wb.isDocumentPlaceChangedEnabled = value },
+      } }
+    </script>
+    <script src="../scripts/Settings.js"></script>
+    <script>
+      settings[CrosshairSettings.key] = CrosshairSettings.defaults()
+      for (const profile of Object.values(settings[CrosshairSettings.key].global)) {
+        Object.assign(profile, { mode: 'crosshair', style: 'highlight', colorMode: 'overlay', opacity: 0.3 })
+      }
+    </script>
+    <script src="../scripts/content/SheetGeometry.js"></script>
+    <script src="../scripts/content/OnlyOfficeSdkGeometry.js"></script>
+    <script src="../scripts/content/OnlyOfficeGeometryBridge.js"></script>
+    <script src="../scripts/content/SheetsActiveCellLocator.js"></script>
+    <script src="../scripts/content/ExcelActiveCellLocator.js"></script>
+    <script src="../scripts/content/OnlyOfficeActiveCellLocator.js"></script>
+    <script src="../scripts/content/SheetContext.js"></script>
+    <script src="../scripts/content/HoverCellLocator.js"></script>
+    <script src="../scripts/content/RowHighlighterApp.js"></script>
+    <script src="../scripts/content/HighlightScheduler.js"></script>
+    <script src="../scripts/content/FloatingPanel.js"></script>
+    <script>
+      const createLocator = SheetContext.createLocator
+      SheetContext.createLocator = () => createLocator(new URL('https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html'))
+    </script>
+    <script src="../scripts/content/main.js"></script>
+    <script src="onlyoffice.js"></script>
+  </body>
+</html>

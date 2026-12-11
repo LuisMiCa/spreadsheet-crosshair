@@ -1,8 +1,20 @@
 class SheetContext {
+  /** @param {{ hostname: string, pathname: string }} [url] */
+  static createLocator(url = location) {
+    if (url.hostname === 'docs.google.com') return new SheetsActiveCellLocator()
+    if (/\/web-apps\/apps\/spreadsheeteditor\/main\//i.test(url.pathname)) return new OnlyOfficeActiveCellLocator()
+    return new ExcelActiveCellLocator()
+  }
+
   static googleTabs = '.docs-sheet-tab-bar'
   static excelTabs = '.ewa-stb-uir, .ewa-stb-ltr, .sheet-tab-bar-uir'
 
+  /** @param {boolean | ActiveCellLocator} [google] */
   static tabRoot(google = location.hostname === 'docs.google.com') {
+    if (typeof google === 'object') {
+      if (google.getTabRoot) return google.getTabRoot()
+      google = location.hostname === 'docs.google.com'
+    }
     const roots = [...document.querySelectorAll(google ? this.googleTabs : this.excelTabs)]
       .filter(root => !root.closest('[data-skeleton], .pageLoadSkeleton'))
     return roots.find(root => root.querySelector(google ? '.docs-sheet-active-tab' : '[role="tab"][aria-selected="true"]'))
@@ -34,6 +46,7 @@ class SheetContext {
 
   static read(locator) {
     if (!locator.getSheetContainer()) return null
+    if (locator.getContext) return locator.getContext()
     const bookKey = locator.getSheetKey()
     if (!bookKey) return null
     const bookName = document.title.replace(/\s*[-–]\s*(Google Sheets|Excel(?: Online| for the web)?)\s*$/i, '').trim()

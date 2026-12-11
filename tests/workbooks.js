@@ -94,6 +94,35 @@ function installWorkbookPageMock(ownerId, embedded) {
     return h
   }
   try {
+    const docspace = 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234'
+    const onlyoffice = WorkbookLinks.parse(docspace, true)
+    equal(onlyoffice, { key: 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234',
+      provider: 'onlyoffice', url: docspace }, 'DocSpace uses the tenant and stable file ID')
+    assert(!WorkbookLinks.parse(docspace), 'A generic DocSpace document needs spreadsheet confirmation')
+    equal(WorkbookLinks.parse(`${docspace}&token=temporary&sessionid=secret#sheet=17`, true), onlyoffice,
+      'ONLYOFFICE recents exclude editor tokens, sessions and worksheet fragments')
+    assert(WorkbookLinks.parse(docspace.replace('fileId', 'fileid'), true), 'DocSpace file ID parameter names are case insensitive')
+    assert(WorkbookLinks.parse(`${docspace}&fileName=Budget.xlsx`), 'An explicit DocSpace spreadsheet file name is recognized')
+    assert(!WorkbookLinks.parse(`${docspace}&fileName=Letter.docx`), 'A DocSpace Word document is not a spreadsheet')
+    assert(!WorkbookLinks.parse(docspace.replace('onlyoffice.com', 'onlyoffice.com.evil.example'), true), 'A lookalike DocSpace host is rejected')
+    assert(!WorkbookLinks.parse(docspace.replace('1234', '../secret'), true), 'A malformed DocSpace file ID is rejected')
+    assert(!WorkbookLinks.parse(docspace.replace('https:', 'http:'), true), 'DocSpace links require HTTPS')
+    assert(WorkbookLinks.onlyofficeHost('https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html', true),
+      'Versioned ONLYOFFICE spreadsheet editor frames are recognized')
+    assert(!WorkbookLinks.onlyofficeHost('https://docs-example.onlyoffice.com/web-apps/apps/documenteditor/main/index.html', true),
+      'ONLYOFFICE document editors do not supply spreadsheet metadata')
+    equal(WorkbookLinks.name('Budget.xlsx — ONLYOFFICE DocSpace', onlyoffice), 'Budget.xlsx', 'DocSpace service suffixes are removed')
+    const docspaceTabs = createHarness()
+    docspaceTabs.add(1, docspace, { active: true, title: 'Budget.xlsx — ONLYOFFICE DocSpace' })
+    docspaceTabs.ready.add(1)
+    await docspaceTabs.library.visit(1)
+    equal((await docspaceTabs.library.read()).recent[0].provider, 'onlyoffice', 'Ready DocSpace workbooks are saved as ONLYOFFICE recents')
+    docspaceTabs.add(2, 'https://docspace-example.onlyoffice.com/doceditor?fileId=5678', { title: 'Letter.docx — ONLYOFFICE DocSpace' })
+    docspaceTabs.tabs.get(1).discarded = true
+    const docspaceState = await docspaceTabs.library.list(0)
+    equal(docspaceState.open.length, 1, 'A sleeping DocSpace spreadsheet is listed without an unrelated Word document')
+    equal(docspaceState.open[0].key, onlyoffice.key, 'The DocSpace open workbook matches its recent entry')
+
     // Reopening links are independent of Excel's internal WOPI identifiers.
     const google = WorkbookLinks.parse(`${sheet('alpha')}?usp=sharing#gid=20`)
     equal(google.url, sheet('alpha'), 'Sheets uses a stable workbook link, without a worksheet or session')
@@ -325,6 +354,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     one.show(false); two.show(false); privateList.show(false)
 
     // Real popup and panel markup use the same component and preserve settings navigation.
+    h.add(900, docspace, { title: 'Budget.xlsx — ONLYOFFICE DocSpace', discarded: true })
     window.workbookHarness = h
     const settings = CrosshairSettings.defaults()
     const current = { bookKey: 'book-ui', bookName: 'UI workbook', tabKey: 'worksheet-ui', tabName: 'Sheet UI' }
@@ -393,6 +423,11 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => [...popup.doc.querySelectorAll('.workbook-icon img')].every(image => image.complete && image.naturalWidth > 0), 'bundled service icons')
     assert(popup.doc.querySelector('.workbook-sheets img').src.endsWith('/sheets.svg') &&
       popup.doc.querySelector('.workbook-excel img').src.endsWith('/excel.svg'), 'Sheets and Excel use distinct recognizable local service symbols')
+    assert(popup.doc.querySelector('.workbook-onlyoffice img').src.endsWith('/onlyoffice.svg') &&
+      popup.doc.querySelector('.workbook-onlyoffice').closest('.workbook-row').textContent.includes('ONLYOFFICE'),
+      'ONLYOFFICE workbooks have their own bundled symbol and service label')
+    equal(popup.doc.querySelector('.service-icon.onlyoffice').closest('a').href,
+      'https://docspace-osgjh8.onlyoffice.com/dashboard', 'The ONLYOFFICE service launcher opens the configured DocSpace dashboard')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,

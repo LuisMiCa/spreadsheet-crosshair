@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Acompanhe as células apontadas e selecionadas com guias de linha e coluna no Google Sheets e no Microsoft Excel Online."
+    "message": "Guias de linha e coluna para células apontadas e selecionadas no Google Sheets, Excel Online e ONLYOFFICE DocSpace."
   },
   "toggleRowDescription": {
     "message": "Ativar ou desativar o realce da linha"
@@ -462,7 +462,7 @@
     "message": "Abra o contexto ativo das definições para editar as guias."
   },
   "toolbar_idle": {
-    "message": "Spreadsheet Crosshair — abra um livro do Google Sheets ou Excel"
+    "message": "Spreadsheet Crosshair — abra um livro do Google Sheets, Excel ou ONLYOFFICE"
   },
   "toolbar_ready": {
     "message": "Definições do Spreadsheet Crosshair"
@@ -471,7 +471,7 @@
     "message": "Disponível apenas em folhas de cálculo"
   },
   "start_description": {
-    "message": "Quando estiver a ver uma folha de cálculo no Google Sheets ou no Excel Online, clique no mesmo botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair num painel flutuante."
+    "message": "Quando estiver a ver uma folha de cálculo no Google Sheets, Excel Online ou ONLYOFFICE DocSpace, clique no mesmo botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair num painel flutuante."
   },
   "services_title": {
     "message": "Abrir um serviço de folhas de cálculo"
@@ -485,6 +485,12 @@
   "open_excel": {
     "message": "Abrir Excel"
   },
+  "open_onlyoffice": {
+    "message": "Abrir ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
   "start_hint": {
     "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
   },
@@ -492,7 +498,7 @@
     "message": "Acerca do Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guias de linha e coluna para o Google Sheets e o Microsoft Excel Online."
+    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online e ONLYOFFICE DocSpace."
   },
   "about_features": {
     "message": "Escolha linhas ou realces para a célula apontada e para as células selecionadas. Personalize o aspeto e guarde definições para todas as folhas de cálculo, para cada livro ou para cada folha."

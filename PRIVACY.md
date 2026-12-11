@@ -1,11 +1,12 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 8 December 2026
+Last updated: 11 December 2026
 
 Maintainer: Luis Carvalho
 
 Spreadsheet Crosshair processes information on your device to draw guides in Google
-Sheets and Microsoft Excel Online. The extension contains no analytics, advertising,
+Sheets, Microsoft Excel Online, and hosted ONLYOFFICE DocSpace.
+The extension contains no analytics, advertising,
 telemetry, accounts, or remote code, and makes no network requests of its own.
 It does not transmit data to the maintainer or other third parties.
 
@@ -17,6 +18,10 @@ It does not transmit data to the maintainer or other third parties.
   which can include visible cell content. Measurements and samples are used
   temporarily to position guides; they are not saved or sent away. The Excel
   geometry bridge passes only numeric boundaries to the extension.
+  ONLYOFFICE's bridge reads render geometry and document/worksheet identifiers
+  and titles. It never reads cell values, document download URLs, or tokens.
+  It enables the editor's view-position notifications to follow canvas scrolling;
+  this does not change document data or formatting.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, and line thickness are saved in
@@ -25,12 +30,14 @@ It does not transmit data to the maintainer or other third parties.
 - **Document and worksheet identifiers:** custom settings identify a workbook
   using its Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query
-  parameters. Worksheets use their sheet ID or, when one is unavailable, their
+  parameters. DocSpace uses the tenant origin and numeric file ID. If the editor
+  has no recognized DocSpace document link, its origin and document version key
+  identify settings for that editor session. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 workbook overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
 - **Open and recent workbooks:** tab URLs and titles are read to recognize Google
-  Sheets and Excel workbooks, including sleeping tabs, and switch to an existing
+  Sheets, Excel, and DocSpace workbooks, including sleeping tabs, and switch to an existing
   workbook tab. Other tab metadata is not retained. With **Remember recent
   spreadsheets** enabled (the default), up to 10 distinct active, ready workbooks
   are saved locally with their name, document link, service, and last-used time.
@@ -42,9 +49,11 @@ It does not transmit data to the maintainer or other third parties.
   document link or construct a normal OneDrive/SharePoint document link. Access
   tokens are not copied into these links. Unresolved editor tabs can be shown
   in Open without saving their editor URL in Recents.
+  DocSpace recents keep only its normal `/doceditor?fileId=…` link. Tokens,
+  editor sessions, and worksheet fragments are not copied into these links.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
-Google Sheets and Microsoft Excel Online have their own privacy policies for
+Google Sheets, Microsoft Excel Online, and ONLYOFFICE have their own privacy policies for
 information handled by those services.
 
 ## Storage and deletion
@@ -75,11 +84,17 @@ There is no developer-operated server holding a copy.
   `https://*.officeapps.live.com/x/*`, and `https://excel.cloud.microsoft/*`.
   Excel uses embedded frames, so scripts run in matching frames as well as
   matching top-level pages.
+- **Hosted ONLYOFFICE site access:** runs the geometry bridge and app in
+  `https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*` and version-prefixed
+  equivalents. The small script on `https://*.onlyoffice.com/doceditor*` supplies
+  the top-level document title. Other ONLYOFFICE pages and document/presentation
+  editor frames do not have spreadsheet geometry inspected. Self-hosted servers
+  and other domains are not included.
 
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
-links open Google Sheets or Excel only when you choose them. The shared **Open / Recent**
+links open Google Sheets, Excel, or the configured ONLYOFFICE DocSpace dashboard only when you choose them. The shared **Open / Recent**
 list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 

@@ -28,6 +28,16 @@ class WorkbookLinks {
         if (value) document.searchParams.set(name, value)
       }
       clean = document.href
+    } else if (this.onlyofficeHost(url.href) && /^\/doceditor\/?$/i.test(url.pathname)) {
+      const id = parameter('fileId')
+      if (!id || !/^\d{1,32}$/.test(id)) return null
+      // DocSpace's editor route can also open documents and presentations.
+      if (!confirmed && !/\.(xlsx?|xlsm|xlsb|ods|csv|tsv|ots)$/i.test(parameter('fileName') ?? '')) return null
+      provider = 'onlyoffice'
+      key = `onlyoffice:${url.origin}:file:${id}`
+      const document = new URL(`${url.origin}/doceditor`)
+      document.searchParams.set('fileId', id)
+      clean = document.href
     } else if (host === 'excel.cloud.microsoft' && /^\/open\/onedrive\/?$/i.test(url.pathname)) {
       const doc = parameter('docId'), drive = parameter('driveId')
       if (!doc || !drive || doc.length > 512 || drive.length > 256) return null
@@ -72,10 +82,19 @@ class WorkbookLinks {
 
   static name(title, link) {
     const text = typeof title === 'string'
-      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive)\s*$/i, '').trim() : ''
-    if (text && !/^(?:Excel|Microsoft Excel|OneDrive)$/i.test(text)) return text.slice(0, 200)
+      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?)\s*$/i, '').trim() : ''
+    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?)$/i.test(text)) return text.slice(0, 200)
     const file = link.url ? new URL(link.url).searchParams.get('file') : null
-    return (file || (link.provider === 'sheets' ? 'Google spreadsheet' : 'Excel workbook')).slice(0, 200)
+    return (file || (link.provider === 'sheets' ? 'Google spreadsheet'
+      : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook' : 'Excel workbook')).slice(0, 200)
+  }
+
+  static onlyofficeHost(value, editorOnly = false) {
+    let url
+    try { url = new URL(value) } catch { return false }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    if (url.hostname !== 'onlyoffice.com' && !url.hostname.endsWith('.onlyoffice.com')) return false
+    return !editorOnly || /\/web-apps\/apps\/spreadsheeteditor\/main\//i.test(url.pathname)
   }
 
   static excelHost(value, editorOnly = false) {

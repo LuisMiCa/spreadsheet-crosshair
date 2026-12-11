@@ -1,6 +1,7 @@
 # Spreadsheet Crosshair
 
-Row and column guides for **Google Sheets** and **Microsoft Excel Online**, with
+Row and column guides for **Google Sheets**, **Microsoft Excel Online**, and
+**ONLYOFFICE DocSpace**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.
 
 Maintained by **Luis Carvalho**. This is an independent fork of
@@ -15,7 +16,7 @@ listing yet.
 
 - A movable, vertically resizable settings panel inside the spreadsheet, with
   changes applied immediately.
-- A toolbar helper outside spreadsheets, with links to Google Sheets and Excel.
+- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, and ONLYOFFICE.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
 - A shared **Open / Recent** list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
@@ -38,7 +39,7 @@ listing yet.
 
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
-3. Open or reload a Google Sheets or Excel Online document.
+3. Open or reload a Google Sheets, Excel Online, or hosted ONLYOFFICE DocSpace spreadsheet.
 4. Click the extension icon to open its settings panel inside the spreadsheet.
 
 After changing or updating the extension, reload it on the extensions page and
@@ -55,6 +56,31 @@ asks; Excel can use either domain for its workbook frames.
 A separate installation has its own local preferences. Settings from the original
 extension do not transfer automatically. Running both extensions on the same page
 may cause overlapping highlights; disable the original when trying this fork.
+
+## ONLYOFFICE DocSpace
+
+Hosted DocSpace links such as `https://docspace-example.onlyoffice.com/doceditor?fileId=1234`
+are supported. Reload the extension and the spreadsheet tab after
+updating. Allow site access to the matching `onlyoffice.com` editor host if the
+browser asks. The toolbar becomes coloured when the spreadsheet is ready.
+
+Selected and Hovered guides share the existing appearances, shortcuts, settings
+panel, and workbook/worksheet scopes. A page-world bridge reads the editor's
+canvas geometry, including frozen panes, merged hover cells, hidden headings,
+and zoom. Production SDKs rename internal layout members, so the adapter resolves
+them through the exported active-cell getter and numeric geometry schemas rather
+than assuming source-code names. It reads document titles and worksheet identifiers but never cell
+values, download URLs, or authentication tokens. The top-level DocSpace file ID
+identifies workbook settings and the normal reopening link, independently of
+temporary editor version keys.
+
+Only hosted editor frames on `*.onlyoffice.com` are included. Self-hosted
+ONLYOFFICE and Nextcloud installations need separate host registration and are
+not included. Right-to-left worksheets and print preview hide the
+guides because they use different coordinate systems. An unrecognized editor
+version also leaves guides hidden. The adapter has automated fixture coverage.
+The ONLYOFFICE service launcher opens the configured DocSpace dashboard at
+`https://docspace-osgjh8.onlyoffice.com/dashboard`.
 
 ## Settings panel and scopes
 
@@ -97,7 +123,7 @@ inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
 you closed stays closed. On other pages, the toolbar icon opens a short explanation
-with **Open Google Sheets** and **Open Excel** links. These open the service in a
+with **Open Google Sheets**, **Open Excel**, and **Open ONLYOFFICE** links. These open the service in a
 new tab. The icon is outlined until a supported workbook is ready, then becomes
 coloured and opens the settings panel directly. If a spreadsheet is still loading,
 wait for it to finish; after updating the extension, reload its tab.
@@ -231,9 +257,9 @@ The toolbar popup uses the maximum available height, up to 600 px
 [Chrome](https://developer.chrome.com/docs/extensions/reference/api/action#popup)).
 It fits smaller screen areas automatically, keeping the header and footer
 visible while the contents scroll. Both interfaces use locally bundled Sheets
-and Excel service symbols.
+and Excel service symbols, plus a generic spreadsheet symbol for ONLYOFFICE.
 
-Open spreadsheets includes recognized Google Sheets and Excel workbook tabs across
+Open spreadsheets includes recognized Google Sheets, Excel, and DocSpace workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
 workbook share one entry. Choosing an open workbook focuses its existing tab and
 window. Choosing a closed recent workbook opens its saved link in a new tab.
@@ -258,6 +284,10 @@ workbook. Temporary session parameters are omitted. Microsoft may ask you to sig
 in when reopening a workbook; you must have access to the file. OneDrive links
 using `sourcedoc` or `resid` / `cid` share the same workbook identity. Unsupported or
 temporary-only links are omitted instead of saving an unreliable reopening URL.
+DocSpace recents retain only the tenant origin and numeric `fileId`; editor tokens,
+session parameters, and worksheet fragments are not saved. A generic DocSpace
+document is listed only after spreadsheet confirmation, a known recent entry,
+or a spreadsheet filename on a sleeping tab.
 
 ## Privacy and permissions
 
@@ -269,9 +299,10 @@ parent settings. **Reset settings** removes all workbook and worksheet overrides
 enabled, recents additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
 
-Content scripts run only on Google Sheets spreadsheet URLs and Excel Online's
-excel.cloud.microsoft and officeapps.live.com/x/ pages, including matching
-embedded frames. They inspect spreadsheet layout, including Excel's row and
+Content scripts run on Google Sheets spreadsheet URLs, Excel Online's
+excel.cloud.microsoft and officeapps.live.com/x/ pages, and hosted ONLYOFFICE
+spreadsheet-editor frames on onlyoffice.com. A small DocSpace document-host script
+supplies the top-level title without drawing guides. They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by
 the extension. The **storage** permission saves settings and recents locally.
@@ -288,6 +319,13 @@ available from **About, credits & privacy** in the panel.
 
 The extension uses plain JavaScript and bundled local assets; no compilation or
 dependency installation is required.
+
+Open [tests/onlyoffice.html](tests/onlyoffice.html) for the ONLYOFFICE adapter
+checks: retina scaling, variable cell sizes, independent selection and hover,
+merged hover cells, frozen panes, scrolling, hidden headings/columns, zoom,
+worksheet changes, stable DocSpace identities, and unsupported-layout handling.
+The same fixture also covers production-style renamed SDK members and range
+coordinates, compiled frozen-pane accessors, and print-preview detection.
 
 Open [tests/hover.html](tests/hover.html) in a browser to run the existing
 spreadsheet fixtures. The page reports its assertion count or the first failure.
@@ -339,7 +377,7 @@ Run the release-package checks with Python 3.10 or later:
 
     python -m unittest discover -s tests -p "test_*.py"
 
-These checks do not verify current live Google Sheets or Excel Online interfaces.
+These checks do not verify current live Google Sheets, Excel Online, or ONLYOFFICE interfaces.
 Excel hover detection uses its rendered tiles' row and column geometry, including
 when gridlines and headings are hidden. Other canvas detection paths need readable
 pixels and detectable separators. If neither source is available for an axis,

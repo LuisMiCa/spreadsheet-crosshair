@@ -24,7 +24,7 @@ class HoverCellLocator {
     }
 
     const sheetRect = SheetGeometry.rect(sheet)
-    const viewport = SheetGeometry.viewport(sheet)
+    const viewport = this.locator.getViewport?.() ?? SheetGeometry.viewport(sheet)
 
     if (
       point.x < sheetRect.left + viewport.x ||
@@ -39,6 +39,12 @@ class HoverCellLocator {
       )
     ) {
       return []
+    }
+
+    // Canvas editors with a native geometry adapter do not need pixel guesses.
+    if (this.locator.getHoverRect) {
+      const rect = this.locator.getHoverRect(point)
+      return rect ? [rect] : []
     }
 
     const cell = target.closest('[role="gridcell"], td')

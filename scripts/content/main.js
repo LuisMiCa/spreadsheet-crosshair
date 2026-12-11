@@ -8,8 +8,7 @@
 const appContainer = document.createElement('div')
 appContainer.id = 'rh-app-container'
 document.body.appendChild(appContainer)
-const locator = location.hostname === 'docs.google.com'
-  ? new SheetsActiveCellLocator() : new ExcelActiveCellLocator()
+const locator = SheetContext.createLocator()
 const app = new RowHighlighterApp(appContainer, locator)
 const scheduler = new HighlightScheduler(app, location.hostname === 'docs.google.com')
 // @ts-ignore Extension API available in both supported browsers.
@@ -38,7 +37,7 @@ const identifyFrame = () => {
 
 const tabObserver = new MutationObserver(() => updateHighlight())
 const watchTabs = () => {
-  const root = SheetContext.tabRoot()
+  const root = SheetContext.tabRoot(locator)
   if (!root || root === observedTabs) return
   observedTabs = root
   tabObserver.disconnect()
@@ -77,6 +76,7 @@ const refreshContext = (force = false) => {
 }
 
 const updateHighlight = () => { refreshContext(); scheduler.request() }
+if (locator.changeEvent) document.addEventListener(locator.changeEvent, updateHighlight)
 const startupObserver = new MutationObserver(updateHighlight)
 startupObserver.observe(document.body, { childList: true, subtree: true })
 const startupTimeout = window.setTimeout(() => startupObserver.disconnect(), 20000)

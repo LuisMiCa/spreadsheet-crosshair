@@ -50,7 +50,7 @@ class RowHighlighterApp {
   _update() {
     const sheet = this.locator.getSheetContainer()
     const viewport = sheet
-      ? SheetGeometry.viewport(sheet)
+      ? this.locator.getViewport?.() ?? SheetGeometry.viewport(sheet)
       : { x: 0, y: 0, width: 0, height: 0 }
     const activeRects = this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
       ? this.locator.getHighlightRectList() : []
