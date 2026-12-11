@@ -17,7 +17,7 @@ listing yet.
   changes applied immediately.
 - A toolbar helper outside spreadsheets, with links to Google Sheets and Excel.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
-- A shared Open / Recent list in the toolbar helper and settings panel. Switch
+- A shared **Open / Recent** list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
 - Independent Selected and Hovered guides with an interactive selector for
   individual line edges, row highlights, column highlights, or both.
@@ -223,7 +223,7 @@ Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
 **Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
 to open the same list; **Back to settings** returns to the chosen scope and guide tab.
 Closing and reopening the floating panel returns to settings, even when
-Open / Recent was showing. Reopening selects the active scope and retains the
+**Open / Recent** was showing. Reopening selects the active scope and retains the
 chosen guide tab.
 
 The toolbar popup uses the maximum available height, up to 600 px
@@ -249,7 +249,7 @@ entry in Recent to remove it, **Clear** to clear the list, or turn off **Remembe
 recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
 **Reset settings** leaves recents and the Remember preference unchanged. Manage
-recent spreadsheets from Open / Recent.
+recent spreadsheets from **Open / Recent**.
 Private windows show only their open workbooks and never add or show recents.
 
 The list saves normal document links, rather than Excel's internal editor or WOPI

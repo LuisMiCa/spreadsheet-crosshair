@@ -75,10 +75,10 @@
     "message": "Selected"
   },
   "guide_hovered_hint": {
-    "message": "Hover a cell, then adjust its guides here."
+    "message": "Guides for the cell under the pointer."
   },
   "guide_selected_hint": {
-    "message": "Guides that follow your selected cells."
+    "message": "Guides for the selected cells."
   },
   "guides": {
     "message": "Guides"
@@ -491,44 +491,47 @@
   "about_title": {
     "message": "About Spreadsheet Crosshair"
   },
-  "maintained_by": {
-    "message": "Maintained by"
+  "about_summary": {
+    "message": "Row and column guides for Google Sheets and Microsoft Excel Online."
   },
-  "independent_fork": {
-    "message": "An independent fork of"
+  "about_features": {
+    "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."
+  },
+  "developed_maintained_by": {
+    "message": "Developed and maintained by"
+  },
+  "originally_based_on": {
+    "message": "Originally based on"
   },
   "by": {
     "message": "by"
-  },
-  "fork_changes": {
-    "message": ", with mouse-hover guides and improvements to scrolling and frozen panes."
   },
   "privacy": {
     "message": "Privacy"
   },
   "privacy_processing": {
-    "message": "Guides are calculated on your device using the visible spreadsheet layout, temporary canvas pixel samples, and mouse position. Preferences are saved locally. Custom workbook and worksheet settings also save document identifiers, URLs or worksheet names, and timestamps, for up to 250 workbooks and 250 worksheets. No data is uploaded by the extension."
+    "message": "Guides are drawn on your device without changing spreadsheet values or formatting. The extension does not upload spreadsheet data, use analytics, or show ads."
+  },
+  "privacy_storage": {
+    "message": "Guide settings and your language preference are saved locally in this browser. Custom workbook and worksheet settings also store document identifiers, links or worksheet names."
   },
   "privacy_recents": {
-    "message": "Open / Recent reads tab URLs and titles to find workbook tabs and switch to them. When remembering is enabled, up to 10 workbook names, document links, services, and last-used times are saved locally. Remove or clear entries, or turn remembering off, in Open / Recent. Private windows show only open workbooks and do not record recents."
+    "message": "uses tab titles and addresses to find your open spreadsheets. When remembering is enabled, it saves up to 10 workbook names and links locally. If you allow the extension in private windows, it shows only workbooks open there and does not show or save recents."
   },
-  "privacy_reset_intro": {
-    "message": "Use"
+  "saved_data": {
+    "message": "Managing saved data"
   },
   "privacy_reset_detail": {
-    "message": "to restore guide defaults and clear saved overrides. Recent workbooks and the Remember preference are kept; manage those in Open / Recent. Disabling a custom override restores inherited settings."
+    "message": "restores guide defaults and removes saved workbook and worksheet settings. Your language choice, recent workbooks and Remember preference are kept."
   },
-  "privacy_no_tracking": {
-    "message": "There are no analytics or ads."
+  "privacy_recent_controls": {
+    "message": "lets you remove individual recent entries or clear the list. Turning Remember off also clears the list and stops saving recents."
   },
   "privacy_full": {
-    "message": "Read the full privacy policy"
+    "message": "Read the full privacy policy (English)"
   },
   "credits": {
     "message": "Credits and licence"
-  },
-  "modifications_copyright": {
-    "message": "Modifications copyright"
   },
   "distributed_under": {
     "message": "Distributed under the"
@@ -537,7 +540,7 @@
     "message": "MIT License"
   },
   "coloris_credit": {
-    "message": "Colour picker: Coloris 0.26.0 by Mohammed Bassit."
+    "message": "Colour picker: Coloris by Mohammed Bassit."
   },
   "third_party": {
     "message": "Third-party notices"

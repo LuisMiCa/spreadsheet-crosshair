@@ -75,10 +75,10 @@
     "message": "Selecionada"
   },
   "guide_hovered_hint": {
-    "message": "Passe o rato sobre uma célula e ajuste aqui as respetivas guias."
+    "message": "Guias para a célula apontada."
   },
   "guide_selected_hint": {
-    "message": "Guias que acompanham as células selecionadas."
+    "message": "Guias para as células selecionadas."
   },
   "guides": {
     "message": "Guias"
@@ -491,44 +491,47 @@
   "about_title": {
     "message": "Acerca do Spreadsheet Crosshair"
   },
-  "maintained_by": {
-    "message": "Mantido por"
+  "about_summary": {
+    "message": "Guias de linha e coluna para o Google Sheets e o Microsoft Excel Online."
   },
-  "independent_fork": {
-    "message": "Uma versão derivada independente de"
+  "about_features": {
+    "message": "Escolha linhas ou realces para a célula apontada e para as células selecionadas. Personalize o aspeto e guarde definições para todas as folhas de cálculo, para cada livro ou para cada folha."
+  },
+  "developed_maintained_by": {
+    "message": "Desenvolvido e mantido por"
+  },
+  "originally_based_on": {
+    "message": "Originalmente baseado no"
   },
   "by": {
     "message": "por"
-  },
-  "fork_changes": {
-    "message": ", com guias para a célula apontada e melhorias na deslocação e nos painéis fixos."
   },
   "privacy": {
     "message": "Privacidade"
   },
   "privacy_processing": {
-    "message": "As guias são calculadas no seu dispositivo com base na disposição visível da folha de cálculo, em amostras temporárias de píxeis e na posição do rato. As preferências são guardadas localmente. As definições próprias também guardam identificadores de documentos, endereços ou nomes de folhas e datas de utilização, até 250 livros e 250 folhas. A extensão não envia dados."
+    "message": "As guias são desenhadas no seu dispositivo sem alterar os valores ou a formatação da folha de cálculo. A extensão não envia dados da folha de cálculo, não recolhe estatísticas de utilização nem mostra publicidade."
+  },
+  "privacy_storage": {
+    "message": "As definições das guias e a preferência de idioma são guardadas localmente neste navegador. As definições próprias dos livros e das folhas também guardam identificadores de documentos, ligações ou nomes de folhas."
   },
   "privacy_recents": {
-    "message": "Abertos / Recentes lê os endereços e títulos dos separadores para encontrar os livros e mudar para eles. Com a memorização ativa, guarda localmente até 10 nomes de livros, ligações, serviços e datas de utilização. Remova entradas, limpe a lista ou desative a memorização em Abertos / Recentes. As janelas privadas mostram apenas livros abertos e não registam recentes."
+    "message": "usa os títulos e endereços dos separadores para encontrar as folhas de cálculo abertas. Com a memorização ativa, guarda localmente até 10 nomes de livros e respetivas ligações. Se permitir a execução da extensão em janelas privadas, mostra apenas os livros abertos nessas janelas e não mostra nem guarda recentes."
   },
-  "privacy_reset_intro": {
-    "message": "Use"
+  "saved_data": {
+    "message": "Gerir os dados guardados"
   },
   "privacy_reset_detail": {
-    "message": "para repor as predefinições das guias e remover definições próprias. Os livros recentes e a preferência de memorização são mantidos; pode geri-los em Abertos / Recentes. Desativar definições próprias repõe as definições herdadas."
+    "message": "repõe as predefinições das guias e remove as definições próprias dos livros e das folhas. O idioma escolhido, os livros recentes e a preferência de memorização são mantidos."
   },
-  "privacy_no_tracking": {
-    "message": "Não há análises de utilização nem publicidade."
+  "privacy_recent_controls": {
+    "message": "permite remover entradas recentes ou limpar a lista. Desativar a memorização também limpa a lista e impede que sejam guardados novos recentes."
   },
   "privacy_full": {
-    "message": "Ler a política de privacidade completa"
+    "message": "Ler a política de privacidade completa (em inglês)"
   },
   "credits": {
     "message": "Créditos e licença"
-  },
-  "modifications_copyright": {
-    "message": "Direitos de autor das alterações"
   },
   "distributed_under": {
     "message": "Distribuído ao abrigo da"
@@ -537,7 +540,7 @@
     "message": "Licença MIT"
   },
   "coloris_credit": {
-    "message": "Seletor de cor: Coloris 0.26.0, de Mohammed Bassit."
+    "message": "Seletor de cor: Coloris, de Mohammed Bassit."
   },
   "third_party": {
     "message": "Avisos de terceiros"

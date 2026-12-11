@@ -11,53 +11,71 @@
   </head>
   <body>
     <main>
-      <div class="about-heading"><h1>Spreadsheet Crosshair</h1><div id="language-switcher"></div></div>
-      <p class="version">
-        <span class="beta">Beta</span>
-        <span id="version"></span>
-      </p>
-      <p><span data-i18n="maintained_by">Maintained by</span> <strong>Luis Carvalho</strong>.</p>
-      <p>
-        <span data-i18n="independent_fork">An independent fork of</span>
-        <a href="https://github.com/matsu7089/sheets-row-highlighter"
-          >Sheets Row Highlighter</a
-        >
-        <span data-i18n="by">by</span>
-        <a href="https://addons.mozilla.org/ja/firefox/user/16565021/"
-          >matsu7089</a
-        ><span data-i18n="fork_changes">, with mouse-hover guides and improvements to scrolling and frozen panes.</span>
-      </p>
-      <h2 data-i18n="privacy">Privacy</h2>
-      <p data-i18n="privacy_processing">
-        Guides are calculated on your device using the visible spreadsheet layout,
-        temporary canvas pixel samples, and mouse position. Preferences are saved
-        locally. Custom workbook and worksheet settings also save document identifiers,
-        URLs or worksheet names, and timestamps, for up to 250 workbooks and 250
-        worksheets. No data is uploaded by the extension.
-      </p>
-      <p data-i18n="privacy_recents">
-        Open / Recent reads tab URLs and titles to find workbook tabs and switch
-        to them. When remembering is enabled, up to 10 workbook names, document
-        links, services, and last-used times are saved locally. Remove or clear
-        entries, or turn remembering off, in Open / Recent. Private windows show
-        only open workbooks and do not record recents.
-      </p>
-      <p>
-        <span data-i18n="privacy_reset_intro">Use</span> <strong data-i18n="reset_settings">Reset settings</strong>
-        <span data-i18n="privacy_reset_detail">to restore guide defaults and clear saved overrides. Recent workbooks and the Remember preference are kept; manage those in Open / Recent. Disabling a custom override restores inherited settings.</span>
-        <span data-i18n="privacy_no_tracking">There are no analytics or ads.</span>
-        <a href="../PRIVACY.md" data-i18n="privacy_full">Read the full privacy policy</a>.
-      </p>
-      <h2 data-i18n="credits">Credits and licence</h2>
-      <p>
-        Copyright &copy; 2024 matsu7089.<br />
-        <span data-i18n="modifications_copyright">Modifications copyright</span> &copy; 2026 Luis Carvalho.<br />
-        <span data-i18n="distributed_under">Distributed under the</span> <a href="../LICENSE" data-i18n="mit_license">MIT License</a>.
-      </p>
-      <p>
-        <span data-i18n="coloris_credit">Colour picker: Coloris 0.26.0 by Mohammed Bassit.</span>
-        <a href="../THIRD_PARTY_NOTICES.md" data-i18n="third_party">Third-party notices</a>.
-      </p>
+      <header>
+        <div class="about-heading">
+          <h1>Spreadsheet Crosshair</h1>
+          <div id="language-switcher"></div>
+        </div>
+        <p class="version">
+          <span class="beta">Beta</span>
+          <span id="version"></span>
+        </p>
+        <p class="summary" data-i18n="about_summary">Row and column guides for Google Sheets and Microsoft Excel Online.</p>
+        <p data-i18n="about_features">
+          Choose lines or highlights for the cell under the pointer and for selected
+          cells. Customise their appearance and save settings for all spreadsheets,
+          individual workbooks or individual worksheets.
+        </p>
+        <p><span data-i18n="developed_maintained_by">Developed and maintained by</span> <strong>Luis Carvalho</strong>.</p>
+      </header>
+      <section aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading" data-i18n="privacy">Privacy</h2>
+        <p data-i18n="privacy_processing">
+          Guides are drawn on your device without changing spreadsheet values or
+          formatting. The extension does not upload spreadsheet data, use analytics,
+          or show ads.
+        </p>
+        <p data-i18n="privacy_storage">
+          Guide settings and your language preference are saved locally in this browser.
+          Custom workbook and worksheet settings also store document identifiers,
+          links or worksheet names.
+        </p>
+        <p>
+          <strong data-i18n="open_recent">Open / Recent</strong>
+          <span data-i18n="privacy_recents">uses tab titles and addresses to find your open spreadsheets. When remembering is enabled, it saves up to 10 workbook names and links locally. If you allow the extension in private windows, it shows only workbooks open there and does not show or save recents.</span>
+        </p>
+        <p><a href="../PRIVACY.md" data-i18n="privacy_full">Read the full privacy policy (English)</a></p>
+      </section>
+      <section aria-labelledby="saved-data-heading">
+        <h2 id="saved-data-heading" data-i18n="saved_data">Managing saved data</h2>
+        <ul>
+          <li>
+            <strong data-i18n="reset_settings">Reset settings</strong>
+            <span data-i18n="privacy_reset_detail">restores guide defaults and removes saved workbook and worksheet settings. Your language choice, recent workbooks and Remember preference are kept.</span>
+          </li>
+          <li>
+            <strong data-i18n="open_recent">Open / Recent</strong>
+            <span data-i18n="privacy_recent_controls">lets you remove individual recent entries or clear the list. Turning Remember off also clears the list and stops saving recents.</span>
+          </li>
+        </ul>
+      </section>
+      <section aria-labelledby="credits-heading">
+        <h2 id="credits-heading" data-i18n="credits">Credits and licence</h2>
+        <p>
+          <span data-i18n="originally_based_on">Originally based on</span>
+          <a href="https://github.com/matsu7089/sheets-row-highlighter">Sheets Row Highlighter</a>
+          <span data-i18n="by">by</span>
+          <a href="https://addons.mozilla.org/ja/firefox/user/16565021/">matsu7089</a>.
+        </p>
+        <p>
+          <span data-i18n="distributed_under">Distributed under the</span>
+          <a href="../LICENSE" data-i18n="mit_license">MIT License</a>.
+        </p>
+        <p>
+          <span data-i18n="coloris_credit">Colour picker: Coloris by Mohammed Bassit.</span>
+          <a href="../THIRD_PARTY_NOTICES.md" data-i18n="third_party">Third-party notices</a>.
+        </p>
+      </section>
     </main>
   </body>
 </html>

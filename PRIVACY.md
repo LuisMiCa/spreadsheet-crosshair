@@ -59,7 +59,7 @@ no automatic time-based expiry. Beta updates may restore defaults when the setti
 worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
 The language selected with the flag button is also saved locally and kept when
 guide settings are reset. It is used only to choose the extension's interface language.
-The Open / Recent view also offers individual **Remove** buttons, **Clear**, and
+The **Open / Recent** view also offers individual **Remove** buttons, **Clear**, and
 **Remember recent spreadsheets**. Turning remembering off clears recents and
 stops recording them. These list controls do not remove guide settings. Removing
 an entry does not prevent a later visit from adding it again when remembering is on.
@@ -79,8 +79,8 @@ There is no developer-operated server holding a copy.
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
-links open Google Sheets or Excel only when you choose them. The shared Open /
-Recent list opens a saved document link only when you select it. Opening a link
+links open Google Sheets or Excel only when you choose them. The shared **Open / Recent**
+list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 
 The bundled settings page is available to supported spreadsheet origins so it
