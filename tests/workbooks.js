@@ -94,6 +94,24 @@ function installWorkbookPageMock(ownerId, embedded) {
     return h
   }
   try {
+    const zoho = 'https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234'
+    const zohoLink = WorkbookLinks.parse(`${zoho}?sheetid=0&range=C7&session=private#temporary`)
+    equal(zohoLink, { key: 'zoho:https://workdrive.zohopublic.com:published:test-public-workbook-1234',
+      provider: 'zoho', url: zoho }, 'Published Zoho links use the stable public document ID and omit navigation/session options')
+    equal(WorkbookLinks.parse(`${zoho}/?sheetid=7&range=A1`), zohoLink,
+      'Worksheet, range and trailing-slash changes identify the same published workbook')
+    for (const url of [zoho.replace('zohopublic.com', 'zohopublic.com.evil.example'), zoho.replace('https:', 'http:'),
+      zoho.replace('/published/', '/open/'), zoho.replace('workdrive.zohopublic.com', 'sheet.zoho.com'),
+      zoho.replace('test-public-workbook-1234', 'short'), `${zoho}/extra`]) {
+      assert(!WorkbookLinks.parse(url), 'Unverified private editors, malformed routes and lookalike Zoho hosts are not recognized')
+    }
+    equal(WorkbookLinks.name('Budget — Zoho Sheet', zohoLink), 'Budget', 'Zoho service suffixes are removed')
+    const zohoTabs = createHarness()
+    zohoTabs.add(1, `${zoho}?sheetid=0&range=C7`, { active: true, title: 'Budget - Zoho Sheet' }); zohoTabs.ready.add(1)
+    await zohoTabs.library.visit(1)
+    equal((await zohoTabs.library.read()).recent[0].url, zoho, 'Ready public Zoho workbooks are saved as clean recents')
+    zohoTabs.add(2, `${zoho}?sheetid=7&range=D9`, { title: 'Budget - Zoho Sheet', discarded: true })
+    equal((await zohoTabs.library.list(0)).open.length, 1, 'Published worksheets, including sleeping tabs, deduplicate as one Zoho workbook')
     const cryptpad = 'https://cryptpad.fr/sheet/#/3/sheet/edit/0123456789abcdef0123456789abcdef/'
     const cryptpadLink = WorkbookLinks.parse(cryptpad)
     equal(cryptpadLink, { key: 'cryptpad:https://cryptpad.fr:channel:0123456789abcdef0123456789abcdef',
@@ -393,6 +411,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     // Real popup and panel markup use the same component and preserve settings navigation.
     h.add(900, docspace, { title: 'Budget.xlsx — ONLYOFFICE DocSpace', discarded: true })
     h.add(901, cryptpad, { title: 'Budget — CryptPad', discarded: true })
+    h.add(902, zoho, { title: 'Budget — Zoho Sheet', discarded: true })
     window.workbookHarness = h
     const settings = CrosshairSettings.defaults()
     const current = { bookKey: 'book-ui', bookName: 'UI workbook', tabKey: 'worksheet-ui', tabName: 'Sheet UI' }
@@ -461,14 +480,19 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => [...popup.doc.querySelectorAll('.workbook-icon img')].every(image => image.complete && image.naturalWidth > 0), 'bundled service icons')
     assert(popup.doc.querySelector('.workbook-sheets img').src.endsWith('/sheets.svg') &&
       popup.doc.querySelector('.workbook-excel img').src.endsWith('/excel.svg'), 'Sheets and Excel use distinct recognizable local service symbols')
-    assert(popup.doc.querySelector('.workbook-onlyoffice img').src.endsWith('/onlyoffice.svg') &&
+    assert(popup.doc.querySelector('.workbook-onlyoffice img').src.endsWith('/onlyoffice.ico') &&
       popup.doc.querySelector('.workbook-onlyoffice').closest('.workbook-row').textContent.includes('ONLYOFFICE'),
       'ONLYOFFICE workbooks have their own bundled symbol and service label')
     equal(popup.doc.querySelector('.service-icon.onlyoffice').closest('a').href,
       'https://docspace-osgjh8.onlyoffice.com/dashboard', 'The ONLYOFFICE service launcher opens the configured DocSpace dashboard')
-    assert(popup.doc.querySelector('.workbook-cryptpad img').src.endsWith('/cryptpad.svg'), 'CryptPad workbooks use their own bundled symbol')
+    assert(popup.doc.querySelector('.workbook-cryptpad img').src.endsWith('/cryptpad.png'), 'CryptPad workbooks use their bundled spreadsheet favicon')
     equal(popup.doc.querySelector('.service-icon.cryptpad').closest('a').href, 'https://cryptpad.fr/drive/',
       'The CryptPad launcher opens CryptDrive')
+    assert(popup.doc.querySelector('.workbook-zoho img').src.endsWith('/zoho.ico') &&
+      popup.doc.querySelector('.workbook-zoho').closest('.workbook-row').textContent.includes('Zoho Sheet'),
+      'Published Zoho workbooks use their own bundled symbol and service label')
+    equal(popup.doc.querySelector('.service-icon.zoho').closest('a').href, 'https://sheet.zoho.com/',
+      'The Zoho service launcher uses the general service URL')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,

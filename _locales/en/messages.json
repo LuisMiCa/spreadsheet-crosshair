@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online, ONLYOFFICE DocSpace and CryptPad."
+    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online, ONLYOFFICE, CryptPad and published Zoho sheets."
   },
   "toggleRowDescription": {
     "message": "Toggle row highlight"
@@ -471,7 +471,7 @@
     "message": "Only available in spreadsheets"
   },
   "start_description": {
-    "message": "Open a Google Sheets, Excel Online, ONLYOFFICE DocSpace or CryptPad spreadsheet, then click the toolbar button for Spreadsheet Crosshair settings."
+    "message": "Open a supported spreadsheet, then click the toolbar button for Spreadsheet Crosshair settings. Published Zoho WorkDrive links are supported."
   },
   "services_title": {
     "message": "Open a spreadsheet service"
@@ -497,6 +497,12 @@
   "cryptpad_description": {
     "message": "Encrypted spreadsheets"
   },
+  "open_zoho": {
+    "message": "Open Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Published WorkDrive spreadsheets"
+  },
   "start_hint": {
     "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
   },
@@ -504,7 +510,7 @@
     "message": "About Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace and CryptPad."
+    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad and published Zoho WorkDrive spreadsheets."
   },
   "about_features": {
     "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."

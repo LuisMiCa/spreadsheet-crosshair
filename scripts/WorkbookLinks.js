@@ -20,6 +20,7 @@ class WorkbookLinks {
     let key, provider, clean
     const cryptpad = this.cryptpad(url.href)
     const sheet = host === 'docs.google.com' && url.pathname.match(/^\/spreadsheets\/d\/([\w-]+)(?:\/|$)/)
+    const zoho = host === 'workdrive.zohopublic.com' && url.pathname.match(/^\/sheet\/published\/([A-Za-z0-9_-]{16,256})\/?$/)
     if (sheet) {
       provider = 'sheets'
       key = `sheets:${sheet[1]}`
@@ -29,6 +30,10 @@ class WorkbookLinks {
         if (value) document.searchParams.set(name, value)
       }
       clean = document.href
+    } else if (zoho) {
+      provider = 'zoho'
+      key = `zoho:${url.origin}:published:${zoho[1]}`
+      clean = `${url.origin}/sheet/published/${zoho[1]}`
     } else if (cryptpad?.version === 3) {
       provider = 'cryptpad'
       key = `cryptpad:${url.origin}:channel:${cryptpad.channel}`
@@ -87,12 +92,13 @@ class WorkbookLinks {
 
   static name(title, link) {
     const text = typeof title === 'string'
-      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad)\s*$/i, '').trim() : ''
-    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad)$/i.test(text)) return text.slice(0, 200)
+      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho Sheet)\s*$/i, '').trim() : ''
+    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho Sheet)$/i.test(text)) return text.slice(0, 200)
     const file = link.url ? new URL(link.url).searchParams.get('file') : null
     return (file || (link.provider === 'sheets' ? 'Google spreadsheet'
       : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook'
-      : link.provider === 'cryptpad' ? 'CryptPad spreadsheet' : 'Excel workbook')).slice(0, 200)
+      : link.provider === 'cryptpad' ? 'CryptPad spreadsheet'
+      : link.provider === 'zoho' ? 'Zoho spreadsheet' : 'Excel workbook')).slice(0, 200)
   }
 
   static cryptpadHost(value, editorOnly = false) {

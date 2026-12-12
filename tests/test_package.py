@@ -118,6 +118,24 @@ class PackageTests(unittest.TestCase):
                            for name in registration.get("js", [])}
                 self.assertEqual(scripts, expected, (manifest_file, url))
 
+    def test_zoho_published_sheets_have_narrow_registrations(self):
+        for manifest_file in ("manifest.json", "manifest.firefox.json"):
+            manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
+            url = "https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234"
+            scripts = {name: registration for registration in manifest["content_scripts"]
+                       if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                       for name in registration.get("js", [])}
+            for name, world in (("ZohoGeometryBridge.js", "MAIN"), ("ZohoActiveCellLocator.js", "ISOLATED"),
+                                ("main.js", "ISOLATED")):
+                registration = scripts[f"scripts/content/{name}"]
+                self.assertEqual(registration.get("world", "ISOLATED"), world)
+                self.assertTrue(registration.get("all_frames"))
+            for url in ("https://workdrive.zohopublic.com/", "https://workdrive.zohopublic.com/file/1234",
+                        "https://sheet.zoho.com/sheet/open/test-public-workbook-1234",
+                        "https://workdrive.zohopublic.com.evil.example/sheet/published/test-public-workbook-1234"):
+                self.assertFalse(any(fnmatchcase(url, pattern) for registration in manifest["content_scripts"]
+                                     for pattern in registration["matches"]), (manifest_file, url))
+
     def test_archives_are_complete_and_browser_specific(self):
         original = (ROOT / "manifest.json").read_bytes()
         manifests = []
@@ -147,7 +165,7 @@ class PackageTests(unittest.TestCase):
                         self.assertNotIn("sidebar_action", manifest)
                         self.assertEqual(manifest["web_accessible_resources"], [{
                             "resources": ["pages/panel.html"],
-                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"],
+                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*", "https://workdrive.zohopublic.com/*"],
                         }])
                         self.assertNotIn("pages/sidebar.html", names)
                         if browser == "chrome":

@@ -1,0 +1,100 @@
+;(async () => {
+  let assertions = 0
+  const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
+  const equal = (actual, expected, message) => assert(JSON.stringify(actual) === JSON.stringify(expected),
+    `${message}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`)
+  const flush = async () => {
+    for (let count = 0; count < 3; count++) {
+      await Promise.resolve()
+      frameCallbacks.splice(0).forEach(callback => callback(performance.now()))
+    }
+  }
+  const notify = async (name = 'PlaceCellSelection') => { grid.PubSub.publish(name); await flush() }
+  const hover = (x, y) => new HoverCellLocator(locator).getHighlightRectList({ x, y })
+  const visible = source => [...appContainer.querySelectorAll(`[data-source="${source}"]`)].filter(node => node.style.display !== 'none')
+  const clip = { x: 41, y: 21, width: 550, height: 270 }
+  try {
+    await flush()
+    assert(locator instanceof ZohoActiveCellLocator && createLocator(new URL(fixtureUrl)) instanceof ZohoActiveCellLocator,
+      'Published WorkDrive spreadsheets select the Zoho provider')
+    equal(SheetContext.read(locator), { provider: 'zoho',
+      bookKey: 'zoho:https://workdrive.zohopublic.com:published:test-public-workbook-1234',
+      bookName: 'Budget', tabKey: 'sheet:0#', tabName: 'January' }, 'Published documents use a stable workbook and worksheet identity')
+    equal(locator.getViewport(), clip, 'The viewport excludes headers and scrollbars')
+    equal(locator.getHighlightRectList(), [{ x: 121, y: 71, width: 120, height: 50, clip }],
+      'Selection uses native variable column widths and row heights, independent of bitmap DPI')
+    assert(visible('active').length === 2, 'The actual application paints selected row and column guides')
+    equal(hover(300, 200), [{ x: 241, y: 121, width: 60, height: 25, clip }], 'Hover finds a different cell without changing selection')
+    equal(ranges[0], { startRow: 2, endRow: 2, startCol: 1, endCol: 1 }, 'Hover never writes the native selection')
+    for (const point of [[50, 120], [100, 70], [635, 160], [200, 355]]) equal(hover(...point), [], 'Headers, scrollbar edge and outside points hide hover guides')
+    grid.canvas.canvas.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 270, clientY: 200, pointerType: 'mouse', buttons: 0 }))
+    await flush()
+    assert(visible('hover').length === 2 && visible('active').length === 2, 'Hovered and selected guides coexist')
+    merged = { range: [3, 2, 4, 3] }
+    equal([hover(300, 200)[0].width, hover(300, 200)[0].height], [160, 65], 'Merged cells use the complete merged range')
+    merged = null
+    normalPane(50, 10)
+    await notify('scroll')
+    equal(locator.getHighlightRectList()[0], { x: 71, y: 61, width: 120, height: 50, clip }, 'Native scrolling updates selection geometry')
+    zoom = 1.25
+    await notify('scale')
+    equal(locator.getHighlightRectList()[0], { x: 78.5, y: 71, width: 150, height: 62.5, clip }, 'Zoom scales positions, dimensions and scroll offsets')
+    zoom = 1
+    panes.splice(0).forEach(pane => pane.container.remove())
+    addPane(40, 20, 80, 30, { startRow: 0, endRow: 0, startCol: 0, endCol: 0 })
+    addPane(120, 20, 470, 30, { startRow: 0, endRow: 0, startCol: 1, endCol: 5 }, 80)
+    addPane(40, 50, 80, 240, { startRow: 1, endRow: 8, startCol: 0, endCol: 0 }, 0, 30)
+    addPane(120, 50, 470, 240, { startRow: 1, endRow: 8, startCol: 1, endCol: 5 }, 80, 30)
+    ranges = [{ startRow: 0, endRow: 2, startCol: 0, endCol: 1 }]
+    await notify('freeze')
+    const frozen = locator.getHighlightRectList()
+    assert(frozen.length === 4 && new Set(frozen.map(rect => JSON.stringify(rect.clip))).size === 4,
+      'A selection crossing frozen rows and columns has four independently clipped regions')
+    equal(hover(100, 95)[0].clip, { x: 41, y: 21, width: 80, height: 30 }, 'Frozen-corner hover uses its own pane')
+    equal(hover(270, 200)[0].clip, { x: 121, y: 51, width: 470, height: 240 }, 'Scrolling-pane hover stays outside frozen headers')
+    normalPane()
+    ranges = [{ startRow: 1, endRow: 1, startCol: 0, endCol: 0 }, { startRow: 3, endRow: 3, startCol: 2, endCol: 2 }]
+    await notify('PlaceRangeSelection')
+    assert(locator.getHighlightRectList().length === 2, 'Discontinuous selections retain each visible range')
+    columns[1] = 0
+    await notify('scale')
+    equal(hover(170, 200)[0].width, 60, 'Hidden columns are skipped by the native hit test')
+    columns[1] = 120
+    sheetId = '7#'; sheetName = 'February'
+    await notify()
+    equal([sheetContext.tabKey, sheetContext.tabName], ['sheet:7#', 'February'], 'Native worksheet switching refreshes the settings scope')
+    assert(app.hoverPoint === null, 'Changing worksheet clears the old hover position')
+    const contextResponse = await new Promise(resolve => runtimeListeners.forEach(listener => listener({ type: 'sheet:context' }, {}, resolve)))
+    assert(contextResponse.panel === undefined && contextResponse.frameId === 0 && contextResponse.provider === 'zoho',
+      'The toolbar receives the owning frame for floating settings')
+    assert([...grid.PubSub.callbacks.values()].every(listeners => listeners.length === 1), 'Repeated reads never duplicate native subscriptions')
+    flip = true
+    await notify('flip')
+    assert(!locator.getSheetContainer() && visible('active').length === 0 && hover(270, 200).length === 0,
+      'Unsupported RTL grids hide stale guides')
+    flip = false
+    await notify('flip')
+    const width = grid.rect.width
+    grid.rect.width = NaN
+    await notify('scale')
+    assert(!locator.getSheetContainer(), 'Invalid geometry fails closed')
+    grid.rect.width = width
+    await notify('scale')
+    assert(locator.getSheetContainer(), 'A valid renderer recovers after a transient invalid snapshot')
+    let responses = 0
+    const response = () => responses++
+    document.addEventListener('spreadsheet-crosshair:zoho-geometry-response', response)
+    for (const detail of ['{', JSON.stringify({ id: 1.5 }), 'x'.repeat(1025)]) {
+      document.dispatchEvent(new CustomEvent('spreadsheet-crosshair:zoho-geometry-request', { detail }))
+    }
+    equal(responses, 0, 'Malformed requests receive no geometry')
+    document.removeEventListener('spreadsheet-crosshair:zoho-geometry-response', response)
+    window.dispatchEvent(new Event('pagehide'))
+    assert([...grid.PubSub.callbacks.values()].every(listeners => listeners.length === 0), 'Closing the page releases native subscriptions')
+    document.getElementById('results').textContent = `PASS: ${assertions} assertions`
+    document.title = 'PASS'
+  } catch (error) {
+    document.getElementById('results').textContent = `FAIL: ${error.message}\n${error.stack}`
+    document.title = 'FAIL'
+  }
+})()

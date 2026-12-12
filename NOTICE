@@ -10,7 +10,7 @@ Copyright (c) 2026 Luis Carvalho (modifications)
 Distributed under the MIT License; see LICENSE.
 This is not an official release from the original author.
 
-Modifications include Excel Online, hosted ONLYOFFICE DocSpace, and CryptPad
+Modifications include Excel Online, hosted ONLYOFFICE DocSpace, CryptPad, and published Zoho Sheet
 support, optional mouse-hover row and column markers,
 viewport and frozen-pane clipping fixes, highlight scheduling and rendering
 improvements, local regression fixtures, new Pointer Guides icons, and publication

@@ -280,6 +280,17 @@
       }
       frame.remove()
     }
+    const zohoContext = { ...workbook, provider: 'zoho',
+      bookKey: 'zoho:https://workdrive.zohopublic.com:published:test-public-workbook-1234', frameId: 0 }
+    harness.tabs.set(4, zohoContext)
+    harness.active = 4
+    await toolbar.refresh(4)
+    assert(harness.states.get(4).popup === '' && harness.states.get(4).icon[32] === api.runtime.getURL('images/icon32.png'),
+      'A ready Zoho sheet has a coloured icon and a direct floating-panel action')
+    const popupOpensBeforeZoho = harness.popupOpens
+    await api.action.onClicked.emit({ id: 4 })
+    assert(harness.panelFrames.at(-1)?.tabId === 4 && harness.panelFrames.at(-1)?.frameId === 0 &&
+      harness.popupOpens === popupOpensBeforeZoho, 'Zoho settings open in their workbook frame without opening a toolbar popup')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

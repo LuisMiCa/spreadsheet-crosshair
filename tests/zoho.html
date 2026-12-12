@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budget - Zoho Sheet</title>
+    <style>
+      #MainGrid { position: absolute; left: 40px; top: 60px; width: 600px; height: 300px; }
+      canvas { position: absolute; left: 1px; top: 1px; width: 100%; height: 100%; }
+      .CG_pane { position: absolute; }
+      #results { position: absolute; top: 390px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="MainGrid" class="CG_gridContainer"><canvas width="1200" height="600"></canvas></div>
+    <div id="SB_SHEET_TAB_UI_CONTAINER"><button>January</button></div>
+    <pre id="results">Running…</pre>
+    <script>
+      const fixtureUrl = 'https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234?sheetid=0&range=C7'
+      const frameCallbacks = [], runtimeListeners = [], storageListeners = [], settings = {}
+      window.requestAnimationFrame = callback => frameCallbacks.push(callback)
+      window.cancelAnimationFrame = () => {}
+      Object.assign((window.chrome ??= {}), {
+        runtime: {
+          async sendMessage(message) { return message.type === 'frame:identify'
+            ? { ok: true, tabId: 10, frameId: 0 } : { ok: true } },
+          onMessage: { addListener(listener) { runtimeListeners.push(listener) } },
+        },
+        storage: {
+          local: { get(_keys, callback) { callback(structuredClone(settings)) }, set() { throw new Error('Unexpected storage write') } },
+          onChanged: { addListener(listener) { storageListeners.push(listener) } },
+        },
+      })
+      const columns = [80, 120, 60, 100, 140, 100], rows = [30, 20, 50, 25, 40, 35, 60, 20, 20]
+      const position = (sizes, index) => sizes.slice(0, index).reduce((sum, size) => sum + size, 0)
+      const find = (sizes, point) => sizes.findIndex((size, index) => size > 0 && point >= position(sizes, index) && point < position(sizes, index) + size)
+      let zoom = 1, flip = false, merged = null, sheetId = '0#', sheetName = 'January'
+      let ranges = [{ startRow: 2, endRow: 2, startCol: 1, endCol: 1 }]
+      const subscriptions = () => ({ callbacks: new Map(),
+        subscribe(name, callback) { if (!this.callbacks.has(name)) this.callbacks.set(name, []); this.callbacks.get(name).push(callback) },
+        unsubscribe(name, callback) { const list = this.callbacks.get(name); if (list) list.splice(list.indexOf(callback), 1) },
+        publish(name) { this.callbacks.get(name)?.forEach(callback => callback()) },
+      })
+      const interacter = {
+        getColX: col => position(columns, col), getRowY: row => position(rows, row),
+        getColWidth: col => columns[col], getRowHeight: row => rows[row],
+        findCol: x => find(columns, x), findRow: y => find(rows, y),
+        getActiveRanges: () => ranges, getMergeInfo: () => merged,
+        getCell() { throw new Error('Cell values must not be read') },
+        getRowData() { throw new Error('Row data must not be read') },
+      }
+      const panes = []
+      const grid = { rect: { width: 600, height: 300 }, get isFlip() { return flip },
+        canvas: { canvas: document.querySelector('canvas') }, getInteracter: () => interacter,
+        PubSub: subscriptions(), panes: { getPanes: () => panes } }
+      const addPane = (x, y, width, height, have, scrollX = 0, scrollY = 0) => {
+        const container = document.createElement('div')
+        container.className = 'CG_pane'
+        Object.assign(container.style, { left: `${x + 1}px`, top: `${y + 1}px`, width: `${width}px`, height: `${height}px` })
+        document.getElementById('MainGrid').appendChild(container)
+        const rect = { getX: () => x, getY: () => y, getScaleX: () => zoom, getScaleY: () => zoom, getFlip: () => flip }
+        const renderer = { translateX: value => x + (value - scrollX) * zoom,
+          translateY: value => y + (value - scrollY) * zoom,
+          translateWidth: value => value * zoom, translateHeight: value => value * zoom,
+          getScrollLeft: () => scrollX, getScrollTop: () => scrollY }
+        panes.push({ container, rect, grid: { iHave: have, grid: renderer } })
+      }
+      const normalPane = (scrollX = 0, scrollY = 0) => {
+        panes.splice(0).forEach(pane => pane.container.remove())
+        addPane(40, 20, 550, 270, { startRow: 0, endRow: 8, startCol: 0, endCol: 5 }, scrollX, scrollY)
+      }
+      normalPane()
+      window.sPlusPlus = { view: {
+        getActiveGridID: () => 'MainGrid', getGridComponent: () => grid,
+        getSheetID: () => sheetId, getActiveSheetName: () => sheetName,
+        fetchCellData() { throw new Error('Document data must not be fetched') },
+      } }
+    </script>
+    <script src="../scripts/Settings.js"></script>
+    <script>
+      settings[CrosshairSettings.key] = CrosshairSettings.defaults()
+      for (const profile of Object.values(settings[CrosshairSettings.key].global)) {
+        Object.assign(profile, { mode: 'crosshair', style: 'highlight', colorMode: 'custom', opacity: 0.3 })
+      }
+    </script>
+    <script src="../scripts/content/SheetGeometry.js"></script>
+    <script src="../scripts/content/ZohoGeometryBridge.js"></script>
+    <script src="../scripts/content/ZohoActiveCellLocator.js"></script>
+    <script src="../scripts/content/SheetContext.js"></script>
+    <script src="../scripts/content/HoverCellLocator.js"></script>
+    <script src="../scripts/content/RowHighlighterApp.js"></script>
+    <script src="../scripts/content/HighlightScheduler.js"></script>
+    <script src="../scripts/content/FloatingPanel.js"></script>
+    <script>
+      const createLocator = SheetContext.createLocator
+      SheetContext.createLocator = () => new ZohoActiveCellLocator(fixtureUrl)
+    </script>
+    <script src="../scripts/content/main.js"></script>
+    <script src="zoho.js"></script>
+  </body>
+</html>

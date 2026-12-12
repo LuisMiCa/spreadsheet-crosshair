@@ -18,11 +18,14 @@ def build(browser, tag=None, output_dir=None):
 
     # Only shipped assets belong here. Tests, tooling, Git files, and past ZIPs
     # cannot enter a release just because someone added a file to the repository.
-    files = ["LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"]
+    files = ["LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md",
+             "images/services/ONLYOFFICE-LICENSE.txt", "images/services/CRYPTPAD-LICENSE.txt"]
     for pattern in (
         "_locales/*/messages.json",
         "images/icon*.png",
         "images/services/*.svg",
+        "images/services/*.png",
+        "images/services/*.ico",
         "images/flags/*.svg",
         "pages/*.html",
         "styles/*.css",

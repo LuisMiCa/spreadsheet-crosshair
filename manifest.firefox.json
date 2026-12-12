@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.35",
+  "version": "0.6.38",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -12,6 +12,13 @@
     "128": "images/icon128.png"
   },
   "content_scripts": [
+    {
+      "matches": ["https://workdrive.zohopublic.com/sheet/published/*"],
+      "js": ["scripts/content/ZohoGeometryBridge.js"],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
       "matches": [
         "https://*.officeapps.live.com/x/*",
@@ -45,6 +52,7 @@
     {
       "matches": [
         "https://docs.google.com/spreadsheets/d/*",
+        "https://workdrive.zohopublic.com/sheet/published/*",
         "https://*.officeapps.live.com/x/*",
         "https://excel.cloud.microsoft/*",
         "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",
@@ -58,6 +66,7 @@
         "scripts/content/SheetsActiveCellLocator.js",
         "scripts/content/ExcelActiveCellLocator.js",
         "scripts/content/OnlyOfficeActiveCellLocator.js",
+        "scripts/content/ZohoActiveCellLocator.js",
         "scripts/content/SheetContext.js",
         "scripts/content/HoverCellLocator.js",
         "scripts/content/RowHighlighterApp.js",
@@ -80,7 +89,7 @@
   },
   "web_accessible_resources": [{
     "resources": ["pages/panel.html"],
-    "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"]
+    "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*", "https://workdrive.zohopublic.com/*"]
   }],
   "background": {
     "scripts": ["scripts/I18n.js", "scripts/Settings.js", "scripts/ToolbarAction.js", "scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js", "scripts/background.js"]
