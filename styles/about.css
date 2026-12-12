@@ -11,6 +11,22 @@ main {
   padding: 0 24px;
 }
 
+.about-heading {
+  gap: 16px;
+}
+
+.about-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+}
+
+.about-brand {
+  flex: 1;
+  min-width: 0;
+}
+
 .about-heading h1 {
   min-width: 0;
   margin: 0;
@@ -55,6 +71,7 @@ li + li {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 8px 0 0;
   color: #5f6368;
 }
 
@@ -86,6 +103,12 @@ a:focus-visible {
 
   .about-heading {
     align-items: flex-start;
+    gap: 12px;
+  }
+
+  .about-icon {
+    width: 48px;
+    height: 48px;
   }
 
   .about-heading h1 {
