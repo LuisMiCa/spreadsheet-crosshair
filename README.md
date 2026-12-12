@@ -516,6 +516,6 @@ and a draft store description.
 &copy; 2026 Luis Carvalho. The original licence and attribution are retained.
 
 The bundled colour picker is Coloris by Mohammed Bassit; see
-[third-party notices](THIRD_PARTY_NOTICES.md). The Pointer Guides icon was created
-for this fork; its [source artwork and generation prompt](images/source/README.md)
+[third-party notices](THIRD_PARTY_NOTICES.md). The extension icons were created
+for this fork; their [SVG masters and export instructions](images/source/README.md)
 are included. This fork is maintained independently of the original author.

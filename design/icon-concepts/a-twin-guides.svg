@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>Twin guides — Spreadsheet Crosshair concept</title>
+  <style>@media (max-width: 24px) { .grid { display: none; } .hover { stroke-width: 3.5; stroke-dasharray: none; opacity: .8; } }</style>
+  <defs><clipPath id="tile"><rect x="9" y="9" width="110" height="110" rx="21"/></clipPath></defs>
+  <rect x="7" y="7" width="114" height="114" rx="23" fill="#E6F1FF"/>
+  <g clip-path="url(#tile)">
+    <path class="grid" d="M12 30H116M12 104H116M62 12V116M106 12V116" stroke="#CBDEF8" stroke-width="1.5"/>
+    <path d="M40 10V118M10 48H118" stroke="#2580FA" stroke-width="16" stroke-linecap="butt"/>
+    <path class="hover" d="M86 10V118M10 80H118" stroke="#142F63" stroke-width="2.5" stroke-dasharray="2.5 4"/>
+    <rect x="28" y="36" width="24" height="24" fill="#FFFFFF" stroke="#142F63" stroke-width="4"/>
+    </g>
+  <rect x="7" y="7" width="114" height="114" rx="23" stroke="#0964F4" stroke-width="5"/><path transform="translate(85 78)" d="M0 0 31 19 18 23 25 38 17 42 10 27 0 35Z" fill="#142F63" stroke="#FFFFFF" stroke-width="4"/>
+</svg>
