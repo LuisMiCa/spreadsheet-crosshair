@@ -9,12 +9,7 @@ class ZohoActiveCellLocator {
   _snapshot = null
   _measurement = null
 
-  constructor(value = location.href) {
-    const url = new URL(value)
-    const file = url.pathname.match(/^\/sheet\/published\/([A-Za-z0-9_-]{16,256})\/?$/)
-    this.bookKey = url.protocol === 'https:' && url.hostname === 'workdrive.zohopublic.com' &&
-      !url.port && !url.username && !url.password && file ? `zoho:${url.origin}:published:${file[1]}` : ''
-  }
+  constructor(value) { this.documentURL = value }
 
   _read(point) {
     const measurement = SheetGeometry._frame
@@ -32,6 +27,7 @@ class ZohoActiveCellLocator {
           (data.hovered && (!validRect(data.hovered) || !validRect(data.hovered.clip))) ||
           typeof data.gridId !== 'string' || !data.gridId || data.gridId.length > 128 ||
           typeof data.sheetId !== 'string' || data.sheetId.length > 256 ||
+          typeof data.documentId !== 'string' || data.documentId.length > 256 ||
           typeof data.sheetName !== 'string' || data.sheetName.length > 200) return
         result = data
       } catch { /* Ignore malformed page messages. */ }
@@ -67,11 +63,12 @@ class ZohoActiveCellLocator {
     const rect = SheetGeometry.rect(grid)
     return { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.width}px`, height: `${rect.height}px` }
   }
-  getSheetKey() { return this.bookKey }
+  getSheetKey() { return ZohoLinks.editorKey(this.documentURL ?? location.href, this._snapshot?.documentId) }
   getTabRoot() { return document.getElementById('SB_SHEET_TAB_UI_CONTAINER') }
   getContext() {
-    if (!this.bookKey || !this._snapshot) return null
-    return { provider: 'zoho', bookKey: this.bookKey,
+    const bookKey = this.getSheetKey()
+    if (!bookKey || !this._snapshot) return null
+    return { provider: 'zoho', bookKey,
       bookName: document.title.replace(/\s*[-–—]\s*Zoho Sheet\s*$/i, '').trim() || 'Zoho spreadsheet',
       tabKey: `sheet:${this._snapshot.sheetId}`, tabName: this._snapshot.sheetName || 'Current worksheet' }
   }

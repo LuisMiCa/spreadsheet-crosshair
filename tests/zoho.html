@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <script src="../scripts/ZohoLinks.js"></script>
     <meta charset="utf-8" />
     <title>Budget - Zoho Sheet</title>
     <style>
@@ -33,7 +34,7 @@
       const columns = [80, 120, 60, 100, 140, 100], rows = [30, 20, 50, 25, 40, 35, 60, 20, 20]
       const position = (sizes, index) => sizes.slice(0, index).reduce((sum, size) => sum + size, 0)
       const find = (sizes, point) => sizes.findIndex((size, index) => size > 0 && point >= position(sizes, index) && point < position(sizes, index) + size)
-      let zoom = 1, flip = false, merged = null, sheetId = '0#', sheetName = 'January'
+      let zoom = 1, flip = false, merged = null, sheetId = '0#', sheetName = 'January', documentId = 'native-document-1234'
       let ranges = [{ startRow: 2, endRow: 2, startCol: 1, endCol: 1 }]
       const subscriptions = () => ({ callbacks: new Map(),
         subscribe(name, callback) { if (!this.callbacks.has(name)) this.callbacks.set(name, []); this.callbacks.get(name).push(callback) },
@@ -72,6 +73,7 @@
       window.sPlusPlus = { view: {
         getActiveGridID: () => 'MainGrid', getGridComponent: () => grid,
         getSheetID: () => sheetId, getActiveSheetName: () => sheetName,
+        getResourceID: () => documentId,
         fetchCellData() { throw new Error('Document data must not be fetched') },
       } }
     </script>

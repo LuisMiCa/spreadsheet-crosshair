@@ -67,6 +67,34 @@
     const contextResponse = await new Promise(resolve => runtimeListeners.forEach(listener => listener({ type: 'sheet:context' }, {}, resolve)))
     assert(contextResponse.panel === undefined && contextResponse.frameId === 0 && contextResponse.provider === 'zoho',
       'The toolbar receives the owning frame for floating settings')
+    for (const url of ['https://sheet.zoho.com/sheet/open/private-workbook-1234',
+      'https://workdrive.zoho.eu/file/private-workbook-1234',
+      'https://sheet.zohoexternal.in/sheet/open/shared-workbook-1234',
+      'https://sheet.zohopublic.com.au/sheet/published/shared-workbook-1234']) {
+      assert(createLocator(new URL(url)) instanceof ZohoActiveCellLocator, 'Regular, regional and shared editor routes select the native Zoho adapter')
+      const candidate = new ZohoActiveCellLocator(url)
+      assert(SheetContext.read(candidate)?.bookKey === ZohoLinks.document(url).key,
+        'All supported route kinds use the existing native geometry adapter and floating context')
+    }
+    const initialURL = locator.documentURL
+    locator.documentURL = 'https://sheet.zoho.eu/sheet/open/private-workbook-1234'
+    runtimeListeners.forEach(listener => listener({ type: 'zoho:document-changed' }, {}, () => {}))
+    await flush()
+    equal(sheetContext.bookKey, 'zoho:https://sheet.zoho.eu:file:private-workbook-1234', 'A URL-only editor navigation refreshes the workbook scope')
+    locator.documentURL = 'https://sheet.zoho.eu/sheet/open/another-workbook-1234'
+    await notify()
+    equal(sheetContext.bookKey, 'zoho:https://sheet.zoho.eu:file:another-workbook-1234', 'Switching private workbooks does not retain the old settings identity')
+    locator.documentURL = 'https://sheet.zoho.eu/sheet/editor.do?doc=secret-session'
+    await notify()
+    equal(sheetContext.bookKey, 'zoho:https://sheet.zoho.eu:editor:native-document-1234', 'Unknown editor query formats use native document metadata without retaining session secrets')
+    locator.documentURL = initialURL
+    await notify()
+    const nativeSDK = window.sPlusPlus
+    delete window.sPlusPlus
+    await notify()
+    assert(!locator.getSheetContainer() && visible('active').length === 0, 'Generic WorkDrive pages without a native spreadsheet grid remain inactive')
+    window.sPlusPlus = nativeSDK
+    await notify()
     assert([...grid.PubSub.callbacks.values()].every(listeners => listeners.length === 1), 'Repeated reads never duplicate native subscriptions')
     flip = true
     await notify('flip')

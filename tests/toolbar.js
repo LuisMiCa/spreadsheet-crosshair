@@ -14,7 +14,7 @@
   const harness = {
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
-    rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0,
+    rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [],
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
@@ -47,6 +47,7 @@
       async create(details) { harness.createdTabs.push(details) },
       async sendMessage(tabId, message, options) {
         if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
+        if (message.type === 'zoho:document-changed') { harness.zohoRefreshes.push(tabId); return { ok: true } }
         const context = structuredClone(harness.tabs.get(tabId))
         if (message.type === 'sheet:title') return context?.bookName
         if (message.type === 'sheet:context') {
@@ -291,6 +292,8 @@
     await api.action.onClicked.emit({ id: 4 })
     assert(harness.panelFrames.at(-1)?.tabId === 4 && harness.panelFrames.at(-1)?.frameId === 0 &&
       harness.popupOpens === popupOpensBeforeZoho, 'Zoho settings open in their workbook frame without opening a toolbar popup')
+    await api.tabs.onUpdated.emit(4, { url: 'https://sheet.zoho.eu/sheet/open/another-workbook-1234' })
+    assert(harness.zohoRefreshes.at(-1) === 4, 'URL-only Zoho navigation refreshes the spreadsheet context and toolbar')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

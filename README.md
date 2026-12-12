@@ -1,7 +1,7 @@
 # Spreadsheet Crosshair
 
 Row and column guides for **Google Sheets**, **Microsoft Excel Online**,
-**ONLYOFFICE DocSpace**, **CryptPad**, and **published Zoho WorkDrive sheets**, with
+**ONLYOFFICE DocSpace**, **CryptPad**, and **Zoho Sheet**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.
 
 Maintained by **Luis Carvalho**. This is an independent fork of
@@ -39,7 +39,7 @@ listing yet.
 
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
-3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, or published Zoho WorkDrive spreadsheet.
+3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, or Zoho spreadsheet.
 4. Click the extension icon to open its settings panel inside the spreadsheet.
 
 After changing or updating the extension, reload it on the extensions page and
@@ -102,24 +102,40 @@ hidden-hash links. Reopening a hidden-hash link requires CryptPad to still have
 the document keys in your account or browser. Other CryptPad instances need
 separate host registration and are not included.
 
-## Zoho Sheet (published WorkDrive links)
+## Zoho Sheet
 
-Published spreadsheets at `https://workdrive.zohopublic.com/sheet/published/<id>`
-are supported without a Zoho account. Reload the sheet after updating the extension.
+Zoho's native spreadsheet renderer is enabled on the `sheet` and `workdrive`
+hosts of `zoho`, `zohopublic`, and `zohoexternal` for the US, EU, India, Australia,
+China, Japan, UAE, Canada, and Saudi Arabia. Canada's private service uses
+`zohocloud.ca`. The region list follows
+[Zoho's WorkDrive data-centre documentation](https://www.zoho.com/workdrive/developer/docs/api/v1/getting-started-multi-dc-support.html).
+Only these explicit service hosts are registered; branded custom domains need
+separate site registration. Standard Zoho editor frames embedded in another
+page can still be detected when their own URL matches.
+
+Recognized document routes include `/sheet/open/<id>`, `/sheet/published/<id>`,
+private WorkDrive `/file/<id>`, and external WorkDrive `/external/<id>` or
+`/embed/<id>`. A generic WorkDrive or external file is treated as a spreadsheet
+only after a live grid is detected, or when an existing recent entry or a
+spreadsheet filename identifies a sleeping tab. PDF previews, login prompts,
+and unsupported renderers keep the toolbar inactive. The extension does not
+change account permissions, password requirements, or OTP checks.
+
 The coloured toolbar icon opens the movable, vertically resizable floating
-settings panel inside the sheet. Its extension frame is enabled for the published
-WorkDrive origin, and settings remain isolated from Zoho's scripts.
-Selected and hovered guides use Zoho's native canvas geometry, including variable
-row/column sizes, merged cells, zoom, scrolling, and frozen-pane clipping.
-RTL grids and unrecognized renderer versions keep the guides hidden.
+settings panel. Selection and hover use native cell geometry, including variable
+dimensions, merged cells, zoom, scrolling, and frozen panes. RTL grids remain
+unsupported. URL-only workbook navigation refreshes the settings scope.
 
-Open / Recent groups worksheet/range variations under the published document ID.
-Saved links omit query parameters and fragments. The service launcher opens
-Zoho Sheet's general service page; a published WorkDrive link is required for
-Crosshair support. Private/account-only editors, other Zoho hosts and regional
-domains have not been verified and are not enabled. The adapter was checked on
-a live public example in Chrome and Firefox without signing in; fixtures cover
-the other geometry cases.
+Private Sheet and WorkDrive aliases share a settings identity within their
+data centre. Published links retain their existing settings keys. Saved document
+and share links omit query parameters and fragments. Unknown editor query
+formats can use native document metadata and appear in Open without saving a
+temporary reopening URL. Reload the extension and spreadsheet after updating.
+
+Public viewing and floating settings have been checked live in Chrome and
+Firefox without an account. Regular, shared, regional, and wrapper routes are
+covered by fixtures; authenticated account-only editors still need live account
+verification. The launcher opens the general Zoho Sheet service page.
 
 ## Settings panel and scopes
 
@@ -299,7 +315,7 @@ visible while the contents scroll. Both interfaces use locally bundled Sheets
 and Excel service symbols, plus the spreadsheet browser-tab favicons for
 ONLYOFFICE, CryptPad, and Zoho. No icon requests are sent to those services.
 
-Open spreadsheets includes recognized Google Sheets, Excel, DocSpace, CryptPad, and published Zoho workbook tabs across
+Open spreadsheets includes recognized Google Sheets, Excel, DocSpace, CryptPad, and Zoho workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
 workbook share one entry. Choosing an open workbook focuses its existing tab and
 window. Choosing a closed recent workbook opens its saved link in a new tab.
@@ -346,8 +362,8 @@ excel.cloud.microsoft and officeapps.live.com/x/ pages, and hosted ONLYOFFICE
 spreadsheet-editor frames on onlyoffice.com. A small DocSpace document-host script
 supplies the top-level title without drawing guides. CryptPad adds a title script
 on cryptpad.fr/sheet/ and geometry scripts in its spreadsheet frames on cryptpad.fr
-and sandbox.cryptpad.info. Zoho adds a geometry bridge and app only on
-workdrive.zohopublic.com/sheet/published/ pages, with a floating settings panel.
+and sandbox.cryptpad.info. Zoho adds a geometry bridge and app on the explicit
+regional editor and WorkDrive routes listed above, with a floating settings panel.
 They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by
@@ -372,10 +388,12 @@ merged hover cells, frozen panes, scrolling, hidden headings/columns, zoom,
 worksheet changes, stable DocSpace identities, and unsupported-layout handling.
 Open `tests/onlyoffice.html?provider=cryptpad` over the local HTTP server to run
 the shared adapter checks with CryptPad metadata and popup settings context.
-Open [tests/zoho.html](tests/zoho.html) for the published Zoho renderer: variable
+Open [tests/zoho.html](tests/zoho.html) for the Zoho renderer: variable
 dimensions, bitmap DPI, hover, merged cells, native scrolling/zoom, frozen panes,
 multiple selections, hidden columns, worksheet scopes, malformed requests, and
 unsupported-grid recovery. Cell-data accessors throw if accidentally read.
+The workbook and packaging fixtures also cover regional hosts, private aliases,
+external-share confirmation, URL sanitization, and metadata-only editor tabs.
 The same fixture also covers production-style renamed SDK members and range
 coordinates, compiled frozen-pane accessors, and print-preview detection.
 

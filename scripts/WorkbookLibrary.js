@@ -56,8 +56,8 @@ class WorkbookLibrary {
     const direct = WorkbookLinks.parse(tab.url, true)
     if (direct) {
       // Generic Doc.aspx URLs can also hold Word documents.
-      const namedWorkbook = ['excel', 'onlyoffice'].includes(direct.provider) &&
-        (direct.provider === 'onlyoffice' ? /\.(xlsx?|xlsm|xlsb|ods|csv|tsv|ots)$/i : /\.(xlsx?|xlsm|xlsb)$/i)
+      const namedWorkbook = ['excel', 'onlyoffice', 'zoho'].includes(direct.provider) &&
+        (direct.provider !== 'excel' ? /\.(xlsx?|xlsm|xlsb|ods|csv|tsv|ots)$/i : /\.(xlsx?|xlsm|xlsb)$/i)
           .test(WorkbookLinks.name(tab.title, direct))
       if (!WorkbookLinks.parse(tab.url) && !namedWorkbook && !recent.some(item => item.key === direct.key) &&
         (tab.discarded || tab.frozen || !await this.readContext(tab.id))) return null
@@ -65,6 +65,11 @@ class WorkbookLibrary {
     }
     if (WorkbookLinks.cryptpad(tab.url)) return {
       key: await WorkbookLinks.cryptpadKey(tab.url), provider: 'cryptpad', url: null,
+    }
+    if (ZohoLinks.isEditorURL(tab.url)) {
+      const context = tab.discarded || tab.frozen ? null : await this.readContext(tab.id)
+      return context?.provider === 'zoho' && context.bookKey?.startsWith('zoho:')
+        ? { key: context.bookKey, provider: 'zoho', url: null } : null
     }
     if (!WorkbookLinks.excelHost(tab.url)) return null
     const editor = WorkbookLinks.editor(tab.url)

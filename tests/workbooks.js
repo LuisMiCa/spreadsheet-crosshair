@@ -101,9 +101,9 @@ function installWorkbookPageMock(ownerId, embedded) {
     equal(WorkbookLinks.parse(`${zoho}/?sheetid=7&range=A1`), zohoLink,
       'Worksheet, range and trailing-slash changes identify the same published workbook')
     for (const url of [zoho.replace('zohopublic.com', 'zohopublic.com.evil.example'), zoho.replace('https:', 'http:'),
-      zoho.replace('/published/', '/open/'), zoho.replace('workdrive.zohopublic.com', 'sheet.zoho.com'),
+      zoho.replace('/sheet/published/', '/file/'), zoho.replace('workdrive.zohopublic.com', 'documents.example.com'),
       zoho.replace('test-public-workbook-1234', 'short'), `${zoho}/extra`]) {
-      assert(!WorkbookLinks.parse(url), 'Unverified private editors, malformed routes and lookalike Zoho hosts are not recognized')
+      assert(!WorkbookLinks.parse(url), 'Malformed routes, custom domains and lookalike Zoho hosts are not recognized')
     }
     equal(WorkbookLinks.name('Budget — Zoho Sheet', zohoLink), 'Budget', 'Zoho service suffixes are removed')
     const zohoTabs = createHarness()
@@ -112,6 +112,52 @@ function installWorkbookPageMock(ownerId, embedded) {
     equal((await zohoTabs.library.read()).recent[0].url, zoho, 'Ready public Zoho workbooks are saved as clean recents')
     zohoTabs.add(2, `${zoho}?sheetid=7&range=D9`, { title: 'Budget - Zoho Sheet', discarded: true })
     equal((await zohoTabs.library.list(0)).open.length, 1, 'Published worksheets, including sleeping tabs, deduplicate as one Zoho workbook')
+    const fileId = 'private-file-resource-1234'
+    for (const region of ['com', 'eu', 'in', 'com.au', 'com.cn', 'jp', 'ae', 'ca', 'sa']) {
+      const domain = region === 'ca' ? 'zohocloud.ca' : `zoho.${region}`
+      const direct = `https://sheet.${domain}/sheet/open/${fileId}`
+      const workdrive = `https://workdrive.${domain}/file/${fileId}`
+      const privateLink = WorkbookLinks.parse(`${direct}?sheetid=7&range=C7&access_token=secret#session`)
+      equal(privateLink, { key: `zoho:https://sheet.${domain}:file:${fileId}`, provider: 'zoho', url: direct },
+        'Regular regional Zoho editors retain only the canonical file link')
+      equal(WorkbookLinks.parse(workdrive), null, 'A generic WorkDrive file needs spreadsheet confirmation')
+      equal(WorkbookLinks.parse(workdrive, true).key, privateLink.key, 'WorkDrive and Sheet aliases share private workbook settings')
+      equal(WorkbookLinks.parse(`https://workdrive.${domain}/sheet/open/${fileId}`).key, privateLink.key,
+        'WorkDrive-hosted editors share the same file identity')
+      const publicAlias = `https://sheet.zohopublic.${region}/sheet/published/${fileId}`
+      equal(WorkbookLinks.parse(publicAlias).key, `zoho:https://workdrive.zohopublic.${region}:published:${fileId}`,
+        'Published Sheet and WorkDrive aliases share a key without changing existing public settings')
+      const shared = `https://workdrive.zohoexternal.${region}/external/${fileId}`
+      equal(WorkbookLinks.parse(shared), null, 'Generic external shares require a ready spreadsheet')
+      equal(WorkbookLinks.parse(`${shared}?password=private&otp=1234`, true).url, shared,
+        'External-share reopening links omit passwords, OTPs and session options')
+      equal(WorkbookLinks.parse(`https://sheet.zohoexternal.${region}/sheet/open/${fileId}`).key,
+        WorkbookLinks.parse(shared, true).key, 'Shared editor and share-link aliases use the shared namespace')
+    }
+    equal(WorkbookLinks.name('Budget — Zoho WorkDrive', zohoLink), 'Budget', 'Outer WorkDrive titles omit the service suffix')
+    const privateSheets = createHarness()
+    const driveFile = `https://workdrive.zoho.eu/file/${fileId}`
+    privateSheets.add(1, 'https://workdrive.zoho.eu/file/non-sheet-resource-1234', { title: 'Invoice.pdf' })
+    equal((await privateSheets.library.list(0)).open.length, 0, 'Non-spreadsheet WorkDrive files stay out of Open')
+    privateSheets.add(2, driveFile, { active: true, title: 'Budget - Zoho WorkDrive' }); privateSheets.ready.add(2)
+    await privateSheets.library.visit(2)
+    equal((await privateSheets.library.read()).recent[0].url, driveFile, 'A ready WorkDrive spreadsheet keeps its normal reopening link')
+    privateSheets.add(4, `https://sheet.zoho.eu/sheet/open/${fileId}`, { title: 'Budget - Zoho Sheet', discarded: true })
+    equal((await privateSheets.library.list(0)).open.length, 1, 'Private WorkDrive and Sheet tabs deduplicate by file ID and region')
+    const unknownEditor = 'https://sheet.zoho.eu/sheet/editor.do?doc=temporary-secret#private-fragment'
+    privateSheets.add(3, unknownEditor, { active: true, title: 'Integrated workbook - Zoho Sheet' })
+    const readPrivateContext = privateSheets.library.readContext
+    privateSheets.library.readContext = async tabId => tabId === 3
+      ? { provider: 'zoho', bookKey: 'zoho:https://sheet.zoho.eu:editor:native-document-1234' } : readPrivateContext(tabId)
+    const unknownEntry = (await privateSheets.library.list(0)).open.find(entry => entry.tabId === 3)
+    assert(unknownEntry?.url === null && unknownEntry.provider === 'zoho', 'Native metadata can expose unknown editor formats in Open without saving their URL')
+    await privateSheets.library.visit(3)
+    assert(!JSON.stringify(privateSheets.data).includes('temporary-secret'), 'Unknown editor session URLs never enter Recents')
+    for (const url of ['http://sheet.zoho.com/sheet/open/'+fileId, 'https://user:password@sheet.zoho.com/sheet/open/'+fileId,
+      'https://sheet.zoho.com:8443/sheet/open/'+fileId, 'https://sheet.zoho.com.evil.example/sheet/open/'+fileId,
+      'https://documents.example.com/file/'+fileId, 'https://sheet.zoho.invalid/sheet/open/'+fileId]) {
+      assert(!ZohoLinks.isEditorURL(url) && !WorkbookLinks.parse(url, true), 'Zoho host checks reject unsafe schemes, credentials, ports and unregistered domains')
+    }
     const cryptpad = 'https://cryptpad.fr/sheet/#/3/sheet/edit/0123456789abcdef0123456789abcdef/'
     const cryptpadLink = WorkbookLinks.parse(cryptpad)
     equal(cryptpadLink, { key: 'cryptpad:https://cryptpad.fr:channel:0123456789abcdef0123456789abcdef',

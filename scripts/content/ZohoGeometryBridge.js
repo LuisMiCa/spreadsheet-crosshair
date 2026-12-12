@@ -120,9 +120,11 @@
       const sheetId = view.getSheetID(id)
       if (sheetId == null) return
       const sheetName = view.getActiveSheetName(id)
+      const documentId = view.getResourceID?.(id)
       document.dispatchEvent(new CustomEvent(prefix + 'geometry-response', { detail: JSON.stringify({
         id: request.id, gridId: id.slice(0, 128), viewport, selected: selected.slice(0, 128), hovered,
         sheetId: String(sheetId).slice(0, 256), sheetName: typeof sheetName === 'string' ? sheetName.slice(0, 200) : '',
+        documentId: typeof documentId === 'string' ? documentId.slice(0, 256) : '',
       }) }))
     } catch { /* An unsupported or still-loading grid keeps the guides hidden. */ }
   })

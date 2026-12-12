@@ -118,20 +118,32 @@ class PackageTests(unittest.TestCase):
                            for name in registration.get("js", [])}
                 self.assertEqual(scripts, expected, (manifest_file, url))
 
-    def test_zoho_published_sheets_have_narrow_registrations(self):
+    def test_zoho_editor_hosts_have_explicit_regional_registrations(self):
         for manifest_file in ("manifest.json", "manifest.firefox.json"):
             manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
-            url = "https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234"
-            scripts = {name: registration for registration in manifest["content_scripts"]
-                       if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
-                       for name in registration.get("js", [])}
-            for name, world in (("ZohoGeometryBridge.js", "MAIN"), ("ZohoActiveCellLocator.js", "ISOLATED"),
-                                ("main.js", "ISOLATED")):
-                registration = scripts[f"scripts/content/{name}"]
-                self.assertEqual(registration.get("world", "ISOLATED"), world)
-                self.assertTrue(registration.get("all_frames"))
+            for region in ("com", "eu", "in", "com.au", "com.cn", "jp", "ae", "ca", "sa"):
+                for family in ("zoho", "zohopublic", "zohoexternal"):
+                    domain = "zohocloud.ca" if family == "zoho" and region == "ca" else f"{family}.{region}"
+                    for service in ("sheet", "workdrive"):
+                        routes = ["sheet/open/test-private-workbook-1234", "sheet/published/test-public-workbook-1234"]
+                        if service == "workdrive" and family == "zoho": routes.append("file/test-private-workbook-1234")
+                        if service == "workdrive" and family == "zohoexternal": routes.extend(["external/test-share-link-1234", "embed/test-share-link-1234"])
+                        for route in routes:
+                            url = f"https://{service}.{domain}/{route}"
+                            scripts = {name: registration for registration in manifest["content_scripts"]
+                                       if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                                       for name in registration.get("js", [])}
+                            for name, world in (("scripts/content/ZohoGeometryBridge.js", "MAIN"),
+                                                ("scripts/ZohoLinks.js", "ISOLATED"),
+                                                ("scripts/content/ZohoActiveCellLocator.js", "ISOLATED"),
+                                                ("scripts/content/main.js", "ISOLATED")):
+                                registration = scripts[name]
+                                self.assertEqual(registration.get("world", "ISOLATED"), world)
+                                self.assertTrue(registration.get("all_frames"))
+                            app = scripts["scripts/content/main.js"]["js"]
+                            self.assertLess(app.index("scripts/ZohoLinks.js"), app.index("scripts/content/ZohoActiveCellLocator.js"))
             for url in ("https://workdrive.zohopublic.com/", "https://workdrive.zohopublic.com/file/1234",
-                        "https://sheet.zoho.com/sheet/open/test-public-workbook-1234",
+                        "https://workdrive.zoho.com/dashboard", "https://documents.example.com/file/test-workbook-1234",
                         "https://workdrive.zohopublic.com.evil.example/sheet/published/test-public-workbook-1234"):
                 self.assertFalse(any(fnmatchcase(url, pattern) for registration in manifest["content_scripts"]
                                      for pattern in registration["matches"]), (manifest_file, url))
@@ -163,9 +175,14 @@ class PackageTests(unittest.TestCase):
                                          "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)
                         self.assertNotIn("side_panel", manifest)
                         self.assertNotIn("sidebar_action", manifest)
+                        zoho_sites = []
+                        for region in ("com", "eu", "in", "com.au", "com.cn", "jp", "ae", "ca", "sa"):
+                            for family in ("zoho", "zohopublic", "zohoexternal"):
+                                domain = "zohocloud.ca" if family == "zoho" and region == "ca" else f"{family}.{region}"
+                                zoho_sites.extend(f"https://{service}.{domain}/*" for service in ("sheet", "workdrive"))
                         self.assertEqual(manifest["web_accessible_resources"], [{
                             "resources": ["pages/panel.html"],
-                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*", "https://workdrive.zohopublic.com/*"],
+                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"] + zoho_sites,
                         }])
                         self.assertNotIn("pages/sidebar.html", names)
                         if browser == "chrome":

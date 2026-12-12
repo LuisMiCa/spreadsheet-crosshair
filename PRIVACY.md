@@ -5,7 +5,7 @@ Last updated: 11 December 2026
 Maintainer: Luis Carvalho
 
 Spreadsheet Crosshair processes information on your device to draw guides in Google
-Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, and published Zoho WorkDrive spreadsheets.
+Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, and Zoho spreadsheets.
 The extension contains no analytics, advertising,
 telemetry, accounts, or remote code, and makes no network requests of its own.
 It does not transmit data to the maintainer or other third parties.
@@ -26,7 +26,7 @@ It does not transmit data to the maintainer or other third parties.
   document contents are not read. Legacy key-bearing tab addresses are processed
   temporarily to calculate a SHA-256 document fingerprint and are never saved.
   Zoho's bridge reads native selection ranges, cell dimensions, pane bounds, and
-  worksheet identifiers/names. It subscribes to view notifications and does not
+  document/worksheet identifiers and worksheet names. It subscribes to view notifications and does not
   read cell values, fetch document data, or change the native selection.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
@@ -40,13 +40,15 @@ It does not transmit data to the maintainer or other third parties.
   has no recognized DocSpace document link, its origin and document version key
   identify settings for that editor session. CryptPad v3 hidden links use their
   origin and channel ID. Legacy v0-v2 links use an opaque SHA-256 fingerprint,
-  with no plaintext key or private link saved. Published Zoho sheets use their
-  origin and public document ID. Worksheets use their sheet ID or, when one is unavailable, their
+  with no plaintext key or private link saved. Zoho uses a normalized service/data-centre
+  origin and file, published-document, or share-link ID. Private Sheet and WorkDrive
+  aliases share a file identity. Unknown editor query formats use native document
+  identifiers rather than session URLs. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 workbook overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
 - **Open and recent workbooks:** tab URLs and titles are read to recognize Google
-  Sheets, Excel, DocSpace, CryptPad, and published Zoho workbooks, including sleeping tabs, and switch to an existing
+  Sheets, Excel, DocSpace, CryptPad, and Zoho workbooks, including sleeping tabs, and switch to an existing
   workbook tab. Other tab metadata is not retained. With **Remember recent
   spreadsheets** enabled (the default), up to 10 distinct active, ready workbooks
   are saved locally with their name, document link, service, and last-used time.
@@ -66,8 +68,12 @@ It does not transmit data to the maintainer or other third parties.
   options are removed. Key-bearing v0-v2 links appear only in Open, with no
   reopening address saved. CryptPad must still hold the document keys in your
   account or browser to reopen a hidden-hash link.
-  Zoho recents retain only the normal `/sheet/published/<id>` address, omitting
-  worksheet/range options, other query parameters, and URL fragments.
+  Zoho recents retain recognized normal document/share addresses, omitting all
+  query parameters and fragments, including worksheet/range options, passwords,
+  OTPs, and session fields. A share-link ID may be part of the saved address.
+  Generic WorkDrive/external files need spreadsheet confirmation before being
+  recorded. Unknown editor query formats appear only in Open, with no reopening
+  URL saved. An account login or share permission is still required by Zoho.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets, Microsoft Excel Online, ONLYOFFICE, CryptPad, and Zoho have their own privacy policies for
@@ -113,10 +119,13 @@ There is no developer-operated server holding a copy.
   frame policy is respected by opening settings in the extension's native toolbar
   popup, without embedding extension pages into CryptPad. Other instances and
   non-spreadsheet CryptPad applications are not included.
-- **Published Zoho site access:** geometry scripts run only on
-  `https://workdrive.zohopublic.com/sheet/published/*`. The bundled settings frame
-  is available to this origin for the floating panel. Private editors, other
-  hosts and regional domains are not included.
+- **Zoho site access:** geometry scripts run on `/sheet/*` routes of the explicit
+  regional `sheet` and `workdrive` hosts of `zoho`, `zohopublic`, and `zohoexternal`.
+  Private WorkDrive `/file/*` and external `/external/*` and `/embed/*` routes
+  are also candidates; guides appear only when a native spreadsheet grid is ready.
+  Regions are com, eu, in, com.au, com.cn, jp, ae, ca, and sa; Canada's private
+  hosts use zohocloud.ca. The bundled settings frame is available to these origins
+  for the floating panel. Other Zoho apps and branded custom hosts are not registered.
 
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
@@ -127,7 +136,7 @@ list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 
 The bundled settings page is available to Google Sheets, Excel, ONLYOFFICE, and
-the published Zoho WorkDrive origin so it can be embedded as a floating panel. CryptPad uses
+the registered Zoho service origins so it can be embedded as a floating panel. CryptPad uses
 the native toolbar popup instead. Only panel state and refresh signals pass
 between its controls and the spreadsheet page. Document identifiers and saved
 preferences remain in extension messaging and local storage.

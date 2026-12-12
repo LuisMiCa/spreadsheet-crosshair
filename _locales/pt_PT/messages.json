@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Guias para células apontadas e selecionadas no Google Sheets, Excel Online, ONLYOFFICE, CryptPad e folhas públicas do Zoho."
+    "message": "Guias para c?lulas apontadas e selecionadas no Google Sheets, Excel Online, ONLYOFFICE, CryptPad e Zoho Sheet."
   },
   "toggleRowDescription": {
     "message": "Ativar ou desativar o realce da linha"
@@ -471,7 +471,7 @@
     "message": "Disponível apenas em folhas de cálculo"
   },
   "start_description": {
-    "message": "Abra uma folha de cálculo suportada e clique no botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair. As ligações públicas do Zoho WorkDrive são suportadas."
+    "message": "Abra uma folha de c?lculo suportada e clique no bot?o da barra de ferramentas para abrir as defini??es do Spreadsheet Crosshair."
   },
   "services_title": {
     "message": "Abrir um serviço de folhas de cálculo"
@@ -501,7 +501,7 @@
     "message": "Abrir Zoho Sheet"
   },
   "zoho_description": {
-    "message": "Folhas públicas do WorkDrive"
+    "message": "Folhas de c?lculo Zoho"
   },
   "start_hint": {
     "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
@@ -510,7 +510,7 @@
     "message": "Acerca do Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad e folhas públicas do Zoho WorkDrive."
+    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad e Zoho Sheet."
   },
   "about_features": {
     "message": "Escolha linhas ou realces para a célula apontada e para as células selecionadas. Personalize o aspeto e guarde definições para todas as folhas de cálculo, para cada livro ou para cada folha."

@@ -168,6 +168,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       error => sendResponse({ ok: false, error: error.message }))
     return true
   }
+  if (message.type === 'zoho:document-changed') {
+    if (locator instanceof ZohoActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
+    return
+  }
   if (message.type === 'hover:preview') {
     refreshContext()
     if (!sheetContext || message.context?.bookKey !== sheetContext.bookKey ||
@@ -180,7 +184,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return
   }
   if (message.type === 'sheet:title' && window === window.top) {
-    sendResponse(document.title.replace(/\s*[-–]\s*(Google Sheets|Excel(?: Online| for the web)?)\s*$/i, '').trim())
+    sendResponse(document.title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|Zoho (?:Sheet|WorkDrive))\s*$/i, '').trim())
     return
   }
   if (message.type !== 'sheet:context') return
