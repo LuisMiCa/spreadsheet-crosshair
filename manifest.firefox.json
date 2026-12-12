@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.39",
+  "version": "0.6.42",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -149,6 +149,7 @@
     {
       "matches": [
         "https://docs.google.com/spreadsheets/d/*",
+        "https://docs.google.com/spreadsheets/u/*/d/*",
         "https://*.officeapps.live.com/x/*",
         "https://excel.cloud.microsoft/*",
         "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",

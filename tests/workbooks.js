@@ -174,6 +174,9 @@ function installWorkbookPageMock(ownerId, embedded) {
     assert(/^cryptpad:sha256:[\da-f]{64}$/.test(privateKey) && !privateKey.includes(secret),
       'Key-bearing settings identities use an opaque SHA-256 fingerprint')
     equal(await WorkbookLinks.cryptpadKey(`${privatePad}embed/present/`), privateKey, 'Display flags do not change private-link settings identities')
+    const privateView = privatePad.replace('/edit/', '/view/') + 'p/embed/'
+    assert(!WorkbookLinks.parse(privateView) && WorkbookLinks.cryptpad(privateView)?.version === 2,
+      'Password-protected v2 view/embed links remain open-only, like editing links')
     equal(await WorkbookLinks.cryptpadKey(cryptpad), cryptpadLink.key, 'The sandbox metadata and workbook list share the hidden-link identity')
     for (const url of [cryptpad.replace('cryptpad.fr', 'cryptpad.fr.evil.example'), cryptpad.replace('https:', 'http:'),
       cryptpad.replace('/sheet/#', '/doc/#'), cryptpad.replace('0123456789abcdef0123456789abcdef', 'not-a-channel'),
@@ -205,6 +208,10 @@ function installWorkbookPageMock(ownerId, embedded) {
     assert(WorkbookLinks.parse(docspace.replace('fileId', 'fileid'), true), 'DocSpace file ID parameter names are case insensitive')
     assert(WorkbookLinks.parse(`${docspace}&fileName=Budget.xlsx`), 'An explicit DocSpace spreadsheet file name is recognized')
     assert(!WorkbookLinks.parse(`${docspace}&fileName=Letter.docx`), 'A DocSpace Word document is not a spreadsheet')
+    const sharedDocspace = `${docspace}&share=shared-file-key&action=view`
+    const sharedOfficeLink = WorkbookLinks.parse(`${sharedDocspace}&token=session&password=private#sheet=7`, true)
+    equal(sharedOfficeLink, { ...onlyoffice, url: sharedDocspace },
+      'Shared DocSpace reopening links retain share access and view mode without session tokens or passwords')
     assert(!WorkbookLinks.parse(docspace.replace('onlyoffice.com', 'onlyoffice.com.evil.example'), true), 'A lookalike DocSpace host is rejected')
     assert(!WorkbookLinks.parse(docspace.replace('1234', '../secret'), true), 'A malformed DocSpace file ID is rejected')
     assert(!WorkbookLinks.parse(docspace.replace('https:', 'http:'), true), 'DocSpace links require HTTPS')
@@ -223,12 +230,61 @@ function installWorkbookPageMock(ownerId, embedded) {
     const docspaceState = await docspaceTabs.library.list(0)
     equal(docspaceState.open.length, 1, 'A sleeping DocSpace spreadsheet is listed without an unrelated Word document')
     equal(docspaceState.open[0].key, onlyoffice.key, 'The DocSpace open workbook matches its recent entry')
+    docspaceTabs.tabs.get(1).url = sharedDocspace
+    docspaceTabs.tabs.get(1).discarded = false
+    await docspaceTabs.library.visit(1)
+    equal((await docspaceTabs.library.read()).recent[0].url, sharedDocspace,
+      'Recents retain a working DocSpace shared-file URL after storage validation')
+    const roomUrl = 'https://docspace-example.onlyoffice.com/rooms/share?key=room-share-key'
+    docspaceTabs.add(3, roomUrl, { title: 'Public room' })
+    docspaceTabs.add(4, 'https://docspace-example.onlyoffice.com/s/shared-sheet-key', { active: true, title: 'Shared sheet' })
+    const officeContext = docspaceTabs.library.readContext
+    const nativeOfficeKey = 'onlyoffice:editor:https://docs-example.onlyoffice.com:native-sheet-1'
+    docspaceTabs.library.readContext = id => id === 4
+      ? Promise.resolve({ provider: 'onlyoffice', bookKey: nativeOfficeKey }) : officeContext(id)
+    const sharedOfficeState = await docspaceTabs.library.list(0)
+    assert(!sharedOfficeState.open.some(item => item.tabId === 3) &&
+      sharedOfficeState.open.some(item => item.tabId === 4 && item.key === nativeOfficeKey),
+      'A confirmed spreadsheet in a share wrapper appears in Open with its native identity; a room alone is excluded')
+    docspaceTabs.tabs.delete(1)
+    const wrapper = (await docspaceTabs.library.list(0)).open.find(item => item.tabId === 4)
+    assert(wrapper?.url === null && wrapper.provider === 'onlyoffice', 'Unresolved ONLYOFFICE share wrappers are Open-only')
+    await docspaceTabs.library.visit(4)
+    assert(!JSON.stringify(docspaceTabs.data).includes('shared-sheet-key'), 'Room and short-share wrapper URLs are not saved as workbook recents')
 
     // Reopening links are independent of Excel's internal WOPI identifiers.
     const google = WorkbookLinks.parse(`${sheet('alpha')}?usp=sharing#gid=20`)
     equal(google.url, sheet('alpha'), 'Sheets uses a stable workbook link, without a worksheet or session')
     equal(WorkbookLinks.parse(`${sheet('alpha')}?authuser=1&resourcekey=sharing&usp=sharing#gid=20`).url,
       `${sheet('alpha')}?authuser=1&resourcekey=sharing`, 'Sheets preserves the working account and shared-file access parameters')
+    const preview = sheet('alpha').replace('/edit', '/preview')
+    equal(WorkbookLinks.parse(preview), { ...google, url: preview }, 'Sheets previews keep their view mode and original document identity')
+    equal(WorkbookLinks.parse('https://docs.google.com/spreadsheets/u/2/d/alpha/edit').url,
+      `${sheet('alpha')}?authuser=2`, 'Account-scoped Google editor routes retain the selected account')
+    const published = 'https://docs.google.com/spreadsheets/d/e/2PACX-published-one/pubhtml'
+    const publishedLink = WorkbookLinks.parse(`${published}?gid=7&single=true&sessionid=private#gid=8`)
+    equal(publishedLink, { key: 'sheets:published:2PACX-published-one', provider: 'sheets', url: `${published}?gid=7&single=true` },
+      'Published Google IDs and single-sheet views retain valid public links instead of becoming /d/e/edit')
+    assert(WorkbookLinks.parse(published.replace('one', 'two')).key !== publishedLink.key,
+      'Different published Google workbooks never collide on the reserved e path segment')
+    const publicGoogleTabs = createHarness()
+    publicGoogleTabs.add(1, published)
+    publicGoogleTabs.add(2, published.replace('one', 'two'), { active: true })
+    publicGoogleTabs.add(3, `${published}?gid=17`, { discarded: true })
+    const publicGoogleState = await publicGoogleTabs.library.list(0)
+    assert(publicGoogleState.open.length === 2 && publicGoogleState.open.some(item => item.tabCount === 2),
+      'The Open list groups published sheets by the full publication ID')
+    await publicGoogleTabs.library.visit(2)
+    equal((await publicGoogleTabs.library.read()).recent.length, 0,
+      'A published HTML page without an interactive grid is not recorded as a ready workbook')
+    for (const url of [sheet('alpha').replace('/edit', '/export?format=csv'),
+      published.replace('/pubhtml', '/pub?output=csv'), 'https://docs.google.com/spreadsheets/d/e/edit',
+      'https://docs.google.com/spreadsheets/d/e/other-id/export?format=xlsx']) {
+      assert(!WorkbookLinks.parse(url, true), 'Export URLs and malformed publication links are excluded even with stale confirmation')
+    }
+    const oldPublicEntry = createHarness()
+    oldPublicEntry.data.crosshairWorkbooks = { recent: [{ url: 'https://docs.google.com/spreadsheets/d/e/edit', visitedAt: 1 }] }
+    equal((await oldPublicEntry.library.read()).recent.length, 0, 'Invalid e/edit recents from older versions are discarded')
     equal(WorkbookLinks.parse(`${cloud}&ct=123&wdOrigin=recent&wdPreviousSession=temporary`).url, cloud,
       'Cloud links retain document and drive IDs without temporary parameters')
     equal(WorkbookLinks.parse(cloud).key, WorkbookLinks.parse(onedrive).key,
@@ -237,6 +293,37 @@ function installWorkbookPageMock(ownerId, embedded) {
       'OneDrive resid/cid links identify the same workbook as sourcedoc and cloud links')
     equal(WorkbookLinks.parse(resourceLink, true).url, resourceLink,
       'OneDrive resid and cid are preserved in the working reopening URL')
+    const legacy = 'https://onedrive.live.com/edit.aspx?resid=0123456789ABCDEF%21123&authkey=%21shared-access'
+    const numericCloud = 'https://excel.cloud.microsoft/open/onedrive/?docId=0123456789ABCDEF%21123&driveId=0123456789ABCDEF'
+    const legacyLink = WorkbookLinks.parse(legacy, true)
+    equal(legacyLink, { key: WorkbookLinks.parse(numericCloud).key, provider: 'excel', url: legacy },
+      'Legacy personal OneDrive resource IDs match modern cloud links and retain sharing access')
+    assert(!WorkbookLinks.parse(legacy) && WorkbookLinks.parse(`${legacy}&filename=Budget.xlsx`),
+      'Generic legacy OneDrive viewers need spreadsheet confirmation or an explicit workbook filename')
+    equal(WorkbookLinks.parse(legacy.replace('&authkey=%21shared-access', ''), true).key, legacyLink.key,
+      'Private OneDrive links do not require an anonymous authkey')
+    const embed = legacy.replace('/edit.aspx', '/embed') + '&em=2'
+    equal(WorkbookLinks.parse(embed, true).url, embed, 'Legacy OneDrive embeds preserve embed mode and access')
+    equal(WorkbookLinks.parse(`${embed}&access_token=secret&sessionid=temporary#activeCell=C7`, true).url, embed,
+      'Legacy reopening URLs omit API access tokens and transient editor state')
+    equal(WorkbookLinks.parse(legacy.replace('%21123', '%21s0123456789abcdef0123456789abcdef'), true).key, WorkbookLinks.parse(cloud).key,
+      'Legacy GUID-based resource IDs also deduplicate with current OneDrive editors')
+    equal(WorkbookLinks.editor('https://wopi.onedrive.com/wopi/files/0123456789ABCDEF!123').key, legacyLink.key,
+      'Numeric WOPI document IDs match legacy links regardless of CID letter case')
+    for (const url of [legacy.replace('0123456789ABCDEF', 'not-a-drive'), legacy.replace('%21123', '%21invalid'),
+      legacy.replace('/edit.aspx', '/download'), `${legacy}&file=Letter.docx`, `${legacy}&filename=Slides.pptx`,
+      legacy.replace('onedrive.live.com', 'onedrive.live.com.evil.example')]) {
+      assert(!WorkbookLinks.parse(url, true), 'Invalid resource IDs, downloads, unrelated hosts and non-spreadsheets are excluded')
+    }
+    const legacyTabs = createHarness()
+    legacyTabs.add(1, embed, { active: true, title: 'Legacy budget - Excel' }); legacyTabs.ready.add(1)
+    await legacyTabs.library.visit(1)
+    equal((await legacyTabs.library.read()).recent[0].url, embed, 'Confirmed legacy embeds are saved with their working access link')
+    legacyTabs.add(2, numericCloud, { discarded: true })
+    legacyTabs.add(3, `${legacy}&filename=Slides.pptx`, { title: 'Slides' })
+    const legacyState = await legacyTabs.library.list(0)
+    assert(legacyState.open.length === 1 && legacyState.open[0].tabCount === 2,
+      'Legacy and current OneDrive tabs deduplicate without listing other Office file types')
     const resourceTabs = createHarness()
     resourceTabs.add(1, onedrive, { active: true }); resourceTabs.ready.add(1)
     await resourceTabs.library.visit(1)

@@ -60,8 +60,14 @@ It does not transmit data to the maintainer or other third parties.
   document link or construct a normal OneDrive/SharePoint document link. Access
   tokens are not copied into these links. Unresolved editor tabs can be shown
   in Open without saving their editor URL in Recents.
-  DocSpace recents keep only its normal `/doceditor?fileId=…` link. Tokens,
-  editor sessions, and worksheet fragments are not copied into these links.
+  DocSpace recents keep its normal `/doceditor?fileId=…` link, including the
+  optional `share` access key and explicit view mode needed to reopen shared
+  files. OneDrive document links likewise retain an `authkey` when present.
+  These sharing parameters stay in local extension storage with the document
+  link; API access tokens, passwords, editor sessions, and worksheet fragments
+  are not copied into these links. Unresolved ONLYOFFICE short-share and room
+  wrappers can appear in Open after a ready spreadsheet confirms them, without
+  saving a reopening address.
   CryptPad v3 hidden-hash links can be saved because they contain a channel ID
   rather than encryption keys. Only the channel, access mode, and optional
   password-required marker are retained; version keys, owner keys, and other

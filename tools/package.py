@@ -9,6 +9,17 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def validate_locale_text(messages, source):
+    for key, entry in messages.items():
+        message = entry['message']
+        # A lossy shell conversion can produce valid UTF-8 containing literal
+        # question marks inside words. Keep normal questions and URL queries.
+        prose = re.sub(r'https?://\S+', '', message)
+        if (re.search(r'[^\W\d_]\?+[^\W\d_]', prose) or
+                re.search(r'\ufffd|\u00c3[\u0080-\u00bf]|\u00c2[\u0080-\u00bf]|\u00e2\u20ac', message)):
+            raise ValueError(f'Possible text encoding corruption in {source}: {key}')
+
+
 def build(browser, tag=None, output_dir=None):
     manifest_file = "manifest.json" if browser == "chrome" else "manifest.firefox.json"
     manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
@@ -42,7 +53,10 @@ def build(browser, tag=None, output_dir=None):
         source = ROOT / name
         if source.is_symlink():
             raise ValueError(f"Refusing to package a symbolic link: {name}")
-        payload[name] = source.read_bytes()
+        data = source.read_bytes()
+        if name.startswith('_locales/') and name.endswith('/messages.json'):
+            validate_locale_text(json.loads(data.decode('utf-8')), name)
+        payload[name] = data
 
     references = list(manifest["icons"].values())
     action_icons = manifest.get("action", {}).get("default_icon", {})

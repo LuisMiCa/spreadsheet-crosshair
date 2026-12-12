@@ -477,28 +477,28 @@
     "message": "Open a spreadsheet service"
   },
   "open_sheets": {
-    "message": "Open Google Sheets"
+    "message": "Google Sheets"
   },
   "sheets_description": {
     "message": "Google spreadsheets"
   },
   "open_excel": {
-    "message": "Open Excel"
+    "message": "Excel"
   },
   "open_onlyoffice": {
-    "message": "Open ONLYOFFICE"
+    "message": "ONLYOFFICE"
   },
   "onlyoffice_description": {
     "message": "DocSpace"
   },
   "open_cryptpad": {
-    "message": "Open CryptPad"
+    "message": "CryptPad"
   },
   "cryptpad_description": {
     "message": "Encrypted spreadsheets"
   },
   "open_zoho": {
-    "message": "Open Zoho Sheet"
+    "message": "Zoho Sheet"
   },
   "zoho_description": {
     "message": "Zoho spreadsheets"

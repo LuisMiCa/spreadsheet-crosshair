@@ -86,6 +86,13 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   assert(new SheetsActiveCellLocator().getSheetContainer() === sheet,
     'Google Sheets exposes its sheet container')
+  for (const pathname of ['/spreadsheets/d/sheet-id/edit', '/spreadsheets/d/sheet-id/preview',
+    '/spreadsheets/u/2/d/sheet-id/edit']) {
+    assert(new SheetsActiveCellLocator().getSheetKey({ pathname }) === 'sheet-id',
+      'Google account and preview routes share the original workbook settings identity')
+  }
+  assert(new SheetsActiveCellLocator().getSheetKey({ pathname: '/spreadsheets/d/e/public-id/pubhtml' }) === '',
+    'Published HTML links never supply a false interactive workbook identity of e')
   assert(
     locator.getSheetContainer() === sheet,
     'Excel exposes its sheet container'

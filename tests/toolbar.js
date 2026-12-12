@@ -103,11 +103,12 @@
 
     const docspaceMetadata = await request({ type: 'onlyoffice:document' }, {
       url: 'https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html',
-      tab: { id: 20, url: 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234&token=temporary',
+      tab: { id: 20, url: 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234&share=shared-access&token=temporary',
         title: 'Budget.xlsx — ONLYOFFICE DocSpace' },
     })
     assert(docspaceMetadata.bookKey === 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234' &&
       docspaceMetadata.bookName === 'Budget.xlsx', 'An ONLYOFFICE child frame receives its stable top-level DocSpace identity')
+    assert(!JSON.stringify(docspaceMetadata).includes('shared-access'), 'ONLYOFFICE sharing keys are not passed to the geometry frame')
     let leakedMetadata = false
     for (const listener of api.runtime.onMessage.listeners) listener({ type: 'onlyoffice:document' }, {
       url: 'https://unrelated.example/web-apps/apps/spreadsheeteditor/main/index.html',

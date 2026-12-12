@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Guias para c?lulas apontadas e selecionadas no Google Sheets, Excel Online, ONLYOFFICE, CryptPad e Zoho Sheet."
+    "message": "Guias para células apontadas e selecionadas no Google Sheets, Excel Online, ONLYOFFICE, CryptPad e Zoho Sheet."
   },
   "toggleRowDescription": {
     "message": "Ativar ou desativar o realce da linha"
@@ -471,37 +471,37 @@
     "message": "Disponível apenas em folhas de cálculo"
   },
   "start_description": {
-    "message": "Abra uma folha de c?lculo suportada e clique no bot?o da barra de ferramentas para abrir as defini??es do Spreadsheet Crosshair."
+    "message": "Abra uma folha de cálculo suportada e clique no botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair."
   },
   "services_title": {
     "message": "Abrir um serviço de folhas de cálculo"
   },
   "open_sheets": {
-    "message": "Abrir Google Sheets"
+    "message": "Google Sheets"
   },
   "sheets_description": {
     "message": "Folhas de cálculo Google"
   },
   "open_excel": {
-    "message": "Abrir Excel"
+    "message": "Excel"
   },
   "open_onlyoffice": {
-    "message": "Abrir ONLYOFFICE"
+    "message": "ONLYOFFICE"
   },
   "onlyoffice_description": {
     "message": "DocSpace"
   },
   "open_cryptpad": {
-    "message": "Abrir CryptPad"
+    "message": "CryptPad"
   },
   "cryptpad_description": {
     "message": "Folhas de cálculo encriptadas"
   },
   "open_zoho": {
-    "message": "Abrir Zoho Sheet"
+    "message": "Zoho Sheet"
   },
   "zoho_description": {
-    "message": "Folhas de c?lculo Zoho"
+    "message": "Folhas de cálculo Zoho"
   },
   "start_hint": {
     "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."

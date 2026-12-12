@@ -71,6 +71,13 @@ class WorkbookLibrary {
       return context?.provider === 'zoho' && context.bookKey?.startsWith('zoho:')
         ? { key: context.bookKey, provider: 'zoho', url: null } : null
     }
+    if (WorkbookLinks.onlyofficeHost(tab.url)) {
+      const context = tab.discarded || tab.frozen ? null : await this.readContext(tab.id)
+      // A room or short share URL can represent many file types. Only a ready
+      // spreadsheet frame can make it an Open entry; never save the wrapper.
+      return context?.provider === 'onlyoffice' && context.bookKey?.startsWith('onlyoffice:')
+        ? { key: context.bookKey, provider: 'onlyoffice', url: null } : null
+    }
     if (!WorkbookLinks.excelHost(tab.url)) return null
     const editor = WorkbookLinks.editor(tab.url)
     if (editor) return editor

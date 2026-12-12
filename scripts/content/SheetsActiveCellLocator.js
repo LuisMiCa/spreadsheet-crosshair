@@ -110,8 +110,7 @@ class SheetsActiveCellLocator {
     }
   }
 
-  getSheetKey() {
-    const { pathname } = location
-    return pathname.match(/d\/([^/]*)/)?.[1] || pathname
+  getSheetKey(url = location) {
+    return url.pathname.match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/(?!e(?:\/|$))([\w-]+)(?:\/|$)/)?.[1] || ''
   }
 }

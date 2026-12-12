@@ -87,8 +87,7 @@ The ONLYOFFICE service launcher opens the configured DocSpace dashboard at
 Spreadsheets on `https://cryptpad.fr/sheet/` are supported, including the editor
 frames hosted on `https://sandbox.cryptpad.info`. Allow these sites if the browser
 asks after updating the extension, then refresh the spreadsheet tab. The coloured
-toolbar icon opens the settings popup. CryptPad's frame policy prevents embedding
-the extension's floating panel, so its settings stay in the browser toolbar.
+toolbar icon opens the settings popup in the browser toolbar.
 The same guide appearances, keyboard commands, and workbook/worksheet scopes apply.
 
 CryptPad's editor shares the canvas geometry adapter, including its legacy
@@ -178,7 +177,7 @@ inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
 you closed stays closed. On other pages, the toolbar icon opens a short explanation
-with **Open Google Sheets**, **Open Excel**, **Open ONLYOFFICE**, **Open CryptPad**, and **Open Zoho Sheet** links. These open the service in a
+with **Google Sheets**, **Excel**, **ONLYOFFICE**, **CryptPad**, and **Zoho Sheet** links. These open the service in a
 new tab. The icon is outlined until a supported workbook is ready, then becomes
 coloured and opens the settings panel directly. If a spreadsheet is still loading,
 wait for it to finish; after updating the extension, reload its tab.
@@ -334,18 +333,54 @@ settings intact. Visiting a workbook again can add it back while remembering is 
 recent spreadsheets from **Open / Recent**.
 Private windows show only their open workbooks and never add or show recents.
 
+Google editor, view, and preview links share the same workbook identity. Account
+routes such as `/spreadsheets/u/2/d/<id>/edit` retain the selected account when
+reopened. Published `/d/e/<published-id>/pubhtml` links use their full publication
+ID and keep the published view, including single-sheet options. They are never
+rewritten as `/d/e/edit`. Published HTML tables can appear in Open; Crosshair
+guides and ready-workbook recording still require the interactive Sheets grid.
+CSV/XLSX/PDF export routes are excluded from the workbook list.
+
 The list saves normal document links, rather than Excel's internal editor or WOPI
 API URLs. Personal OneDrive's Excel and OneDrive links are recognized as the same
 workbook. Temporary session parameters are omitted. Microsoft may ask you to sign
 in when reopening a workbook; you must have access to the file. OneDrive links
-using `sourcedoc` or `resid` / `cid` share the same workbook identity. Unsupported or
+using `sourcedoc` or `resid` / `cid` share the same workbook identity. Legacy
+OneDrive `/edit.aspx`, `/view.aspx`, and `/embed` resource links are recognized
+after spreadsheet confirmation or an explicit workbook filename. Their `authkey`
+is retained when present, and embed mode is preserved. Redirecting `1drv.ms`
+links are handled after the browser resolves them to a recognized editor.
+Unsupported or
 temporary-only links are omitted instead of saving an unreliable reopening URL.
-DocSpace recents retain only the tenant origin and numeric `fileId`; editor tokens,
-session parameters, and worksheet fragments are not saved. A generic DocSpace
+DocSpace recents retain the tenant origin, numeric `fileId`, optional `share`
+access key, and explicit view mode; editor tokens, passwords, session parameters,
+and worksheet fragments are not saved. Shared and internal links use the same
+file identity. Unresolved ONLYOFFICE short-share or room URLs appear only in
+Open when a ready spreadsheet frame confirms them. A room alone is not a
+spreadsheet. A generic DocSpace
 document is listed only after spreadsheet confirmation, a known recent entry,
 or a spreadsheet filename on a sleeping tab. CryptPad private key-bearing links
 are excluded from Recents and use opaque fingerprints in Open; key-free v3 links
 retain only their channel ID, access mode, and optional password-required marker.
+
+Link formats describe routes, not guaranteed access. Google's
+[publishing settings](https://support.google.com/docs/answer/183965) are separate
+from file sharing; exports depend on the user's
+[download permission](https://developers.google.com/workspace/drive/api/guides/manage-downloads),
+not whether the file has been published. Microsoft recommends
+[checking sharing metadata](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/shorter-share-link-format)
+instead of inferring anonymous access from URL tokens. DocSpace's
+[editor link builder](https://github.com/ONLYOFFICE/DocSpace-client/blob/71848af53588a8c7a9cc4837528cb244e24a8e3b/packages/client/src/store/filesStore/itemUrl.helpers.ts)
+preserves `share` when opening a file. CryptPad's
+[Safe Links](https://docs.cryptpad.org/en/user_guide/user_account.html#security-privacy)
+do not grant access to anyone who copies the address bar; passwords and
+[access lists](https://docs.cryptpad.org/en/user_guide/share_and_access.html#access-list)
+can also restrict documents. Its
+[v2 links](https://github.com/cryptpad/cryptpad/blob/f48b74b81d5b43aa396c6a0d6bee008e0985fb2a/src/common/common-hash.js)
+use one encoded key segment after
+`edit/` or `view/`, while v3 hidden links use a channel ID; use the service's
+Share dialog to obtain a working link. Self-hosted domains for ONLYOFFICE and
+CryptPad still need explicit host registration.
 
 ## Privacy and permissions
 

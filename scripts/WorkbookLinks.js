@@ -18,19 +18,25 @@ class WorkbookLinks {
       return clean.href
     }
     let key, provider, clean
-    const cryptpad = this.cryptpad(url.href)
-    const sheet = host === 'docs.google.com' && url.pathname.match(/^\/spreadsheets\/d\/([\w-]+)(?:\/|$)/)
-    const zoho = ZohoLinks.parse(value, confirmed)
-    if (sheet) {
-      provider = 'sheets'
-      key = `sheets:${sheet[1]}`
-      const document = new URL(`https://docs.google.com/spreadsheets/d/${sheet[1]}/edit`)
-      for (const name of ['authuser', 'resourcekey']) {
-        const value = parameter(name)
+    if (host === 'docs.google.com') {
+      // Published IDs are not internal file IDs. In particular, /d/e/... must
+      // never become /d/e/edit or collide with other published workbooks.
+      const published = url.pathname.match(/^\/spreadsheets\/d\/e\/([\w-]+)\/pubhtml\/?$/)
+      const sheet = url.pathname.match(/^\/spreadsheets\/(?:u\/(\d+)\/)?d\/(?!e(?:\/|$))([\w-]+)(?:\/(edit|view|preview|htmlview|pubhtml))?\/?$/)
+      if (!published && !sheet) return null
+      const id = published?.[1] ?? sheet[2]
+      const mode = published ? 'pubhtml' : sheet[3] ?? 'edit'
+      const publishedView = mode === 'pubhtml'
+      const document = new URL(`https://docs.google.com/spreadsheets/d/${published ? 'e/' : ''}${id}/${mode}`)
+      for (const name of ['authuser', 'resourcekey', ...(publishedView ? ['gid', 'single', 'range', 'headers', 'widget'] : [])]) {
+        const value = parameter(name) ?? (name === 'authuser' ? sheet?.[1] : null)
         if (value) document.searchParams.set(name, value)
       }
-      clean = document.href
-    } else if (zoho) {
+      return { key: `sheets:${publishedView ? 'published:' : ''}${id}`, provider: 'sheets', url: document.href }
+    }
+    const cryptpad = this.cryptpad(url.href)
+    const zoho = ZohoLinks.parse(value, confirmed)
+    if (zoho) {
       provider = 'zoho'
       key = zoho.key
       clean = zoho.url
@@ -47,14 +53,33 @@ class WorkbookLinks {
       key = `onlyoffice:${url.origin}:file:${id}`
       const document = new URL(`${url.origin}/doceditor`)
       document.searchParams.set('fileId', id)
+      // DocSpace redirects shared files to /doceditor?fileId=...&share=... .
+      // The share key is part of the reopening link, not an editor session.
+      const share = parameter('share')
+      if (share && share.length > 2048) return null
+      if (share) document.searchParams.set('share', share)
+      if (parameter('action')?.toLowerCase() === 'view') document.searchParams.set('action', 'view')
       clean = document.href
     } else if (host === 'excel.cloud.microsoft' && /^\/open\/onedrive\/?$/i.test(url.pathname)) {
       const doc = parameter('docId'), drive = parameter('driveId')
       if (!doc || !drive || doc.length > 512 || drive.length > 256) return null
       const file = guid(doc.replace(/^[^!]+!s?/i, ''))
       provider = 'excel'
-      key = `excel:onedrive:${drive.toLowerCase()}:${file ?? doc}`
+      const item = doc.replace(/^([\da-f]{16})!(\d+)$/i, (_match, cid, id) => `${cid.toLowerCase()}!${id}`)
+      key = `excel:onedrive:${drive.toLowerCase()}:${file ?? item}`
       clean = build(['docId', 'driveId'])
+    } else if (host === 'onedrive.live.com' && /^\/(?:(?:edit|view)\.aspx|embed)\/?$/i.test(url.pathname)) {
+      const resource = parameter('resid')
+      const item = resource?.match(/^([\da-f]{16})!(s?[\da-f-]{32,36}|\d+)$/i)
+      const name = parameter('file') ?? parameter('filename')
+      // OneDrive embeds and legacy viewers also open Word/PowerPoint files.
+      if (!item || resource.length > 512 || (name ? !spreadsheetFile(name) : !confirmed)) return null
+      const file = guid(item[2].replace(/^s/i, ''))
+      if (!file && !/^\d+$/.test(item[2])) return null
+      provider = 'excel'
+      const drive = item[1].toLowerCase()
+      key = `excel:onedrive:${drive}:${file ?? `${drive}!${item[2]}`}`
+      clean = build(['resid', 'authkey', 'cid', 'file', 'filename', 'em'])
     } else if (host === 'onedrive.live.com' && /\/_layouts\/15\/Doc\.aspx$/i.test(url.pathname)) {
       const drive = url.pathname.match(/^\/personal\/([\da-f]+)\//i)?.[1]
       const file = guid(parameter('sourcedoc')) ?? guid(parameter('resid'))
@@ -94,7 +119,8 @@ class WorkbookLinks {
     const text = typeof title === 'string'
       ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive))\s*$/i, '').trim() : ''
     if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive))$/i.test(text)) return text.slice(0, 200)
-    const file = link.url ? new URL(link.url).searchParams.get('file') : null
+    const params = link.url ? new URL(link.url).searchParams : null
+    const file = params?.get('file') || params?.get('filename')
     return (file || (link.provider === 'sheets' ? 'Google spreadsheet'
       : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook'
       : link.provider === 'cryptpad' ? 'CryptPad spreadsheet'

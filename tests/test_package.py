@@ -17,6 +17,13 @@ spec.loader.exec_module(package)
 
 
 class PackageTests(unittest.TestCase):
+    def test_locale_validation_rejects_lost_accents_and_mojibake(self):
+        valid = {'example': {'message': 'Células e cálculo. Já abriu a folha? https://example.com/doc?ref=1'}}
+        package.validate_locale_text(valid, 'fixture.json')
+        for damaged in ['c?lulas', 'defini??es', 'c\ufffdlulas', 'c\u00c3\u00a9lulas']:
+            with self.subTest(message=damaged), self.assertRaisesRegex(ValueError, 'extensionDescription'):
+                package.validate_locale_text({'extensionDescription': {'message': damaged}}, 'fixture.json')
+
     def test_locales_have_matching_messages_and_substitutions(self):
         locales = ROOT / '_locales'
         self.assertEqual({path.name for path in locales.iterdir() if (path / 'messages.json').exists()}, {'en', 'pt_PT'})
@@ -33,6 +40,17 @@ class PackageTests(unittest.TestCase):
             used.update(re.findall(r'data-i18n(?:-(?:title|aria-label|placeholder))?="([\w]+)"', source))
             used.update(re.findall(r"(?:ExtensionI18n\.t|\bt)\('([\w]+)'", source))
         self.assertFalse(used - set(english), f'Missing messages: {used - set(english)}')
+
+    def test_google_sheet_routes_load_the_app_in_frames(self):
+        for manifest_file in ("manifest.json", "manifest.firefox.json"):
+            manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
+            for path in ("d/test-id/edit", "d/test-id/preview", "u/2/d/test-id/edit", "d/e/published-id/pubhtml"):
+                url = f"https://docs.google.com/spreadsheets/{path}"
+                scripts = {name: registration for registration in manifest["content_scripts"]
+                           if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                           for name in registration.get("js", [])}
+                for name in ("SheetsActiveCellLocator.js", "main.js"):
+                    self.assertTrue(scripts[f"scripts/content/{name}"].get("all_frames"), (manifest_file, url))
 
     def test_excel_hosts_load_the_app_and_geometry_bridge_in_frames(self):
         urls = (
