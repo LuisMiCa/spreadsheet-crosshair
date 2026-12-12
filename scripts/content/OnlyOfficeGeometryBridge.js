@@ -53,7 +53,7 @@
   // Wait only during startup; native callbacks handle subsequent updates.
   let attempts = 0
   const bootstrap = () => {
-    const api = /** @type {any} */ (window).Asc?.editor
+    const api = OnlyOfficeSdkGeometry.editor()
     if (api?.asc_registerCallback) { watch(api); changed() }
     else if (++attempts < 120) bootstrapTimer = window.setTimeout(bootstrap, 500)
   }
@@ -66,7 +66,7 @@
       if (typeof detail !== 'string' || detail.length > 1024) return
       const request = JSON.parse(detail)
       if (!Number.isSafeInteger(request.id)) return
-      const api = /** @type {any} */ (window).Asc?.editor
+      const api = OnlyOfficeSdkGeometry.editor()
       if (!api) return
       watch(api)
       const canvas = document.getElementById('ws-canvas')
@@ -142,8 +142,9 @@
       const worksheetIndex = api.asc_getActiveWorksheetIndex?.() ?? sdk.workbook.wsActive
       const sheetId = api.asc_getWorksheetId?.(worksheetIndex) ?? ws.model?.Id
       const sheetName = api.asc_getWorksheetName?.(worksheetIndex) ?? ws.model?.sName
-      const documentId = api.DocInfo?.get_Id?.()
-      const documentTitle = api.asc_getDocumentName?.() ?? api.DocInfo?.get_Title?.()
+      const cryptpad = ['cryptpad.fr', 'sandbox.cryptpad.info'].includes(location.hostname)
+      const documentId = cryptpad ? '' : api.DocInfo?.get_Id?.()
+      const documentTitle = cryptpad ? '' : api.asc_getDocumentName?.() ?? api.DocInfo?.get_Title?.()
       document.dispatchEvent(new CustomEvent(responseType, { detail: JSON.stringify({
         id: request.id, viewport, selected, hovered,
         sheetId: String(sheetId ?? worksheetIndex).slice(0, 256),

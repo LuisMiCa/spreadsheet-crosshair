@@ -39,7 +39,13 @@ const rememberWorkbook = tabId => workbooks.visit(tabId).catch(() => {})
 extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId); void rememberWorkbook(tabId) })
 extension.tabs.onUpdated.addListener((tabId, change, tab) => {
   if (change.status === 'loading') void toolbar.idle(tabId).catch(() => {})
-  else if (change.status === 'complete') { void refreshToolbar(tabId); if (tab?.active) void rememberWorkbook(tabId) }
+  else if (change.url && WorkbookLinks.cryptpad(change.url)) {
+    // CryptPad can replace a key-bearing URL with a hidden hash without a
+    // navigation. Refresh the sandbox's opaque document identity as well.
+    extension.tabs.sendMessage(tabId, { type: 'cryptpad:document-changed' }).catch(() => {})
+    void refreshToolbar(tabId)
+    if (tab?.active) void rememberWorkbook(tabId)
+  } else if (change.status === 'complete') { void refreshToolbar(tabId); if (tab?.active) void rememberWorkbook(tabId) }
   else if (change.title && tab?.active) void rememberWorkbook(tabId)
 })
 extension.tabs.onRemoved.addListener(tabId => toolbar.forget(tabId))
@@ -53,6 +59,13 @@ const save = async (work) => {
 }
 
 extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'cryptpad:document') {
+    if (!Number.isInteger(sender.tab?.id) || !WorkbookLinks.cryptpadHost(sender.url, true)) return
+    WorkbookLinks.cryptpadKey(sender.tab.url).then(bookKey => sendResponse(bookKey
+      ? { bookKey, bookName: WorkbookLinks.name(sender.tab.title, { provider: 'cryptpad' }) } : null),
+      () => sendResponse(null))
+    return true
+  }
   if (message?.type === 'onlyoffice:document') {
     if (!Number.isInteger(sender.tab?.id) || !WorkbookLinks.onlyofficeHost(sender.url, true)) return
     const link = WorkbookLinks.parse(sender.tab.url, true)
@@ -125,6 +138,13 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function togglePanel(tab) {
   const context = await getContext(tab.id)
   if (!Number.isInteger(context?.frameId)) return false
+  if (context.panel === 'popup') {
+    const [active] = await extension.tabs.query({ active: true, lastFocusedWindow: true })
+    if (active?.id !== tab.id) return false
+    await extension.action.setPopup({ tabId: tab.id, popup: ToolbarAction.settingsPopup(tab.id, context) })
+    await extension.action.openPopup()
+    return true
+  }
   const response = await extension.tabs.sendMessage(tab.id, { type: 'panel:toggle' }, { frameId: context.frameId })
   return response?.ok === true
 }

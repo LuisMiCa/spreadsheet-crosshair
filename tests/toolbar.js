@@ -13,7 +13,7 @@
   const workbook = { bookKey: 'book-a', bookName: 'Book A', tabKey: 'sheet-1', tabName: 'Alpha', frameId: 7 }
   const harness = {
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
-    contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0,
+    contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0,
   }
   const setAction = (field, details, value) => {
@@ -46,6 +46,7 @@
       async query(options) { return options.active ? [{ id: harness.active }] : [...harness.tabs.keys()].map(id => ({ id })) },
       async create(details) { harness.createdTabs.push(details) },
       async sendMessage(tabId, message, options) {
+        if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
         const context = structuredClone(harness.tabs.get(tabId))
         if (message.type === 'sheet:title') return context?.bookName
         if (message.type === 'sheet:context') {
@@ -112,12 +113,35 @@
       tab: { id: 20, url: 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234' },
     }, () => { leakedMetadata = true })
     assert(!leakedMetadata, 'Unrelated frames cannot request DocSpace document metadata')
+    const cryptpadUrl = 'https://cryptpad.fr/sheet/#/3/sheet/edit/0123456789abcdef0123456789abcdef/'
+    const cryptpadMetadata = await request({ type: 'cryptpad:document' }, {
+      url: 'https://sandbox.cryptpad.info/common/onlyoffice/dist/v9/web-apps/apps/spreadsheeteditor/main/index.html',
+      tab: { id: 3, url: cryptpadUrl, title: 'Budget — CryptPad' },
+    })
+    assert(cryptpadMetadata.bookKey === 'cryptpad:https://cryptpad.fr:channel:0123456789abcdef0123456789abcdef' &&
+      cryptpadMetadata.bookName === 'Budget', 'A sandboxed CryptPad editor receives its top-level document metadata')
+    const cryptpadContext = { ...workbook, ...cryptpadMetadata, provider: 'cryptpad', panel: 'popup', frameId: 12 }
+    harness.tabs.set(3, cryptpadContext)
+    await toolbar.refresh(3)
+    assert(harness.states.get(3).popup === 'pages/panel.html#tabId=3&frameId=12&popup=1' &&
+      harness.states.get(3).icon[32] === api.runtime.getURL('images/icon32.png'),
+      'A ready CryptPad workbook has a coloured icon and a frame-bound native settings popup')
+    const framesBeforeCryptpad = harness.panelFrames.length, popupsBeforeCryptpad = harness.popupOpens
+    harness.active = 3
+    assert((await request({ type: 'panel:open', tabId: 3 })).opened && harness.popupOpens === popupsBeforeCryptpad + 1 &&
+      harness.panelFrames.length === framesBeforeCryptpad, 'CryptPad opens settings without injecting a CSP-blocked extension iframe')
+    harness.active = 1
+    assert(!(await request({ type: 'panel:open', tabId: 3 })).opened, 'A delayed CryptPad click does not open settings over a different active tab')
+    await api.tabs.onUpdated.emit(3, { url: cryptpadUrl })
+    assert(harness.metadataRefreshes.at(-1) === 3, 'CryptPad hidden-hash URL replacements refresh the sandbox metadata')
+    harness.tabs.delete(3)
+    const popupsBeforeReadyClick = harness.popupOpens
 
     harness.active = 2
     await api.action.onClicked.emit({ id: 2 })
     assert(harness.panelFrames.length === 1 && harness.panelFrames[0].frameId === 7,
       'A ready click opens the panel directly in its workbook frame')
-    assert(harness.popupOpens === 0, 'A ready click does not open the helper popup')
+    assert(harness.popupOpens === popupsBeforeReadyClick, 'A ready click does not open the helper popup')
     await toolbar.idle(2)
     assert(harness.states.get(2).popup === 'pages/start.html', 'A helper can be open before readiness is detected')
     assert((await request({ type: 'panel:open', tabId: 2 })).opened === true,

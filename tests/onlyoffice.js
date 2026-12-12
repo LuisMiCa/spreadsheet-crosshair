@@ -25,12 +25,18 @@
       'Sheets retains its provider')
     assert(createLocator(new URL('https://excel.cloud.microsoft/x/workbook')) instanceof ExcelActiveCellLocator,
       'Excel retains its provider')
-    equal(SheetContext.read(locator), { provider: 'onlyoffice', bookKey: docspaceKey, bookName: 'Budget.xlsx',
+    equal(SheetContext.read(locator), { provider: fixtureProvider, bookKey: docspaceKey, ...(fixtureProvider === 'cryptpad' ? { panel: 'popup' } : {}), bookName: 'Budget.xlsx',
       tabKey: 'sheet:sheet-17', tabName: 'January' }, 'DocSpace supplies the stable workbook identity')
     equal(locator.getViewport(), { x: 30, y: 20, width: 570, height: 280 }, 'Retina canvas headers are excluded')
     equal(cell(locator.getHighlightRectList()[0]), { x: 90, y: 70, width: 80, height: 40,
       clip: { x: 30, y: 20, width: 570, height: 280 } }, 'Selected cells use render coordinates and variable row heights')
     assert(visible('active').length > 0, 'The actual app paints selected guides')
+    if (fixtureProvider === 'cryptpad') {
+      docspaceKey = documentKey('4321')
+      runtimeListeners.forEach(listener => listener({ type: 'cryptpad:document-changed' }, {}, () => {}))
+      await flush()
+      equal(sheetContext.bookKey, docspaceKey, 'A hidden-hash URL replacement refreshes the CryptPad workbook scope')
+    }
     const activeRow = visible('active').find(element => element.dataset.axis === 'row')
     equal([parseFloat(activeRow.style.top), parseFloat(activeRow.style.height)], [70, 40], 'The selected guide aligns with its cell')
 
@@ -58,7 +64,7 @@
     assert(app.hoverPoint === null, 'Changing worksheet clears the old hover position')
     assert([...callbacks.values()].every(listeners => listeners.size === 1), 'Repeated reads never duplicate editor callbacks')
     assert(Asc.editor.wb.isDocumentPlaceChangedEnabled, 'Native scroll notifications are enabled')
-    docspaceKey = 'onlyoffice:https://docspace-example.onlyoffice.com:file:5678'
+    docspaceKey = documentKey('5678')
     documentId = 'a-different-document'
     await notify('asc_onDocumentContentReady')
     equal(sheetContext.bookKey, docspaceKey, 'Reusing an editor for a different file refreshes its DocSpace identity')
@@ -115,6 +121,11 @@
     canvas.id = 'not-a-spreadsheet'
     equal(SheetContext.read(locator), null, 'A document without the spreadsheet canvas is not supported')
     canvas.id = 'ws-canvas'
+    window.editor = savedApi; Asc.editor = null
+    assert(SheetContext.read(locator)?.bookKey === docspaceKey, 'The legacy editor global used by CryptPad is supported')
+    window.editorCell = savedApi; delete window.editor
+    assert(SheetContext.read(locator)?.bookKey === docspaceKey, 'The alternate spreadsheet editor global is supported')
+    delete window.editorCell; Asc.editor = savedApi
 
     // Production SDKs rename layout members, including the Range fields. This
     // fixture deliberately has no wb, wsViews, getCellMetrics or Range.c1/c2.
@@ -198,7 +209,7 @@
     packedState.active = true
     equal(SheetContext.read(locator), null, 'Compiled print preview also hides normal worksheet guides')
     packedState.active = false
-    docspaceKey = 'onlyoffice:https://docspace-example.onlyoffice.com:file:9876'
+    docspaceKey = documentKey('9876')
     await notify('asc_onDocumentContentReady')
     equal(sheetContext.bookKey, docspaceKey, 'Compiled document changes refresh metadata without reading private document information')
     packedApi.asc_getActiveCellCoord = () => ({ asc_getWidth: () => 160 })

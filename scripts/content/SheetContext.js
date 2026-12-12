@@ -2,6 +2,8 @@ class SheetContext {
   /** @param {{ hostname: string, pathname: string }} [url] */
   static createLocator(url = location) {
     if (url.hostname === 'docs.google.com') return new SheetsActiveCellLocator()
+    if (['cryptpad.fr', 'sandbox.cryptpad.info'].includes(url.hostname) &&
+      /^\/common\/onlyoffice\/dist\/[^/]+\/web-apps\/apps\/spreadsheeteditor\/main\//.test(url.pathname)) return new OnlyOfficeActiveCellLocator('cryptpad')
     if (/\/web-apps\/apps\/spreadsheeteditor\/main\//i.test(url.pathname)) return new OnlyOfficeActiveCellLocator()
     return new ExcelActiveCellLocator()
   }

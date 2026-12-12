@@ -18,6 +18,7 @@ class WorkbookLinks {
       return clean.href
     }
     let key, provider, clean
+    const cryptpad = this.cryptpad(url.href)
     const sheet = host === 'docs.google.com' && url.pathname.match(/^\/spreadsheets\/d\/([\w-]+)(?:\/|$)/)
     if (sheet) {
       provider = 'sheets'
@@ -28,6 +29,10 @@ class WorkbookLinks {
         if (value) document.searchParams.set(name, value)
       }
       clean = document.href
+    } else if (cryptpad?.version === 3) {
+      provider = 'cryptpad'
+      key = `cryptpad:${url.origin}:channel:${cryptpad.channel}`
+      clean = cryptpad.url
     } else if (this.onlyofficeHost(url.href) && /^\/doceditor\/?$/i.test(url.pathname)) {
       const id = parameter('fileId')
       if (!id || !/^\d{1,32}$/.test(id)) return null
@@ -82,11 +87,51 @@ class WorkbookLinks {
 
   static name(title, link) {
     const text = typeof title === 'string'
-      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?)\s*$/i, '').trim() : ''
-    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?)$/i.test(text)) return text.slice(0, 200)
+      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad)\s*$/i, '').trim() : ''
+    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad)$/i.test(text)) return text.slice(0, 200)
     const file = link.url ? new URL(link.url).searchParams.get('file') : null
     return (file || (link.provider === 'sheets' ? 'Google spreadsheet'
-      : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook' : 'Excel workbook')).slice(0, 200)
+      : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook'
+      : link.provider === 'cryptpad' ? 'CryptPad spreadsheet' : 'Excel workbook')).slice(0, 200)
+  }
+
+  static cryptpadHost(value, editorOnly = false) {
+    let url
+    try { url = new URL(value) } catch { return false }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    if (editorOnly) return ['cryptpad.fr', 'sandbox.cryptpad.info'].includes(url.hostname) &&
+      /^\/common\/onlyoffice\/dist\/[^/]+\/web-apps\/apps\/spreadsheeteditor\/main\//.test(url.pathname)
+    return url.hostname === 'cryptpad.fr' && /^\/sheet\/?$/.test(url.pathname)
+  }
+
+  // v3 is CryptPad's hidden-hash format: it contains a channel ID, not keys.
+  // v0-v2 links are recognized only for open tabs and opaque settings IDs.
+  static cryptpad(value) {
+    if (typeof value !== 'string' || value.length > 8192 || !this.cryptpadHost(value)) return null
+    const url = new URL(value)
+    let hash
+    try { hash = decodeURIComponent(url.hash.slice(1)) } catch { return null }
+    let match = hash.match(/^\/([23])\/sheet\/(edit|view)\/([A-Za-z0-9+_=-]+)\/(.*)$/)
+    if (match) {
+      const version = Number(match[1]), mode = match[2], id = match[3]
+      if (version === 3 ? !/^[\da-f]{32}$/i.test(id) : !/^[A-Za-z0-9+_-]{20,128}={0,2}$/.test(id)) return null
+      const password = match[4].split('/').includes('p') ? 'p/' : ''
+      return { version, channel: version === 3 ? id.toLowerCase() : null,
+        url: `${url.origin}/sheet/#/${version}/sheet/${mode}/${version === 3 ? id.toLowerCase() : id}/${password}` }
+    }
+    match = hash.match(/^\/1\/(edit|view)\/([A-Za-z0-9+_-]{16,64})\/([A-Za-z0-9+_-]{20,128}={0,2})\/(.*)$/)
+    if (match) return { version: 1, channel: null,
+      url: `${url.origin}/sheet/#/1/${match[1]}/${match[2]}/${match[3]}/${match[4].split('/').includes('p') ? 'p/' : ''}` }
+    if (/^[\da-f]{32}[A-Za-z0-9+/=_-]{24}$/i.test(hash)) return { version: 0, channel: null, url: `${url.origin}/sheet/#${hash}` }
+    return null
+  }
+
+  static async cryptpadKey(value) {
+    const document = this.cryptpad(value)
+    if (!document) return null
+    if (document.version === 3) return `cryptpad:${new URL(document.url).origin}:channel:${document.channel}`
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.url))
+    return `cryptpad:sha256:${Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')}`
   }
 
   static onlyofficeHost(value, editorOnly = false) {

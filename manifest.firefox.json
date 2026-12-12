@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.33",
+  "version": "0.6.35",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -25,7 +25,9 @@
     {
       "matches": [
         "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",
-        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*"
+        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*",
+        "https://sandbox.cryptpad.info/common/onlyoffice/dist/*/web-apps/apps/spreadsheeteditor/main/*",
+        "https://cryptpad.fr/common/onlyoffice/dist/*/web-apps/apps/spreadsheeteditor/main/*"
       ],
       "js": ["scripts/content/OnlyOfficeSdkGeometry.js", "scripts/content/OnlyOfficeGeometryBridge.js"],
       "all_frames": true,
@@ -37,12 +39,18 @@
       "js": ["scripts/content/OnlyOfficeDocumentHost.js"]
     },
     {
+      "matches": ["https://cryptpad.fr/sheet/*"],
+      "js": ["scripts/content/CryptPadDocumentHost.js"]
+    },
+    {
       "matches": [
         "https://docs.google.com/spreadsheets/d/*",
         "https://*.officeapps.live.com/x/*",
         "https://excel.cloud.microsoft/*",
         "https://*.onlyoffice.com/web-apps/apps/spreadsheeteditor/main/*",
-        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*"
+        "https://*.onlyoffice.com/*/web-apps/apps/spreadsheeteditor/main/*",
+        "https://sandbox.cryptpad.info/common/onlyoffice/dist/*/web-apps/apps/spreadsheeteditor/main/*",
+        "https://cryptpad.fr/common/onlyoffice/dist/*/web-apps/apps/spreadsheeteditor/main/*"
       ],
       "js": [
         "scripts/Settings.js",

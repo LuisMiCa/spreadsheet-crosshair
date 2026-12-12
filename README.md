@@ -1,7 +1,7 @@
 # Spreadsheet Crosshair
 
 Row and column guides for **Google Sheets**, **Microsoft Excel Online**, and
-**ONLYOFFICE DocSpace**, with
+**ONLYOFFICE DocSpace**, and **CryptPad**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.
 
 Maintained by **Luis Carvalho**. This is an independent fork of
@@ -15,8 +15,8 @@ listing yet.
 ## Features
 
 - A movable, vertically resizable settings panel inside the spreadsheet, with
-  changes applied immediately.
-- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, and ONLYOFFICE.
+  changes applied immediately. CryptPad uses the same controls in the toolbar popup.
+- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, ONLYOFFICE, and CryptPad.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
 - A shared **Open / Recent** list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
@@ -39,7 +39,7 @@ listing yet.
 
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
-3. Open or reload a Google Sheets, Excel Online, or hosted ONLYOFFICE DocSpace spreadsheet.
+3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, or cryptpad.fr spreadsheet.
 4. Click the extension icon to open its settings panel inside the spreadsheet.
 
 After changing or updating the extension, reload it on the extensions page and
@@ -82,6 +82,26 @@ version also leaves guides hidden. The adapter has automated fixture coverage.
 The ONLYOFFICE service launcher opens the configured DocSpace dashboard at
 `https://docspace-osgjh8.onlyoffice.com/dashboard`.
 
+## CryptPad
+
+Spreadsheets on `https://cryptpad.fr/sheet/` are supported, including the editor
+frames hosted on `https://sandbox.cryptpad.info`. Allow these sites if the browser
+asks after updating the extension, then refresh the spreadsheet tab. The coloured
+toolbar icon opens the settings popup. CryptPad's frame policy prevents embedding
+the extension's floating panel, so its settings stay in the browser toolbar.
+The same guide appearances, keyboard commands, and workbook/worksheet scopes apply.
+
+CryptPad's editor shares the canvas geometry adapter, including its legacy
+`editor` global. The extension does not read spreadsheet values or encryption keys
+from CryptPad's application state. Key-free v3 hidden-hash links can appear in
+Recents. Older v0-v2 links can contain encryption keys: they appear only in Open,
+and their settings use a SHA-256 fingerprint instead of saving the private link.
+Opening an existing private-link workbook switches to its tab without retaining
+its address. Display flags, version keys, and owner keys are omitted from saved
+hidden-hash links. Reopening a hidden-hash link requires CryptPad to still have
+the document keys in your account or browser. Other CryptPad instances need
+separate host registration and are not included.
+
 ## Settings panel and scopes
 
 Use the flag button between **Beta** and **Close** to choose **English**,
@@ -123,7 +143,7 @@ inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
 you closed stays closed. On other pages, the toolbar icon opens a short explanation
-with **Open Google Sheets**, **Open Excel**, and **Open ONLYOFFICE** links. These open the service in a
+with **Open Google Sheets**, **Open Excel**, **Open ONLYOFFICE**, and **Open CryptPad** links. These open the service in a
 new tab. The icon is outlined until a supported workbook is ready, then becomes
 coloured and opens the settings panel directly. If a spreadsheet is still loading,
 wait for it to finish; after updating the extension, reload its tab.
@@ -257,9 +277,9 @@ The toolbar popup uses the maximum available height, up to 600 px
 [Chrome](https://developer.chrome.com/docs/extensions/reference/api/action#popup)).
 It fits smaller screen areas automatically, keeping the header and footer
 visible while the contents scroll. Both interfaces use locally bundled Sheets
-and Excel service symbols, plus a generic spreadsheet symbol for ONLYOFFICE.
+and Excel service symbols, plus generic spreadsheet symbols for ONLYOFFICE and CryptPad.
 
-Open spreadsheets includes recognized Google Sheets, Excel, and DocSpace workbook tabs across
+Open spreadsheets includes recognized Google Sheets, Excel, DocSpace, and CryptPad workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
 workbook share one entry. Choosing an open workbook focuses its existing tab and
 window. Choosing a closed recent workbook opens its saved link in a new tab.
@@ -287,7 +307,9 @@ temporary-only links are omitted instead of saving an unreliable reopening URL.
 DocSpace recents retain only the tenant origin and numeric `fileId`; editor tokens,
 session parameters, and worksheet fragments are not saved. A generic DocSpace
 document is listed only after spreadsheet confirmation, a known recent entry,
-or a spreadsheet filename on a sleeping tab.
+or a spreadsheet filename on a sleeping tab. CryptPad private key-bearing links
+are excluded from Recents and use opaque fingerprints in Open; key-free v3 links
+retain only their channel ID, access mode, and optional password-required marker.
 
 ## Privacy and permissions
 
@@ -302,7 +324,9 @@ and last-used timestamps in local extension storage.
 Content scripts run on Google Sheets spreadsheet URLs, Excel Online's
 excel.cloud.microsoft and officeapps.live.com/x/ pages, and hosted ONLYOFFICE
 spreadsheet-editor frames on onlyoffice.com. A small DocSpace document-host script
-supplies the top-level title without drawing guides. They inspect spreadsheet layout, including Excel's row and
+supplies the top-level title without drawing guides. CryptPad adds a title script
+on cryptpad.fr/sheet/ and geometry scripts in its spreadsheet frames on cryptpad.fr
+and sandbox.cryptpad.info. They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by
 the extension. The **storage** permission saves settings and recents locally.
@@ -324,6 +348,8 @@ Open [tests/onlyoffice.html](tests/onlyoffice.html) for the ONLYOFFICE adapter
 checks: retina scaling, variable cell sizes, independent selection and hover,
 merged hover cells, frozen panes, scrolling, hidden headings/columns, zoom,
 worksheet changes, stable DocSpace identities, and unsupported-layout handling.
+Open `tests/onlyoffice.html?provider=cryptpad` over the local HTTP server to run
+the shared adapter checks with CryptPad metadata and popup settings context.
 The same fixture also covers production-style renamed SDK members and range
 coordinates, compiled frozen-pane accessors, and print-preview detection.
 
@@ -354,6 +380,8 @@ python -m http.server 8000 --bind 127.0.0.1
 Open `http://127.0.0.1:8000/tests/panel-context.html` for the real controls with
 simulated extension messages. It checks scope selection, displayed options,
 manual scope choices, rapid switching, pending saves, and workbook-frame binding.
+CryptPad popup checks cover temporary square startup viewports and fitting a
+smaller screen area after requesting the full settings height.
 It also checks all diagram edge combinations, intersection and highlight
 toggles, temporary pointer and keyboard previews, target hit areas, exclusive
 line/highlight switching, and restoring an off selection after reopening.

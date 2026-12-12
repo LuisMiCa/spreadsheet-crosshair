@@ -14,10 +14,13 @@ class OnlyOfficeActiveCellLocator {
   _documentId = null
   _metadataRequest = 0
 
-  constructor() {
+  constructor(provider = 'onlyoffice') {
+    this.provider = provider
     document.addEventListener('spreadsheet-crosshair:onlyoffice-document-changed', () => this._loadMetadata())
     this._loadMetadata()
   }
+
+  refreshDocument() { this._loadMetadata() }
 
   _loadMetadata() {
     // The top-level DocSpace file ID survives changes to the editor session key.
@@ -26,9 +29,9 @@ class OnlyOfficeActiveCellLocator {
     this._metadataReady = false
     this._metadata = null
     // @ts-ignore Extension API.
-    chrome.runtime.sendMessage({ type: 'onlyoffice:document' }).then(metadata => {
+    chrome.runtime.sendMessage({ type: `${this.provider}:document` }).then(metadata => {
       if (request !== this._metadataRequest) return
-      if (typeof metadata?.bookKey === 'string' && metadata.bookKey.startsWith('onlyoffice:')) this._metadata = metadata
+      if (typeof metadata?.bookKey === 'string' && metadata.bookKey.startsWith(`${this.provider}:`)) this._metadata = metadata
     }).catch(() => {}).finally(() => {
       if (request !== this._metadataRequest) return
       this._metadataReady = true
@@ -102,6 +105,7 @@ class OnlyOfficeActiveCellLocator {
   }
   getSheetKey() {
     if (!this._metadataReady) return ''
+    if (this.provider === 'cryptpad') return this._metadata?.bookKey ?? ''
     return this._metadata?.bookKey ?? (this._snapshot?.documentId
       ? `onlyoffice:editor:${location.origin}:${this._snapshot.documentId}` : '')
   }
@@ -109,8 +113,10 @@ class OnlyOfficeActiveCellLocator {
   getContext() {
     const bookKey = this.getSheetKey()
     if (!bookKey || !this._snapshot) return null
-    return { provider: 'onlyoffice', bookKey,
-      bookName: this._snapshot.documentTitle || this._metadata?.bookName || 'ONLYOFFICE workbook',
+    return { provider: this.provider, bookKey,
+      ...(this.provider === 'cryptpad' ? { panel: 'popup' } : {}),
+      bookName: this.provider === 'cryptpad' ? this._metadata?.bookName || 'CryptPad spreadsheet'
+        : this._snapshot.documentTitle || this._metadata?.bookName || 'ONLYOFFICE workbook',
       tabKey: `sheet:${this._snapshot.sheetId}`, tabName: this._snapshot.sheetName || 'Current worksheet' }
   }
 }

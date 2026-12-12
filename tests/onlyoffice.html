@@ -18,11 +18,15 @@
       window.requestAnimationFrame = callback => frameCallbacks.push(callback)
       window.cancelAnimationFrame = () => {}
       const settings = {}
-      let docspaceKey = 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234'
+      const fixtureProvider = new URLSearchParams(location.search).get('provider') === 'cryptpad' ? 'cryptpad' : 'onlyoffice'
+      const documentKey = id => fixtureProvider === 'cryptpad'
+        ? `cryptpad:https://cryptpad.fr:channel:${id.padStart(32, '0')}`
+        : `onlyoffice:https://docspace-example.onlyoffice.com:file:${id}`
+      let docspaceKey = documentKey('1234')
       Object.assign((window.chrome ??= {}), {
         runtime: {
           async sendMessage(message) {
-            if (message.type === 'onlyoffice:document') return { bookKey: docspaceKey, bookName: 'Budget.xlsx' }
+            if (message.type === `${fixtureProvider}:document`) return { bookKey: docspaceKey, bookName: 'Budget.xlsx' }
             if (message.type === 'sheet:availability') return { ok: true }
             if (message.type === 'frame:identify') return { ok: true, tabId: 10, frameId: 3 }
             throw new Error(`Unexpected message ${message.type}`)
@@ -90,7 +94,9 @@
     <script src="../scripts/content/FloatingPanel.js"></script>
     <script>
       const createLocator = SheetContext.createLocator
-      SheetContext.createLocator = () => createLocator(new URL('https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html'))
+      SheetContext.createLocator = () => createLocator(new URL(fixtureProvider === 'cryptpad'
+        ? 'https://sandbox.cryptpad.info/common/onlyoffice/dist/v9/web-apps/apps/spreadsheeteditor/main/index.html'
+        : 'https://docs-example.onlyoffice.com/9.4.0/web-apps/apps/spreadsheeteditor/main/index.html'))
     </script>
     <script src="../scripts/content/main.js"></script>
     <script src="onlyoffice.js"></script>

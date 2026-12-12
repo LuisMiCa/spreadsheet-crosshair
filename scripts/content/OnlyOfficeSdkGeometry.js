@@ -9,10 +9,15 @@ class OnlyOfficeSdkGeometry {
   static rangeFields = new WeakMap()
   static identifier = '[$A-Z_a-z][$\\w]*'
   static source(fn) { return Function.prototype.toString.call(fn) }
+  /** @param {any} [root] */
+  static editor(root = window) {
+    return [root.Asc?.editor, root.editor, root.editorCell].find(api =>
+      api && typeof api.asc_getActiveWorksheetIndex === 'function') ?? null
+  }
   static escape(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
 
   static workbook(api) {
-    if (api.wb) return { workbook: api.wb, worksheet: () => api.wb.wsViews?.[api.wb.wsActive] }
+    if (Array.isArray(api.wb?.wsViews)) return { workbook: api.wb, worksheet: () => api.wb.wsViews[api.wb.wsActive] }
     if (typeof api.asc_getActiveCellCoord !== 'function') return null
     const text = this.source(api.asc_getActiveCellCoord)
     const pattern = new RegExp(`\\bthis\\.(${this.identifier})\\.(${this.identifier})\\(\\s*\\)`)

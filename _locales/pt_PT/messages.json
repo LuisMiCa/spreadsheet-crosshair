@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Guias de linha e coluna para células apontadas e selecionadas no Google Sheets, Excel Online e ONLYOFFICE DocSpace."
+    "message": "Guias de linha e coluna para células apontadas e selecionadas no Google Sheets, Excel Online, ONLYOFFICE DocSpace e CryptPad."
   },
   "toggleRowDescription": {
     "message": "Ativar ou desativar o realce da linha"
@@ -387,7 +387,7 @@
     "message": "Memorizar folhas de cálculo recentes"
   },
   "recents_hint": {
-    "message": "Usadas recentemente com o Crosshair e guardadas apenas neste navegador. Desativar esta opção limpa a lista."
+    "message": "Usadas recentemente com o Crosshair e guardadas apenas neste navegador. Desativar esta opção limpa a lista. As ligações do CryptPad com chaves de encriptação são excluídas."
   },
   "open_empty": {
     "message": "Não há folhas de cálculo abertas neste navegador."
@@ -462,7 +462,7 @@
     "message": "Abra o contexto ativo das definições para editar as guias."
   },
   "toolbar_idle": {
-    "message": "Spreadsheet Crosshair — abra um livro do Google Sheets, Excel ou ONLYOFFICE"
+    "message": "Spreadsheet Crosshair — abra uma folha de cálculo compatível"
   },
   "toolbar_ready": {
     "message": "Definições do Spreadsheet Crosshair"
@@ -471,7 +471,7 @@
     "message": "Disponível apenas em folhas de cálculo"
   },
   "start_description": {
-    "message": "Quando estiver a ver uma folha de cálculo no Google Sheets, Excel Online ou ONLYOFFICE DocSpace, clique no mesmo botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair num painel flutuante."
+    "message": "Abra uma folha de cálculo no Google Sheets, Excel Online, ONLYOFFICE DocSpace ou CryptPad e clique no botão da barra de ferramentas para abrir as definições do Spreadsheet Crosshair."
   },
   "services_title": {
     "message": "Abrir um serviço de folhas de cálculo"
@@ -491,6 +491,12 @@
   "onlyoffice_description": {
     "message": "DocSpace"
   },
+  "open_cryptpad": {
+    "message": "Abrir CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Folhas de cálculo encriptadas"
+  },
   "start_hint": {
     "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
   },
@@ -498,7 +504,7 @@
     "message": "Acerca do Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online e ONLYOFFICE DocSpace."
+    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace e CryptPad."
   },
   "about_features": {
     "message": "Escolha linhas ou realces para a célula apontada e para as células selecionadas. Personalize o aspeto e guarde definições para todas as folhas de cálculo, para cada livro ou para cada folha."

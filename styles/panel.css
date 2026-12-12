@@ -9,6 +9,11 @@
 }
 * { box-sizing: border-box; }
 body { display: flex; flex-direction: column; height: 100%; margin: 0; min-width: 0; }
+:root.toolbar-panel { height: auto; }
+/* Firefox measures the body to choose a native popup's preferred size. */
+.toolbar-panel body { width: 340px; min-width: 340px; height: 600px; }
+.toolbar-panel .panel-drag { cursor: default; }
+.toolbar-panel .drag-grip { display: none; }
 button, input, select { font: inherit; }
 button, select, input[type='range'], input[type='checkbox'] { cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {

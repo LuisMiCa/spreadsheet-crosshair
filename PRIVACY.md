@@ -5,7 +5,7 @@ Last updated: 11 December 2026
 Maintainer: Luis Carvalho
 
 Spreadsheet Crosshair processes information on your device to draw guides in Google
-Sheets, Microsoft Excel Online, and hosted ONLYOFFICE DocSpace.
+Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, and cryptpad.fr spreadsheets.
 The extension contains no analytics, advertising,
 telemetry, accounts, or remote code, and makes no network requests of its own.
 It does not transmit data to the maintainer or other third parties.
@@ -22,6 +22,9 @@ It does not transmit data to the maintainer or other third parties.
   and titles. It never reads cell values, document download URLs, or tokens.
   It enables the editor's view-position notifications to follow canvas scrolling;
   this does not change document data or formatting.
+  CryptPad uses the same geometry bridge. Its application keystore and encrypted
+  document contents are not read. Legacy key-bearing tab addresses are processed
+  temporarily to calculate a SHA-256 document fingerprint and are never saved.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, and line thickness are saved in
@@ -32,12 +35,14 @@ It does not transmit data to the maintainer or other third parties.
   frame's query string). These identifiers can contain document URLs or query
   parameters. DocSpace uses the tenant origin and numeric file ID. If the editor
   has no recognized DocSpace document link, its origin and document version key
-  identify settings for that editor session. Worksheets use their sheet ID or, when one is unavailable, their
+  identify settings for that editor session. CryptPad v3 hidden links use their
+  origin and channel ID. Legacy v0-v2 links use an opaque SHA-256 fingerprint,
+  with no plaintext key or private link saved. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 workbook overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
 - **Open and recent workbooks:** tab URLs and titles are read to recognize Google
-  Sheets, Excel, and DocSpace workbooks, including sleeping tabs, and switch to an existing
+  Sheets, Excel, DocSpace, and CryptPad workbooks, including sleeping tabs, and switch to an existing
   workbook tab. Other tab metadata is not retained. With **Remember recent
   spreadsheets** enabled (the default), up to 10 distinct active, ready workbooks
   are saved locally with their name, document link, service, and last-used time.
@@ -51,9 +56,15 @@ It does not transmit data to the maintainer or other third parties.
   in Open without saving their editor URL in Recents.
   DocSpace recents keep only its normal `/doceditor?fileId=…` link. Tokens,
   editor sessions, and worksheet fragments are not copied into these links.
+  CryptPad v3 hidden-hash links can be saved because they contain a channel ID
+  rather than encryption keys. Only the channel, access mode, and optional
+  password-required marker are retained; version keys, owner keys, and other
+  options are removed. Key-bearing v0-v2 links appear only in Open, with no
+  reopening address saved. CryptPad must still hold the document keys in your
+  account or browser to reopen a hidden-hash link.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
-Google Sheets, Microsoft Excel Online, and ONLYOFFICE have their own privacy policies for
+Google Sheets, Microsoft Excel Online, ONLYOFFICE, and CryptPad have their own privacy policies for
 information handled by those services.
 
 ## Storage and deletion
@@ -90,16 +101,24 @@ There is no developer-operated server holding a copy.
   the top-level document title. Other ONLYOFFICE pages and document/presentation
   editor frames do not have spreadsheet geometry inspected. Self-hosted servers
   and other domains are not included.
+- **CryptPad site access:** a title script runs on `https://cryptpad.fr/sheet/*`.
+  Geometry scripts run only in spreadsheet-editor frames under
+  `/common/onlyoffice/dist/` on cryptpad.fr and sandbox.cryptpad.info. CryptPad's
+  frame policy is respected by opening settings in the extension's native toolbar
+  popup, without embedding extension pages into CryptPad. Other instances and
+  non-spreadsheet CryptPad applications are not included.
 
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
-links open Google Sheets, Excel, or the configured ONLYOFFICE DocSpace dashboard only when you choose them. The shared **Open / Recent**
+links open Google Sheets, Excel, the configured ONLYOFFICE DocSpace dashboard, or
+CryptDrive only when you choose them. The shared **Open / Recent**
 list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 
-The bundled settings page is available to supported spreadsheet origins so it
-can be embedded as a floating panel. Only panel state and refresh signals pass
+The bundled settings page is available to Google Sheets, Excel, and ONLYOFFICE
+spreadsheet origins so it can be embedded as a floating panel. CryptPad uses
+the native toolbar popup instead. Only panel state and refresh signals pass
 between its controls and the spreadsheet page. Document identifiers and saved
 preferences remain in extension messaging and local storage.
 

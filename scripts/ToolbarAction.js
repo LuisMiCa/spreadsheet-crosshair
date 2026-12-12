@@ -3,6 +3,9 @@ class ToolbarAction {
   static popup = 'pages/start.html'
   static get idleTitle() { return ExtensionI18n.t('toolbar_idle') }
   static get readyTitle() { return ExtensionI18n.t('toolbar_ready') }
+  static settingsPopup(tabId, context) {
+    return `pages/panel.html#tabId=${tabId}&frameId=${context.frameId}&popup=1`
+  }
 
   constructor(extension, readContext) {
     this.extension = extension
@@ -16,7 +19,7 @@ class ToolbarAction {
     const revision = Symbol()
     this.revisions.set(tabId, revision)
     const context = await this.readContext(tabId)
-    return this.apply(tabId, Number.isInteger(context?.frameId), revision)
+    return this.apply(tabId, Number.isInteger(context?.frameId), revision, context)
   }
 
   idle(tabId) {
@@ -26,7 +29,7 @@ class ToolbarAction {
     return this.apply(tabId, false, revision)
   }
 
-  async apply(tabId, ready, revision) {
+  async apply(tabId, ready, revision, context = null) {
     await ExtensionI18n.ready
     const previous = this.pending.get(tabId) ?? Promise.resolve()
     const update = previous.catch(() => {}).then(async () => {
@@ -37,7 +40,8 @@ class ToolbarAction {
         this.extension.runtime.getURL(`images/icon${ready ? '' : '-idle'}${size}.png`),
       ]))
       await Promise.all([
-        this.extension.action.setPopup({ tabId, popup: ready ? '' : ToolbarAction.popup }),
+        this.extension.action.setPopup({ tabId, popup: ready
+          ? context?.panel === 'popup' ? ToolbarAction.settingsPopup(tabId, context) : '' : ToolbarAction.popup }),
         this.extension.action.setIcon({ tabId, path }),
         this.extension.action.setTitle({ tabId, title: ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle }),
       ])

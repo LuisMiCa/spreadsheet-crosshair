@@ -94,6 +94,43 @@ function installWorkbookPageMock(ownerId, embedded) {
     return h
   }
   try {
+    const cryptpad = 'https://cryptpad.fr/sheet/#/3/sheet/edit/0123456789abcdef0123456789abcdef/'
+    const cryptpadLink = WorkbookLinks.parse(cryptpad)
+    equal(cryptpadLink, { key: 'cryptpad:https://cryptpad.fr:channel:0123456789abcdef0123456789abcdef',
+      provider: 'cryptpad', url: cryptpad }, 'CryptPad hidden-hash links keep only the key-free channel identity')
+    equal(WorkbookLinks.parse(cryptpad.replace('/edit/', '/view/')).key, cryptpadLink.key,
+      'CryptPad edit and view hidden links identify the same workbook')
+    equal(WorkbookLinks.parse(`${cryptpad}embed/present/hash=private-version-key/ownerKey=private-owner-key/`).url, cryptpad,
+      'CryptPad recents drop version keys, owner keys and display options')
+    equal(WorkbookLinks.parse(`${cryptpad}p/embed/`).url, `${cryptpad}p/`, 'CryptPad retains the password-required marker without a password')
+    const secret = 'privateKeyValue0123456789abcdef0123'
+    const privatePad = `https://cryptpad.fr/sheet/#/2/sheet/edit/${secret}/`
+    assert(!WorkbookLinks.parse(privatePad), 'Key-bearing CryptPad links are never accepted as saved recents')
+    const privateKey = await WorkbookLinks.cryptpadKey(privatePad)
+    assert(/^cryptpad:sha256:[\da-f]{64}$/.test(privateKey) && !privateKey.includes(secret),
+      'Key-bearing settings identities use an opaque SHA-256 fingerprint')
+    equal(await WorkbookLinks.cryptpadKey(`${privatePad}embed/present/`), privateKey, 'Display flags do not change private-link settings identities')
+    equal(await WorkbookLinks.cryptpadKey(cryptpad), cryptpadLink.key, 'The sandbox metadata and workbook list share the hidden-link identity')
+    for (const url of [cryptpad.replace('cryptpad.fr', 'cryptpad.fr.evil.example'), cryptpad.replace('https:', 'http:'),
+      cryptpad.replace('/sheet/#', '/doc/#'), cryptpad.replace('0123456789abcdef0123456789abcdef', 'not-a-channel'),
+      'https://cryptpad.fr/sheet/#/4/sheet/', 'https://sandbox.cryptpad.info/sheet/inner.html#private-settings']) {
+      assert(!WorkbookLinks.cryptpad(url), 'Non-document, unsafe and sandbox URLs are rejected as CryptPad links')
+    }
+    equal(WorkbookLinks.name('Budget — CryptPad', cryptpadLink), 'Budget', 'CryptPad titles omit the service suffix')
+    const cryptpadTabs = createHarness()
+    cryptpadTabs.add(1, cryptpad, { active: true, title: 'Budget - CryptPad' }); cryptpadTabs.ready.add(1)
+    await cryptpadTabs.library.visit(1)
+    equal((await cryptpadTabs.library.read()).recent[0].url, cryptpad, 'Ready hidden-hash CryptPad links can be saved as recents')
+    cryptpadTabs.add(2, privatePad, { active: true, title: 'Private budget - CryptPad' }); cryptpadTabs.ready.add(2)
+    await cryptpadTabs.library.visit(2)
+    const cryptpadList = await cryptpadTabs.library.list(0)
+    assert(cryptpadList.open.length === 2 && cryptpadList.open.find(item => item.tabId === 2).url === null &&
+      cryptpadList.recent.length === 1 && !JSON.stringify(cryptpadTabs.data).includes(secret),
+      'Private CryptPad links appear in Open without saving their encryption keys')
+    await cryptpadTabs.library.open(privateKey, 0)
+    assert(cryptpadTabs.created.length === 0 && cryptpadTabs.updates.at(-1).id === 2,
+      'A private CryptPad workbook switches to its existing tab without reopening its secret URL')
+
     const docspace = 'https://docspace-example.onlyoffice.com/doceditor?fileId=1234'
     const onlyoffice = WorkbookLinks.parse(docspace, true)
     equal(onlyoffice, { key: 'onlyoffice:https://docspace-example.onlyoffice.com:file:1234',
@@ -355,6 +392,7 @@ function installWorkbookPageMock(ownerId, embedded) {
 
     // Real popup and panel markup use the same component and preserve settings navigation.
     h.add(900, docspace, { title: 'Budget.xlsx — ONLYOFFICE DocSpace', discarded: true })
+    h.add(901, cryptpad, { title: 'Budget — CryptPad', discarded: true })
     window.workbookHarness = h
     const settings = CrosshairSettings.defaults()
     const current = { bookKey: 'book-ui', bookName: 'UI workbook', tabKey: 'worksheet-ui', tabName: 'Sheet UI' }
@@ -428,6 +466,9 @@ function installWorkbookPageMock(ownerId, embedded) {
       'ONLYOFFICE workbooks have their own bundled symbol and service label')
     equal(popup.doc.querySelector('.service-icon.onlyoffice').closest('a').href,
       'https://docspace-osgjh8.onlyoffice.com/dashboard', 'The ONLYOFFICE service launcher opens the configured DocSpace dashboard')
+    assert(popup.doc.querySelector('.workbook-cryptpad img').src.endsWith('/cryptpad.svg'), 'CryptPad workbooks use their own bundled symbol')
+    equal(popup.doc.querySelector('.service-icon.cryptpad').closest('a').href, 'https://cryptpad.fr/drive/',
+      'The CryptPad launcher opens CryptDrive')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,

@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online and ONLYOFFICE DocSpace."
+    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online, ONLYOFFICE DocSpace and CryptPad."
   },
   "toggleRowDescription": {
     "message": "Toggle row highlight"
@@ -387,7 +387,7 @@
     "message": "Remember recent spreadsheets"
   },
   "recents_hint": {
-    "message": "Recently used with Crosshair and saved only in this browser. Turning this off clears the list."
+    "message": "Recently used with Crosshair and saved only in this browser. Turning this off clears the list. CryptPad links containing encryption keys are excluded."
   },
   "open_empty": {
     "message": "No spreadsheets open in this browser."
@@ -462,7 +462,7 @@
     "message": "Open the active settings scope to edit guides."
   },
   "toolbar_idle": {
-    "message": "Spreadsheet Crosshair — open a Google Sheets, Excel or ONLYOFFICE workbook"
+    "message": "Spreadsheet Crosshair — open a supported spreadsheet"
   },
   "toolbar_ready": {
     "message": "Spreadsheet Crosshair settings"
@@ -471,7 +471,7 @@
     "message": "Only available in spreadsheets"
   },
   "start_description": {
-    "message": "When you’re viewing a Google Sheets, Excel Online or ONLYOFFICE DocSpace spreadsheet, click the same toolbar button to open Spreadsheet Crosshair settings in a floating panel."
+    "message": "Open a Google Sheets, Excel Online, ONLYOFFICE DocSpace or CryptPad spreadsheet, then click the toolbar button for Spreadsheet Crosshair settings."
   },
   "services_title": {
     "message": "Open a spreadsheet service"
@@ -491,6 +491,12 @@
   "onlyoffice_description": {
     "message": "DocSpace"
   },
+  "open_cryptpad": {
+    "message": "Open CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Encrypted spreadsheets"
+  },
   "start_hint": {
     "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
   },
@@ -498,7 +504,7 @@
     "message": "About Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Row and column guides for Google Sheets, Microsoft Excel Online and ONLYOFFICE DocSpace."
+    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace and CryptPad."
   },
   "about_features": {
     "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."

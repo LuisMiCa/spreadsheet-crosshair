@@ -1,6 +1,6 @@
 // Exercise the real panel markup and controls with frame-bound extension APIs.
 function installPanelContextMock(seed) {
-  location.hash = 'tabId=10&frameId=0'
+  location.hash = 'tabId=10&frameId=0' + (seed.popup ? '&popup=1' : '')
   const event = () => ({
     listeners: [],
     addListener(listener) { this.listeners.push(listener) },
@@ -10,6 +10,13 @@ function installPanelContextMock(seed) {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
     holdContexts: false, contexts: [], contextReads: 0, holdWrites: false, saves: [],
   }
+  if (seed.popupScreen) {
+    harness.popupScreen = seed.popupScreen
+    Object.defineProperty(window, 'mozInnerScreenY', { configurable: true, get: () => harness.popupScreen.top })
+    Object.defineProperty(window.screen, 'availTop', { configurable: true, get: () => harness.popupScreen.availTop })
+    Object.defineProperty(window.screen, 'availHeight', { configurable: true, get: () => harness.popupScreen.height })
+  }
+  if (seed.popup) window.close = () => { harness.closed = true }
   const api = window.browser = {
     runtime: {
       getManifest: () => ({ version: 'test' }),
@@ -17,6 +24,11 @@ function installPanelContextMock(seed) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
           if (message.tabId !== 10 || message.frameId !== 0) throw new Error('Context request left its owning workbook frame')
+          if (seed.popup && !harness.initialSize) {
+            const bounds = document.body.getBoundingClientRect()
+            harness.initialSize = { width: bounds.width, height: bounds.height,
+              minWidth: getComputedStyle(document.body).minWidth }
+          }
           harness.contextReads++
           const response = { ok: true, context: structuredClone(harness.context) }
           if (harness.holdContexts) await new Promise(resolve => harness.contexts.push(resolve))
@@ -94,10 +106,12 @@ function installPanelContextMock(seed) {
     CrosshairSettings.update(initial, 'tab', first, 'hovered', { mode: 'column', color: '#0eeccb' })
     CrosshairSettings.override(initial, 'tab', disabled, false)
     CrosshairSettings.override(initial, 'book', first, false)
-    const createPanel = async (context, seedState = initial) => {
+    const createPanel = async (context, seedState = initial, options = {}) => {
       const frame = document.createElement('iframe')
+      if (options.frameWidth) frame.style.width = `${options.frameWidth}px`
+      if (options.frameHeight) frame.style.height = `${options.frameHeight}px`
       const base = new URL('../pages/', location.href).href
-      const setup = `(${installPanelContextMock})(${JSON.stringify({ state: seedState, context })})`
+      const setup = `(${installPanelContextMock})(${JSON.stringify({ state: seedState, context, ...options })})`
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${setup}<\/script>`)
       document.body.appendChild(frame)
       await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
@@ -809,6 +823,50 @@ function installPanelContextMock(seed) {
       fixed.doc.getElementById('scope-global').getAttribute('aria-selected') === 'true',
       'Reset settings restores guide defaults and returns to the Global scope')
     fixed.frame.remove()
+    const cryptpadContext = { provider: 'cryptpad', panel: 'popup', bookKey: 'cryptpad:sha256:opaque-document',
+      bookName: 'Private budget', tabKey: 'sheet:7', tabName: 'January' }
+    const popup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), {
+      popup: true, frameWidth: 407, frameHeight: 369,
+    })
+    assert(popup.harness.initialSize.width === 340 && popup.harness.initialSize.height === 600 &&
+      popup.harness.initialSize.minWidth === '340px',
+      'A temporary square viewport still requests a 340 by 600 native popup from its body')
+    popup.frame.style.width = '340px'
+    popup.frame.style.height = '600px'
+    await until(() => popup.doc.body.getBoundingClientRect().height === 600, 'settings popup reaches its preferred height')
+    await new Promise(resolve => setTimeout(resolve, 200))
+    assert(popup.doc.documentElement.classList.contains('toolbar-panel') &&
+      popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,
+      'CryptPad settings fit a native 340 by 600 toolbar popup')
+    assert(popup.win.getComputedStyle(popup.doc.querySelector('.drag-grip')).display === 'none' &&
+      popup.win.getComputedStyle(popup.doc.getElementById('panel-drag')).cursor === 'default',
+      'The native popup does not offer a nonfunctional drag handle')
+    popup.doc.getElementById('guide-tab-selected').click()
+    popup.doc.querySelector('[data-mode="selected"] [data-guides-enabled]').click()
+    await tick()
+    assert(popup.harness.writes.some(write => write.type === 'settings:update' && write.context.bookKey === cryptpadContext.bookKey),
+      'The native popup saves guide edits to its owning CryptPad workbook context')
+    popup.frame.style.height = '420px'
+    await until(() => popup.doc.body.getBoundingClientRect().height === 420, 'settings popup fits its available height')
+    popup.doc.getElementById('panel-close').click()
+    assert(popup.harness.closed === true, 'Close dismisses the native popup')
+    popup.harness.closed = false
+    popup.doc.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    assert(popup.harness.closed === true, 'Escape dismisses the native popup when no picker is open')
+    popup.frame.remove()
+    const clipped = await createPanel(cryptpadContext, CrosshairSettings.defaults(), {
+      popup: true, frameHeight: 600, popupScreen: { availTop: 0, height: 550, top: 77 },
+    })
+    await until(() => clipped.doc.body.getBoundingClientRect().height === 461,
+      'Firefox settings fit the visible screen even if the native viewport stays at 600px')
+    const scroller = clipped.doc.getElementById('panel-scroll')
+    assert(clipped.win.innerHeight === 600 && scroller.clientHeight === 417 && scroller.scrollHeight > scroller.clientHeight,
+      'Firefox keeps all settings scrollable inside a clipped native popup')
+    clipped.harness.popupScreen = { availTop: -550, height: 550, top: -430 }
+    clipped.win.dispatchEvent(new clipped.win.Event('resize'))
+    await until(() => clipped.doc.body.getBoundingClientRect().height === 418,
+      'Firefox settings also fit a screen with negative display coordinates')
+    clipped.frame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

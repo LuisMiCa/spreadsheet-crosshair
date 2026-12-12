@@ -63,6 +63,9 @@ class WorkbookLibrary {
         (tab.discarded || tab.frozen || !await this.readContext(tab.id))) return null
       return direct
     }
+    if (WorkbookLinks.cryptpad(tab.url)) return {
+      key: await WorkbookLinks.cryptpadKey(tab.url), provider: 'cryptpad', url: null,
+    }
     if (!WorkbookLinks.excelHost(tab.url)) return null
     const editor = WorkbookLinks.editor(tab.url)
     if (editor) return editor

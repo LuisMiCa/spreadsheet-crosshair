@@ -144,6 +144,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   // A toolbar refresh can reach an old Excel frame during navigation. Its
   // window can no longer be measured after pagehide (notably in Firefox).
   if (!pageActive) { sendResponse(null); return }
+  if (message.type === 'cryptpad:document-changed') {
+    if (locator instanceof OnlyOfficeActiveCellLocator && locator.provider === 'cryptpad') {
+      locator.refreshDocument()
+      sendResponse({ ok: true })
+    }
+    return
+  }
   if (message.type === 'panel:toggle') {
     refreshContext()
     if (!sheetContext) return

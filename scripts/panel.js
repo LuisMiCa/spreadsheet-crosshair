@@ -15,6 +15,29 @@ let context = null
 let scope = 'global'
 let guide = 'hovered'
 const ownerParams = new URLSearchParams(location.hash.slice(1))
+const popupMode = ownerParams.get('popup') === '1'
+if (popupMode) {
+  document.documentElement.classList.add('toolbar-panel')
+  const drag = document.getElementById('panel-drag')
+  drag.removeAttribute('title')
+  drag.removeAttribute('data-i18n-title')
+  // Give the browser time to measure the preferred body size before fitting
+  // a smaller screen area; the first viewport can be a temporary square.
+  let popupFitTimer
+  const fitPopup = () => {
+    clearTimeout(popupFitTimer)
+    popupFitTimer = setTimeout(() => {
+      // Firefox may clip a native popup without shrinking its reported viewport.
+      // Leave space for the native border below the content's screen position.
+      const screenHeight = Number.isFinite(window.mozInnerScreenY)
+        ? window.screen.availTop + window.screen.availHeight - window.mozInnerScreenY - 12 : 600
+      const height = Math.floor(Math.min(600, window.innerHeight, screenHeight))
+      if (height >= 200) document.body.style.height = `${height}px`
+    }, 150)
+  }
+  window.addEventListener('resize', fitPopup)
+  fitPopup()
+}
 const owner = {
   tabId: ownerParams.has('tabId') ? Number(ownerParams.get('tabId')) : null,
   frameId: ownerParams.has('frameId') ? Number(ownerParams.get('frameId')) : null,
@@ -453,13 +476,14 @@ document.body.addEventListener('pointerleave', () => { if (!document.hasFocus())
 // Only panel layout, interface labels, and refresh signals cross the page boundary. Settings stay
 // in extension messages and storage, isolated from the spreadsheet's scripts.
 const postHost = (action, detail = {}) => {
+  if (popupMode) { if (action === 'close') window.close(); return }
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
 }
 
 const panelHeader = document.querySelector('.app-header')
 const panelContent = document.getElementById('panel-content')
 const reportContentHeight = () => {
-  if (!initialized || !visible) return
+  if (!initialized || !visible || popupMode) return
   // Measure the full controls outside the scrollport's height constraint,
   // excluding the colour picker's temporary popup.
   const height = Math.ceil(panelHeader.getBoundingClientRect().height + panelContent.getBoundingClientRect().height)
