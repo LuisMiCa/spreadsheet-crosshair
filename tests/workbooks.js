@@ -513,15 +513,47 @@ function installWorkbookPageMock(ownerId, embedded) {
 
     // Both components receive updates from the same local state, not runtime broadcasts.
     window.browser = h.api
+    await ExtensionI18n.select('en')
     const one = new WorkbookList(document.getElementById('first'), { tabId: 0 })
     const two = new WorkbookList(document.getElementById('second'), { tabId: 0 })
     one.show(); two.show()
     await until(() => document.querySelectorAll('.workbook-recent .workbook-row').length === 2, 'shared recent rendering')
+    const tab = (list, view) => list.mount.querySelector(`[data-workbook-view="${view}"]`)
+    const panelFor = (list, view) => list.mount.querySelector(`[data-workbook-panel="${view}"]`)
+    const expectView = (list, view) => {
+      assert(list.mount.querySelectorAll('[role="tab"][aria-selected="true"]').length === 1 &&
+        tab(list, view).getAttribute('aria-selected') === 'true', 'Exactly one workbook tab is selected')
+      assert([...list.mount.querySelectorAll('[role="tab"]')].filter(button => button.tabIndex === 0).length === 1 &&
+        tab(list, view).tabIndex === 0, 'Only the selected workbook tab is in the Tab key sequence')
+      assert([...list.mount.querySelectorAll('[role="tabpanel"]')].filter(panel => !panel.hidden).length === 1 &&
+        !panelFor(list, view).hidden, 'Only the selected workbook panel is visible')
+      assert(tab(list, view).getAttribute('aria-controls') === panelFor(list, view).id &&
+        panelFor(list, view).getAttribute('aria-labelledby') === tab(list, view).id,
+        'Each workbook tab and panel have reciprocal accessible labels')
+    }
+    expectView(one, 'open'); expectView(two, 'open')
+    equal([...one.mount.querySelectorAll('[role="tab"]')].map(button => button.textContent), ['Open', 'Recent', 'Services'],
+      'The library uses short, clear tab names')
+    const ids = [...document.querySelectorAll('.workbook-library [id]')].map(element => element.id)
+    assert(new Set(ids).size === ids.length, 'Multiple workbook lists never duplicate tab or panel IDs')
+    tab(one, 'services').click(); expectView(one, 'services')
+    assert(one.mount.querySelectorAll('.services a').length === 5 && panelFor(one, 'services').contains(one.mount.querySelector('.services')),
+      'All five service launchers live in their own tab')
+    for (const [key, expected] of [['ArrowRight', 'open'], ['End', 'services'], ['ArrowLeft', 'recent'], ['Home', 'open']]) {
+      one.mount.querySelector('[role="tab"][aria-selected="true"]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      expectView(one, expected)
+      assert(document.activeElement === tab(one, expected), 'Arrow, Home and End navigation moves focus with the selected tab')
+    }
+    tab(one, 'recent').click(); tab(two, 'recent').click()
+    expectView(one, 'recent')
+    await one.refresh(); expectView(one, 'recent')
+    one.show(false); one.show(); expectView(one, 'recent')
     assert(!document.querySelector('.workbook-recent .workbook-label img') && document.querySelector('.workbook-recent strong').textContent.startsWith('<img'),
       'Workbook names are text, never interpreted as HTML')
     const remove = document.querySelector('#first .workbook-recent .workbook-remove')
     remove.focus(); remove.click()
     await until(() => !document.querySelector('#second .workbook-recent .workbook-row'), 'second list updates after removal')
+    expectView(two, 'recent')
     assert(!one.busy && !document.getElementById('first').querySelector('.workbook-error').textContent,
       'Remove completes cleanly and updates the shared interface')
     one.remember.click()
@@ -530,8 +562,14 @@ function installWorkbookPageMock(ownerId, embedded) {
     const privateMount = document.createElement('div'); document.body.append(privateMount)
     const privateList = new WorkbookList(privateMount, { tabId: 4 }); privateList.show()
     await until(() => !privateMount.querySelector('.workbook-private').hidden, 'private interface')
+    expectView(privateList, 'open')
+    tab(privateList, 'recent').click(); expectView(privateList, 'recent')
     assert(privateMount.querySelector('.workbook-history').hidden && privateMount.querySelectorAll('.workbook-remove').length === 0,
       'Private interface has neither history controls nor remove actions')
+    tab(privateList, 'services').click()
+    assert(!panelFor(privateList, 'services').hidden && privateMount.querySelectorAll('.services a').length === 5,
+      'Private browsing can still use the Services tab')
+    tab(one, 'open').click()
     h.rejectOpen = true
     one.mount.querySelector('.workbook-open-button').click()
     await until(() => !one.error.hidden && !one.busy, 'opening failure feedback')
@@ -572,6 +610,11 @@ function installWorkbookPageMock(ownerId, embedded) {
     panel.doc.getElementById('guide-tab-selected').click()
     panel.doc.getElementById('workbooks-show').click()
     await until(() => panel.doc.querySelector('.workbook-open .workbook-row'), 'panel shared list')
+    const panelTabs = [...panel.doc.querySelectorAll('[data-workbook-view]')]
+    panelTabs.find(button => button.dataset.workbookView === 'services').click()
+    assert(!panel.doc.querySelector('[data-workbook-panel="services"]').hidden && panel.doc.querySelectorAll('.services a').length === 5,
+      'The floating settings panel offers the same Services tab as the toolbar window')
+    panelTabs.find(button => button.dataset.workbookView === 'open').click()
     assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
       'Open / Recent replaces the settings view without leaving the panel')
     assert(panel.doc.activeElement.id === 'workbooks-title', 'List navigation focuses its heading')

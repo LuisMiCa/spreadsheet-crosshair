@@ -374,6 +374,18 @@
   "open_spreadsheets": {
     "message": "Open spreadsheets"
   },
+  "workbook_views": {
+    "message": "Spreadsheets"
+  },
+  "workbook_tab_open": {
+    "message": "Open"
+  },
+  "workbook_tab_recent": {
+    "message": "Recent"
+  },
+  "workbook_tab_services": {
+    "message": "Services"
+  },
   "recent_spreadsheets": {
     "message": "Recent spreadsheets"
   },
@@ -399,7 +411,7 @@
     "message": "Remembering recent spreadsheets is off."
   },
   "recents_all_open": {
-    "message": "All your recent spreadsheets are already open above."
+    "message": "All your recent spreadsheets are already listed in Open."
   },
   "private_recents": {
     "message": "Private browsing: only open spreadsheets are shown. Nothing is added to Recents."

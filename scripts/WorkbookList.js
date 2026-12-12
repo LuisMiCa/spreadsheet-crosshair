@@ -1,5 +1,14 @@
 // The toolbar popup and floating settings panel use the same local library.
 class WorkbookList {
+  static nextId = 0
+  static services = [
+    { provider: 'sheets', name: 'open_sheets', description: 'sheets_description', image: 'sheets.svg', url: 'https://docs.google.com/spreadsheets/' },
+    { provider: 'excel', name: 'open_excel', image: 'excel.svg', url: 'https://excel.cloud.microsoft/' },
+    { provider: 'onlyoffice', name: 'open_onlyoffice', description: 'onlyoffice_description', image: 'onlyoffice.ico', url: 'https://docspace-osgjh8.onlyoffice.com/dashboard' },
+    { provider: 'cryptpad', name: 'open_cryptpad', description: 'cryptpad_description', image: 'cryptpad.png', url: 'https://cryptpad.fr/drive/' },
+    { provider: 'zoho', name: 'open_zoho', description: 'zoho_description', image: 'zoho.ico', url: 'https://sheet.zoho.com/' },
+  ]
+
   constructor(mount, { tabId, onOpen = () => {} } = {}) {
     this.extension = globalThis.browser ?? chrome
     this.tabId = tabId
@@ -8,22 +17,58 @@ class WorkbookList {
     this.request = 0
     this.busy = false
     this.signature = ''
+    this.view = 'open'
+    const id = `workbook-library-${++WorkbookList.nextId}`
     mount.classList.add('workbook-library')
     mount.innerHTML = `
-      <p class="workbook-error" role="alert" hidden></p>
-      <div class="workbook-heading"><h2 data-i18n="open_spreadsheets">Open spreadsheets</h2><button class="workbook-refresh" type="button" data-i18n="refresh">Refresh</button></div>
-      <ul class="workbook-open workbook-items" aria-label="Open spreadsheets" data-i18n-aria-label="open_spreadsheets"></ul>
-      <p class="workbook-open-empty workbook-empty" hidden data-i18n="open_empty">No spreadsheets open in this browser.</p>
-      <div class="workbook-history">
-        <div class="workbook-heading"><h2 data-i18n="recent_spreadsheets">Recent spreadsheets</h2><button class="workbook-clear" type="button" disabled data-i18n="clear">Clear</button></div>
-        <label class="workbook-remember"><input type="checkbox" checked /><span data-i18n="remember_recents">Remember recent spreadsheets</span></label>
-        <p class="workbook-hint" data-i18n="recents_hint">Recently used with Crosshair and saved only in this browser. Turning this off clears the list.</p>
-        <ul class="workbook-recent workbook-items" aria-label="Recent spreadsheets" data-i18n-aria-label="recent_spreadsheets"></ul>
-        <p class="workbook-recent-empty workbook-empty" hidden data-i18n="recents_empty">Spreadsheets you use will appear here after you close them.</p>
+      <nav class="workbook-tabs" role="tablist" aria-label="Spreadsheets" data-i18n-aria-label="workbook_views">
+        <button id="${id}-tab-open" type="button" role="tab" data-workbook-view="open" aria-controls="${id}-panel-open" aria-selected="true" data-i18n="workbook_tab_open">Open</button>
+        <button id="${id}-tab-recent" type="button" role="tab" data-workbook-view="recent" aria-controls="${id}-panel-recent" aria-selected="false" tabindex="-1" data-i18n="workbook_tab_recent">Recent</button>
+        <button id="${id}-tab-services" type="button" role="tab" data-workbook-view="services" aria-controls="${id}-panel-services" aria-selected="false" tabindex="-1" data-i18n="workbook_tab_services">Services</button>
+      </nav>
+      <div class="workbook-panels">
+        <section id="${id}-panel-open" class="workbook-view" data-workbook-panel="open" role="tabpanel" aria-labelledby="${id}-tab-open" tabindex="0">
+          <div class="workbook-actions"><button class="workbook-refresh" type="button" data-i18n="refresh">Refresh</button></div>
+          <ul class="workbook-open workbook-items" aria-label="Open spreadsheets" data-i18n-aria-label="open_spreadsheets"></ul>
+          <p class="workbook-open-empty workbook-empty" hidden data-i18n="open_empty">No spreadsheets open in this browser.</p>
+        </section>
+        <section id="${id}-panel-recent" class="workbook-view" data-workbook-panel="recent" role="tabpanel" aria-labelledby="${id}-tab-recent" tabindex="0" hidden>
+          <div class="workbook-history">
+            <div class="workbook-actions workbook-history-controls">
+              <label class="workbook-remember"><input type="checkbox" checked /><span data-i18n="remember_recents">Remember recent spreadsheets</span></label>
+              <button class="workbook-clear" type="button" disabled data-i18n="clear">Clear</button>
+            </div>
+            <p class="workbook-hint" data-i18n="recents_hint">Recently used with Crosshair and saved only in this browser. Turning this off clears the list.</p>
+            <ul class="workbook-recent workbook-items" aria-label="Recent spreadsheets" data-i18n-aria-label="recent_spreadsheets"></ul>
+            <p class="workbook-recent-empty workbook-empty" hidden data-i18n="recents_empty">Spreadsheets you use will appear here after you close them.</p>
+          </div>
+          <p class="workbook-private workbook-empty" hidden data-i18n="private_recents">Private browsing: only open spreadsheets are shown. Nothing is added to Recents.</p>
+        </section>
+        <section id="${id}-panel-services" class="workbook-view" data-workbook-panel="services" role="tabpanel" aria-labelledby="${id}-tab-services" tabindex="0" hidden>
+          <nav class="services" aria-label="Open a spreadsheet service" data-i18n-aria-label="services_title">
+            ${WorkbookList.services.map(service => `
+              <a href="${service.url}" target="_blank" rel="noopener noreferrer">
+                <span class="service-icon ${service.provider}" aria-hidden="true"><img src="../images/services/${service.image}" width="24" height="24" alt="" /></span>
+                <span><strong data-i18n="${service.name}"></strong><small${service.description ? ` data-i18n="${service.description}"` : ''}>${service.description ? '' : 'Microsoft Excel Online'}</small></span><span class="arrow" aria-hidden="true">↗</span>
+              </a>`).join('')}
+          </nav>
+        </section>
       </div>
-      <p class="workbook-private workbook-empty" hidden data-i18n="private_recents">Private browsing: only open spreadsheets are shown. Nothing is added to Recents.</p>
+      <p class="workbook-error" role="alert" hidden></p>
       <p class="workbook-status" role="status" aria-live="polite"></p>`
     this.mount = mount
+    this.tabs = [...mount.querySelectorAll('[data-workbook-view]')]
+    this.panels = [...mount.querySelectorAll('[data-workbook-panel]')]
+    for (const [index, tab] of this.tabs.entries()) {
+      tab.addEventListener('click', () => this.selectView(tab.dataset.workbookView))
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? this.tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + this.tabs.length) % this.tabs.length
+        this.selectView(this.tabs[next].dataset.workbookView, true)
+      })
+    }
     ExtensionI18n.apply(mount)
     ExtensionI18n.onChange(() => {
       ExtensionI18n.apply(mount)
@@ -54,6 +99,21 @@ class WorkbookList {
     const response = await this.extension.runtime.sendMessage({ type: `workbooks:${action}`, tabId: this.tabId, ...detail })
     if (!response?.ok) throw new Error(response?.error ?? ExtensionI18n.t('workbooks_load_error'))
     return response
+  }
+
+  selectView(view, focus = false) {
+    const selected = this.tabs.find(tab => tab.dataset.workbookView === view)
+    if (!selected) return
+    const moveFocus = focus || this.panels.some(panel =>
+      panel.dataset.workbookPanel !== view && panel.contains(document.activeElement))
+    this.view = view
+    for (const tab of this.tabs) {
+      const active = tab === selected
+      tab.setAttribute('aria-selected', String(active))
+      tab.tabIndex = active ? 0 : -1
+    }
+    for (const panel of this.panels) panel.hidden = panel.dataset.workbookPanel !== view
+    if (moveFocus) selected.focus({ preventScroll: true })
   }
 
   show(active = true) {
@@ -110,7 +170,7 @@ class WorkbookList {
     if (focusKey) {
       const replacement = [...this.mount.querySelectorAll('[data-key]')]
         .find(button => button.dataset.key === focusKey && button.dataset.action === focusAction)
-      const target = replacement ?? this.mount.querySelector('.workbook-refresh')
+      const target = replacement ?? this.tabs.find(tab => tab.dataset.workbookView === this.view)
       target.focus({ preventScroll: true })
     }
   }
@@ -130,7 +190,7 @@ class WorkbookList {
     icon.className = `workbook-icon workbook-${provider}`
     icon.setAttribute('aria-hidden', 'true')
     const serviceImage = document.createElement('img')
-    const asset = { onlyoffice: 'onlyoffice.ico', cryptpad: 'cryptpad.png', zoho: 'zoho.ico' }[provider] ?? `${provider}.svg`
+    const asset = WorkbookList.services.find(service => service.provider === provider).image
     serviceImage.src = `../images/services/${asset}`
     serviceImage.alt = ''
     serviceImage.width = serviceImage.height = 24
@@ -163,7 +223,7 @@ class WorkbookList {
 
   setBusy(busy) {
     this.busy = busy
-    for (const button of this.mount.querySelectorAll('button, input')) button.disabled = busy
+    for (const button of this.mount.querySelectorAll('button:not([role="tab"]), input')) button.disabled = busy
     // Re-render the next response even when its data is unchanged.
     this.signature = ''
   }

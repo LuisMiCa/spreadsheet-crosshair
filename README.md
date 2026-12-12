@@ -299,9 +299,13 @@ keyboard shortcuts at chrome://extensions/shortcuts.
 
 ## Open and recent spreadsheets
 
-Outside a spreadsheet, the toolbar popup shows **Open spreadsheets** first and
-**Recent spreadsheets** below. Use **Open / Recent** in the settings panel's footer
-to open the same list; **Back to settings** returns to the chosen scope and guide tab.
+Outside a spreadsheet, the toolbar popup groups its contents into **Open**,
+**Recent**, and **Services** tabs. Use **Open / Recent** in the settings panel's
+footer to open the same tabs; **Back to settings** returns to the chosen scope
+and guide tab. Open is selected initially. The chosen tab survives list refreshes
+and switching back from settings while the window stays open. Use the left/right
+arrow keys, Home, or End to switch tabs from the keyboard. Services includes
+Google Sheets, Excel, ONLYOFFICE, CryptPad, and Zoho Sheet in both windows.
 Closing and reopening the floating panel returns to settings, even when
 **Open / Recent** was showing. Reopening selects the active scope and retains the
 chosen guide tab.

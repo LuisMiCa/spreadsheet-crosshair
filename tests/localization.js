@@ -130,10 +130,17 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       about.doc.querySelector('h2').textContent === 'Privacidade' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
       'New About and toolbar pages restore the saved Portuguese preference')
     await until(() => start.doc.querySelector('.workbook-open strong'), 'localized workbook row')
+    const workbookTabs = [...start.doc.querySelectorAll('[data-workbook-view]')]
+    assert(workbookTabs.map(button => button.textContent).join('|') === 'Abertas|Recentes|Serviços',
+      'The workbook navigation uses short Portuguese tab labels with correct accents')
+    workbookTabs.find(button => button.dataset.workbookView === 'services').click()
     assert(start.doc.querySelector('.workbook-open strong').textContent === 'Budget — 2026' &&
       start.doc.querySelector('.workbook-open small').textContent.includes('2 separadores'),
       'Workbook names remain unchanged while their interface details are translated')
     await choose(about, 'en')
+    assert(workbookTabs.map(button => button.textContent).join('|') === 'Open|Recent|Services' &&
+      !start.doc.querySelector('[data-workbook-panel="services"]').hidden,
+      'Changing language updates all workbook tabs without resetting the chosen view')
     assert(panel.doc.documentElement.lang === 'en' && start.doc.documentElement.lang === 'en' &&
       panel.doc.getElementById('guide-tab-hovered').textContent === 'Hovered', 'Language changes propagate to other open extension pages')
     const portugueseBrowser = await create('panel', 'pt-PT')

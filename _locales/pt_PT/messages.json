@@ -374,6 +374,18 @@
   "open_spreadsheets": {
     "message": "Folhas de cálculo abertas"
   },
+  "workbook_views": {
+    "message": "Folhas de cálculo"
+  },
+  "workbook_tab_open": {
+    "message": "Abertas"
+  },
+  "workbook_tab_recent": {
+    "message": "Recentes"
+  },
+  "workbook_tab_services": {
+    "message": "Serviços"
+  },
   "recent_spreadsheets": {
     "message": "Folhas de cálculo recentes"
   },
@@ -399,7 +411,7 @@
     "message": "A memorização de folhas de cálculo recentes está desativada."
   },
   "recents_all_open": {
-    "message": "Todas as folhas de cálculo recentes já estão abertas acima."
+    "message": "Todas as folhas de cálculo recentes já estão no separador Abertas."
   },
   "private_recents": {
     "message": "Navegação privada: são mostradas apenas as folhas de cálculo abertas. Nada é adicionado aos Recentes."
