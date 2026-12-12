@@ -94,6 +94,33 @@ function installWorkbookPageMock(ownerId, embedded) {
     return h
   }
   try {
+    const wps = 'https://eu.wps.com/l/shared-workbook-1234'
+    const wpsLink = WorkbookLinks.parse(`${wps}?from=docs&startTime=123&createDirect=true&newFile=true&access_token=secret`, true)
+    equal(wpsLink, { key: 'wps:https://eu.wps.com:share:shared-workbook-1234', provider: 'wps', url: wps },
+      'WPS recents keep the share address without creation options, session tokens or tracking')
+    assert(!WorkbookLinks.parse(wps), 'WPS shares require spreadsheet confirmation')
+    for (const path of ['/cms/docs/d/shared-workbook-1234?platform=web&sa=tracking', '/docs/view/l/shared-workbook-1234']) {
+      equal(WorkbookLinks.parse(`https://eu.wps.com${path}`, true), wpsLink, 'WPS landing and viewer aliases share a browser reopening link')
+    }
+    equal(WorkbookLinks.parse('https://eu.wps.com/cms/docs/preview?sid=shared-workbook-1234', true).url,
+      `${wps}?readonly=true`, 'Preview wrappers preserve read-only opening mode')
+    equal(WorkbookLinks.parse(`${wps}?readonly=true&disablePlugins=true&lang=en`, true).url,
+      `${wps}?readonly=true`, 'Explicit WPS read-only mode survives URL cleanup')
+    assert(WorkbookLinks.parse(wps.replace('eu.wps.com', 'global.wps.com'), true), 'The global WPS document host is recognized')
+    for (const url of [wps.replace('https:', 'http:'), wps.replace('eu.wps.com', 'eu.wps.com.evil.example'),
+      wps.replace('eu.wps.com', 'sg.docworkspace.com'), wps.replace('eu.wps.com', 'www.wps.com'),
+      wps.replace('/l/', '/office/docs/api/'), wps.replace('shared-workbook-1234', 'short'), `${wps}/extra`]) {
+      assert(!WorkbookLinks.parse(url, true), 'Unverified WPS hosts, API routes and malformed shares are excluded')
+    }
+    equal(WorkbookLinks.name('Budget.xlsx - WPS Sheets', wpsLink), 'Budget.xlsx', 'WPS service names are omitted from workbook titles')
+    const wpsTabs = createHarness()
+    wpsTabs.add(1, `${wps}?readonly=true`, { active: true, title: 'Budget.xlsx - WPS Sheets' }); wpsTabs.ready.add(1)
+    await wpsTabs.library.visit(1)
+    equal((await wpsTabs.library.read()).recent[0].url, `${wps}?readonly=true`, 'Ready WPS workbooks record their clean browser link')
+    wpsTabs.add(2, 'https://eu.wps.com/cms/docs/d/shared-workbook-1234?sa=tracking', { discarded: true, title: 'Budget.xlsx' })
+    wpsTabs.add(3, 'https://eu.wps.com/l/non-spreadsheet-1234', { title: 'Letter.docx' })
+    const wpsState = await wpsTabs.library.list(0)
+    assert(wpsState.open.length === 1 && wpsState.open[0].tabCount === 2, 'WPS aliases deduplicate without listing unrelated document types')
     const zoho = 'https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234'
     const zohoLink = WorkbookLinks.parse(`${zoho}?sheetid=0&range=C7&session=private#temporary`)
     equal(zohoLink, { key: 'zoho:https://workdrive.zohopublic.com:published:test-public-workbook-1234',
@@ -537,8 +564,8 @@ function installWorkbookPageMock(ownerId, embedded) {
     const ids = [...document.querySelectorAll('.workbook-library [id]')].map(element => element.id)
     assert(new Set(ids).size === ids.length, 'Multiple workbook lists never duplicate tab or panel IDs')
     tab(one, 'services').click(); expectView(one, 'services')
-    assert(one.mount.querySelectorAll('.services a').length === 5 && panelFor(one, 'services').contains(one.mount.querySelector('.services')),
-      'All five service launchers live in their own tab')
+    assert(one.mount.querySelectorAll('.services a').length === 6 && panelFor(one, 'services').contains(one.mount.querySelector('.services')),
+      'All six service launchers live in their own tab')
     for (const [key, expected] of [['ArrowRight', 'open'], ['End', 'services'], ['ArrowLeft', 'recent'], ['Home', 'open']]) {
       one.mount.querySelector('[role="tab"][aria-selected="true"]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
       expectView(one, expected)
@@ -567,7 +594,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     assert(privateMount.querySelector('.workbook-history').hidden && privateMount.querySelectorAll('.workbook-remove').length === 0,
       'Private interface has neither history controls nor remove actions')
     tab(privateList, 'services').click()
-    assert(!panelFor(privateList, 'services').hidden && privateMount.querySelectorAll('.services a').length === 5,
+    assert(!panelFor(privateList, 'services').hidden && privateMount.querySelectorAll('.services a').length === 6,
       'Private browsing can still use the Services tab')
     tab(one, 'open').click()
     h.rejectOpen = true
@@ -583,6 +610,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     h.add(900, docspace, { title: 'Budget.xlsx — ONLYOFFICE DocSpace', discarded: true })
     h.add(901, cryptpad, { title: 'Budget — CryptPad', discarded: true })
     h.add(902, zoho, { title: 'Budget — Zoho Sheet', discarded: true })
+    h.add(903, wps, { title: 'Budget.xlsx - WPS Sheets', discarded: true })
     window.workbookHarness = h
     const settings = CrosshairSettings.defaults()
     const current = { bookKey: 'book-ui', bookName: 'UI workbook', tabKey: 'worksheet-ui', tabName: 'Sheet UI' }
@@ -612,7 +640,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => panel.doc.querySelector('.workbook-open .workbook-row'), 'panel shared list')
     const panelTabs = [...panel.doc.querySelectorAll('[data-workbook-view]')]
     panelTabs.find(button => button.dataset.workbookView === 'services').click()
-    assert(!panel.doc.querySelector('[data-workbook-panel="services"]').hidden && panel.doc.querySelectorAll('.services a').length === 5,
+    assert(!panel.doc.querySelector('[data-workbook-panel="services"]').hidden && panel.doc.querySelectorAll('.services a').length === 6,
       'The floating settings panel offers the same Services tab as the toolbar window')
     panelTabs.find(button => button.dataset.workbookView === 'open').click()
     assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
@@ -669,6 +697,8 @@ function installWorkbookPageMock(ownerId, embedded) {
       'Published Zoho workbooks use their own bundled symbol and service label')
     equal(popup.doc.querySelector('.service-icon.zoho').closest('a').href, 'https://sheet.zoho.com/',
       'The Zoho service launcher uses the general service URL')
+    assert(popup.doc.querySelector('.workbook-wps img').src.endsWith('/wps.png'), 'WPS workbooks use their bundled spreadsheet tab icon')
+    equal(popup.doc.querySelector('.service-icon.wps').closest('a').href, 'https://drive.wps.com/', 'The WPS service launcher opens WPS Cloud')
     equal([...popup.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(),
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,

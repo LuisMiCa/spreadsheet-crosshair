@@ -14,7 +14,7 @@
   const harness = {
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
-    rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [],
+    rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
@@ -48,6 +48,7 @@
       async sendMessage(tabId, message, options) {
         if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
         if (message.type === 'zoho:document-changed') { harness.zohoRefreshes.push(tabId); return { ok: true } }
+        if (message.type === 'wps:document-changed') { harness.wpsRefreshes.push(tabId); return { ok: true } }
         const context = structuredClone(harness.tabs.get(tabId))
         if (message.type === 'sheet:title') return context?.bookName
         if (message.type === 'sheet:context') {
@@ -269,6 +270,8 @@
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${mock}<\/script>`)
       document.body.appendChild(frame)
       await loaded
+      await until(() => !!frame.contentDocument.querySelector('[data-workbook-view="services"]'))
+      frame.contentDocument.querySelector('[data-workbook-view="services"]').click()
       for (const width of [1, 25, 202, 340]) {
         frame.style.width = `${width}px`
         const doc = frame.contentDocument
@@ -278,7 +281,7 @@
         assert([...doc.querySelectorAll('.services a')].every(link => {
           const bounds = link.getBoundingClientRect()
           return bounds.width > 250 && bounds.left >= body.left && bounds.right <= body.right
-        }), 'Both service buttons retain a usable width during popup sizing')
+        }), 'Service buttons retain a usable width during popup sizing')
       }
       frame.remove()
     }
@@ -295,6 +298,16 @@
       harness.popupOpens === popupOpensBeforeZoho, 'Zoho settings open in their workbook frame without opening a toolbar popup')
     await api.tabs.onUpdated.emit(4, { url: 'https://sheet.zoho.eu/sheet/open/another-workbook-1234' })
     assert(harness.zohoRefreshes.at(-1) === 4, 'URL-only Zoho navigation refreshes the spreadsheet context and toolbar')
+    const wpsContext = { ...workbook, provider: 'wps', bookKey: 'wps:https://eu.wps.com:share:test-workbook-1234', frameId: 7 }
+    harness.tabs.set(5, wpsContext); harness.active = 5
+    await toolbar.refresh(5)
+    assert(harness.states.get(5).popup === '' && harness.states.get(5).icon[32] === api.runtime.getURL('images/icon32.png'),
+      'A ready WPS spreadsheet has a coloured icon and floating settings action')
+    await api.action.onClicked.emit({ id: 5 })
+    assert(harness.panelFrames.at(-1)?.tabId === 5 && harness.panelFrames.at(-1)?.frameId === 7,
+      'WPS preview settings are sent to the owning spreadsheet frame')
+    await api.tabs.onUpdated.emit(5, { url: 'https://eu.wps.com/l/another-workbook-1234?readonly=true' })
+    assert(harness.wpsRefreshes.at(-1) === 5, 'URL-only WPS navigation refreshes document context')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

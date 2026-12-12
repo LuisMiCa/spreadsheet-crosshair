@@ -29,7 +29,7 @@ SOFTWARE.
 
 ## Spreadsheet service icons
 
-The ONLYOFFICE, CryptPad, and Zoho Sheet symbols are unmodified, locally bundled
+The ONLYOFFICE, CryptPad, Zoho Sheet, and WPS Sheets symbols are unmodified, locally bundled
 copies of their spreadsheet favicons, used to identify those services. Their
 names and logos belong to their respective owners; no affiliation is implied.
 
@@ -48,3 +48,6 @@ names and logos belong to their respective owners; no affiliation is implied.
 - **Zoho Sheet:** Source:
   [published-sheet favicon](https://static.zohocdn.com/sheet/cdn_static/images/favicon.fd1a0ec9def8f9d6d9cb71c842ceb8da.ico),
   served by Zoho's official CDN. The file is unchanged; the mark belongs to Zoho.
+- **WPS Sheets:** Source:
+  [spreadsheet editor favicon](https://global-static.wpscdn.com/docs/weboffice-static/js/images/favicon_s.5c7bad88.png),
+  served by WPS's official CDN. The file is unchanged; the mark belongs to WPS/Kingsoft.

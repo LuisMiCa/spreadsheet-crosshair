@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Row and column guides for hovered and selected cells in Google Sheets, Excel Online, ONLYOFFICE, CryptPad and Zoho Sheet."
+    "message": "Hover and selection guides for Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet and WPS Sheets."
   },
   "toggleRowDescription": {
     "message": "Toggle row highlight"
@@ -515,6 +515,12 @@
   "zoho_description": {
     "message": "Zoho spreadsheets"
   },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS online spreadsheets"
+  },
   "start_hint": {
     "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
   },
@@ -522,7 +528,7 @@
     "message": "About Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad and Zoho Sheet."
+    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet and WPS Sheets."
   },
   "about_features": {
     "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."

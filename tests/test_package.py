@@ -30,6 +30,8 @@ class PackageTests(unittest.TestCase):
         english = json.loads((locales / 'en/messages.json').read_text(encoding='utf-8'))
         portuguese = json.loads((locales / 'pt_PT/messages.json').read_text(encoding='utf-8'))
         self.assertEqual(set(english), set(portuguese))
+        for messages in (english, portuguese):
+            self.assertLessEqual(len(messages['extensionDescription']['message'].encode('utf-16-le')) // 2, 132)
         for key in english:
             self.assertTrue(portuguese[key]['message'].strip(), key)
             self.assertEqual(set(re.findall(r'\$[1-9]|\{[sv]\}', english[key]['message'])),
@@ -78,6 +80,26 @@ class PackageTests(unittest.TestCase):
                         self.assertIsNotNone(registration, f"{name} does not run on {url}")
                         self.assertTrue(registration.get("all_frames"))
                         self.assertEqual(registration.get("world", "ISOLATED"), world)
+
+    def test_wps_has_narrow_registrations_and_a_native_geometry_bridge(self):
+        for manifest_file in ("manifest.json", "manifest.firefox.json"):
+            manifest = json.loads((ROOT / manifest_file).read_text(encoding="utf-8"))
+            for host in ("eu.wps.com", "global.wps.com"):
+                for path in ("/l/test-share-1234", "/docs/view/l/test-share-1234", "/cms/docs/d/test-share-1234", "/cms/docs/preview?sid=test-share-1234"):
+                    url = f"https://{host}{path}"
+                    scripts = {name: registration for registration in manifest["content_scripts"]
+                               if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                               for name in registration.get("js", [])}
+                    for name, world in (("WpsSdkGeometry.js", "MAIN"), ("WpsGeometryBridge.js", "MAIN"),
+                                        ("WpsActiveCellLocator.js", "ISOLATED"), ("main.js", "ISOLATED")):
+                        registration = scripts[f"scripts/content/{name}"]
+                        self.assertTrue(registration.get("all_frames"))
+                        self.assertEqual(registration.get("world", "ISOLATED"), world)
+            for url in ("https://www.wps.com/academy/excel-spreadsheet/", "https://sg.docworkspace.com/d/test-share-1234", "https://eu.wps.com/office/docs/api/private"):
+                scripts = {name for registration in manifest["content_scripts"]
+                           if any(fnmatchcase(url, pattern) for pattern in registration["matches"])
+                           for name in registration.get("js", [])}
+                self.assertFalse(scripts, url)
 
     def test_onlyoffice_uses_separate_editor_and_document_scripts(self):
         for manifest_file in ("manifest.json", "manifest.firefox.json"):
@@ -200,7 +222,7 @@ class PackageTests(unittest.TestCase):
                                 zoho_sites.extend(f"https://{service}.{domain}/*" for service in ("sheet", "workdrive"))
                         self.assertEqual(manifest["web_accessible_resources"], [{
                             "resources": ["pages/panel.html"],
-                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"] + zoho_sites,
+                            "matches": ["https://docs.google.com/*", "https://*.officeapps.live.com/*", "https://excel.cloud.microsoft/*", "https://*.onlyoffice.com/*"] + zoho_sites + ["https://eu.wps.com/*", "https://global.wps.com/*"],
                         }])
                         self.assertNotIn("pages/sidebar.html", names)
                         if browser == "chrome":

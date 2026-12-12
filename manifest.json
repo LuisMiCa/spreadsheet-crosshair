@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.47",
+  "version": "0.6.50",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -12,6 +12,25 @@
     "128": "images/icon128.png"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "https://eu.wps.com/l/*",
+        "https://eu.wps.com/docs/view/l/*",
+        "https://eu.wps.com/cms/docs/d/*",
+        "https://eu.wps.com/cms/docs/preview*",
+        "https://global.wps.com/l/*",
+        "https://global.wps.com/docs/view/l/*",
+        "https://global.wps.com/cms/docs/d/*",
+        "https://global.wps.com/cms/docs/preview*"
+      ],
+      "js": [
+        "scripts/content/WpsSdkGeometry.js",
+        "scripts/content/WpsGeometryBridge.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
       "matches": [
         "https://sheet.zoho.com/sheet/*",
@@ -236,7 +255,15 @@
         "https://sheet.zohoexternal.sa/sheet/*",
         "https://workdrive.zohoexternal.sa/sheet/*",
         "https://workdrive.zohoexternal.sa/external/*",
-        "https://workdrive.zohoexternal.sa/embed/*"
+        "https://workdrive.zohoexternal.sa/embed/*",
+        "https://eu.wps.com/l/*",
+        "https://eu.wps.com/docs/view/l/*",
+        "https://eu.wps.com/cms/docs/d/*",
+        "https://eu.wps.com/cms/docs/preview*",
+        "https://global.wps.com/l/*",
+        "https://global.wps.com/docs/view/l/*",
+        "https://global.wps.com/cms/docs/d/*",
+        "https://global.wps.com/cms/docs/preview*"
       ],
       "js": [
         "scripts/Settings.js",
@@ -246,6 +273,8 @@
         "scripts/content/OnlyOfficeActiveCellLocator.js",
         "scripts/ZohoLinks.js",
         "scripts/content/ZohoActiveCellLocator.js",
+        "scripts/WpsLinks.js",
+        "scripts/content/WpsActiveCellLocator.js",
         "scripts/content/SheetContext.js",
         "scripts/content/HoverCellLocator.js",
         "scripts/content/RowHighlighterApp.js",
@@ -329,7 +358,9 @@
         "https://sheet.zohopublic.sa/*",
         "https://workdrive.zohopublic.sa/*",
         "https://sheet.zohoexternal.sa/*",
-        "https://workdrive.zohoexternal.sa/*"
+        "https://workdrive.zohoexternal.sa/*",
+        "https://eu.wps.com/*",
+        "https://global.wps.com/*"
       ]
     }
   ],

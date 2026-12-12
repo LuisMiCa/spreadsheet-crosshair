@@ -2,6 +2,7 @@ class SheetContext {
   /** @param {{ hostname: string, pathname: string, href?: string }} [url] */
   static createLocator(url = location) {
     if (url.hostname === 'docs.google.com') return new SheetsActiveCellLocator()
+    if (typeof WpsLinks !== 'undefined' && WpsLinks.isEditorURL(url.href ?? `https://${url.hostname}${url.pathname}`)) return new WpsActiveCellLocator()
     if (ZohoLinks.isEditorURL(url.href ?? `https://${url.hostname}${url.pathname}`)) return new ZohoActiveCellLocator()
     if (['cryptpad.fr', 'sandbox.cryptpad.info'].includes(url.hostname) &&
       /^\/common\/onlyoffice\/dist\/[^/]+\/web-apps\/apps\/spreadsheeteditor\/main\//.test(url.pathname)) return new OnlyOfficeActiveCellLocator('cryptpad')

@@ -111,6 +111,8 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pagehide', () => {
   pageActive = false
+  settingsPanel?.destroy()
+  settingsPanel = null
   scheduler.stop()
   tabObserver.disconnect()
   observedTabs = null
@@ -156,6 +158,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!sheetContext) return
     if (!settingsPanel) settingsPanel = new FloatingPanel({
       url: chrome.runtime.getURL('pages/panel.html'),
+      hostWindow: locator.getPanelWindow?.(),
       identify: identifyFrame,
       preview(active) {
         pointerInDocument = false
@@ -172,6 +175,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (locator instanceof ZohoActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
     return
   }
+  if (message.type === 'wps:document-changed') {
+    if (typeof WpsActiveCellLocator !== 'undefined' && locator instanceof WpsActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
+    return
+  }
   if (message.type === 'hover:preview') {
     refreshContext()
     if (!sheetContext || message.context?.bookKey !== sheetContext.bookKey ||
@@ -184,7 +191,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return
   }
   if (message.type === 'sheet:title' && window === window.top) {
-    sendResponse(document.title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|Zoho (?:Sheet|WorkDrive))\s*$/i, '').trim())
+    sendResponse(document.title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|Zoho (?:Sheet|WorkDrive)|WPS(?:\s+(?:Office|Sheets|Spreadsheet))?)\s*$/i, '').trim())
     return
   }
   if (message.type !== 'sheet:context') return

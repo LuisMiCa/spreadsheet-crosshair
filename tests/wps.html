@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budget - WPS Sheets</title>
+    <script src="../scripts/WpsLinks.js"></script>
+    <style>
+      #et_grid { position: absolute; z-index: 1; background: white; left: 40px; top: 60px; width: 600px; height: 300px; }
+      #et_canvas { width: 600px; height: 300px; }
+      #edit-scrollbar-x, #edit-scrollbar-y { position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; }
+      #results { position: absolute; top: 390px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="et_grid">
+      <canvas id="et_canvas" width="1200" height="600"></canvas>
+      <div id="edit-scrollbar-x"><span class="thumb"></span></div>
+      <div id="edit-scrollbar-y"><span class="thumb"></span></div>
+    </div>
+    <pre id="results">Running…</pre>
+    <script>
+      const fixtureUrl = 'https://eu.wps.com/l/shared-workbook-1234?readonly=true'
+      const frameCallbacks = [], runtimeListeners = [], storageListeners = [], settings = {}
+      window.requestAnimationFrame = callback => frameCallbacks.push(callback)
+      window.cancelAnimationFrame = () => {}
+      Object.assign((window.chrome ??= {}), {
+        runtime: {
+          async sendMessage(message) { return message.type === 'frame:identify'
+            ? { ok: true, tabId: 10, frameId: 0 } : { ok: true } },
+          onMessage: { addListener(listener) { runtimeListeners.push(listener) } },
+        },
+        storage: {
+          local: { get(_keys, callback) { callback(structuredClone(settings)) }, set() { throw new Error('Unexpected storage write') } },
+          onChanged: { addListener(listener) { storageListeners.push(listener) } },
+        },
+      })
+      const columns = [80, 120, 60, 100, 140, 100], rows = [30, 20, 50, 25, 40, 35, 60, 20, 20]
+      const position = (sizes, index) => sizes.slice(0, index).reduce((sum, size) => sum + size, 0)
+      const find = (sizes, point) => sizes.findIndex((size, index) => size > 0 && point >= position(sizes, index) && point < position(sizes, index) + size)
+      let zoom = 1, rtl = false, paginate = false, ready = true, merged = null, sheetId = 1, sheetName = 'January'
+      let ranges = [{ rowFrom: 2, rowTo: 2, colFrom: 1, colTo: 1 }], hitCount = 0
+      const panes = []
+      const addPane = (x, y, width, height, have, scrollX = 0, scrollY = 0) => panes.push({
+        getScreenArea: () => ({ left: x, top: y, width, height }),
+        getGridVisibleAreaRect: () => ({ left: scrollX * zoom, top: scrollY * zoom, width, height }),
+        getGridVisibleAreaInfo: () => have,
+      })
+      const normalPane = (x = 0, y = 0) => {
+        panes.splice(0)
+        addPane(40, 20, 550, 270, { rowFrom: 0, rowTo: 8, colFrom: 0, colTo: 5 }, x, y)
+      }
+      normalPane()
+      const coordination = {
+        getColPos: col => position(columns, col + 1) * zoom,
+        getRowPos: row => position(rows, row + 1) * zoom,
+        getRowHeight: row => rows[row] * zoom,
+      }
+      const layout = {
+        _areas_grid: panes,
+        getCoordination: () => coordination,
+        getDpRect: () => ({ x: 0, y: 0, width: 600, height: 300 }),
+        getSelections: () => ranges,
+        hittest(x, y, _extended, gridOnly) {
+          if (!gridOnly) throw new Error('Only grid geometry may be requested')
+          hitCount++
+          const pane = panes.find(pane => {
+            const rect = pane.getScreenArea()
+            return x >= rect.left && x < rect.left + rect.width && y >= rect.top && y < rect.top + rect.height
+          })
+          if (!pane) return null
+          const screen = pane.getScreenArea(), logical = pane.getGridVisibleAreaRect()
+          return { row: find(rows, (y - screen.top + logical.top) / zoom),
+            col: find(columns, (x - screen.left + logical.left) / zoom) }
+        },
+      }
+      const sheet = {
+        getIsComplete: () => ready, getStId: () => sheetId, getName: () => sheetName,
+        getMergeCells: (row, col) => merged && row >= merged.rowFrom && row <= merged.rowTo &&
+          col >= merged.colFrom && col <= merged.colTo ? [merged] : [],
+        getCell() { throw new Error('Cell contents must not be read') },
+      }
+      window.APP = {
+        getActiveSheet: () => sheet,
+        getActiveSheetView: () => ({ isPaginatePreviewOn: () => paginate }),
+        getLayoutRtl: () => rtl,
+        getRender: () => ({ getGridLayout: () => layout }),
+        setSelection() { throw new Error('The extension must not change native selection') },
+      }
+    </script>
+    <script src="../scripts/Settings.js"></script>
+    <script>
+      settings[CrosshairSettings.key] = CrosshairSettings.defaults()
+      for (const profile of Object.values(settings[CrosshairSettings.key].global)) {
+        Object.assign(profile, { mode: 'crosshair', style: 'highlight', colorMode: 'custom', opacity: 0.3 })
+      }
+    </script>
+    <script src="../scripts/content/SheetGeometry.js"></script>
+    <script src="../scripts/content/WpsSdkGeometry.js"></script>
+    <script src="../scripts/content/WpsGeometryBridge.js"></script>
+    <script src="../scripts/content/WpsActiveCellLocator.js"></script>
+    <script src="../scripts/content/SheetContext.js"></script>
+    <script src="../scripts/content/HoverCellLocator.js"></script>
+    <script src="../scripts/content/RowHighlighterApp.js"></script>
+    <script src="../scripts/content/HighlightScheduler.js"></script>
+    <script src="../scripts/content/FloatingPanel.js"></script>
+    <script>
+      const createLocator = SheetContext.createLocator
+      SheetContext.createLocator = () => new WpsActiveCellLocator(fixtureUrl)
+    </script>
+    <script src="../scripts/content/main.js"></script>
+    <script src="wps.js"></script>
+  </body>
+</html>

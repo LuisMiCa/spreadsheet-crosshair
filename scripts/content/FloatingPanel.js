@@ -1,7 +1,9 @@
 // Hosts the extension UI without changing the spreadsheet's layout. Settings
 // and keyboard events stay inside its extension-origin iframe.
 class FloatingPanel {
-  constructor({ url, identify, preview }) {
+  constructor({ url, identify, preview, hostWindow = window }) {
+    this.window = hostWindow
+    this.document = hostWindow.document
     this.url = url
     const parsed = new URL(url)
     this.origin = `${parsed.protocol}//${parsed.host}`
@@ -19,12 +21,12 @@ class FloatingPanel {
     this.frameReady = false
     this.resize = () => this.layout()
     this.receive = event => this.handleMessage(event)
-    this.visibility = () => { this.stopDrag(); this.notify(); if (document.hidden) this.preview(false) }
-    window.addEventListener('resize', this.resize)
-    window.addEventListener('message', this.receive)
+    this.visibility = () => { this.stopDrag(); this.notify(); if (this.document.hidden) this.preview(false) }
+    this.window.addEventListener('resize', this.resize)
+    this.window.addEventListener('message', this.receive)
     // A window blur can be focus entering our iframe in Firefox. End drags on
     // pointer release/cancellation or document hiding instead.
-    document.addEventListener('visibilitychange', this.visibility)
+    this.document.addEventListener('visibilitychange', this.visibility)
   }
 
   contains(event) {
@@ -55,6 +57,7 @@ class FloatingPanel {
   create(owner) {
     if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId)) throw new Error('Could not identify this spreadsheet frame')
     if (this.frame) return
+    const document = this.document
     const host = this.host = document.createElement('div')
     host.id = 'spreadsheet-crosshair-panel'
     host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;margin:0!important;border:0!important;zoom:1!important;'
@@ -112,7 +115,7 @@ class FloatingPanel {
       if (!event.buttons) { this.stopDrag(); return }
       event.preventDefault()
       if (this.drag.type === 'resize') {
-        const available = Math.max(1, window.innerHeight - this.top - 8)
+        const available = Math.max(1, this.window.innerHeight - this.top - 8)
         this.height = Math.min(available, Math.max(Math.min(240, available),
           this.drag.height + event.clientY - this.drag.y))
       } else {
@@ -140,12 +143,12 @@ class FloatingPanel {
     this.host.hidden = !this.isOpen || !this.available
     this.host.style.setProperty('display', this.host.hidden ? 'none' : 'block', 'important')
     const margin = 8
-    const width = Math.min(340, Math.max(1, window.innerWidth - 2 * margin))
-    const available = Math.max(1, window.innerHeight - 2 * margin)
-    const preferred = this.height ?? Math.min(640, Math.floor(window.innerHeight * 0.82))
+    const width = Math.min(340, Math.max(1, this.window.innerWidth - 2 * margin))
+    const available = Math.max(1, this.window.innerHeight - 2 * margin)
+    const preferred = this.height ?? Math.min(640, Math.floor(this.window.innerHeight * 0.82))
     const height = Math.min(available, Math.max(240, preferred))
-    this.right = Math.max(margin, Math.min(this.right, window.innerWidth - width - margin))
-    this.top = Math.max(margin, Math.min(this.top, window.innerHeight - height - margin))
+    this.right = Math.max(margin, Math.min(this.right, this.window.innerWidth - width - margin))
+    this.top = Math.max(margin, Math.min(this.top, this.window.innerHeight - height - margin))
     Object.assign(this.panel.style, {
       right: `${this.right}px`, top: `${this.top}px`, width: `${width}px`, height: `${height}px`,
     })
@@ -156,7 +159,7 @@ class FloatingPanel {
     this.frame?.contentWindow?.postMessage({
       type: 'spreadsheet-crosshair:panel-state',
       open: this.isOpen,
-      visible: this.isOpen && this.available && !document.hidden,
+      visible: this.isOpen && this.available && !this.document.hidden,
     }, this.origin)
   }
 
@@ -211,5 +214,14 @@ class FloatingPanel {
     if (!available) { this.stopDrag(); this.preview(false) }
     this.layout()
     this.notify()
+  }
+
+  destroy() {
+    this.close()
+    this.window.removeEventListener('resize', this.resize)
+    this.window.removeEventListener('message', this.receive)
+    this.document.removeEventListener('visibilitychange', this.visibility)
+    this.host?.remove()
+    this.host = this.frame = null
   }
 }

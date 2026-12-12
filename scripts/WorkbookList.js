@@ -7,6 +7,7 @@ class WorkbookList {
     { provider: 'onlyoffice', name: 'open_onlyoffice', description: 'onlyoffice_description', image: 'onlyoffice.ico', url: 'https://docspace-osgjh8.onlyoffice.com/dashboard' },
     { provider: 'cryptpad', name: 'open_cryptpad', description: 'cryptpad_description', image: 'cryptpad.png', url: 'https://cryptpad.fr/drive/' },
     { provider: 'zoho', name: 'open_zoho', description: 'zoho_description', image: 'zoho.ico', url: 'https://sheet.zoho.com/' },
+    { provider: 'wps', name: 'open_wps', description: 'wps_description', image: 'wps.png', url: 'https://drive.wps.com/' },
   ]
 
   constructor(mount, { tabId, onOpen = () => {} } = {}) {
@@ -186,7 +187,7 @@ class WorkbookList {
     button.disabled = this.busy
     button.title = ExtensionI18n.t(open ? 'switch_workbook' : 'open_workbook', [item.name])
     const icon = document.createElement('span')
-    const provider = ['sheets', 'excel', 'onlyoffice', 'cryptpad', 'zoho'].includes(item.provider) ? item.provider : 'excel'
+    const provider = ['sheets', 'excel', 'onlyoffice', 'cryptpad', 'zoho', 'wps'].includes(item.provider) ? item.provider : 'excel'
     icon.className = `workbook-icon workbook-${provider}`
     icon.setAttribute('aria-hidden', 'true')
     const serviceImage = document.createElement('img')
@@ -200,7 +201,7 @@ class WorkbookList {
     const name = document.createElement('strong')
     name.textContent = item.name
     const detail = document.createElement('small')
-    detail.textContent = [{ sheets: 'Google Sheets', excel: 'Excel', onlyoffice: 'ONLYOFFICE', cryptpad: 'CryptPad', zoho: 'Zoho Sheet' }[provider],
+    detail.textContent = [{ sheets: 'Google Sheets', excel: 'Excel', onlyoffice: 'ONLYOFFICE', cryptpad: 'CryptPad', zoho: 'Zoho Sheet', wps: 'WPS Sheets' }[provider],
       open ? item.current ? ExtensionI18n.t('workbook_current') : ExtensionI18n.t('workbook_open') : ExtensionI18n.t('workbook_recent'), item.tabCount > 1 ? ExtensionI18n.t('workbook_tabs', [item.tabCount]) : ''].filter(Boolean).join(' · ')
     text.append(name, detail)
     button.append(icon, text)

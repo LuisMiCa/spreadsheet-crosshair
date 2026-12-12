@@ -35,6 +35,8 @@ class WorkbookLinks {
       return { key: `sheets:${publishedView ? 'published:' : ''}${id}`, provider: 'sheets', url: document.href }
     }
     const cryptpad = this.cryptpad(url.href)
+    const wps = WpsLinks.parse(value, confirmed)
+    if (wps) return wps
     const zoho = ZohoLinks.parse(value, confirmed)
     if (zoho) {
       provider = 'zoho'
@@ -117,14 +119,15 @@ class WorkbookLinks {
 
   static name(title, link) {
     const text = typeof title === 'string'
-      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive))\s*$/i, '').trim() : ''
-    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive))$/i.test(text)) return text.slice(0, 200)
+      ? title.replace(/\s*[-–—]\s*(Google Sheets|Excel(?: Online| for the web)?|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive)|WPS(?:\s+(?:Office|Sheets|Spreadsheet))?)\s*$/i, '').trim() : ''
+    if (text && !/^(?:Excel|Microsoft Excel|OneDrive|ONLYOFFICE(?:\s+DocSpace)?|CryptPad|Zoho (?:Sheet|WorkDrive)|WPS(?:\s+(?:Office|Sheets|Spreadsheet))?)$/i.test(text)) return text.slice(0, 200)
     const params = link.url ? new URL(link.url).searchParams : null
     const file = params?.get('file') || params?.get('filename')
     return (file || (link.provider === 'sheets' ? 'Google spreadsheet'
       : link.provider === 'onlyoffice' ? 'ONLYOFFICE workbook'
       : link.provider === 'cryptpad' ? 'CryptPad spreadsheet'
-      : link.provider === 'zoho' ? 'Zoho spreadsheet' : 'Excel workbook')).slice(0, 200)
+      : link.provider === 'zoho' ? 'Zoho spreadsheet'
+      : link.provider === 'wps' ? 'WPS spreadsheet' : 'Excel workbook')).slice(0, 200)
   }
 
   static cryptpadHost(value, editorOnly = false) {

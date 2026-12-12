@@ -21,5 +21,6 @@
  * @property {(point: { x: number, y: number }) => HighlightRect | undefined} [getHoverRect]
  * @property {() => HTMLElement | null} [getTabRoot]
  * @property {() => any} [getContext]
+ * @property {() => Window} [getPanelWindow]
  * @property {string} [changeEvent]
  */

@@ -1,7 +1,7 @@
 # Spreadsheet Crosshair
 
 Row and column guides for **Google Sheets**, **Microsoft Excel Online**,
-**ONLYOFFICE DocSpace**, **CryptPad**, and **Zoho Sheet**, with
+**ONLYOFFICE DocSpace**, **CryptPad**, **Zoho Sheet**, and **WPS Sheets**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.
 
 Maintained by **Luis Carvalho**. This is an independent fork of
@@ -16,7 +16,7 @@ listing yet.
 
 - A movable, vertically resizable settings panel inside the spreadsheet, with
   changes applied immediately. CryptPad uses the same controls in the toolbar popup.
-- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, ONLYOFFICE, CryptPad, and Zoho Sheet.
+- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, ONLYOFFICE, CryptPad, Zoho Sheet, and WPS Sheets.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
 - A shared **Open / Recent** list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
@@ -39,7 +39,7 @@ listing yet.
 
 1. Open chrome://extensions and enable **Developer mode**.
 2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
-3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, or Zoho spreadsheet.
+3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, Zoho, or WPS spreadsheet.
 4. Click the extension icon to open its settings panel inside the spreadsheet.
 
 After changing or updating the extension, reload it on the extensions page and
@@ -135,6 +135,38 @@ Public viewing and floating settings have been checked live in Chrome and
 Firefox without an account. Regular, shared, regional, and wrapper routes are
 covered by fixtures; authenticated account-only editors still need live account
 verification. The launcher opens the general Zoho Sheet service page.
+
+## WPS Sheets
+
+WPS spreadsheet documents on `eu.wps.com` and `global.wps.com` are registered.
+The coloured toolbar icon opens the floating settings panel when the native
+spreadsheet grid is ready. Both Hovered and Selected guides are available. Use a
+This Workbook override with Selected off if you prefer WPS's own selection highlighting.
+Guides are drawn above the native grid. In same-origin shared viewers, settings
+open above the outer toolbar and continue to control the embedded spreadsheet.
+
+The adapter reads WPS's native cell hit test and per-pane layout, including
+variable row/column sizes, merged cells, hidden columns, zoom, and frozen panes.
+It leaves the native selection and document data alone. A small geometry snapshot
+is checked while the page is visible as a fallback. Native scrollbar thumb
+updates trigger the next guide frame directly, including during horizontal and
+vertical drags and their final paint after release. RTL worksheets, print preview,
+and unrecognized renderer versions keep
+the guides hidden.
+
+Normal `/l/<share-id>` links, `/docs/view/l/<share-id>` viewers, and the
+`/cms/docs/d/<share-id>` and `/cms/docs/preview?sid=<share-id>` wrappers use the
+same workbook identity within a region. Saved links reopen the browser editor,
+retain explicit read-only mode, and omit tracking, creation options, passwords,
+and API tokens. Since WPS uses these routes for multiple document types, a ready
+spreadsheet, known recent entry, or spreadsheet filename is needed for Open.
+The Services card opens WPS Cloud and uses the native spreadsheet tab icon.
+
+The EU shared spreadsheet is checked live without an account. Global/account-only
+views and non-default frozen/merged layouts also have fixture coverage; additional
+live account validation is still needed. Other regional hosts and
+`docworkspace.com` aliases need a verified editor example before registration.
+The Academy site's small HTML-table demo is not treated as the WPS editor.
 
 ## Settings panel and scopes
 
@@ -305,7 +337,7 @@ footer to open the same tabs; **Back to settings** returns to the chosen scope
 and guide tab. Open is selected initially. The chosen tab survives list refreshes
 and switching back from settings while the window stays open. Use the left/right
 arrow keys, Home, or End to switch tabs from the keyboard. Services includes
-Google Sheets, Excel, ONLYOFFICE, CryptPad, and Zoho Sheet in both windows.
+Google Sheets, Excel, ONLYOFFICE, CryptPad, Zoho Sheet, and WPS Sheets in both windows.
 Closing and reopening the floating panel returns to settings, even when
 **Open / Recent** was showing. Reopening selects the active scope and retains the
 chosen guide tab.
@@ -316,9 +348,9 @@ The toolbar popup uses the maximum available height, up to 600 px
 It fits smaller screen areas automatically, keeping the header and footer
 visible while the contents scroll. Both interfaces use locally bundled Sheets
 and Excel service symbols, plus the spreadsheet browser-tab favicons for
-ONLYOFFICE, CryptPad, and Zoho. No icon requests are sent to those services.
+ONLYOFFICE, CryptPad, Zoho, and WPS. No icon requests are sent to those services.
 
-Open spreadsheets includes recognized Google Sheets, Excel, DocSpace, CryptPad, and Zoho workbook tabs across
+Open spreadsheets includes recognized Google Sheets, Excel, DocSpace, CryptPad, Zoho, and WPS workbook tabs across
 browser windows, including sleeping or restored tabs. Multiple tabs for the same
 workbook share one entry. Choosing an open workbook focuses its existing tab and
 window. Choosing a closed recent workbook opens its saved link in a new tab.
@@ -403,6 +435,8 @@ supplies the top-level title without drawing guides. CryptPad adds a title scrip
 on cryptpad.fr/sheet/ and geometry scripts in its spreadsheet frames on cryptpad.fr
 and sandbox.cryptpad.info. Zoho adds a geometry bridge and app on the explicit
 regional editor and WorkDrive routes listed above, with a floating settings panel.
+WPS adds native geometry and app scripts on the registered EU/global document
+and sharing routes; API endpoints, the Academy demo, and other hosts are excluded.
 They inspect spreadsheet layout, including Excel's row and
 column size data, and may sample rendered canvas pixels to locate cell boundaries.
 No spreadsheet values or formatting are changed, and no data is transmitted by

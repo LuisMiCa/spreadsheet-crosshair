@@ -1,11 +1,11 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 11 December 2026
+Last updated: 12 December 2026
 
 Maintainer: Luis Carvalho
 
 Spreadsheet Crosshair processes information on your device to draw guides in Google
-Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, and Zoho spreadsheets.
+Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, Zoho, and WPS spreadsheets.
 The extension contains no analytics, advertising,
 telemetry, accounts, or remote code, and makes no network requests of its own.
 It does not transmit data to the maintainer or other third parties.
@@ -28,6 +28,10 @@ It does not transmit data to the maintainer or other third parties.
   Zoho's bridge reads native selection ranges, cell dimensions, pane bounds, and
   document/worksheet identifiers and worksheet names. It subscribes to view notifications and does not
   read cell values, fetch document data, or change the native selection.
+  WPS's bridge reads native hit-test cell indices, selection ranges, cell
+  dimensions, pane bounds, and worksheet identifiers/names. It checks a small
+  geometry snapshot while the page is visible. It does not retrieve cell values,
+  make document-data requests, or change the selection, values, or formatting.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, and line thickness are saved in
@@ -43,12 +47,13 @@ It does not transmit data to the maintainer or other third parties.
   with no plaintext key or private link saved. Zoho uses a normalized service/data-centre
   origin and file, published-document, or share-link ID. Private Sheet and WorkDrive
   aliases share a file identity. Unknown editor query formats use native document
-  identifiers rather than session URLs. Worksheets use their sheet ID or, when one is unavailable, their
+  identifiers rather than session URLs. WPS uses the registered regional origin
+  and share-link ID, plus the native worksheet ID. Worksheets use their sheet ID or, when one is unavailable, their
   name. Each saved entry also has a timestamp. Up to 250 workbook overrides and 250
   worksheet overrides are retained; older entries are removed when the limits
   are enforced.
 - **Open and recent workbooks:** tab URLs and titles are read to recognize Google
-  Sheets, Excel, DocSpace, CryptPad, and Zoho workbooks, including sleeping tabs, and switch to an existing
+  Sheets, Excel, DocSpace, CryptPad, Zoho, and WPS workbooks, including sleeping tabs, and switch to an existing
   workbook tab. Other tab metadata is not retained. With **Remember recent
   spreadsheets** enabled (the default), up to 10 distinct active, ready workbooks
   are saved locally with their name, document link, service, and last-used time.
@@ -80,9 +85,12 @@ It does not transmit data to the maintainer or other third parties.
   Generic WorkDrive/external files need spreadsheet confirmation before being
   recorded. Unknown editor query formats appear only in Open, with no reopening
   URL saved. An account login or share permission is still required by Zoho.
+  WPS recents keep the normal regional `/l/<share-id>` browser link and explicit
+  read-only mode. Tracking fields, file-creation options, passwords, and API
+  tokens are omitted. Generic WPS links require spreadsheet confirmation.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
-Google Sheets, Microsoft Excel Online, ONLYOFFICE, CryptPad, and Zoho have their own privacy policies for
+Google Sheets, Microsoft Excel Online, ONLYOFFICE, CryptPad, Zoho, and WPS have their own privacy policies for
 information handled by those services.
 
 ## Storage and deletion
@@ -132,12 +140,18 @@ There is no developer-operated server holding a copy.
   Regions are com, eu, in, com.au, com.cn, jp, ae, ca, and sa; Canada's private
   hosts use zohocloud.ca. The bundled settings frame is available to these origins
   for the floating panel. Other Zoho apps and branded custom hosts are not registered.
+- **WPS site access:** geometry scripts and the app run on `/l/*`,
+  `/docs/view/l/*`, `/cms/docs/d/*`, and `/cms/docs/preview*` on the explicit
+  eu.wps.com and global.wps.com hosts, including matching embedded frames.
+  They inspect layout only after a native spreadsheet grid is ready. The bundled
+  settings frame is available for floating settings on those origins. Other WPS
+  hosts, the Academy demo, and API routes are not registered.
 
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
 links open Google Sheets, Excel, the configured ONLYOFFICE DocSpace dashboard,
-CryptDrive, or Zoho Sheet only when you choose them. The shared **Open / Recent**
+CryptDrive, Zoho Sheet, or WPS Cloud only when you choose them. The shared **Open / Recent**
 list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 

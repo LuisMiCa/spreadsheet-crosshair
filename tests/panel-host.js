@@ -119,6 +119,38 @@
     await until(() => inside.panelStates.at(-1)?.open === false)
     assert(!inside.panelStates.at(-1).visible, 'Closing through the toolbar also notifies the frame')
     await panel.toggle()
+    panel.destroy()
+    assert(!document.getElementById('spreadsheet-crosshair-panel'), 'Destroying a panel removes its host')
+    const toolbar = document.createElement('header')
+    toolbar.textContent = 'Shared viewer toolbar'
+    toolbar.style.cssText = 'position:fixed;inset:0 0 auto;height:70px;z-index:50;background:white'
+    const ownerFrame = document.createElement('iframe')
+    ownerFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:240px;border:0;z-index:1'
+    ownerFrame.src = 'panel-host-owner.html'
+    document.body.append(ownerFrame, toolbar)
+    await until(() => !!ownerFrame.contentWindow?.ownerPanel)
+    const embeddedPanel = ownerFrame.contentWindow.ownerPanel
+    await embeddedPanel.open()
+    await until(() => embeddedPanel.frameReady && !embeddedPanel.handle.hidden)
+    assert(embeddedPanel.host.ownerDocument === document && !ownerFrame.contentDocument.getElementById('spreadsheet-crosshair-panel'),
+      'An embedded workbook can host settings in the outer viewer document')
+    assert(embeddedPanel.frame.src.endsWith('#tabId=10&frameId=7'), 'A promoted panel keeps the inner workbook frame identity')
+    const promoted = embeddedPanel.frame.getBoundingClientRect()
+    assert(promoted.top < 70 && document.elementFromPoint(promoted.left + 100, promoted.top + 10) === embeddedPanel.host,
+      'Settings remain visible and clickable above the outer viewer toolbar')
+    assert(promoted.height > 240 && promoted.bottom <= innerHeight - 8,
+      'A promoted panel uses the outer viewport rather than the short workbook iframe')
+    embeddedPanel.host.dispatchEvent(new PointerEvent('pointerenter'))
+    assert(ownerFrame.contentWindow.panelPreviews.at(-1), 'Promoted settings still preview guides in their owning workbook')
+    embeddedPanel.frame.contentDocument.getElementById('close').click()
+    await until(() => !embeddedPanel.isOpen)
+    assert(embeddedPanel.host.hidden, 'The close message reaches the panel owner across the viewer frame')
+    await embeddedPanel.open()
+    ownerFrame.contentWindow.dispatchEvent(new Event('pagehide'))
+    assert(!document.getElementById('spreadsheet-crosshair-panel') && !ownerFrame.contentWindow.panelPreviews.at(-1),
+      'Unloading an embedded workbook removes its promoted settings and preview')
+    ownerFrame.remove()
+    toolbar.remove()
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

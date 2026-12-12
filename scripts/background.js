@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
+if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WpsLinks.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -47,6 +47,10 @@ extension.tabs.onUpdated.addListener((tabId, change, tab) => {
     if (tab?.active) void rememberWorkbook(tabId)
   } else if (change.url && ZohoLinks.isEditorURL(change.url)) {
     extension.tabs.sendMessage(tabId, { type: 'zoho:document-changed' }).catch(() => {})
+    void refreshToolbar(tabId)
+    if (tab?.active) void rememberWorkbook(tabId)
+  } else if (change.url && WpsLinks.isEditorURL(change.url)) {
+    extension.tabs.sendMessage(tabId, { type: 'wps:document-changed' }).catch(() => {})
     void refreshToolbar(tabId)
     if (tab?.active) void rememberWorkbook(tabId)
   } else if (change.status === 'complete') { void refreshToolbar(tabId); if (tab?.active) void rememberWorkbook(tabId) }

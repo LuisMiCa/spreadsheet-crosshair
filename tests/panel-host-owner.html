@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Embedded workbook panel owner</title></head>
+  <body>
+    <script src="../scripts/content/FloatingPanel.js"></script>
+    <script>
+      window.panelPreviews = []
+      window.ownerPanel = new FloatingPanel({
+        url: new URL('panel-host-frame.html', location.href).href,
+        hostWindow: window.top,
+        identify: async () => ({ tabId: 10, frameId: 7 }),
+        preview: active => panelPreviews.push(active),
+      })
+      window.addEventListener('pagehide', () => ownerPanel.destroy())
+    </script>
+  </body>
+</html>

@@ -56,7 +56,7 @@ class WorkbookLibrary {
     const direct = WorkbookLinks.parse(tab.url, true)
     if (direct) {
       // Generic Doc.aspx URLs can also hold Word documents.
-      const namedWorkbook = ['excel', 'onlyoffice', 'zoho'].includes(direct.provider) &&
+      const namedWorkbook = ['excel', 'onlyoffice', 'zoho', 'wps'].includes(direct.provider) &&
         (direct.provider !== 'excel' ? /\.(xlsx?|xlsm|xlsb|ods|csv|tsv|ots)$/i : /\.(xlsx?|xlsm|xlsb)$/i)
           .test(WorkbookLinks.name(tab.title, direct))
       if (!WorkbookLinks.parse(tab.url) && !namedWorkbook && !recent.some(item => item.key === direct.key) &&
