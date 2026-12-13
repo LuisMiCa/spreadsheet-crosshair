@@ -527,9 +527,6 @@ const receiveHostState = data => {
   // from the owning frame; no identifiers or settings cross the page boundary.
   if (initialized && visible) void refreshContext()
 }
-window.addEventListener('message', event => {
-  if (event.source === window.parent) receiveHostState(event.data)
-})
 // The initial iframe document inherits the spreadsheet's origin. Let the host
 // send state only after this extension page can receive it. A WPS shared viewer
 // can host the panel outside its owning editor, so that editor is not parent.

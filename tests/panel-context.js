@@ -60,10 +60,7 @@ function installPanelContextMock(seed) {
   }
   harness.switchTo = (context, tabId = 10, frameId = ownerFrameId) => {
     if (tabId === 10 && frameId === ownerFrameId) harness.context = context
-    window.dispatchEvent(new MessageEvent('message', {
-      source: window.parent,
-      data: { type: 'spreadsheet-crosshair:panel-state', visible: true },
-    }))
+    harness.notifyState({ visible: true })
   }
   harness.storageChanged = () => api.storage.onChanged.emit({
     crosshairSettings: { newValue: structuredClone(harness.state) },
@@ -118,6 +115,7 @@ function installPanelContextMock(seed) {
         await host.open()
       }
       const frame = host?.frame ?? document.createElement('iframe')
+      const stateHost = !host && !options.popup ? new PanelTestHost(frame) : null
       if (options.frameWidth) frame.style.width = `${options.frameWidth}px`
       if (options.frameHeight) frame.style.height = `${options.frameHeight}px`
       const base = new URL('../pages/', location.href).href
@@ -126,12 +124,12 @@ function installPanelContextMock(seed) {
       if (!host) document.body.appendChild(frame)
       await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
         'panel initial context')
-      frame.contentWindow.dispatchEvent(new frame.contentWindow.MessageEvent('message', {
-        source: window,
-        data: { type: 'spreadsheet-crosshair:panel-state', open: true, visible: true },
-      }))
+      if (stateHost) {
+        await stateHost.ready
+        frame.contentWindow.panelHarness.notifyState = state => stateHost.post(state)
+      }
       await tick()
-      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness, host, ownerFrame }
+      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness, host, ownerFrame, stateHost }
     }
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
@@ -272,14 +270,19 @@ function installPanelContextMock(seed) {
     doc.getElementById('scope-use-active').click()
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Return to active scope')
     doc.getElementById('scope-global').click()
-    const panelState = (open, visible) => win.dispatchEvent(new win.MessageEvent('message', {
-      source: window,
-      data: { type: 'spreadsheet-crosshair:panel-state', open, visible },
-    }))
+    const panelState = (open, visible) => panel.stateHost.post({ open, visible })
     panelState(true, false)
     panelState(true, true)
     await tick()
     assert(selectedScope() === 'global', 'Temporarily hiding an open panel preserves its viewed scope')
+    const channelReads = harness.contextReads
+    for (const open of [false, true]) win.dispatchEvent(new win.MessageEvent('message', {
+      source: window,
+      data: { type: 'spreadsheet-crosshair:panel-state', open, visible: open },
+    }))
+    await tick()
+    assert(selectedScope() === 'global' && harness.contextReads === channelReads,
+      'Window messages cannot replace the current channel protocol')
     panelState(false, false)
     panelState(true, true)
     win.dispatchEvent(new win.Event('focus'))

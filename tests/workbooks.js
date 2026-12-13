@@ -626,10 +626,12 @@ function installWorkbookPageMock(ownerId, embedded) {
       const markup = await (await fetch(`../pages/${name}.html`)).text()
       const base = new URL('../pages/', location.href).href
       const frame = document.createElement('iframe')
+      const host = name === 'panel' ? new PanelTestHost(frame) : null
       const loaded = new Promise(resolve => { frame.onload = resolve })
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>(${installWorkbookPageMock})(${owner},${name === 'panel'})<\/script>`)
       document.body.append(frame); await loaded
-      return { frame, doc: frame.contentDocument, win: frame.contentWindow }
+      if (host) await host.ready
+      return { frame, doc: frame.contentDocument, win: frame.contentWindow, host }
     }
     const panel = await makePage('panel', 1)
     assert(!panel.win.browser.tabs, 'Embedded-panel fixture uses Firefox\'s restricted API surface')
@@ -646,10 +648,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
       'Open / Recent replaces the settings view without leaving the panel')
     assert(panel.doc.activeElement.id === 'workbooks-title', 'List navigation focuses its heading')
-    const panelState = (open, visible) => panel.win.dispatchEvent(new panel.win.MessageEvent('message', {
-      source: window,
-      data: { type: 'spreadsheet-crosshair:panel-state', open, visible },
-    }))
+    const panelState = (open, visible) => panel.host.post({ open, visible })
     panelState(true, true)
     await tick()
     panel.doc.getElementById('scope-book').click()

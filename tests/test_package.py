@@ -197,6 +197,7 @@ class PackageTests(unittest.TestCase):
                     archive_path = package.build(browser, output_dir=directory)
                     with ZipFile(archive_path) as archive:
                         names = set(archive.namelist())
+                        self.assertNotIn('scripts/content/types.js', names)
                         self.assertEqual(archive.testzip(), None)
                         self.assertTrue({"LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"} <= names)
                         self.assertFalse(any(name.startswith(("tests/", "tools/", ".git", "dist/")) for name in names))

@@ -455,6 +455,18 @@ available from **About, credits & privacy** in the panel.
 The extension uses plain JavaScript and bundled local assets; no compilation or
 dependency installation is required.
 
+Run all automated browser fixtures with a locally installed Chrome, Chromium, or
+Edge. The runner serves the project on loopback and uses a temporary browser
+profile:
+
+```sh
+python tools/check_browser.py
+python tools/check_browser.py toolbar panel-context
+```
+
+Use `--browser PATH` to select an executable. The visual pages and live service
+checks below remain useful for browser-specific rendering and current service UIs.
+
 Open [tests/onlyoffice.html](tests/onlyoffice.html) for the ONLYOFFICE adapter
 checks: retina scaling, variable cell sizes, independent selection and hover,
 merged hover cells, frozen panes, scrolling, hidden headings/columns, zoom,

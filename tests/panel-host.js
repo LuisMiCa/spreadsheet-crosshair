@@ -24,6 +24,10 @@
     const inside = panel.frame.contentWindow
     await until(() => inside.panelStates.at(-1)?.visible === true)
     assert(inside.panelStates.at(-1).open === true, 'The frame receives the explicit open state')
+    const statePort = panel.statePort
+    inside.send('ready')
+    await tick()
+    assert(panel.statePort === statePort, 'A ready message without a state channel cannot replace the current connection')
     inside.send('labels', { panelTitle: 'Definições', move: 'Mover definições', resize: 'Ajustar altura' })
     await tick()
     assert(panel.frame.title === 'Definições' && panel.handle.title === 'Mover definições' && panel.resizeHandle.title === 'Ajustar altura',
@@ -131,7 +135,7 @@
     await until(() => !!ownerFrame.contentWindow?.ownerPanel)
     const embeddedPanel = ownerFrame.contentWindow.ownerPanel
     await embeddedPanel.open()
-    await until(() => embeddedPanel.frameReady && !embeddedPanel.handle.hidden)
+    await until(() => embeddedPanel.statePort && !embeddedPanel.handle.hidden)
     assert(embeddedPanel.host.ownerDocument === document && !ownerFrame.contentDocument.getElementById('spreadsheet-crosshair-panel'),
       'An embedded workbook can host settings in the outer viewer document')
     assert(embeddedPanel.frame.src.endsWith('#tabId=10&frameId=7'), 'A promoted panel keeps the inner workbook frame identity')

@@ -14,9 +14,6 @@
           send('header-bounds', { x: 0, y: 0, width: 80, height: 20 })
         }
       }
-      window.addEventListener('message', event => {
-        if (event.source === parent) receive(event.data)
-      })
       const channel = new MessageChannel()
       channel.port1.onmessage = event => receive(event.data)
       parent.postMessage({ type: 'spreadsheet-crosshair:panel', action: 'ready' }, '*', [channel.port2])

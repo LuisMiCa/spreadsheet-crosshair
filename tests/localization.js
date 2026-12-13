@@ -77,8 +77,10 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     const create = async (name, browserLanguage = 'en-US') => {
       const markup = await (await fetch(`../pages/${name}.html`)).text()
       const frame = document.createElement('iframe')
+      const host = name === 'panel' ? new PanelTestHost(frame) : null
       frame.srcdoc = markup.replace('<head>', `<head><base href="${rootUrl}pages/"><script>(${installLocalizationMock})(${JSON.stringify(browserLanguage)},${JSON.stringify(rootUrl)})<\/script>`)
       document.body.appendChild(frame)
+      if (host) await host.ready
       await until(() => frame.contentDocument?.querySelector('.language-toggle'), `${name} language control`)
       if (name === 'panel') await until(() => !frame.contentDocument.querySelector('#scope-global .scope-active').hidden, 'panel settings loaded')
       return { frame, doc: frame.contentDocument, win: frame.contentWindow }

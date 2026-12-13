@@ -46,7 +46,9 @@ def build(browser, tag=None, output_dir=None):
         "libraries/coloris@0.26.0/*.css",
         "libraries/coloris@0.26.0/LICENSE",
     ):
-        files.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern))
+        # JSDoc type declarations are used by editors, not by the extension.
+        files.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern)
+                     if path.relative_to(ROOT).as_posix() != 'scripts/content/types.js')
 
     payload = {"manifest.json": (ROOT / manifest_file).read_bytes()}
     for name in sorted(set(files)):
