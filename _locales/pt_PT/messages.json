@@ -314,8 +314,8 @@
   "back_settings": {
     "message": "← Voltar às definições"
   },
-  "open_recent": {
-    "message": "Abertos / Recentes"
+  "recent_open": {
+    "message": "Recentes / Abertas"
   },
   "about_link": {
     "message": "Acerca de, créditos e privacidade"

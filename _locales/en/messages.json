@@ -314,8 +314,8 @@
   "back_settings": {
     "message": "← Back to settings"
   },
-  "open_recent": {
-    "message": "Open / Recent"
+  "recent_open": {
+    "message": "Recent / Open"
   },
   "about_link": {
     "message": "About, credits & privacy"

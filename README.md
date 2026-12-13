@@ -16,9 +16,9 @@ listing yet.
 
 - A movable, vertically resizable settings panel inside the spreadsheet, with
   changes applied immediately. CryptPad uses the same controls in the toolbar popup.
-- A toolbar helper outside spreadsheets, with links to Google Sheets, Excel, ONLYOFFICE, CryptPad, Zoho Sheet, and WPS Sheets.
+- A toolbar helper outside spreadsheets, with links to CryptPad, Excel, Google Sheets, ONLYOFFICE, WPS Sheets, and Zoho Sheet.
   An outlined icon means no workbook is ready; the coloured icon opens settings.
-- A shared **Open / Recent** list in the toolbar helper and settings panel. Switch
+- A shared **Recent / Open** list in the toolbar helper and settings panel. Switch
   to open workbooks or reopen up to 10 recently used spreadsheets.
 - Independent Selected and Hovered guides with an interactive selector for
   individual line edges, row highlights, column highlights, or both.
@@ -327,17 +327,18 @@ Returning to the grid resumes normal hover tracking. Shortcuts
 change Selected in the currently effective scope and leave Hovered unchanged. Configure
 keyboard shortcuts at chrome://extensions/shortcuts.
 
-## Open and recent spreadsheets
+## Recent and open spreadsheets
 
-Outside a spreadsheet, the toolbar popup groups its contents into **Open**,
-**Recent**, and **Services** tabs. Use **Open / Recent** in the settings panel's
+Outside a spreadsheet, the toolbar popup groups its contents into **Recent**,
+**Open**, and **Services** tabs. Use **Recent / Open** in the settings panel's
 footer to open the same tabs; **Back to settings** returns to the chosen scope
-and guide tab. Open is selected initially. The chosen tab survives list refreshes
+and guide tab. Recent is selected initially. The chosen tab survives list refreshes
 and switching back from settings while the window stays open. Use the left/right
 arrow keys, Home, or End to switch tabs from the keyboard. Services includes
-Google Sheets, Excel, ONLYOFFICE, CryptPad, Zoho Sheet, and WPS Sheets in both windows.
+CryptPad, Excel, Google Sheets, ONLYOFFICE, WPS Sheets, and Zoho Sheet in
+alphabetical order in both windows.
 Closing and reopening the floating panel returns to settings, even when
-**Open / Recent** was showing. Reopening selects the active scope and retains the
+**Recent / Open** was showing. Reopening selects the active scope and retains the
 chosen guide tab.
 
 The toolbar popup uses the maximum available height, up to 600 px
@@ -364,7 +365,7 @@ entry in Recent to remove it, **Clear** to clear the list, or turn off **Remembe
 recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
 **Reset settings** leaves recents and the Remember preference unchanged. Manage
-recent spreadsheets from **Open / Recent**.
+recent spreadsheets from **Recent / Open**.
 Private windows show only their open workbooks and never add or show recents.
 
 Google editor, view, and preview links share the same workbook identity. Account

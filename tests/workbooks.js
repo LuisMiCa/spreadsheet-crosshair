@@ -558,15 +558,16 @@ function installWorkbookPageMock(ownerId, embedded) {
         panelFor(list, view).getAttribute('aria-labelledby') === tab(list, view).id,
         'Each workbook tab and panel have reciprocal accessible labels')
     }
-    expectView(one, 'open'); expectView(two, 'open')
-    equal([...one.mount.querySelectorAll('[role="tab"]')].map(button => button.textContent), ['Open', 'Recent', 'Services'],
+    expectView(one, 'recent'); expectView(two, 'recent')
+    equal([...one.mount.querySelectorAll('[role="tab"]')].map(button => button.textContent), ['Recent', 'Open', 'Services'],
       'The library uses short, clear tab names')
     const ids = [...document.querySelectorAll('.workbook-library [id]')].map(element => element.id)
     assert(new Set(ids).size === ids.length, 'Multiple workbook lists never duplicate tab or panel IDs')
     tab(one, 'services').click(); expectView(one, 'services')
-    assert(one.mount.querySelectorAll('.services a').length === 6 && panelFor(one, 'services').contains(one.mount.querySelector('.services')),
-      'All six service launchers live in their own tab')
-    for (const [key, expected] of [['ArrowRight', 'open'], ['End', 'services'], ['ArrowLeft', 'recent'], ['Home', 'open']]) {
+    assert([...one.mount.querySelectorAll('.services strong')].map(name => name.textContent).join('|') ===
+      'CryptPad|Excel|Google Sheets|ONLYOFFICE|WPS Sheets|Zoho Sheet' && panelFor(one, 'services').contains(one.mount.querySelector('.services')),
+      'All six service launchers appear alphabetically in their own tab')
+    for (const [key, expected] of [['ArrowRight', 'recent'], ['End', 'services'], ['ArrowLeft', 'open'], ['Home', 'recent']]) {
       one.mount.querySelector('[role="tab"][aria-selected="true"]').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
       expectView(one, expected)
       assert(document.activeElement === tab(one, expected), 'Arrow, Home and End navigation moves focus with the selected tab')
@@ -589,7 +590,7 @@ function installWorkbookPageMock(ownerId, embedded) {
     const privateMount = document.createElement('div'); document.body.append(privateMount)
     const privateList = new WorkbookList(privateMount, { tabId: 4 }); privateList.show()
     await until(() => !privateMount.querySelector('.workbook-private').hidden, 'private interface')
-    expectView(privateList, 'open')
+    expectView(privateList, 'recent')
     tab(privateList, 'recent').click(); expectView(privateList, 'recent')
     assert(privateMount.querySelector('.workbook-history').hidden && privateMount.querySelectorAll('.workbook-remove').length === 0,
       'Private interface has neither history controls nor remove actions')
@@ -646,7 +647,7 @@ function installWorkbookPageMock(ownerId, embedded) {
       'The floating settings panel offers the same Services tab as the toolbar window')
     panelTabs.find(button => button.dataset.workbookView === 'open').click()
     assert(panel.doc.getElementById('settings-view').hidden && !panel.doc.getElementById('workbooks-view').hidden,
-      'Open / Recent replaces the settings view without leaving the panel')
+      'Recent / Open replaces the settings view without leaving the panel')
     assert(panel.doc.activeElement.id === 'workbooks-title', 'List navigation focuses its heading')
     const panelState = (open, visible) => panel.host.post({ open, visible })
     panelState(true, true)
@@ -656,13 +657,13 @@ function installWorkbookPageMock(ownerId, embedded) {
     panelState(true, true)
     await tick()
     assert(!panel.doc.getElementById('workbooks-view').hidden,
-      'Temporarily hiding an open panel preserves Open / Recent')
+      'Temporarily hiding an open panel preserves Recent / Open')
     panel.doc.getElementById('panel-scroll').scrollTop = 64
     panelState(false, false)
     panelState(true, true)
     await tick()
     assert(!panel.doc.getElementById('settings-view').hidden && panel.doc.getElementById('workbooks-view').hidden,
-      'Closing and reopening Open / Recent returns to settings')
+      'Closing and reopening Recent / Open returns to settings')
     assert(panel.doc.getElementById('scope-global').getAttribute('aria-pressed') === 'true' &&
       panel.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
       'Reopening selects the active scope and preserves the Selected guide tab')
@@ -702,6 +703,7 @@ function installWorkbookPageMock(ownerId, embedded) {
       [...panel.doc.querySelectorAll('.workbook-open-button')].map(node => node.dataset.key).sort(), 'Popup and settings show the same open workbooks')
     assert(popup.doc.body.getBoundingClientRect().width === 340 && popup.doc.body.getBoundingClientRect().height === 600,
       'The popup uses its full native height while keeping its fixed width')
+    popup.doc.querySelector('[data-workbook-view="open"]').click()
     assert(popup.doc.querySelector('main').scrollHeight > popup.doc.querySelector('main').clientHeight,
       'Long popup contents scroll within the main area')
     popup.frame.style.height = '420px'

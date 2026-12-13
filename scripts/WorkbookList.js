@@ -2,12 +2,12 @@
 class WorkbookList {
   static nextId = 0
   static services = [
-    { provider: 'sheets', name: 'open_sheets', description: 'sheets_description', image: 'sheets.svg', url: 'https://docs.google.com/spreadsheets/' },
-    { provider: 'excel', name: 'open_excel', image: 'excel.svg', url: 'https://excel.cloud.microsoft/' },
-    { provider: 'onlyoffice', name: 'open_onlyoffice', description: 'onlyoffice_description', image: 'onlyoffice.ico', url: 'https://docspace-osgjh8.onlyoffice.com/dashboard' },
     { provider: 'cryptpad', name: 'open_cryptpad', description: 'cryptpad_description', image: 'cryptpad.png', url: 'https://cryptpad.fr/drive/' },
-    { provider: 'zoho', name: 'open_zoho', description: 'zoho_description', image: 'zoho.ico', url: 'https://sheet.zoho.com/' },
+    { provider: 'excel', name: 'open_excel', image: 'excel.svg', url: 'https://excel.cloud.microsoft/' },
+    { provider: 'sheets', name: 'open_sheets', description: 'sheets_description', image: 'sheets.svg', url: 'https://docs.google.com/spreadsheets/' },
+    { provider: 'onlyoffice', name: 'open_onlyoffice', description: 'onlyoffice_description', image: 'onlyoffice.ico', url: 'https://docspace-osgjh8.onlyoffice.com/dashboard' },
     { provider: 'wps', name: 'open_wps', description: 'wps_description', image: 'wps.png', url: 'https://drive.wps.com/' },
+    { provider: 'zoho', name: 'open_zoho', description: 'zoho_description', image: 'zoho.ico', url: 'https://sheet.zoho.com/' },
   ]
 
   constructor(mount, { tabId, onOpen = () => {} } = {}) {
@@ -18,22 +18,17 @@ class WorkbookList {
     this.request = 0
     this.busy = false
     this.signature = ''
-    this.view = 'open'
+    this.view = 'recent'
     const id = `workbook-library-${++WorkbookList.nextId}`
     mount.classList.add('workbook-library')
     mount.innerHTML = `
       <nav class="workbook-tabs" role="tablist" aria-label="Spreadsheets" data-i18n-aria-label="workbook_views">
-        <button id="${id}-tab-open" type="button" role="tab" data-workbook-view="open" aria-controls="${id}-panel-open" aria-selected="true" data-i18n="workbook_tab_open">Open</button>
-        <button id="${id}-tab-recent" type="button" role="tab" data-workbook-view="recent" aria-controls="${id}-panel-recent" aria-selected="false" tabindex="-1" data-i18n="workbook_tab_recent">Recent</button>
+        <button id="${id}-tab-recent" type="button" role="tab" data-workbook-view="recent" aria-controls="${id}-panel-recent" aria-selected="true" data-i18n="workbook_tab_recent">Recent</button>
+        <button id="${id}-tab-open" type="button" role="tab" data-workbook-view="open" aria-controls="${id}-panel-open" aria-selected="false" tabindex="-1" data-i18n="workbook_tab_open">Open</button>
         <button id="${id}-tab-services" type="button" role="tab" data-workbook-view="services" aria-controls="${id}-panel-services" aria-selected="false" tabindex="-1" data-i18n="workbook_tab_services">Services</button>
       </nav>
       <div class="workbook-panels">
-        <section id="${id}-panel-open" class="workbook-view" data-workbook-panel="open" role="tabpanel" aria-labelledby="${id}-tab-open" tabindex="0">
-          <div class="workbook-actions"><button class="workbook-refresh" type="button" data-i18n="refresh">Refresh</button></div>
-          <ul class="workbook-open workbook-items" aria-label="Open spreadsheets" data-i18n-aria-label="open_spreadsheets"></ul>
-          <p class="workbook-open-empty workbook-empty" hidden data-i18n="open_empty">No spreadsheets open in this browser.</p>
-        </section>
-        <section id="${id}-panel-recent" class="workbook-view" data-workbook-panel="recent" role="tabpanel" aria-labelledby="${id}-tab-recent" tabindex="0" hidden>
+        <section id="${id}-panel-recent" class="workbook-view" data-workbook-panel="recent" role="tabpanel" aria-labelledby="${id}-tab-recent" tabindex="0">
           <div class="workbook-history">
             <div class="workbook-actions workbook-history-controls">
               <label class="workbook-remember"><input type="checkbox" checked /><span data-i18n="remember_recents">Remember recent spreadsheets</span></label>
@@ -44,6 +39,11 @@ class WorkbookList {
             <p class="workbook-recent-empty workbook-empty" hidden data-i18n="recents_empty">Spreadsheets you use will appear here after you close them.</p>
           </div>
           <p class="workbook-private workbook-empty" hidden data-i18n="private_recents">Private browsing: only open spreadsheets are shown. Nothing is added to Recents.</p>
+        </section>
+        <section id="${id}-panel-open" class="workbook-view" data-workbook-panel="open" role="tabpanel" aria-labelledby="${id}-tab-open" tabindex="0" hidden>
+          <div class="workbook-actions"><button class="workbook-refresh" type="button" data-i18n="refresh">Refresh</button></div>
+          <ul class="workbook-open workbook-items" aria-label="Open spreadsheets" data-i18n-aria-label="open_spreadsheets"></ul>
+          <p class="workbook-open-empty workbook-empty" hidden data-i18n="open_empty">No spreadsheets open in this browser.</p>
         </section>
         <section id="${id}-panel-services" class="workbook-view" data-workbook-panel="services" role="tabpanel" aria-labelledby="${id}-tab-services" tabindex="0" hidden>
           <nav class="services" aria-label="Open a spreadsheet service" data-i18n-aria-label="services_title">
