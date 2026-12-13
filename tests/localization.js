@@ -82,7 +82,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       document.body.appendChild(frame)
       if (host) await host.ready
       await until(() => frame.contentDocument?.querySelector('.language-toggle'), `${name} language control`)
-      if (name === 'panel') await until(() => !frame.contentDocument.querySelector('#scope-global .scope-active').hidden, 'panel settings loaded')
+      if (name === 'panel') await until(() => frame.contentDocument.querySelector('[data-activate-scope=global]')?.checked, 'panel settings loaded')
       return { frame, doc: frame.contentDocument, win: frame.contentWindow }
     }
     const choose = async (page, language) => {
@@ -104,6 +104,11 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       'Selecting a language never changes guide settings')
     assert(panel.doc.querySelector('[data-mode="hovered"] [data-guide-target="above"]').getAttribute('aria-label') === 'Linha acima' &&
       panel.doc.getElementById('panel-close').title === 'Fechar definições', 'Tooltips and accessible guide names are translated')
+    assert(panel.doc.querySelector('.scope-control legend').textContent === 'Âmbito' &&
+      panel.doc.getElementById('scope-book').textContent === 'Livro' &&
+      panel.doc.querySelector('[data-activate-scope=tab]').getAttribute('aria-label') === 'Usar definições: Folha' &&
+      panel.doc.getElementById('scope-help').textContent.includes('círculo'),
+      'Scope names, instructions, and native radio labels use accented Portuguese translations')
     panel.doc.getElementById('guide-tab-selected').click()
     panel.doc.getElementById('selected-colorMode-custom').click()
     await tick()

@@ -15,7 +15,7 @@
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
-    toolbarWrites: [],
+    toolbarWrites: [], settingsWrites: 0,
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
@@ -68,7 +68,7 @@
     runtime: { onMessage: event(), getURL: path => new URL(`../${path}`, location.href).href },
     storage: { local: {
       async get() { return structuredClone(harness.storage) },
-      async set(items) { Object.assign(harness.storage, structuredClone(items)) },
+      async set(items) { if (items[CrosshairSettings.key]) harness.settingsWrites++; Object.assign(harness.storage, structuredClone(items)) },
       async clear() { harness.storage = {} },
     } },
     commands: { onCommand: event() },
@@ -233,18 +233,32 @@
       mode: 'selected', patch: { color: '#123456' } })
     assert(lockedUpdate.ok === false && JSON.stringify(harness.storage[CrosshairSettings.key]) === scopedBefore,
       'The background rejects edits to a scope that is no longer active')
-    const lockedBook = await request({ type: 'settings:override', scope: 'book', context: workbook, enabled: false })
-    assert(lockedBook.ok === false && JSON.stringify(harness.storage[CrosshairSettings.key]) === scopedBefore,
-      'A worksheet override prevents changes to its inactive workbook override')
     const activeUpdate = await request({ type: 'settings:update', scope: 'tab', context: workbook,
       mode: 'selected', patch: { color: '#123456' } })
     assert(activeUpdate.ok && activeUpdate.state.tabs[CrosshairSettings.target('tab', workbook)].options.selected.color === '#123456',
       'The active scope still accepts guide edits')
-    await request({ type: 'settings:override', scope: 'tab', context: workbook, enabled: false })
+    const beforeScope = harness.settingsWrites
+    const chooseBook = await request({ type: 'settings:scope', scope: 'book', context: workbook })
+    assert(chooseBook.ok && harness.settingsWrites === beforeScope + 1 &&
+      CrosshairSettings.resolve(chooseBook.state, workbook).scope === 'book' &&
+      chooseBook.state.tabs[CrosshairSettings.target('tab', workbook)].options.selected.color === '#123456',
+      'Choosing Workbook atomically disables the worksheet override and preserves its custom settings')
     const bookUpdate = await request({ type: 'settings:update', scope: 'book', context: workbook,
       mode: 'selected', patch: { opacity: 0.25 } })
     assert(bookUpdate.ok && bookUpdate.state.books[workbook.bookKey].options.selected.opacity === 0.25,
-      'Disabling a worksheet override makes the workbook scope editable')
+      'Activating Workbook makes its guide controls editable')
+    const chooseGlobal = await request({ type: 'settings:scope', scope: 'global', context: workbook })
+    assert(chooseGlobal.ok && CrosshairSettings.resolve(chooseGlobal.state, workbook).scope === 'global' &&
+      chooseGlobal.state.books[workbook.bookKey].options.selected.opacity === 0.25,
+      'Choosing Global preserves the inactive workbook preset')
+    const chooseTab = await request({ type: 'settings:scope', scope: 'tab', context: workbook })
+    assert(chooseTab.ok && CrosshairSettings.resolve(chooseTab.state, workbook).scope === 'tab' &&
+      chooseTab.state.tabs[CrosshairSettings.target('tab', workbook)].options.selected.color === '#123456',
+      'Reactivating Worksheet restores its previous custom settings')
+    const beforeInvalid = JSON.stringify(harness.storage)
+    const invalidScope = await request({ type: 'settings:scope', scope: 'tab', context: { bookKey: workbook.bookKey } })
+    assert(invalidScope.ok === false && JSON.stringify(harness.storage) === beforeInvalid,
+      'A scope activation without a worksheet cannot partially alter settings')
     for (const remember of [true, false]) {
       const recents = { remember, recent: remember ? [{
         key: 'sheets:remembered-book', provider: 'sheets', name: 'Remembered workbook',

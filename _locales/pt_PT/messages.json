@@ -24,16 +24,16 @@
     "message": "Fechar definições"
   },
   "scope_group": {
-    "message": "Contexto das definições"
+    "message": "Âmbito"
   },
   "scope_global": {
     "message": "Global"
   },
   "scope_book": {
-    "message": "Este livro"
+    "message": "Livro"
   },
   "scope_tab": {
-    "message": "Esta folha"
+    "message": "Folha"
   },
   "scope_in_use": {
     "message": "Em utilização nesta folha"
@@ -41,11 +41,11 @@
   "scope_view": {
     "message": "Ver definições: $1"
   },
-  "scope_book_enable": {
-    "message": "Usar definições próprias para este livro"
+  "scope_use": {
+    "message": "Usar definições: $1"
   },
-  "scope_tab_enable": {
-    "message": "Usar definições próprias para esta folha"
+  "scope_help": {
+    "message": "Clique no nome para ver; selecione o círculo para ativar."
   },
   "scope_global_description": {
     "message": "Predefinições para todos os livros e folhas sem definições próprias."
@@ -54,13 +54,10 @@
     "message": "Aplica-se a este livro, exceto às folhas com definições próprias."
   },
   "scope_tab_description": {
-    "message": "Aplica-se apenas a esta folha e tem prioridade sobre Este livro e Global."
+    "message": "Aplica-se apenas a esta folha e tem prioridade sobre Livro e Global."
   },
-  "scope_inactive": {
-    "message": "Este não é o contexto ativo. Os controlos das guias estão aqui apenas para consulta."
-  },
-  "scope_go_active": {
-    "message": "Ir para o contexto ativo"
+  "scope_viewing_using": {
+    "message": "A ver: $1 · Em uso: $2. Selecione o círculo deste âmbito para editar."
   },
   "scope_read_only": {
     "message": "Os controlos das guias estão apenas para consulta neste contexto."
@@ -466,9 +463,6 @@
   },
   "workbook_action_unknown": {
     "message": "Ação desconhecida na lista de folhas de cálculo"
-  },
-  "scope_book_blocked": {
-    "message": "Esta folha está ativa. Desative as respetivas definições próprias antes de usar Este livro."
   },
   "scope_edit_blocked": {
     "message": "Abra o contexto ativo das definições para editar as guias."

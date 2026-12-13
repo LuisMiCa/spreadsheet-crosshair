@@ -46,7 +46,6 @@ let visible = true
 let panelOpen = false
 let chooseActiveScope = false
 let initialized = false
-let scopeAttention = null
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
@@ -132,30 +131,25 @@ const render = (force = false) => {
     const supported = !!context?.bookKey
     for (const button of document.querySelectorAll('[data-scope]')) {
       const selected = button.dataset.scope === scope
-      button.setAttribute('aria-selected', String(selected))
-      button.tabIndex = selected ? 0 : -1
-      const active = button.dataset.scope === effective.scope
-      button.dataset.active = String(active)
-      button.querySelector('.scope-active').hidden = !active
-      button.title = active ? t('scope_in_use') : t('scope_view', [t(scopeNames[button.dataset.scope])])
+      button.setAttribute('aria-pressed', String(selected))
+      button.title = t('scope_view', [t(scopeNames[button.dataset.scope])])
       button.disabled = button.dataset.scope === 'book' ? !supported
-        : button.dataset.scope === 'tab' ? !context?.tabKey : false
+        : button.dataset.scope === 'tab' ? !supported || !context?.tabKey : false
+    }
+    for (const radio of document.querySelectorAll('[data-activate-scope]')) {
+      const target = radio.dataset.activateScope
+      radio.checked = target === effective.scope
+      radio.disabled = document.getElementById(`scope-${target}`).disabled
+      radio.setAttribute('aria-label', t('scope_use', [t(scopeNames[target])]))
+      radio.parentElement.title = radio.checked ? t('scope_in_use') : t('scope_use', [t(scopeNames[target])])
     }
     document.getElementById('editor').setAttribute('aria-labelledby', `scope-${scope}`)
-    document.getElementById('override-control').hidden = scope === 'global'
-    const record = CrosshairSettings.record(state, scope, context)
-    document.getElementById('override-enabled').checked = record?.enabled === true
-    const overridden = scope === 'book' && effective.scope === 'tab'
-    document.getElementById('override-enabled').disabled = overridden
-    document.getElementById('override-label').textContent = t(scope === 'book' ? 'scope_book_enable' : 'scope_tab_enable')
     document.getElementById('scope-description').textContent = t(`scope_${scope}_description`)
     const note = document.getElementById('scope-note')
-    const inherited = scope !== 'global' && !record?.enabled
     const inactive = scope !== effective.scope
-    const readOnly = inherited || inactive
+    const readOnly = inactive
     note.hidden = !inactive
-    const activeButton = document.getElementById('scope-use-active')
-    activeButton.hidden = !inactive
+    note.textContent = inactive ? t('scope_viewing_using', [t(scopeNames[scope]), t(scopeNames[effective.scope])]) : ''
     const options = CrosshairSettings.editor(state, scope, context)
     for (const button of document.querySelectorAll('[data-guide]')) {
       const selected = button.dataset.guide === guide
@@ -372,25 +366,13 @@ for (const card of cards.values()) {
 document.getElementById('panel-scroll').addEventListener('scroll', closeColorPicker)
 window.addEventListener('resize', closeColorPicker)
 
-const emphasizeScope = () => {
-  scopeAttention?.cancel()
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const note = document.getElementById('scope-note')
-  const message = note.hidden ? document.getElementById('scope-description') : note
-  scopeAttention = message.animate([
-    { backgroundColor: '#ffe6a3', boxShadow: '0 0 0 3px #f4c76955' },
-    { backgroundColor: getComputedStyle(message).backgroundColor, boxShadow: '0 0 0 0px #f4c76900' },
-  ], { duration: 1000, easing: 'ease-out' })
-}
-
 for (const button of document.querySelectorAll('[data-scope]')) {
   button.addEventListener('click', () => {
     if (scope === button.dataset.scope) return
     closeColorPicker()
     clearGuidePreviews()
     scope = button.dataset.scope
-    render()
-    emphasizeScope()
+    render(true)
   })
   button.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -416,23 +398,31 @@ for (const button of document.querySelectorAll('[data-guide]')) {
   })
 }
 
-document.getElementById('scope-use-active').addEventListener('click', () => {
+const activateScope = target => {
+  if (document.getElementById(`scope-${target}`).disabled) { render(); return }
   closeColorPicker()
   clearGuidePreviews()
-  scope = CrosshairSettings.resolve(state, context).scope
-  render(true)
-  document.getElementById(`scope-${scope}`).focus()
-})
-
-document.getElementById('override-enabled').addEventListener('change', (event) => {
-  if (event.target.disabled) { render(true); return }
-  closeColorPicker()
-  const targetScope = scope
+  scope = target
+  if (target === CrosshairSettings.resolve(state, context).scope) { render(true); return }
   const targetContext = context && { ...context }
-  const enabled = event.target.checked
-  void persist({ type: 'settings:override', scope: targetScope, context: targetContext, enabled },
-    () => CrosshairSettings.override(state, targetScope, targetContext, enabled))
-})
+  void persist({ type: 'settings:scope', scope: target, context: targetContext },
+    () => CrosshairSettings.activate(state, target, targetContext))
+}
+
+for (const radio of document.querySelectorAll('[data-activate-scope]')) {
+  // Click also handles an already checked circle when another scope is viewed.
+  radio.addEventListener('click', () => activateScope(radio.dataset.activateScope))
+  radio.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    const radios = [...document.querySelectorAll('[data-activate-scope]')].filter(item => !item.disabled)
+    const index = radios.indexOf(radio)
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? radios.length - 1
+      : (index + (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1) + radios.length) % radios.length
+    radios[next].focus()
+    activateScope(radios[next].dataset.activateScope)
+  })
+}
 document.getElementById('reset-all').addEventListener('click', () => {
   closeColorPicker()
   void persist({ type: 'settings:reset' }, () => { state = CrosshairSettings.defaults(); scope = 'global' })

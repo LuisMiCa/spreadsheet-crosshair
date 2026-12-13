@@ -128,7 +128,7 @@ class CrosshairSettings {
   static editor(state, scope, context) {
     if (scope === 'global') return state.global
     const record = this.record(state, scope, context)
-    if (record?.enabled) return record.options
+    if (record) return record.options
     return scope === 'book' ? state.global
       : this.resolve(state, { ...context, tabKey: null }).options
   }
@@ -141,13 +141,26 @@ class CrosshairSettings {
     const previous = this.record(state, scope, context)
     const parent = scope === 'book' ? state.global
       : this.resolve(state, { ...context, tabKey: null }).options
-    const options = enabled === true && !previous?.enabled
-      ? structuredClone(parent) : previous?.options ?? structuredClone(parent)
+    const options = previous?.options ?? structuredClone(parent)
     Object.defineProperty(map, key, {
       value: { enabled: enabled === true, options, lastAccess: Date.now() },
       enumerable: true, configurable: true, writable: true,
     })
     state[scope === 'book' ? 'books' : 'tabs'] = this.records(map)
+    return state
+  }
+
+  static activate(state, scope, context) {
+    if (!['global', 'book', 'tab'].includes(scope)) throw new Error('Unknown settings scope')
+    if (scope !== 'global') {
+      const key = this.target(scope, context)
+      if (!key || key.length > 8192) throw new Error('Open a workbook and worksheet first')
+    }
+    // Choose the effective scope in one operation; saved presets stay available.
+    if (scope !== 'tab' && this.record(state, 'tab', context)?.enabled) this.override(state, 'tab', context, false)
+    if (scope === 'global') {
+      if (this.record(state, 'book', context)?.enabled) this.override(state, 'book', context, false)
+    } else this.override(state, scope, context, true)
     return state
   }
 

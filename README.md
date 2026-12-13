@@ -141,7 +141,7 @@ verification. The launcher opens the general Zoho Sheet service page.
 WPS spreadsheet documents on `eu.wps.com` and `global.wps.com` are registered.
 The coloured toolbar icon opens the floating settings panel when the native
 spreadsheet grid is ready. Both Hovered and Selected guides are available. Use a
-This Workbook override with Selected off if you prefer WPS's own selection highlighting.
+Workbook override with Selected off if you prefer WPS's own selection highlighting.
 Guides are drawn above the native grid. In same-origin shared viewers, settings
 open above the outer toolbar and continue to control the embedded spreadsheet.
 
@@ -181,11 +181,12 @@ keyboard-command descriptions continue to use its language setting.
 Keep the panel open while working in the grid. It follows the active workbook and
 worksheet; every change saves and applies immediately.
 On every opening, and when switching workbooks or worksheets, the panel opens the
-settings group that applies: This Worksheet, then This Workbook, then Global.
-Other scopes can be viewed, but their guide controls are read-only. Use the
-**Go to the active scope** button to return to editable controls. Enable a
-workbook or worksheet override to make it active; a worksheet override must be disabled before
-changing its workbook override.
+settings group that applies: Worksheet, then Workbook, then Global.
+The **Scope** control has a name button and a radio circle for each scope.
+Click a name to view its settings without changing which scope applies. Select
+its circle to activate that scope and open its editable controls. Other scopes
+remain read-only. The blue outline marks the viewed scope; the filled circle
+marks the scope in use. When they differ, a short note names both scopes.
 
 The panel initially fits the visible controls and keeps adjusting as you switch
 guide tabs or reveal options. Turning guides off leaves their settings visible
@@ -217,21 +218,18 @@ wait for it to finish; after updating the extension, reload its tab.
 | Scope | Effect |
 | --- | --- |
 | Global | Defaults for all workbooks and worksheets without custom settings. |
-| This Workbook | Enable custom settings for this workbook. Other worksheets in the workbook inherit them. |
-| This Worksheet | Enable custom settings for the current worksheet, overriding This Workbook and Global. |
+| Workbook | Custom settings for this workbook. Worksheets without their own settings inherit them. |
+| Worksheet | Custom settings for the current worksheet, overriding Workbook and Global. |
 
-Each time custom settings are enabled, a fresh copy of the current parent
-settings replaces any previous custom options: a workbook copies Global, and a
-worksheet copies This Workbook when enabled, otherwise Global. Disabling custom
-settings restores inheritance. The panel shows
-which scope currently applies, including when a worksheet override takes priority
-over the scope being viewed. Only the applied scope's guides can be edited. A
-green dot marks the applied scope, with an
-**In use for this worksheet** tooltip and accessible label. The scope tabs use
-the same bordered style as Hovered and Selected; a blue top border marks the
-group being edited. Their labels wrap when needed. The scope's explanatory
-message briefly highlights when you switch groups, respecting reduced-motion
-preferences.
+First activation copies the current parent settings: a workbook copies Global,
+and a worksheet copies Workbook when enabled, otherwise Global. Later
+activations restore that scope's saved custom values. Choosing Workbook turns
+off the current worksheet override; choosing Global turns off both the current
+worksheet and workbook overrides. Other worksheet overrides remain active,
+and saved custom values are retained until Reset settings or normal storage
+limits remove them. Only the applied scope's guides can be edited.
+Arrow keys on a name button change the viewed scope; arrow keys on a radio
+change the active scope. Hovered and Selected keep their existing tab navigation.
 
 The **Hovered** and **Selected** tabs are attached to their settings card.
 Hovered appears first and opens by default. Switching these tabs preserves their
@@ -423,8 +421,8 @@ CryptPad still need explicit host registration.
 Preferences are stored in local extension storage. Custom settings additionally
 save document identifiers or URLs, worksheet IDs or names, and timestamps for up
 to 250 workbook overrides and 250 worksheet overrides. Disabling an override can
-retain its stored entry; re-enabling it replaces its options with the current
-parent settings. **Reset settings** removes all workbook and worksheet overrides. When
+retain its stored entry; reactivating it restores its saved custom options.
+**Reset settings** removes all workbook and worksheet overrides. When
 enabled, recents additionally save up to 10 workbook names, document links, service identifiers,
 and last-used timestamps in local extension storage.
 

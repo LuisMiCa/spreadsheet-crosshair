@@ -27,48 +27,83 @@ function runSettingsTests() {
   CrosshairSettings.override(state, 'tab', context, false)
   assert(CrosshairSettings.resolve(state, context).scope === 'global', 'Disabling both overrides restores Global')
   CrosshairSettings.override(state, 'book', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb', 'Re-enabling Book copies the current Global settings')
+  assert(CrosshairSettings.resolve(state, context).options.selected.color === '#ec0e2f', 'Re-enabling Book restores its saved custom settings')
   CrosshairSettings.update(state, 'book', context, 'hovered', {
     rowPosition: 'above', columnPosition: 'right', thickness: 6, opacity: 0.45, contrastOutline: true, colorMode: 'balanced',
     style: 'patterned-lines', patternSpacing: 18,
   })
   CrosshairSettings.override(state, 'tab', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 6 &&
-    CrosshairSettings.resolve(state, context).options.selected.color === '#0eeccb',
-    'Re-enabling a worksheet copies both guide modes from its current Book parent')
-  assert(CrosshairSettings.resolve(state, context).options.hovered.rowPosition === 'above' &&
-    CrosshairSettings.resolve(state, context).options.hovered.columnPosition === 'right',
-    'Worksheet copies include independent row and column edges')
-  assert(CrosshairSettings.resolve(state, context).options.hovered.contrastOutline === true,
+  assert(CrosshairSettings.resolve(state, context).options.hovered.thickness === 4 &&
+    CrosshairSettings.resolve(state, context).options.selected.mode === 'none',
+    'Re-enabling a worksheet restores both saved guide profiles')
+  const fresh = { ...context, tabKey: 'fresh-sheet' }
+  CrosshairSettings.activate(state, 'tab', fresh)
+  assert(CrosshairSettings.resolve(state, fresh).options.hovered.rowPosition === 'above' &&
+    CrosshairSettings.resolve(state, fresh).options.hovered.columnPosition === 'right',
+    'First activation copies independent row and column edges from the parent')
+  assert(CrosshairSettings.resolve(state, fresh).options.hovered.contrastOutline === true,
     'Worksheet presets copy the parent contrast outline option')
-  assert(CrosshairSettings.resolve(state, context).options.hovered.colorMode === 'balanced',
+  assert(CrosshairSettings.resolve(state, fresh).options.hovered.colorMode === 'balanced',
     'Worksheet presets copy the parent blend mode')
-  assert(CrosshairSettings.resolve(state, context).options.hovered.style === 'patterned-lines' &&
-    CrosshairSettings.resolve(state, context).options.hovered.patternSpacing === 18,
+  assert(CrosshairSettings.resolve(state, fresh).options.hovered.style === 'patterned-lines' &&
+    CrosshairSettings.resolve(state, fresh).options.hovered.patternSpacing === 18,
     'Worksheet presets copy the parent pattern and spacing')
-  CrosshairSettings.update(state, 'tab', context, 'hovered', { opacity: 0.9 })
+  CrosshairSettings.update(state, 'tab', fresh, 'hovered', { opacity: 0.9 })
   assert(CrosshairSettings.record(state, 'book', context).options.hovered.opacity === 0.45 && state.global.hovered.opacity === 0.7,
     'Editing copied worksheet settings does not mutate either parent')
   CrosshairSettings.override(state, 'tab', context, false)
   CrosshairSettings.update(state, 'book', context, 'hovered', { opacity: 0.55, thickness: 7 })
   CrosshairSettings.override(state, 'tab', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.hovered.opacity === 0.55 &&
-    CrosshairSettings.resolve(state, context).options.hovered.thickness === 7,
-    'A new custom activation replaces old worksheet options with updated parent values')
+  assert(CrosshairSettings.resolve(state, context).options.hovered.opacity === 0.7 &&
+    CrosshairSettings.resolve(state, context).options.hovered.thickness === 4,
+    'Reactivation keeps worksheet settings after the parent has changed')
   CrosshairSettings.override(state, 'book', context, false)
   CrosshairSettings.override(state, 'tab', context, false)
   CrosshairSettings.update(state, 'global', null, 'hovered', { opacity: 0.6 })
-  CrosshairSettings.override(state, 'tab', context, true)
-  assert(CrosshairSettings.resolve(state, context).options.hovered.opacity === 0.6,
-    'A worksheet copies Global when its Book override is disabled')
+  const globalChild = { ...context, tabKey: 'global-child' }
+  CrosshairSettings.activate(state, 'tab', globalChild)
+  assert(CrosshairSettings.resolve(state, globalChild).options.hovered.opacity === 0.6,
+    'A new worksheet copies Global when its Book override is disabled')
+  CrosshairSettings.activate(state, 'tab', context)
   CrosshairSettings.update(state, 'tab', context, 'selected', { color: '#ff0000' })
   CrosshairSettings.override(state, 'book', context, true)
-  assert(CrosshairSettings.record(state, 'book', context).options.selected.color === '#0eeccb',
-    'A book copies Global even while a worksheet override is active')
+  assert(CrosshairSettings.record(state, 'book', context).options.selected.color === '#ec0e2f',
+    'An existing book keeps its saved settings while a worksheet override is active')
   CrosshairSettings.update(state, 'book', context, 'selected', { color: '#ec930e' })
   CrosshairSettings.override(state, 'book', context, true)
   assert(CrosshairSettings.record(state, 'book', context).options.selected.color === '#ec930e',
     'Repeated enable messages do not reset an already active custom scope')
+
+  const bookPreset = JSON.stringify(CrosshairSettings.record(state, 'book', context).options)
+  const tabPreset = JSON.stringify(CrosshairSettings.record(state, 'tab', context).options)
+  CrosshairSettings.activate(state, 'book', context)
+  assert(CrosshairSettings.resolve(state, context).scope === 'book' &&
+    JSON.stringify(CrosshairSettings.record(state, 'tab', context).options) === tabPreset,
+    'Choosing Workbook disables the current worksheet override without losing its preset')
+  assert(CrosshairSettings.resolve(state, fresh).scope === 'tab', 'Choosing a scope leaves other worksheet overrides active')
+  CrosshairSettings.activate(state, 'global', context)
+  assert(CrosshairSettings.resolve(state, context).scope === 'global' &&
+    CrosshairSettings.resolve(state, second).scope === 'global' &&
+    CrosshairSettings.resolve(state, fresh).scope === 'tab',
+    'Choosing Global restores workbook inheritance while independent worksheet overrides remain in use')
+  assert(JSON.stringify(CrosshairSettings.editor(state, 'book', context)) === bookPreset &&
+    JSON.stringify(CrosshairSettings.editor(state, 'tab', context)) === tabPreset,
+    'Viewing inactive scopes shows their saved settings')
+  CrosshairSettings.activate(state, 'tab', context)
+  assert(CrosshairSettings.resolve(state, context).scope === 'tab' &&
+    JSON.stringify(CrosshairSettings.resolve(state, context).options) === tabPreset &&
+    CrosshairSettings.resolve(state, second).scope === 'global',
+    'Choosing Worksheet restores its preset without enabling the workbook override')
+  CrosshairSettings.activate(state, 'book', context)
+  assert(JSON.stringify(CrosshairSettings.resolve(state, context).options) === bookPreset,
+    'Choosing Workbook again restores its saved preset')
+  for (const [invalidScope, invalidContext] of [['unknown', context], ['book', null], ['tab', { bookKey: 'book-a' }]]) {
+    const before = JSON.stringify(state)
+    let rejected = false
+    try { CrosshairSettings.activate(state, invalidScope, invalidContext) } catch { rejected = true }
+    assert(rejected && JSON.stringify(state) === before, 'Invalid scope activation cannot partially change settings')
+  }
+  CrosshairSettings.activate(state, 'tab', context)
 
   const stored = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: state })
   assert(JSON.stringify(stored) === JSON.stringify(CrosshairSettings.normalize(state)),

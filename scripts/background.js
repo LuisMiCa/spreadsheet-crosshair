@@ -115,7 +115,7 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: true, tabId: sender.tab?.id, frameId: sender.frameId })
     return
   }
-  if (!message || !['settings:get', 'settings:update', 'settings:override', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
+  if (!message || !['settings:get', 'settings:update', 'settings:scope', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
   const operation = message.type === 'preview:hover'
     ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }, { frameId: message.frameId }).then(() => ({}))
     : message.type === 'context:get'
@@ -129,11 +129,8 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return { state }
         }
         return save(state => {
-          if (message.type === 'settings:override') {
-            if (message.scope === 'book' && CrosshairSettings.resolve(state, message.context).scope === 'tab') {
-              throw new Error(ExtensionI18n.t('scope_book_blocked'))
-            }
-            CrosshairSettings.override(state, message.scope, message.context, message.enabled)
+          if (message.type === 'settings:scope') {
+            CrosshairSettings.activate(state, message.scope, message.context)
           } else {
             if (message.scope !== CrosshairSettings.resolve(state, message.context).scope) {
               throw new Error(ExtensionI18n.t('scope_edit_blocked'))

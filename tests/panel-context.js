@@ -36,11 +36,12 @@ function installPanelContextMock(seed) {
           return response
         }
         if (message.type !== 'settings:get') {
+          if (harness.failWrites) throw new Error('Settings storage is unavailable')
           harness.writes.push(structuredClone(message))
           if (message.type === 'settings:update') {
             CrosshairSettings.update(harness.state, message.scope, message.context, message.mode, message.patch)
-          } else if (message.type === 'settings:override') {
-            CrosshairSettings.override(harness.state, message.scope, message.context, message.enabled)
+          } else if (message.type === 'settings:scope') {
+            CrosshairSettings.activate(harness.state, message.scope, message.context)
           } else if (message.type === 'settings:reset') harness.state = CrosshairSettings.defaults()
         }
         const response = { ok: true, state: structuredClone(harness.state) }
@@ -133,13 +134,13 @@ function installPanelContextMock(seed) {
     }
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
-    const selectedScope = () => doc.querySelector('[data-scope][aria-selected="true"]')?.dataset.scope
+    const selectedScope = () => doc.querySelector('[data-scope][aria-pressed="true"]')?.dataset.scope
     const check = (scope, options, label) => {
       assert(selectedScope() === scope, `${label}: opens the ${scope} settings group (got ${selectedScope()})`)
       const applied = CrosshairSettings.resolve(harness.state, harness.context).scope
-      assert(doc.querySelectorAll('[data-scope][data-active="true"]').length === 1 &&
-        doc.querySelector('[data-scope][data-active="true"]').dataset.scope === applied,
-        `${label}: the Active marker identifies the applied settings independently of the editor`)
+      assert(doc.querySelectorAll('[data-activate-scope]:checked').length === 1 &&
+        doc.querySelector('[data-activate-scope]:checked').dataset.activateScope === applied,
+        `${label}: the radio identifies the applied settings independently of the viewed scope`)
       for (const mode of ['selected', 'hovered']) {
         const card = doc.querySelector(`[data-mode="${mode}"]`)
         const profile = options[mode]
@@ -214,16 +215,17 @@ function installPanelContextMock(seed) {
       'Arrow keys wrap from Selected back to the leftmost Hovered tab')
     doc.getElementById('scope-book').click()
     const inheritedNotice = doc.getElementById('scope-note')
-    const animates = !win.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const attention = inheritedNotice.getAnimations()[0]
-    assert(!inheritedNotice.hidden && Boolean(attention) === animates,
-      'Switching scope emphasizes its notice and respects reduced-motion preferences')
+    assert(!inheritedNotice.hidden && inheritedNotice.textContent.includes('Viewing Workbook') &&
+      inheritedNotice.textContent.includes('Using Global') && doc.querySelector('[data-activate-scope=global]').checked,
+      'Viewing an inactive scope explains which scope remains in use')
+    assert(doc.querySelectorAll('.scopes button input').length === 0 && !doc.querySelector('.scopes [role=tab]') &&
+      doc.getElementById('scope-book').getAttribute('aria-pressed') === 'true',
+      'Scope names and native radios are separate controls without nested buttons or tab semantics')
+    check('book', CrosshairSettings.record(harness.state, 'book', second).options, 'View saved inactive workbook settings')
     harness.storageChanged()
     await tick()
-    assert(inheritedNotice.getAnimations()[0] === attention, 'A settings refresh does not restart the scope notice animation')
     doc.getElementById('scope-global').click()
-    assert(Boolean(doc.getElementById('scope-description').getAnimations().length) === animates,
-      'Scopes without a warning emphasize their description instead')
+    assert(inheritedNotice.hidden, 'The viewed active scope needs no read-only note')
     assert(harness.writes.length === 0, 'Switching scope and guide tabs never writes settings')
     await switchTo(first)
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Worksheet override')
@@ -246,16 +248,16 @@ function installPanelContextMock(seed) {
     check('global', harness.state.global, 'Manual scope survives panel focus')
     harness.switchTo(other, 11)
     await tick()
-    assert(doc.getElementById('scope-tab').dataset.active === 'true' && selectedScope() === 'global',
+    assert(doc.querySelector('[data-activate-scope=tab]').checked && selectedScope() === 'global',
       'A panel stays bound to its own browser tab')
     harness.switchTo(other, 10, 4)
     await tick()
-    assert(doc.getElementById('scope-tab').dataset.active === 'true' && selectedScope() === 'global',
+    assert(doc.querySelector('[data-activate-scope=tab]').checked && selectedScope() === 'global',
       'A panel ignores context changes from a different workbook frame')
     harness.storageChanged()
     await tick()
     check('global', harness.state.global, 'Manual scope survives a settings refresh')
-    assert(doc.getElementById('scope-tab').dataset.active === 'true', 'Effective scope badge remains accurate while editing Global')
+    assert(doc.querySelector('[data-activate-scope=tab]').checked, 'Effective scope badge remains accurate while editing Global')
     const lockedWrites = harness.writes.length
     doc.getElementById('selected-opacity').value = '99'
     doc.getElementById('selected-opacity').dispatchEvent(new win.Event('input', { bubbles: true }))
@@ -263,11 +265,12 @@ function installPanelContextMock(seed) {
     assert(harness.writes.length === lockedWrites && doc.querySelector('[data-mode="selected"]').disabled,
       'Even a dispatched input event cannot save guide settings in an inactive Global scope')
     doc.getElementById('scope-book').click()
-    assert(doc.getElementById('override-enabled').disabled && !doc.getElementById('scope-use-active').hidden &&
-      doc.getElementById('scope-use-active').textContent === 'Go to the active scope' &&
-      doc.getElementById('scope-note').contains(doc.getElementById('scope-use-active')),
-      'A worksheet override locks workbook changes and offers a route to the active scope')
-    doc.getElementById('scope-use-active').click()
+    assert(doc.querySelector('[data-mode=selected]').disabled && !doc.querySelector('[data-activate-scope=book]').disabled &&
+      doc.getElementById('scope-note').textContent.includes('Using Worksheet'),
+      'An inactive workbook is read-only and its radio remains available for activation')
+    const writesBeforeReturn = harness.writes.length
+    doc.querySelector('[data-activate-scope]:checked').click()
+    assert(harness.writes.length === writesBeforeReturn, 'Clicking the already active radio returns to its scope without saving')
     check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Return to active scope')
     doc.getElementById('scope-global').click()
     const panelState = (open, visible) => panel.stateHost.post({ open, visible })
@@ -296,6 +299,11 @@ function installPanelContextMock(seed) {
     await switchTo(null)
     assert(selectedScope() === 'global' && doc.getElementById('scope-book').disabled &&
       doc.getElementById('scope-tab').disabled, 'Unsupported browser tabs show Global with custom scopes unavailable')
+    const unsupportedWrites = harness.writes.length
+    doc.querySelector('[data-activate-scope=tab]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }))
+    assert(doc.querySelector('[data-activate-scope=book]').disabled && doc.querySelector('[data-activate-scope=tab]').disabled &&
+      doc.querySelector('[data-activate-scope=global]').checked && harness.writes.length === unsupportedWrites,
+      'Unavailable custom-scope radios cannot activate settings even through a dispatched click')
     harness.state.books[first.bookKey].enabled = true
     harness.storageChanged()
     await switchTo(first, 10)
@@ -317,7 +325,7 @@ function installPanelContextMock(seed) {
       'An older context response cannot restore the previous worksheet or scope')
     harness.holdContexts = false
 
-    doc.getElementById('scope-use-active').click()
+    doc.querySelector('[data-activate-scope]:checked').click()
     selectedGuide.click()
     const opacity = doc.getElementById('selected-opacity')
     opacity.focus()
@@ -728,41 +736,98 @@ function installPanelContextMock(seed) {
       'Switching worksheets closes the picker and displays the new worksheet colour')
     await switchTo(first)
 
-    doc.getElementById('override-enabled').click()
-    await tick()
+    const chooseScope = async targetScope => {
+      doc.querySelector(`[data-activate-scope=${targetScope}]`).click()
+      await tick()
+    }
+    const savedTab = JSON.stringify(CrosshairSettings.record(harness.state, 'tab', first).options)
+    const savedBook = JSON.stringify(CrosshairSettings.record(harness.state, 'book', first).options)
+    const beforeActivation = harness.writes.length
+    await chooseScope('book')
+    const activation = harness.writes.at(-1)
+    assert(harness.writes.length === beforeActivation + 1 && activation.type === 'settings:scope' &&
+      activation.scope === 'book' && activation.context.tabKey === first.tabKey,
+      'A radio selects the scope with one frame-bound settings operation')
+    check('book', CrosshairSettings.record(harness.state, 'book', first).options, 'Activate Workbook over a worksheet override')
+    assert(JSON.stringify(CrosshairSettings.record(harness.state, 'tab', first).options) === savedTab,
+      'Activating Workbook keeps the worksheet custom values')
     harness.state.books[first.bookKey].options.selected.color = '#2ad5d5'
-    harness.state.books[first.bookKey].options.hovered.opacity = 0.62
-    harness.storageChanged()
-    await tick()
-    doc.getElementById('override-enabled').click()
-    await tick()
-    options = CrosshairSettings.resolve(harness.state, first).options
-    assert(options.selected.color === '#2ad5d5' && options.hovered.opacity === 0.62,
-      'Enabling worksheet custom settings copies the latest parent values for both guide modes')
-    check('tab', options, 'Fresh worksheet custom preset')
-    doc.getElementById('scope-book').click()
-    const writesBeforeLockedOverride = harness.writes.length
-    doc.getElementById('override-enabled').click()
-    assert(harness.writes.length === writesBeforeLockedOverride && doc.getElementById('override-enabled').disabled,
-      'Workbook overrides cannot be changed while a worksheet override is active')
-    await switchTo(second)
-    doc.getElementById('override-enabled').click()
-    await tick()
-    harness.state.global.selected.color = '#ec930e'
     harness.state.global.hovered.opacity = 0.54
     harness.storageChanged()
     await tick()
-    doc.getElementById('override-enabled').click()
+    await chooseScope('tab')
+    assert(JSON.stringify(CrosshairSettings.resolve(harness.state, first).options) === savedTab,
+      'Reactivating Worksheet restores its saved values after parent settings change')
+    check('tab', CrosshairSettings.resolve(harness.state, first).options, 'Restore Worksheet preset')
+    doc.getElementById('scope-book').click()
+    assert(doc.querySelector('[data-mode=selected]').disabled && doc.getElementById('selected-color').value === '#2ad5d5',
+      'Viewing Workbook exposes its saved values without activating it')
+    await chooseScope('global')
+    assert(!CrosshairSettings.record(harness.state, 'tab', first).enabled &&
+      !CrosshairSettings.record(harness.state, 'book', first).enabled &&
+      JSON.stringify(CrosshairSettings.record(harness.state, 'tab', first).options) === savedTab,
+      'Choosing Global disables the current overrides while preserving their custom values')
+    check('global', harness.state.global, 'Activate Global')
+    await chooseScope('book')
+    assert(CrosshairSettings.resolve(harness.state, first).options.selected.color === '#2ad5d5',
+      'Reactivating Workbook restores its saved colour instead of copying Global again')
+    const freshContext = { ...first, tabKey: 'fresh-ui-sheet' }
+    await switchTo(freshContext)
+    const parentPreset = JSON.stringify(CrosshairSettings.resolve(harness.state, freshContext).options)
+    await chooseScope('tab')
+    assert(JSON.stringify(CrosshairSettings.resolve(harness.state, freshContext).options) === parentPreset,
+      'First worksheet activation copies both guide profiles from the inherited parent')
+    await switchTo(first)
+    await chooseScope('tab')
+    const beforeViewKeys = harness.writes.length
+    doc.getElementById('scope-tab').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    assert(selectedScope() === 'global' && harness.writes.length === beforeViewKeys &&
+      doc.querySelector('[data-activate-scope=tab]').checked, 'Scope-name arrow navigation only changes the view')
+    const tabRadio = doc.querySelector('[data-activate-scope=tab]')
+    tabRadio.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
     await tick()
-    const bookOptions = CrosshairSettings.record(harness.state, 'book', first).options
-    assert(bookOptions.selected.color === '#ec930e' && bookOptions.hovered.opacity === 0.54 &&
-      CrosshairSettings.resolve(harness.state, first).options.hovered.opacity === 0.62,
-      'Enabling book custom settings copies Global while another worksheet override remains independent')
-    check('book', bookOptions, 'Fresh book custom preset')
+    assert(selectedScope() === 'global' && doc.querySelector('[data-activate-scope=global]').checked &&
+      doc.activeElement.dataset.activateScope === 'global', 'Radio navigation activates and focuses Global')
+    doc.querySelector('[data-activate-scope=global]').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    await tick()
+    assert(selectedScope() === 'tab' && tabRadio.checked && doc.activeElement === tabRadio &&
+      JSON.stringify(CrosshairSettings.resolve(harness.state, first).options) === savedTab,
+      'Radio navigation restores Worksheet settings and keeps the selected circle focused')
+    assert(savedBook !== JSON.stringify(CrosshairSettings.record(harness.state, 'book', first).options),
+      'The test retains its separate parent edit across all scope switches')
     const reopened = await createPanel(first)
-    assert(reopened.doc.querySelector('[data-scope][aria-selected="true"]').dataset.scope === 'tab',
+    assert(reopened.doc.querySelector('[data-scope][aria-pressed="true"]').dataset.scope === 'tab',
       'Opening the panel selects the current worksheet override')
     reopened.frame.remove()
+
+    const delayed = await createPanel(first, CrosshairSettings.defaults())
+    delayed.harness.holdWrites = true
+    delayed.doc.querySelector('[data-activate-scope=book]').click()
+    await until(() => delayed.harness.saves.length === 1, 'delayed scope activation')
+    delayed.harness.context = other
+    delayed.stateHost.post({ open: true, visible: true })
+    await until(() => delayed.doc.querySelector('[data-scope][aria-pressed=true]')?.dataset.scope === 'global',
+      'worksheet switch during a scope activation')
+    delayed.harness.saves[0]()
+    await tick()
+    assert(delayed.doc.querySelector('[data-activate-scope=global]').checked &&
+      delayed.doc.getElementById('scope-global').getAttribute('aria-pressed') === 'true' &&
+      delayed.harness.writes[0].context.bookKey === first.bookKey,
+      'A delayed activation keeps its original workbook and cannot restore a previous worksheet view')
+    delayed.harness.holdWrites = false
+    delayed.harness.failWrites = true
+    delayed.doc.querySelector('[data-activate-scope=tab]').click()
+    await until(() => !delayed.doc.getElementById('error').hidden &&
+      delayed.doc.querySelector('[data-activate-scope=global]').checked, 'failed activation rollback')
+    assert(delayed.doc.querySelector('[data-mode=selected]').disabled &&
+      CrosshairSettings.resolve(delayed.harness.state, other).scope === 'global',
+      'A failed activation restores the saved radio and keeps the inactive view read-only')
+    delayed.harness.failWrites = false
+    delayed.doc.querySelector('[data-activate-scope=tab]').click()
+    await tick()
+    assert(delayed.doc.querySelector('[data-activate-scope=tab]').checked && delayed.doc.getElementById('error').hidden,
+      'Scope activation can recover after a storage failure')
+    delayed.frame.remove()
 
     const visibilityState = structuredClone(harness.state)
     CrosshairSettings.update(visibilityState, 'tab', first, 'selected', {
@@ -817,6 +882,16 @@ function installPanelContextMock(seed) {
     for (const width of [340, 260]) {
       fixed.frame.style.width = `${width}px`
       await tick()
+      for (const option of fixed.doc.querySelectorAll('.scope-option')) {
+        const button = option.querySelector('button')
+        const radio = option.querySelector('input')
+        const bounds = option.getBoundingClientRect()
+        const name = button.getBoundingClientRect()
+        const circle = radio.getBoundingClientRect()
+        assert(bounds.left >= 0 && bounds.right <= width && button.scrollWidth <= button.clientWidth + 1 &&
+          (name.right <= circle.left || name.bottom <= circle.top),
+          `Scope name and radio remain separate without clipping in a ${width}px panel`)
+      }
       const pattern = fixedCard.querySelector('[data-pattern="checks"]')
       const patternScale = pattern.patternTransform.baseVal.consolidate().matrix
       const screenScale = pattern.ownerSVGElement.getScreenCTM()
@@ -833,7 +908,7 @@ function installPanelContextMock(seed) {
     fixed.doc.getElementById('reset-all').click()
     await tick()
     assert(JSON.stringify(fixed.harness.state) === JSON.stringify(CrosshairSettings.defaults()) &&
-      fixed.doc.getElementById('scope-global').getAttribute('aria-selected') === 'true',
+      fixed.doc.getElementById('scope-global').getAttribute('aria-pressed') === 'true',
       'Reset settings restores guide defaults and returns to the Global scope')
     fixed.frame.remove()
     const cryptpadContext = { provider: 'cryptpad', panel: 'popup', bookKey: 'cryptpad:sha256:opaque-document',
@@ -881,7 +956,7 @@ function installPanelContextMock(seed) {
       'Firefox settings also fit a screen with negative display coordinates')
     clipped.frame.remove()
     const promoted = await createPanel({ ...first, provider: 'wps' }, initial, { promoted: true, frameId: 7 })
-    const promotedScope = () => promoted.doc.querySelector('[data-scope][aria-selected="true"]')?.dataset.scope
+    const promotedScope = () => promoted.doc.querySelector('[data-scope][aria-pressed="true"]')?.dataset.scope
     const notifyFromEditor = () => promoted.ownerFrame.contentWindow.postMessage({ type: 'fixture:notify-panel' }, location.origin)
     const promotedSwitch = async (next, applied) => {
       const reads = promoted.harness.contextReads
@@ -889,7 +964,7 @@ function installPanelContextMock(seed) {
       notifyFromEditor()
       await until(() => promoted.harness.contextReads > reads && promotedScope() === applied,
         `promoted WPS panel follows ${applied} settings`)
-      assert(promoted.doc.querySelector('[data-scope][data-active="true"]').dataset.scope === applied,
+      assert(promoted.doc.querySelector('[data-activate-scope]:checked').dataset.activateScope === applied,
         'The promoted panel updates its active scope marker with its owning worksheet')
     }
     await until(() => !!promoted.host.statePort, 'promoted panel state channel')
