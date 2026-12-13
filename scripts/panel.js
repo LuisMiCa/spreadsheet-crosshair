@@ -472,16 +472,18 @@ const postHost = (action, detail = {}, transfer = []) => {
 
 const panelHeader = document.querySelector('.app-header')
 const panelContent = document.getElementById('panel-content')
+const panelFooter = document.querySelector('footer')
 const reportContentHeight = () => {
   if (!initialized || !visible || popupMode) return
   // Measure the full controls outside the scrollport's height constraint,
   // excluding the colour picker's temporary popup.
-  const height = Math.ceil(panelHeader.getBoundingClientRect().height + panelContent.getBoundingClientRect().height)
+  const height = Math.ceil(panelHeader.getBoundingClientRect().height + panelContent.getBoundingClientRect().height + panelFooter.getBoundingClientRect().height)
   if (height > 0) postHost('content-height', { height })
 }
 const contentObserver = new ResizeObserver(reportContentHeight)
 contentObserver.observe(panelHeader)
 contentObserver.observe(panelContent)
+contentObserver.observe(panelFooter)
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
 document.getElementById('workbooks-show').addEventListener('click', () => showWorkbooks(true))
 document.getElementById('workbooks-back').addEventListener('click', () => showWorkbooks(false))

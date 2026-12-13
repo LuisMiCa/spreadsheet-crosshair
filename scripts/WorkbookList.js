@@ -42,10 +42,12 @@ class WorkbookList {
         </section>
         <section id="${id}-panel-open" class="workbook-view" data-workbook-panel="open" role="tabpanel" aria-labelledby="${id}-tab-open" tabindex="0" hidden>
           <div class="workbook-actions"><button class="workbook-refresh" type="button" data-i18n="refresh">Refresh</button></div>
+          <p class="workbook-hint" data-i18n="open_hint">Switch to a spreadsheet already open in this browser.</p>
           <ul class="workbook-open workbook-items" aria-label="Open spreadsheets" data-i18n-aria-label="open_spreadsheets"></ul>
           <p class="workbook-open-empty workbook-empty" hidden data-i18n="open_empty">No spreadsheets open in this browser.</p>
         </section>
         <section id="${id}-panel-services" class="workbook-view" data-workbook-panel="services" role="tabpanel" aria-labelledby="${id}-tab-services" tabindex="0" hidden>
+          <p class="workbook-hint" data-i18n="services_hint">Open a supported service to create or find a spreadsheet.</p>
           <nav class="services" aria-label="Open a spreadsheet service" data-i18n-aria-label="services_title">
             ${WorkbookList.services.map(service => `
               <a href="${service.url}" target="_blank" rel="noopener noreferrer">

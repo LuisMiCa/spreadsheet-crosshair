@@ -398,6 +398,12 @@
   "recents_hint": {
     "message": "Usadas recentemente com o Crosshair e guardadas apenas neste navegador. Desativar esta opção limpa a lista. As ligações do CryptPad com chaves de encriptação são excluídas."
   },
+  "open_hint": {
+    "message": "Mude para uma folha de cálculo já aberta neste navegador."
+  },
+  "services_hint": {
+    "message": "Abra um serviço compatível para criar ou encontrar uma folha de cálculo."
+  },
   "open_empty": {
     "message": "Não há folhas de cálculo abertas neste navegador."
   },

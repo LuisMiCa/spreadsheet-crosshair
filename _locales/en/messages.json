@@ -398,6 +398,12 @@
   "recents_hint": {
     "message": "Recently used with Crosshair and saved only in this browser. Turning this off clears the list. CryptPad links containing encryption keys are excluded."
   },
+  "open_hint": {
+    "message": "Switch to a spreadsheet already open in this browser."
+  },
+  "services_hint": {
+    "message": "Open a supported service to create or find a spreadsheet."
+  },
   "open_empty": {
     "message": "No spreadsheets open in this browser."
   },

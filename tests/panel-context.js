@@ -948,8 +948,10 @@ function installPanelContextMock(seed) {
     await until(() => clipped.doc.body.getBoundingClientRect().height === 461,
       'Firefox settings fit the visible screen even if the native viewport stays at 600px')
     const scroller = clipped.doc.getElementById('panel-scroll')
-    assert(clipped.win.innerHeight === 600 && scroller.clientHeight === 417 && scroller.scrollHeight > scroller.clientHeight,
-      'Firefox keeps all settings scrollable inside a clipped native popup')
+    const clippedFooter = clipped.doc.querySelector('footer').getBoundingClientRect()
+    assert(clipped.win.innerHeight === 600 && Math.abs(clippedFooter.bottom - 461) < 1 &&
+      Math.abs(scroller.getBoundingClientRect().bottom - clippedFooter.top) < 1 && scroller.scrollHeight > scroller.clientHeight,
+      'Firefox keeps all settings scrollable above the visible footer inside a clipped native popup')
     clipped.harness.popupScreen = { availTop: -550, height: 550, top: -430 }
     clipped.win.dispatchEvent(new clipped.win.Event('resize'))
     await until(() => clipped.doc.body.getBoundingClientRect().height === 418,
