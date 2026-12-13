@@ -32,24 +32,26 @@
       <div id="panel-content" class="panel-content">
         <main>
           <div id="settings-view">
-            <fieldset class="scope-control" aria-describedby="scope-help">
-              <legend data-i18n="scope_group">Scope</legend>
-              <div class="scopes">
-                <div class="scope-option">
-                  <button id="scope-global" type="button" data-scope="global" aria-controls="editor" aria-pressed="true" data-i18n="scope_global">Global</button>
-                  <label class="scope-activate"><input type="radio" name="active-scope" value="global" data-activate-scope="global" aria-label="Use Global settings" checked /></label>
+            <div class="scope-header">
+              <fieldset class="scope-control" aria-describedby="scope-help">
+                <legend data-i18n="scope_group">Scope</legend>
+                <div class="scopes">
+                  <div class="scope-option">
+                    <button id="scope-global" type="button" data-scope="global" aria-controls="editor" aria-pressed="true" data-i18n="scope_global">Global</button>
+                    <label class="scope-activate"><input type="radio" name="active-scope" value="global" data-activate-scope="global" aria-label="Use Global settings" checked /></label>
+                  </div>
+                  <div class="scope-option">
+                    <button id="scope-book" type="button" data-scope="book" aria-controls="editor" aria-pressed="false" data-i18n="scope_book">Workbook</button>
+                    <label class="scope-activate"><input type="radio" name="active-scope" value="book" data-activate-scope="book" aria-label="Use Workbook settings" /></label>
+                  </div>
+                  <div class="scope-option">
+                    <button id="scope-tab" type="button" data-scope="tab" aria-controls="editor" aria-pressed="false" data-i18n="scope_tab">Worksheet</button>
+                    <label class="scope-activate"><input type="radio" name="active-scope" value="tab" data-activate-scope="tab" aria-label="Use Worksheet settings" /></label>
+                  </div>
                 </div>
-                <div class="scope-option">
-                  <button id="scope-book" type="button" data-scope="book" aria-controls="editor" aria-pressed="false" data-i18n="scope_book">Workbook</button>
-                  <label class="scope-activate"><input type="radio" name="active-scope" value="book" data-activate-scope="book" aria-label="Use Workbook settings" /></label>
-                </div>
-                <div class="scope-option">
-                  <button id="scope-tab" type="button" data-scope="tab" aria-controls="editor" aria-pressed="false" data-i18n="scope_tab">Worksheet</button>
-                  <label class="scope-activate"><input type="radio" name="active-scope" value="tab" data-activate-scope="tab" aria-label="Use Worksheet settings" /></label>
-                </div>
-              </div>
-              <p id="scope-help" data-i18n="scope_help">Click a name to view; select its circle to activate.</p>
-            </fieldset>
+              </fieldset>
+            </div>
+            <p id="scope-help" data-i18n="scope_help">Click a name to view; select its circle to activate.</p>
             <section id="editor" aria-labelledby="scope-global">
               <div class="scope-description">
                 <p id="scope-description" data-i18n="scope_global_description">Defaults for every workbook and worksheet without custom settings.</p>

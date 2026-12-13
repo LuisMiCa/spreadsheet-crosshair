@@ -32,7 +32,20 @@ h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 0; 
 .panel-tool:hover { background: #fff0ef; border-color: #efcfcd; color: #b84444; }
 .beta { color: #854d0e; background: #fef3c7; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
 main { padding: 12px 14px 0; }
-.scope-control { min-width: 0; margin: 0 0 10px; padding: 0; border: 0; }
+.scope-header {
+  --scope-padding-top: 12px;
+  position: sticky;
+  /* Scroll the heading away before the buttons stick below the title bar. */
+  top: calc(-1lh - 6px - var(--scope-padding-top));
+  z-index: 10;
+  margin: -12px -14px 0;
+  padding: var(--scope-padding-top) 14px 0;
+  font-size: 12px;
+  background: #f5f7fb;
+  box-shadow: 0 1px 0 #e4e9f1;
+}
+.scope-header::after { content: ''; position: absolute; top: calc(100% + 1px); inset-inline: 0; height: 10px; background: linear-gradient(to bottom, #f5f7fb, #f5f7fb00); pointer-events: none; }
+.scope-control { min-width: 0; margin: 0; padding: 0; border: 0; }
 .scope-control legend { padding: 0; margin-bottom: 6px; font-size: 12px; font-weight: 650; }
 .scopes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .scope-option { display: flex; min-width: 0; border: 1px solid #d5deeb; border-radius: 7px; background: #fff; }
@@ -45,7 +58,7 @@ main { padding: 12px 14px 0; }
 .scopes button:disabled { opacity: 0.45; cursor: default; }
 .scope-activate:has(input:disabled) { opacity: 0.45; cursor: default; }
 .scope-activate input:disabled { cursor: default; }
-#scope-help { margin: 7px 0 0; color: #6b778a; font-size: 10px; }
+#scope-help { margin: 7px 0 10px; color: #6b778a; font-size: 10px; }
 .scope-description { padding: 0 0 12px; }
 .scope-description p { margin: 0; color: #6b778a; font-size: 11px; border-radius: 5px; }
 .scope-description .scope-note { margin-top: 6px; color: #46566e; }
@@ -123,6 +136,7 @@ footer button:hover { text-decoration: underline; }
 @media (max-width: 300px) {
   .panel-drag .beta, .panel-drag > img { display: none; }
   main { padding: 0 10px; }
+  .scope-header { --scope-padding-top: 0px; margin: 0 -10px; padding-inline: 10px; }
   .guide-card { padding: 11px; }
   .color-presets { grid-template-columns: repeat(4, 28px); }
 }
