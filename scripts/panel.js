@@ -475,9 +475,9 @@ document.body.addEventListener('pointerleave', () => { if (!document.hasFocus())
 
 // Only panel layout, interface labels, and refresh signals cross the page boundary. Settings stay
 // in extension messages and storage, isolated from the spreadsheet's scripts.
-const postHost = (action, detail = {}) => {
+const postHost = (action, detail = {}, transfer = []) => {
   if (popupMode) { if (action === 'close') window.close(); return }
-  if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
+  if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*', transfer)
 }
 
 const panelHeader = document.querySelector('.app-header')
@@ -501,16 +501,16 @@ const reportHeader = () => {
   postHost('header-bounds', { x, y, width, height })
 }
 new ResizeObserver(reportHeader).observe(dragHandle)
-window.addEventListener('message', event => {
-  if (event.source !== window.parent || event.data?.type !== 'spreadsheet-crosshair:panel-state') return
-  const reopening = event.data.open === true && !panelOpen
-  if (typeof event.data.open === 'boolean') panelOpen = event.data.open
+const receiveHostState = data => {
+  if (data?.type !== 'spreadsheet-crosshair:panel-state') return
+  const reopening = data.open === true && !panelOpen
+  if (typeof data.open === 'boolean') panelOpen = data.open
   if (reopening) {
     chooseActiveScope = true
     document.getElementById('panel-scroll').scrollTop = 0
   }
-  visible = event.data.visible === true
-  if (event.data.open === false && !document.getElementById('workbooks-view').hidden) {
+  visible = data.visible === true
+  if (data.open === false && !document.getElementById('workbooks-view').hidden) {
     // Closing ends list navigation; temporary tab hiding keeps its current view.
     showWorkbooks(false, false)
     document.getElementById('panel-scroll').scrollTop = 0
@@ -526,10 +526,21 @@ window.addEventListener('message', event => {
   // The host also notifies when its worksheet changes. Fetch current metadata
   // from the owning frame; no identifiers or settings cross the page boundary.
   if (initialized && visible) void refreshContext()
+}
+window.addEventListener('message', event => {
+  if (event.source === window.parent) receiveHostState(event.data)
 })
 // The initial iframe document inherits the spreadsheet's origin. Let the host
-// send state only after this extension page can receive it.
-postHost('ready')
+// send state only after this extension page can receive it. A WPS shared viewer
+// can host the panel outside its owning editor, so that editor is not parent.
+// Transfer a private state channel through the existing origin-checked handshake;
+// context and settings still travel only through extension messaging.
+if (!popupMode && window.parent !== window) {
+  const channel = new MessageChannel()
+  channel.port1.onmessage = event => receiveHostState(event.data)
+  window.addEventListener('pagehide', () => channel.port1.close(), { once: true })
+  postHost('ready', {}, [channel.port2])
+}
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return

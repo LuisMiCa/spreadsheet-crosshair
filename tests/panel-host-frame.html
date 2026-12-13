@@ -8,13 +8,18 @@
       window.send = (action, detail = {}) => parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*')
       document.getElementById('close').onclick = () => send('close')
       window.panelStates = []
-      window.addEventListener('message', event => {
-        if (event.data?.type === 'spreadsheet-crosshair:panel-state') {
-          panelStates.push(event.data)
+      const receive = data => {
+        if (data?.type === 'spreadsheet-crosshair:panel-state') {
+          panelStates.push(data)
           send('header-bounds', { x: 0, y: 0, width: 80, height: 20 })
         }
+      }
+      window.addEventListener('message', event => {
+        if (event.source === parent) receive(event.data)
       })
-      send('ready')
+      const channel = new MessageChannel()
+      channel.port1.onmessage = event => receive(event.data)
+      parent.postMessage({ type: 'spreadsheet-crosshair:panel', action: 'ready' }, '*', [channel.port2])
     </script>
   </body>
 </html>

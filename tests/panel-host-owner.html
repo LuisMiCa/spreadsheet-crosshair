@@ -12,6 +12,9 @@
         preview: active => panelPreviews.push(active),
       })
       window.addEventListener('pagehide', () => ownerPanel.destroy())
+      window.addEventListener('message', event => {
+        if (event.source === parent && event.data?.type === 'fixture:notify-panel') ownerPanel.notify()
+      })
     </script>
   </body>
 </html>

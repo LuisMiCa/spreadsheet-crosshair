@@ -1,6 +1,7 @@
 // Exercise the real panel markup and controls with frame-bound extension APIs.
 function installPanelContextMock(seed) {
-  location.hash = 'tabId=10&frameId=0' + (seed.popup ? '&popup=1' : '')
+  const ownerFrameId = seed.frameId ?? 0
+  location.hash = `tabId=10&frameId=${ownerFrameId}` + (seed.popup ? '&popup=1' : '')
   const event = () => ({
     listeners: [],
     addListener(listener) { this.listeners.push(listener) },
@@ -23,7 +24,7 @@ function installPanelContextMock(seed) {
       async sendMessage(message) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
-          if (message.tabId !== 10 || message.frameId !== 0) throw new Error('Context request left its owning workbook frame')
+          if (message.tabId !== 10 || message.frameId !== ownerFrameId) throw new Error('Context request left its owning workbook frame')
           if (seed.popup && !harness.initialSize) {
             const bounds = document.body.getBoundingClientRect()
             harness.initialSize = { width: bounds.width, height: bounds.height,
@@ -57,8 +58,8 @@ function installPanelContextMock(seed) {
       },
     } },
   }
-  harness.switchTo = (context, tabId = 10, frameId = 0) => {
-    if (tabId === 10 && frameId === 0) harness.context = context
+  harness.switchTo = (context, tabId = 10, frameId = ownerFrameId) => {
+    if (tabId === 10 && frameId === ownerFrameId) harness.context = context
     window.dispatchEvent(new MessageEvent('message', {
       source: window.parent,
       data: { type: 'spreadsheet-crosshair:panel-state', visible: true },
@@ -107,13 +108,22 @@ function installPanelContextMock(seed) {
     CrosshairSettings.override(initial, 'tab', disabled, false)
     CrosshairSettings.override(initial, 'book', first, false)
     const createPanel = async (context, seedState = initial, options = {}) => {
-      const frame = document.createElement('iframe')
+      let ownerFrame, host
+      if (options.promoted) {
+        ownerFrame = document.createElement('iframe')
+        ownerFrame.src = 'panel-host-owner.html'
+        document.body.appendChild(ownerFrame)
+        await until(() => !!ownerFrame.contentWindow?.ownerPanel, 'embedded workbook owner')
+        host = ownerFrame.contentWindow.ownerPanel
+        await host.open()
+      }
+      const frame = host?.frame ?? document.createElement('iframe')
       if (options.frameWidth) frame.style.width = `${options.frameWidth}px`
       if (options.frameHeight) frame.style.height = `${options.frameHeight}px`
       const base = new URL('../pages/', location.href).href
       const setup = `(${installPanelContextMock})(${JSON.stringify({ state: seedState, context, ...options })})`
       frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${setup}<\/script>`)
-      document.body.appendChild(frame)
+      if (!host) document.body.appendChild(frame)
       await until(() => frame.contentWindow?.panelHarness?.contextReads > 0,
         'panel initial context')
       frame.contentWindow.dispatchEvent(new frame.contentWindow.MessageEvent('message', {
@@ -121,7 +131,7 @@ function installPanelContextMock(seed) {
         data: { type: 'spreadsheet-crosshair:panel-state', open: true, visible: true },
       }))
       await tick()
-      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness }
+      return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness, host, ownerFrame }
     }
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
@@ -867,6 +877,51 @@ function installPanelContextMock(seed) {
     await until(() => clipped.doc.body.getBoundingClientRect().height === 418,
       'Firefox settings also fit a screen with negative display coordinates')
     clipped.frame.remove()
+    const promoted = await createPanel({ ...first, provider: 'wps' }, initial, { promoted: true, frameId: 7 })
+    const promotedScope = () => promoted.doc.querySelector('[data-scope][aria-selected="true"]')?.dataset.scope
+    const notifyFromEditor = () => promoted.ownerFrame.contentWindow.postMessage({ type: 'fixture:notify-panel' }, location.origin)
+    const promotedSwitch = async (next, applied) => {
+      const reads = promoted.harness.contextReads
+      promoted.harness.context = { ...next, provider: 'wps' }
+      notifyFromEditor()
+      await until(() => promoted.harness.contextReads > reads && promotedScope() === applied,
+        `promoted WPS panel follows ${applied} settings`)
+      assert(promoted.doc.querySelector('[data-scope][data-active="true"]').dataset.scope === applied,
+        'The promoted panel updates its active scope marker with its owning worksheet')
+    }
+    await until(() => !!promoted.host.statePort, 'promoted panel state channel')
+    assert(promoted.host.host.ownerDocument === document && promoted.frame.parentNode !== promoted.ownerFrame.contentDocument.body,
+      'The real settings panel is hosted outside its owning WPS editor frame')
+    await promotedSwitch(second, 'global')
+    await promotedSwitch(first, 'tab')
+    assert(promoted.doc.getElementById('selected-color').value === CrosshairSettings.record(initial, 'tab', first).options.selected.color,
+      'The promoted panel displays the active worksheet custom settings')
+    promoted.doc.getElementById('scope-global').click()
+    const previousReads = promoted.harness.contextReads
+    notifyFromEditor()
+    await until(() => promoted.harness.contextReads > previousReads, 'same worksheet notification')
+    assert(promotedScope() === 'global', 'A same-worksheet refresh preserves a manually viewed scope')
+    promoted.harness.state.books[first.bookKey].enabled = true
+    promoted.harness.storageChanged()
+    await promotedSwitch(disabled, 'book')
+    await promotedSwitch(first, 'tab')
+    promoted.doc.getElementById('scope-global').click()
+    const ignoredReads = promoted.harness.contextReads
+    promoted.win.dispatchEvent(new promoted.win.MessageEvent('message', {
+      source: promoted.ownerFrame.contentWindow,
+      data: { type: 'spreadsheet-crosshair:panel-state', open: true, visible: true },
+    }))
+    await tick()
+    assert(promoted.harness.contextReads === ignoredReads && promotedScope() === 'global',
+      'An inner frame cannot bypass the channel with an unverified window message')
+    promoted.host.close()
+    await tick()
+    await promoted.host.open()
+    await until(() => promotedScope() === 'tab', 'promoted panel reopens in the active scope')
+    assert(promoted.harness.writes.length === 0, 'Following promoted-panel worksheet contexts never writes settings')
+    promoted.host.destroy()
+    assert(promoted.host.statePort === null, 'Destroying a promoted panel closes its state channel')
+    promoted.ownerFrame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {
