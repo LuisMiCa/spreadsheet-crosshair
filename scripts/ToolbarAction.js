@@ -12,6 +12,7 @@ class ToolbarAction {
     this.readContext = readContext
     this.revisions = new Map()
     this.pending = new Map()
+    this.applied = new Map()
   }
 
   async refresh(tabId) {
@@ -34,17 +35,24 @@ class ToolbarAction {
     const previous = this.pending.get(tabId) ?? Promise.resolve()
     const update = previous.catch(() => {}).then(async () => {
       if (this.revisions.get(tabId) !== revision) return
+      const current = this.applied.get(tabId)
+      const popup = ready
+        ? context?.panel === 'popup' ? ToolbarAction.settingsPopup(tabId, context) : '' : ToolbarAction.popup
+      const title = ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle
       // Service workers resolve relative paths from scripts/, unlike Firefox's
       // generated background page. Use extension URLs in both browsers.
       const path = Object.fromEntries([16, 32, 48, 128].map(size => [size,
         this.extension.runtime.getURL(`images/icon${ready ? '' : '-idle'}${size}.png`),
       ]))
+      // Zoho can trigger repeated refreshes while moving the active cell. Setting
+      // the same icon again can visibly flash, so write only changed fields.
       await Promise.all([
-        this.extension.action.setPopup({ tabId, popup: ready
-          ? context?.panel === 'popup' ? ToolbarAction.settingsPopup(tabId, context) : '' : ToolbarAction.popup }),
-        this.extension.action.setIcon({ tabId, path }),
-        this.extension.action.setTitle({ tabId, title: ready ? ToolbarAction.readyTitle : ToolbarAction.idleTitle }),
+        current?.popup === popup ? undefined : this.extension.action.setPopup({ tabId, popup }),
+        current?.ready === ready ? undefined : this.extension.action.setIcon({ tabId, path }),
+        current?.title === title ? undefined : this.extension.action.setTitle({ tabId, title }),
       ])
+      // Record only successful writes, and do not resurrect a closed tab's cache.
+      if (this.revisions.has(tabId)) this.applied.set(tabId, { ready, popup, title })
     })
     this.pending.set(tabId, update)
     try { await update }
@@ -54,5 +62,6 @@ class ToolbarAction {
   forget(tabId) {
     this.revisions.delete(tabId)
     this.pending.delete(tabId)
+    this.applied.delete(tabId)
   }
 }

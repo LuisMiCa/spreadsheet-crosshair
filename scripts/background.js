@@ -38,14 +38,18 @@ ExtensionI18n.onChange(() => {
 const rememberWorkbook = tabId => workbooks.visit(tabId).catch(() => {})
 extension.tabs.onActivated.addListener(({ tabId }) => { void refreshToolbar(tabId); void rememberWorkbook(tabId) })
 extension.tabs.onUpdated.addListener((tabId, change, tab) => {
-  if (change.status === 'loading') void toolbar.idle(tabId).catch(() => {})
+  // Chromium also reports loading for in-page Zoho cell-address updates,
+  // including updates that leave the URL unchanged. Check the live grid first.
+  const zohoURLChange = change.url && ZohoLinks.isEditorURL(change.url)
+  const zohoLoading = change.status === 'loading' && ZohoLinks.isEditorURL(change.url ?? tab?.url)
+  if (change.status === 'loading' && !zohoLoading) void toolbar.idle(tabId).catch(() => {})
   else if (change.url && WorkbookLinks.cryptpad(change.url)) {
     // CryptPad can replace a key-bearing URL with a hidden hash without a
     // navigation. Refresh the sandbox's opaque document identity as well.
     extension.tabs.sendMessage(tabId, { type: 'cryptpad:document-changed' }).catch(() => {})
     void refreshToolbar(tabId)
     if (tab?.active) void rememberWorkbook(tabId)
-  } else if (change.url && ZohoLinks.isEditorURL(change.url)) {
+  } else if (zohoURLChange || zohoLoading) {
     extension.tabs.sendMessage(tabId, { type: 'zoho:document-changed' }).catch(() => {})
     void refreshToolbar(tabId)
     if (tab?.active) void rememberWorkbook(tabId)

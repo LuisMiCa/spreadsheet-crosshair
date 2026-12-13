@@ -15,9 +15,11 @@
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
+    toolbarWrites: [],
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
+    harness.toolbarWrites.push({ tabId: details.tabId, field })
     const apply = () => harness.states.set(details.tabId, { ...harness.states.get(details.tabId), [field]: value })
     if (!harness.holdActions) { apply(); return Promise.resolve() }
     return new Promise(resolve => harness.actions.push(() => { apply(); resolve() }))
@@ -298,6 +300,42 @@
       harness.popupOpens === popupOpensBeforeZoho, 'Zoho settings open in their workbook frame without opening a toolbar popup')
     await api.tabs.onUpdated.emit(4, { url: 'https://sheet.zoho.eu/sheet/open/another-workbook-1234' })
     assert(harness.zohoRefreshes.at(-1) === 4, 'URL-only Zoho navigation refreshes the spreadsheet context and toolbar')
+    await toolbar.refresh(4)
+    const stableZohoWrites = harness.toolbarWrites.length
+    for (const range of ['D8', 'E8', 'E9']) {
+      await api.tabs.onUpdated.emit(4, { url: `https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234?sheetid=0&range=${range}` })
+      await request({ type: 'sheet:availability' }, { tab: { id: 4 }, frameId: 0 })
+      await toolbar.refresh(4)
+    }
+    assert(harness.toolbarWrites.length === stableZohoWrites,
+      'Zoho selection URL and metadata refreshes do not repaint an unchanged toolbar')
+    for (const range of ['F9', 'G9', 'G10']) {
+      const refreshes = harness.zohoRefreshes.length
+      await api.tabs.onUpdated.emit(4, { status: 'loading',
+        url: `https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234?sheetid=0&range=${range}` })
+      await until(() => harness.zohoRefreshes.length > refreshes)
+      await toolbar.refresh(4)
+    }
+    assert(harness.toolbarWrites.length === stableZohoWrites && harness.states.get(4).popup === '',
+      'Chromium loading events for Zoho cell-address URLs keep a ready spreadsheet icon unchanged')
+    const zohoTab = { id: 4, active: true,
+      url: 'https://workdrive.zohopublic.com/sheet/published/test-public-workbook-1234?sheetid=0&range=G10' }
+    const sameAddressRefreshes = harness.zohoRefreshes.length
+    await api.tabs.onUpdated.emit(4, { status: 'loading' }, zohoTab)
+    await until(() => harness.zohoRefreshes.length > sameAddressRefreshes)
+    await toolbar.refresh(4)
+    assert(harness.toolbarWrites.length === stableZohoWrites && harness.states.get(4).popup === '',
+      'A Chromium loading event without a changed Zoho URL still checks and preserves the live grid')
+    harness.tabs.set(4, null)
+    await api.tabs.onUpdated.emit(4, { status: 'loading' }, zohoTab)
+    await until(() => harness.states.get(4).popup === 'pages/start.html')
+    assert(harness.states.get(4).icon[32].includes('icon-idle32.png'),
+      'A real page reload still clears the ready icon')
+    await api.tabs.onUpdated.emit(4, { status: 'loading', url: 'https://sheet.zoho.eu/sheet/open/unavailable-workbook-1234' })
+    await toolbar.refresh(4)
+    assert(harness.states.get(4).popup === 'pages/start.html', 'A Zoho URL without a live grid remains inactive')
+    harness.tabs.set(4, zohoContext)
+    await toolbar.refresh(4)
     const wpsContext = { ...workbook, provider: 'wps', bookKey: 'wps:https://eu.wps.com:share:test-workbook-1234', frameId: 7 }
     harness.tabs.set(5, wpsContext); harness.active = 5
     await toolbar.refresh(5)
@@ -308,6 +346,32 @@
       'WPS preview settings are sent to the owning spreadsheet frame')
     await api.tabs.onUpdated.emit(5, { url: 'https://eu.wps.com/l/another-workbook-1234?readonly=true' })
     assert(harness.wpsRefreshes.at(-1) === 5, 'URL-only WPS navigation refreshes document context')
+    const popupContext = { ...cryptpadContext, frameId: 12 }
+    harness.tabs.set(6, popupContext)
+    await toolbar.refresh(6)
+    let toolbarWrites = harness.toolbarWrites.length
+    harness.tabs.set(6, { ...popupContext, frameId: 18 })
+    await toolbar.refresh(6)
+    assert(harness.states.get(6).popup === 'pages/panel.html#tabId=6&frameId=18&popup=1' &&
+      harness.toolbarWrites.length === toolbarWrites + 1 && harness.toolbarWrites.at(-1).field === 'popup',
+      'A different popup owner updates its frame binding without reloading the same icon')
+    const readyTitle = Object.getOwnPropertyDescriptor(ToolbarAction, 'readyTitle')
+    Object.defineProperty(ToolbarAction, 'readyTitle', { configurable: true, get: () => 'Updated toolbar tooltip' })
+    toolbarWrites = harness.toolbarWrites.length
+    await toolbar.refresh(6)
+    assert(harness.states.get(6).title === 'Updated toolbar tooltip' &&
+      harness.toolbarWrites.length === toolbarWrites + 1 && harness.toolbarWrites.at(-1).field === 'title',
+      'A tooltip change still applies without repainting the same icon')
+    Object.defineProperty(ToolbarAction, 'readyTitle', readyTitle)
+    await toolbar.refresh(6)
+    await toolbar.idle(6)
+    assert(harness.states.get(6).popup === 'pages/start.html' && harness.states.get(6).icon[32].includes('icon-idle32.png'),
+      'Actual readiness loss still changes the icon and click behaviour')
+    await api.tabs.onRemoved.emit(6)
+    toolbarWrites = harness.toolbarWrites.length
+    await toolbar.refresh(6)
+    assert(harness.toolbarWrites.length === toolbarWrites + 3,
+      'Forgetting a tab clears its cached toolbar state')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {
