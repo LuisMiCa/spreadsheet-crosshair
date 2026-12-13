@@ -155,7 +155,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     await choose(portugueseBrowser, 'auto')
     assert(portugueseBrowser.doc.documentElement.lang === 'pt-PT' && panel.doc.documentElement.lang === 'en',
       'Browser language restores each window’s browser preference')
-    const unsupportedBrowser = await create('panel', 'ja-JP')
+    const unsupportedBrowser = await create('panel', 'uk-UA')
     assert(unsupportedBrowser.doc.documentElement.lang === 'en', 'An unsupported browser language falls back to English')
     await choose(panel, 'pt_PT')
     const recentsBeforeReset = JSON.stringify(shared.data.crosshairWorkbooks)
@@ -172,6 +172,69 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     shared.failSave = false
     await choose(about, 'en')
     assert(panel.doc.documentElement.lang === 'en', 'Language selection recovers after a storage error')
+    const translations = [
+      ['en', 'Close settings'], ['pt_PT', 'Fechar definições'], ['pt_BR', 'Fechar configurações'],
+      ['es', 'Cerrar ajustes'], ['fr', 'Fermer les paramètres'], ['de', 'Einstellungen schließen'],
+      ['it', 'Chiudi impostazioni'], ['ja', '設定を閉じる'], ['zh_CN', '关闭设置'],
+      ['zh_TW', '關閉設定'], ['hi', 'सेटिंग बंद करें'],
+    ]
+    assert(panel.doc.querySelectorAll('.language-options button').length === translations.length + 1,
+      'The picker offers all eleven languages and the browser-language option')
+    for (const [locale, closeLabel] of translations) {
+      await choose(panel, locale)
+      assert(shared.data.crosshairLanguage === locale && panel.doc.documentElement.lang === locale.replace('_', '-') &&
+        panel.doc.getElementById('panel-close').title === closeLabel, `${locale}: selecting a language saves and applies it`)
+      assert(about.doc.documentElement.lang === locale.replace('_', '-') && start.doc.documentElement.lang === locale.replace('_', '-'),
+        `${locale}: the choice updates other open pages`)
+      const note = panel.doc.querySelector('.language-note').textContent
+      assert(note && about.doc.querySelector('.translation-note').textContent === note && !note.includes('translation_note'),
+        `${locale}: the translated AI notice appears in the picker and About`)
+      for (const width of [260, 340]) {
+        panel.frame.style.width = `${width}px`
+        panel.frame.style.height = '420px'
+        await tick()
+        const footer = panel.doc.querySelector('footer')
+        assert(panel.doc.body.scrollWidth <= width && footer.getBoundingClientRect().height <= 60 &&
+          [...footer.querySelectorAll('button, a')].every(control => {
+            const rect = control.getBoundingClientRect()
+            return rect.left >= 0 && rect.right <= width &&
+              panel.doc.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === control
+          }), `${locale}: the ${width}px layout fits and the thin footer controls remain usable`)
+      }
+      const reopened = await create('panel')
+      assert(reopened.doc.getElementById('panel-close').title === closeLabel, `${locale}: reopening restores the saved choice`)
+      reopened.frame.remove()
+    }
+    await choose(panel, 'auto')
+    for (const [browserLanguage, locale] of [
+      ['ja-JP', 'ja'], ['es-MX', 'es'], ['fr-CA', 'fr'], ['de-AT', 'de'], ['it-IT', 'it'], ['hi-IN', 'hi'],
+      ['pt-BR', 'pt_BR'], ['pt-AO', 'pt_PT'], ['zh-CN', 'zh_CN'], ['zh-SG', 'zh_CN'],
+      ['zh-TW', 'zh_TW'], ['zh-HK', 'zh_TW'], ['zh-MO', 'zh_TW'],
+      ['zh-Hans-HK', 'zh_CN'], ['zh-Hant-CN', 'zh_TW'], ['zh_Hant', 'zh_TW'],
+    ]) {
+      const page = await create('panel', browserLanguage)
+      assert(page.doc.documentElement.lang === locale.replace('_', '-'), `${browserLanguage}: browser language resolves to ${locale}`)
+      page.frame.remove()
+    }
+    panel.frame.style.width = '260px'
+    panel.frame.style.height = '320px'
+    await choose(panel, 'hi')
+    panel.doc.querySelector('.language-toggle').click()
+    await tick()
+    const menu = panel.doc.querySelector('.language-menu')
+    const bounds = menu.getBoundingClientRect()
+    assert(bounds.left >= 0 && bounds.right <= panel.win.innerWidth && bounds.bottom <= panel.win.innerHeight,
+      'The full language picker stays within a narrow, short settings window')
+    const options = panel.doc.querySelector('.language-options')
+    assert(options.scrollHeight > options.clientHeight && options.scrollTop > 0,
+      'The language list scrolls and brings the active language into view')
+    panel.doc.activeElement.dispatchEvent(new panel.win.KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    assert(panel.doc.activeElement.dataset.language === 'auto', 'End reaches the browser-language choice')
+    panel.doc.activeElement.dispatchEvent(new panel.win.KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    assert(panel.doc.activeElement.dataset.language === 'en', 'Home reaches the first language')
+    const noteBounds = panel.doc.querySelector('.language-note').getBoundingClientRect()
+    assert(noteBounds.top >= bounds.top && noteBounds.bottom <= bounds.bottom,
+      'The AI translation note stays visible while the language list scrolls')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

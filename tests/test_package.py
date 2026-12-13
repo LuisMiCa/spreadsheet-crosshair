@@ -26,16 +26,19 @@ class PackageTests(unittest.TestCase):
 
     def test_locales_have_matching_messages_and_substitutions(self):
         locales = ROOT / '_locales'
-        self.assertEqual({path.name for path in locales.iterdir() if (path / 'messages.json').exists()}, {'en', 'pt_PT'})
+        supported = {'en', 'pt_PT', 'pt_BR', 'es', 'fr', 'de', 'it', 'ja', 'zh_CN', 'zh_TW', 'hi'}
+        self.assertEqual({path.name for path in locales.iterdir() if (path / 'messages.json').exists()}, supported)
         english = json.loads((locales / 'en/messages.json').read_text(encoding='utf-8'))
-        portuguese = json.loads((locales / 'pt_PT/messages.json').read_text(encoding='utf-8'))
-        self.assertEqual(set(english), set(portuguese))
-        for messages in (english, portuguese):
-            self.assertLessEqual(len(messages['extensionDescription']['message'].encode('utf-16-le')) // 2, 132)
-        for key in english:
-            self.assertTrue(portuguese[key]['message'].strip(), key)
-            self.assertEqual(set(re.findall(r'\$[1-9]|\{[sv]\}', english[key]['message'])),
-                             set(re.findall(r'\$[1-9]|\{[sv]\}', portuguese[key]['message'])), key)
+        for locale in sorted(supported):
+            messages = json.loads((locales / locale / 'messages.json').read_text(encoding='utf-8'))
+            with self.subTest(locale=locale):
+                self.assertEqual(set(english), set(messages))
+                package.validate_locale_text(messages, locale)
+                self.assertLessEqual(len(messages['extensionDescription']['message'].encode('utf-16-le')) // 2, 132)
+                for key in english:
+                    self.assertTrue(messages[key]['message'].strip(), key)
+                    self.assertEqual(set(re.findall(r'\$[1-9]|\{[sv]\}', english[key]['message'])),
+                                     set(re.findall(r'\$[1-9]|\{[sv]\}', messages[key]['message'])), key)
         used = set()
         for path in [*ROOT.glob('pages/*.html'), *ROOT.glob('scripts/*.js')]:
             source = path.read_text(encoding='utf-8')
@@ -210,7 +213,10 @@ class PackageTests(unittest.TestCase):
                         self.assertTrue({'scripts/I18n.js', 'styles/language.css', 'images/flags/gb.svg',
                                          'images/flags/pt.svg', '_locales/en/messages.json',
                                          '_locales/pt_PT/messages.json'} <= names)
-                        self.assertNotIn('_locales/ja/messages.json', names)
+                        for locale in ('en', 'pt_PT', 'pt_BR', 'es', 'fr', 'de', 'it', 'ja', 'zh_CN', 'zh_TW', 'hi'):
+                            self.assertIn(f'_locales/{locale}/messages.json', names)
+                        for flag in ('gb', 'pt', 'br', 'es', 'fr', 'de', 'it', 'jp', 'cn', 'tw', 'in'):
+                            self.assertIn(f'images/flags/{flag}.svg', names)
                         self.assertEqual(manifest["permissions"], ["storage", "tabs"])
                         self.assertEqual(set(manifest['commands']), {'_execute_action', 'showHideGuides', 'showHideSelected',
                             'showHideHovered', 'cycleSelected', 'cycleHovered'})

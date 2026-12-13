@@ -363,7 +363,7 @@
     "message": "Recentes / Abertas"
   },
   "about_link": {
-    "message": "Acerca de, créditos e privacidade"
+    "message": "Acerca de"
   },
   "connection_error": {
     "message": "Não foi possível ligar à extensão. Recarregue-a e tente novamente."
@@ -625,5 +625,8 @@
   },
   "third_party": {
     "message": "Avisos de terceiros"
+  },
+  "translation_note": {
+    "message": "As traduções foram feitas com IA. Agradecemos as correções."
   }
 }

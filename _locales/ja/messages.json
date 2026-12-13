@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "ガイドをホバー・選択時に表示。Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet、WPS Sheetsに対応。"
+  },
+  "showHideGuidesDescription": {
+    "message": "すべてのガイドを表示／非表示"
+  },
+  "showHideSettingsDescription": {
+    "message": "設定を表示／非表示"
+  },
+  "showHideSelectedDescription": {
+    "message": "選択セルのガイドを表示／非表示"
+  },
+  "showHideHoveredDescription": {
+    "message": "ホバーセルのガイドを表示／非表示"
+  },
+  "cycleSelectedDescription": {
+    "message": "選択セルのガイドを順に切り替え"
+  },
+  "cycleHoveredDescription": {
+    "message": "ホバーセルのガイドを順に切り替え"
+  },
+  "keyboard_shortcuts": {
+    "message": "キーボードショートカット"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "両方のガイドを非表示にし、再表示時に元のモードに戻します。"
+  },
+  "shortcut_cycle_hint": {
+    "message": "行 → 列 → 行と列 → なし → 行…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "このガイドを前回のモードで表示、または非表示にします。"
+  },
+  "shortcut_scope_hint": {
+    "message": "キーの割り当てはこのブラウザー全体に適用されます。ガイドの操作には現在のスプレッドシートの設定を使います。モードの切り替えやガイドの表示で、全体の表示状態も復元されます。"
+  },
+  "shortcut_unassigned": {
+    "message": "未割り当て"
+  },
+  "shortcuts_manage": {
+    "message": "ショートカットを管理"
+  },
+  "shortcuts_loading": {
+    "message": "ショートカットを読み込み中…"
+  },
+  "shortcuts_error": {
+    "message": "ショートカットの読み込みまたは設定画面の表示ができませんでした。もう一度お試しください。"
+  },
+  "shortcuts_firefox_manual": {
+    "message": "about:addons を開き、歯車メニューから「拡張機能のショートカットキーの管理」を選んでください。"
+  },
+  "guides_hidden": {
+    "message": "すべてのガイドが非表示です。"
+  },
+  "show_guides": {
+    "message": "ガイドを表示"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair の設定"
+  },
+  "panel_move": {
+    "message": "ドラッグして設定画面を移動"
+  },
+  "panel_resize": {
+    "message": "ドラッグして設定画面の高さを変更"
+  },
+  "panel_close": {
+    "message": "設定を閉じる"
+  },
+  "scope_group": {
+    "message": "適用範囲"
+  },
+  "scope_global": {
+    "message": "全体"
+  },
+  "scope_book": {
+    "message": "ブック"
+  },
+  "scope_tab": {
+    "message": "シート"
+  },
+  "scope_in_use": {
+    "message": "このシートで使用中"
+  },
+  "scope_view": {
+    "message": "$1の設定を表示"
+  },
+  "scope_use": {
+    "message": "$1の設定を使用"
+  },
+  "scope_help": {
+    "message": "名前をクリックして設定を表示し、丸を選択して有効にします。"
+  },
+  "scope_global_description": {
+    "message": "個別設定のないすべてのブックとシートに適用する既定値です。"
+  },
+  "scope_book_description": {
+    "message": "このブックに適用します。個別設定のあるシートは除きます。"
+  },
+  "scope_tab_description": {
+    "message": "このシートのみに適用し、ブックと全体の設定より優先します。"
+  },
+  "scope_viewing_using": {
+    "message": "表示中：$1 · 使用中：$2。編集するには、この範囲の丸を選択してください。"
+  },
+  "scope_read_only": {
+    "message": "この適用範囲のガイド設定は読み取り専用です。"
+  },
+  "guide_settings": {
+    "message": "ガイドの設定"
+  },
+  "guide_hovered": {
+    "message": "ホバー"
+  },
+  "guide_selected": {
+    "message": "選択"
+  },
+  "guide_hovered_hint": {
+    "message": "ポインターの下にあるセルのガイドです。"
+  },
+  "guide_selected_hint": {
+    "message": "選択したセルのガイドです。"
+  },
+  "guides": {
+    "message": "ガイド"
+  },
+  "guides_hovered": {
+    "message": "ホバーセルのガイド"
+  },
+  "guides_selected": {
+    "message": "選択セルのガイド"
+  },
+  "diagram_hovered": {
+    "message": "ホバーセルのガイド：辺で線を、セルでハイライトを選択"
+  },
+  "diagram_selected": {
+    "message": "選択セルのガイド：辺で線を、セルでハイライトを選択"
+  },
+  "guides_on": {
+    "message": "オン"
+  },
+  "guides_off": {
+    "message": "オフ"
+  },
+  "diagram_edges": {
+    "message": "辺：線"
+  },
+  "diagram_cells": {
+    "message": "セル：ハイライト"
+  },
+  "diagram_hint": {
+    "message": "ホバーでプレビュー · クリックで切り替え"
+  },
+  "line_above": {
+    "message": "上の線"
+  },
+  "line_below": {
+    "message": "下の線"
+  },
+  "line_left": {
+    "message": "左の線"
+  },
+  "line_right": {
+    "message": "右の線"
+  },
+  "lines_above_left": {
+    "message": "上と左の線"
+  },
+  "lines_above_right": {
+    "message": "上と右の線"
+  },
+  "lines_below_left": {
+    "message": "下と左の線"
+  },
+  "lines_below_right": {
+    "message": "下と右の線"
+  },
+  "row_highlight": {
+    "message": "行のハイライト"
+  },
+  "column_highlight": {
+    "message": "列のハイライト"
+  },
+  "crosshair_highlight": {
+    "message": "行と列のハイライト"
+  },
+  "toggle_target": {
+    "message": "$1を切り替え"
+  },
+  "show_target": {
+    "message": "$1を表示"
+  },
+  "hide_target": {
+    "message": "$1を非表示"
+  },
+  "row": {
+    "message": "行"
+  },
+  "column": {
+    "message": "列"
+  },
+  "both": {
+    "message": "両方"
+  },
+  "line_style": {
+    "message": "線のスタイル"
+  },
+  "fill_style": {
+    "message": "塗りつぶしのスタイル"
+  },
+  "borders": {
+    "message": "枠線"
+  },
+  "solid": {
+    "message": "単色"
+  },
+  "outlined": {
+    "message": "縁取り"
+  },
+  "patterned": {
+    "message": "パターン"
+  },
+  "checkered": {
+    "message": "市松模様"
+  },
+  "none": {
+    "message": "なし"
+  },
+  "balance_outline_hint": {
+    "message": "バランスの縁取りは強度を変えても白黒を維持します。0%ではガイド全体を非表示にします。"
+  },
+  "color_mode": {
+    "message": "カラーモード"
+  },
+  "mode_overlay": {
+    "message": "重ね合わせ"
+  },
+  "mode_blend": {
+    "message": "ブレンド"
+  },
+  "mode_balance": {
+    "message": "バランス"
+  },
+  "color": {
+    "message": "色"
+  },
+  "tint_hue": {
+    "message": "色合い"
+  },
+  "hex_color": {
+    "message": "16進数の色"
+  },
+  "quick_colors": {
+    "message": "色のプリセット"
+  },
+  "color_blue": {
+    "message": "青"
+  },
+  "color_purple": {
+    "message": "紫"
+  },
+  "color_magenta": {
+    "message": "マゼンタ"
+  },
+  "color_red": {
+    "message": "赤"
+  },
+  "color_orange": {
+    "message": "オレンジ"
+  },
+  "color_lime": {
+    "message": "ライム"
+  },
+  "color_green": {
+    "message": "緑"
+  },
+  "color_teal": {
+    "message": "青緑"
+  },
+  "use_color": {
+    "message": "$1を使用"
+  },
+  "hue_degrees": {
+    "message": "$1度"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "effect_strength": {
+    "message": "効果の強度"
+  },
+  "invisible": {
+    "message": "透明"
+  },
+  "opaque": {
+    "message": "不透明"
+  },
+  "no_effect": {
+    "message": "効果なし"
+  },
+  "full_blend": {
+    "message": "最大ブレンド"
+  },
+  "full_effect": {
+    "message": "最大効果"
+  },
+  "line_thickness": {
+    "message": "線の太さ"
+  },
+  "pattern_spacing": {
+    "message": "パターンの間隔"
+  },
+  "pattern_size": {
+    "message": "パターンの大きさ"
+  },
+  "pattern_spacing_hint": {
+    "message": "間隔を広げると文字が見やすくなります。"
+  },
+  "pattern_size_hint": {
+    "message": "大きくすると市松模様のマスが広がります。"
+  },
+  "blend_hint": {
+    "message": "選択した色相を鮮やかに使います。不透明度を下げると淡い色合いになります。"
+  },
+  "balance_hint": {
+    "message": "選択した色相を使い、下にある色の赤・緑・青の各チャンネルを調整します。"
+  },
+  "style_patterned_lines": {
+    "message": "動かない白黒の線分です。上の図で辺を選択してください。"
+  },
+  "style_lines": {
+    "message": "上の図で辺を選択してください。縁取りを選ぶと、コントラストのある細い縁が付きます。"
+  },
+  "style_bordered": {
+    "message": "選択した行や列を白黒の細い枠線付きで塗りつぶします。枠線は不透明のままです。0%ではガイド全体を非表示にします。"
+  },
+  "style_patterned_borders": {
+    "message": "選択した行や列を白黒のパターン枠線付きで塗りつぶします。枠線は不透明のままです。0%ではガイド全体を非表示にします。"
+  },
+  "style_checkered": {
+    "message": "白黒の市松模様です。文字が読めるよう、不透明度と模様の大きさを調整してください。"
+  },
+  "style_highlight": {
+    "message": "選択した行や列を塗りつぶします。"
+  },
+  "saving": {
+    "message": "保存中…"
+  },
+  "saved": {
+    "message": "変更はすぐに適用されます。"
+  },
+  "reset_settings": {
+    "message": "設定をリセット"
+  },
+  "reset_hint": {
+    "message": "ガイドを既定値に戻し、個別設定をすべて削除します。最近使ったスプレッドシートは保持します。"
+  },
+  "back_settings": {
+    "message": "← 設定に戻る"
+  },
+  "recent_open": {
+    "message": "最近使用／開いている"
+  },
+  "about_link": {
+    "message": "概要"
+  },
+  "connection_error": {
+    "message": "拡張機能に接続できませんでした。再読み込みして、もう一度お試しください。"
+  },
+  "color_picker": {
+    "message": "カラーピッカー"
+  },
+  "picker_open": {
+    "message": "色を選択"
+  },
+  "picker_done": {
+    "message": "完了"
+  },
+  "picker_close": {
+    "message": "色の選択を完了"
+  },
+  "picker_hue": {
+    "message": "色相スライダー"
+  },
+  "picker_alpha": {
+    "message": "不透明度スライダー"
+  },
+  "picker_instruction": {
+    "message": "彩度と明るさです。上下左右の矢印キーで選択してください。"
+  },
+  "picker_swatch": {
+    "message": "色見本"
+  },
+  "picker_clear": {
+    "message": "色をクリア"
+  },
+  "picker_format": {
+    "message": "色の形式"
+  },
+  "picker_marker": {
+    "message": "彩度：{s}。明るさ：{v}。"
+  },
+  "language_choose": {
+    "message": "言語を選択"
+  },
+  "language_current": {
+    "message": "言語：$1。言語を選択。"
+  },
+  "language_browser": {
+    "message": "ブラウザーの言語"
+  },
+  "language_save_error": {
+    "message": "言語を保存できませんでした。もう一度お試しください。"
+  },
+  "open_spreadsheets": {
+    "message": "開いているスプレッドシート"
+  },
+  "workbook_views": {
+    "message": "スプレッドシート"
+  },
+  "workbook_tab_open": {
+    "message": "開いている"
+  },
+  "workbook_tab_recent": {
+    "message": "最近使用"
+  },
+  "workbook_tab_services": {
+    "message": "サービス"
+  },
+  "recent_spreadsheets": {
+    "message": "最近使ったスプレッドシート"
+  },
+  "refresh": {
+    "message": "更新"
+  },
+  "clear": {
+    "message": "クリア"
+  },
+  "remember_recents": {
+    "message": "最近使ったスプレッドシートを記憶"
+  },
+  "recents_hint": {
+    "message": "Crosshair で最近使ったものを、このブラウザー内にのみ保存します。無効にすると一覧を消去します。暗号化キーを含む CryptPad のリンクは保存しません。"
+  },
+  "open_hint": {
+    "message": "このブラウザーですでに開いているスプレッドシートに切り替えます。"
+  },
+  "services_hint": {
+    "message": "対応サービスを開いて、スプレッドシートを作成または検索します。"
+  },
+  "open_empty": {
+    "message": "このブラウザーで開いているスプレッドシートはありません。"
+  },
+  "recents_empty": {
+    "message": "使用したスプレッドシートは、閉じた後にここに表示されます。"
+  },
+  "recents_off": {
+    "message": "最近使ったスプレッドシートの記憶は無効です。"
+  },
+  "recents_all_open": {
+    "message": "最近使ったスプレッドシートはすべて「開いている」に表示されています。"
+  },
+  "private_recents": {
+    "message": "プライベートブラウジング中：開いているスプレッドシートのみを表示します。履歴には追加しません。"
+  },
+  "workbooks_load_error": {
+    "message": "スプレッドシートを読み込めませんでした。一覧を更新してください。"
+  },
+  "switch_workbook": {
+    "message": "$1に切り替え"
+  },
+  "open_workbook": {
+    "message": "$1を開く"
+  },
+  "workbook_current": {
+    "message": "現在のタブ"
+  },
+  "workbook_open": {
+    "message": "開いている"
+  },
+  "workbook_recent": {
+    "message": "最近使用"
+  },
+  "workbook_tabs": {
+    "message": "$1個のタブ"
+  },
+  "remove_workbook": {
+    "message": "$1を履歴から削除"
+  },
+  "workbook_removed": {
+    "message": "履歴から削除しました。"
+  },
+  "recents_cleared": {
+    "message": "最近使ったスプレッドシートの一覧を消去しました。"
+  },
+  "recents_remembering": {
+    "message": "最近使ったスプレッドシートを記憶します。"
+  },
+  "recents_stopped": {
+    "message": "最近使ったスプレッドシートの一覧を消去し、記憶を無効にしました。"
+  },
+  "private_error": {
+    "message": "プライベートブラウジング中は履歴を使用できません。"
+  },
+  "workbook_invalid": {
+    "message": "無効なスプレッドシート"
+  },
+  "workbook_unavailable": {
+    "message": "このスプレッドシートは一覧から利用できなくなりました。"
+  },
+  "recent_action_unknown": {
+    "message": "履歴一覧の不明な操作"
+  },
+  "workbook_action_unknown": {
+    "message": "スプレッドシート一覧の不明な操作"
+  },
+  "scope_edit_blocked": {
+    "message": "ガイドを編集するには、使用中の適用範囲を開いてください。"
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — 対応するスプレッドシートを開いてください"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair の設定"
+  },
+  "start_title": {
+    "message": "スプレッドシート内でのみ利用可能"
+  },
+  "start_description": {
+    "message": "対応するスプレッドシートを開き、ツールバーのボタンをクリックして Spreadsheet Crosshair の設定を表示してください。"
+  },
+  "services_title": {
+    "message": "スプレッドシートサービスを開く"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google のスプレッドシート"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "暗号化されたスプレッドシート"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Zoho のスプレッドシート"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS のオンラインスプレッドシート"
+  },
+  "start_hint": {
+    "message": "すでにスプレッドシートを開いていますか？読み込み完了を待つか、拡張機能の更新後にタブを再読み込みしてください。"
+  },
+  "about_title": {
+    "message": "Spreadsheet Crosshair について"
+  },
+  "about_summary": {
+    "message": "Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet、WPS Sheets 用の行と列のガイドです。"
+  },
+  "about_features": {
+    "message": "ポインターの下のセルや選択したセルに、線やハイライトを表示できます。外観を調整し、すべてのスプレッドシート、ブックごと、シートごとに設定を保存できます。"
+  },
+  "developed_maintained_by": {
+    "message": "開発・メンテナンス："
+  },
+  "originally_based_on": {
+    "message": "原作："
+  },
+  "by": {
+    "message": "作者："
+  },
+  "privacy": {
+    "message": "プライバシー"
+  },
+  "privacy_processing": {
+    "message": "ガイドは端末上で描画され、スプレッドシートの値や書式を変更しません。拡張機能はスプレッドシートのデータをアップロードせず、利用状況の分析や広告表示も行いません。"
+  },
+  "privacy_storage": {
+    "message": "ガイドの設定と言語の選択は、このブラウザー内に保存します。ブックやシートの個別設定には、文書の識別子、リンク、シート名も保存します。"
+  },
+  "privacy_recents": {
+    "message": "はタブのタイトルとアドレスから開いているスプレッドシートを探します。履歴が有効な場合、最大10件のブック名とリンクを端末に保存します。プライベートウィンドウで拡張機能を許可した場合、そこで開いているブックのみを表示し、履歴の表示や保存は行いません。"
+  },
+  "saved_data": {
+    "message": "保存データの管理"
+  },
+  "privacy_reset_detail": {
+    "message": "はガイドを既定値に戻し、ブックとシートの個別設定を削除します。言語、最近使ったブック、履歴の記憶設定は保持します。"
+  },
+  "privacy_recent_controls": {
+    "message": "では履歴を個別に削除したり、一覧を消去したりできます。履歴の記憶を無効にすると、一覧を消去して新しい履歴の保存も停止します。"
+  },
+  "privacy_full": {
+    "message": "プライバシーポリシー全文を読む（英語）"
+  },
+  "credits": {
+    "message": "クレジットとライセンス"
+  },
+  "distributed_under": {
+    "message": "配布ライセンス："
+  },
+  "mit_license": {
+    "message": "MIT ライセンス"
+  },
+  "coloris_credit": {
+    "message": "カラーピッカー：Mohammed Bassit 作 Coloris。"
+  },
+  "third_party": {
+    "message": "サードパーティーの表記"
+  },
+  "translation_note": {
+    "message": "翻訳にはAIを使用しています。修正のご提案を歓迎します。"
+  }
+}

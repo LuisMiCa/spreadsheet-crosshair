@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet और WPS Sheets में पॉइंटर व चयनित सेल के लिए गाइड।"
+  },
+  "showHideGuidesDescription": {
+    "message": "सभी गाइड दिखाएँ/छिपाएँ"
+  },
+  "showHideSettingsDescription": {
+    "message": "सेटिंग दिखाएँ/छिपाएँ"
+  },
+  "showHideSelectedDescription": {
+    "message": "चयनित सेल के गाइड दिखाएँ/छिपाएँ"
+  },
+  "showHideHoveredDescription": {
+    "message": "पॉइंटर के गाइड दिखाएँ/छिपाएँ"
+  },
+  "cycleSelectedDescription": {
+    "message": "चयनित सेल के गाइड क्रम से बदलें"
+  },
+  "cycleHoveredDescription": {
+    "message": "पॉइंटर के गाइड क्रम से बदलें"
+  },
+  "keyboard_shortcuts": {
+    "message": "कीबोर्ड शॉर्टकट"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "दोनों तरह के गाइड छिपाएँ; दोबारा दिखाने पर उनके पिछले मोड लौट आते हैं।"
+  },
+  "shortcut_cycle_hint": {
+    "message": "पंक्ति → स्तंभ → पंक्ति + स्तंभ → कोई नहीं → पंक्ति…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "इस गाइड को पिछले मोड में दिखाएँ या छिपाएँ।"
+  },
+  "shortcut_scope_hint": {
+    "message": "शॉर्टकट पूरे ब्राउज़र में लागू होते हैं। गाइड की कार्रवाइयाँ सक्रिय स्प्रेडशीट की सेटिंग का उपयोग करती हैं। मोड बदलने या गाइड दिखाने पर सभी गाइड की दृश्यता भी बहाल होती है।"
+  },
+  "shortcut_unassigned": {
+    "message": "तय नहीं"
+  },
+  "shortcuts_manage": {
+    "message": "शॉर्टकट प्रबंधित करें"
+  },
+  "shortcuts_loading": {
+    "message": "शॉर्टकट लोड हो रहे हैं…"
+  },
+  "shortcuts_error": {
+    "message": "कीबोर्ड शॉर्टकट लोड या खोल नहीं सके। फिर कोशिश करें।"
+  },
+  "shortcuts_firefox_manual": {
+    "message": "about:addons खोलें, फिर गियर मेन्यू से एक्सटेंशन शॉर्टकट प्रबंधित करने का विकल्प चुनें।"
+  },
+  "guides_hidden": {
+    "message": "सभी गाइड छिपे हुए हैं।"
+  },
+  "show_guides": {
+    "message": "गाइड दिखाएँ"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair की सेटिंग"
+  },
+  "panel_move": {
+    "message": "सेटिंग विंडो खिसकाने के लिए खींचें"
+  },
+  "panel_resize": {
+    "message": "सेटिंग विंडो की ऊँचाई बदलने के लिए खींचें"
+  },
+  "panel_close": {
+    "message": "सेटिंग बंद करें"
+  },
+  "scope_group": {
+    "message": "दायरा"
+  },
+  "scope_global": {
+    "message": "सभी"
+  },
+  "scope_book": {
+    "message": "वर्कबुक"
+  },
+  "scope_tab": {
+    "message": "शीट"
+  },
+  "scope_in_use": {
+    "message": "इस शीट में उपयोग हो रहा है"
+  },
+  "scope_view": {
+    "message": "$1 की सेटिंग देखें"
+  },
+  "scope_use": {
+    "message": "$1 की सेटिंग इस्तेमाल करें"
+  },
+  "scope_help": {
+    "message": "देखने के लिए नाम पर क्लिक करें; लागू करने के लिए उसका गोला चुनें।"
+  },
+  "scope_global_description": {
+    "message": "उन सभी वर्कबुक और शीट के लिए डिफ़ॉल्ट सेटिंग जिनकी अपनी सेटिंग नहीं है।"
+  },
+  "scope_book_description": {
+    "message": "इस वर्कबुक पर लागू, सिवाय उन शीट के जिनकी अपनी सेटिंग है।"
+  },
+  "scope_tab_description": {
+    "message": "केवल इस शीट पर लागू; वर्कबुक और सभी की सेटिंग से प्राथमिकता मिलती है।"
+  },
+  "scope_viewing_using": {
+    "message": "देख रहे हैं: $1 · उपयोग में: $2। बदलाव करने के लिए इस दायरे का गोला चुनें।"
+  },
+  "scope_read_only": {
+    "message": "इस दायरे में गाइड के नियंत्रण केवल पढ़ने के लिए हैं।"
+  },
+  "guide_settings": {
+    "message": "गाइड की सेटिंग"
+  },
+  "guide_hovered": {
+    "message": "पॉइंटर"
+  },
+  "guide_selected": {
+    "message": "चयनित"
+  },
+  "guide_hovered_hint": {
+    "message": "पॉइंटर के नीचे वाले सेल के लिए गाइड।"
+  },
+  "guide_selected_hint": {
+    "message": "चयनित सेल के लिए गाइड।"
+  },
+  "guides": {
+    "message": "गाइड"
+  },
+  "guides_hovered": {
+    "message": "पॉइंटर के गाइड"
+  },
+  "guides_selected": {
+    "message": "चयनित सेल के गाइड"
+  },
+  "diagram_hovered": {
+    "message": "पॉइंटर के गाइड: किनारों से रेखाएँ और सेल से हाइलाइट चुनें"
+  },
+  "diagram_selected": {
+    "message": "चयनित सेल के गाइड: किनारों से रेखाएँ और सेल से हाइलाइट चुनें"
+  },
+  "guides_on": {
+    "message": "चालू"
+  },
+  "guides_off": {
+    "message": "बंद"
+  },
+  "diagram_edges": {
+    "message": "किनारे: रेखाएँ"
+  },
+  "diagram_cells": {
+    "message": "सेल: हाइलाइट"
+  },
+  "diagram_hint": {
+    "message": "पूर्वावलोकन के लिए पॉइंटर रखें · बदलने के लिए क्लिक करें"
+  },
+  "line_above": {
+    "message": "ऊपर की रेखा"
+  },
+  "line_below": {
+    "message": "नीचे की रेखा"
+  },
+  "line_left": {
+    "message": "बाईं रेखा"
+  },
+  "line_right": {
+    "message": "दाईं रेखा"
+  },
+  "lines_above_left": {
+    "message": "ऊपर और बाईं रेखाएँ"
+  },
+  "lines_above_right": {
+    "message": "ऊपर और दाईं रेखाएँ"
+  },
+  "lines_below_left": {
+    "message": "नीचे और बाईं रेखाएँ"
+  },
+  "lines_below_right": {
+    "message": "नीचे और दाईं रेखाएँ"
+  },
+  "row_highlight": {
+    "message": "पंक्ति हाइलाइट"
+  },
+  "column_highlight": {
+    "message": "स्तंभ हाइलाइट"
+  },
+  "crosshair_highlight": {
+    "message": "पंक्ति और स्तंभ हाइलाइट"
+  },
+  "toggle_target": {
+    "message": "$1 चालू/बंद करें"
+  },
+  "show_target": {
+    "message": "$1 दिखाएँ"
+  },
+  "hide_target": {
+    "message": "$1 छिपाएँ"
+  },
+  "row": {
+    "message": "पंक्ति"
+  },
+  "column": {
+    "message": "स्तंभ"
+  },
+  "both": {
+    "message": "दोनों"
+  },
+  "line_style": {
+    "message": "रेखा की शैली"
+  },
+  "fill_style": {
+    "message": "भराव की शैली"
+  },
+  "borders": {
+    "message": "बॉर्डर"
+  },
+  "solid": {
+    "message": "एक रंग"
+  },
+  "outlined": {
+    "message": "आउटलाइन"
+  },
+  "patterned": {
+    "message": "पैटर्न"
+  },
+  "checkered": {
+    "message": "चौखाने"
+  },
+  "none": {
+    "message": "कोई नहीं"
+  },
+  "balance_outline_hint": {
+    "message": "संतुलन मोड में प्रभाव की तीव्रता बदलने पर भी आउटलाइन काली-सफ़ेद रहती है; 0% पर पूरा गाइड छिप जाता है।"
+  },
+  "color_mode": {
+    "message": "रंग मोड"
+  },
+  "mode_overlay": {
+    "message": "ओवरले"
+  },
+  "mode_blend": {
+    "message": "मिश्रण"
+  },
+  "mode_balance": {
+    "message": "संतुलन"
+  },
+  "color": {
+    "message": "रंग"
+  },
+  "tint_hue": {
+    "message": "रंगत"
+  },
+  "hex_color": {
+    "message": "हेक्स रंग"
+  },
+  "quick_colors": {
+    "message": "त्वरित रंग"
+  },
+  "color_blue": {
+    "message": "नीला"
+  },
+  "color_purple": {
+    "message": "बैंगनी"
+  },
+  "color_magenta": {
+    "message": "मैजेंटा"
+  },
+  "color_red": {
+    "message": "लाल"
+  },
+  "color_orange": {
+    "message": "नारंगी"
+  },
+  "color_lime": {
+    "message": "नींबू हरा"
+  },
+  "color_green": {
+    "message": "हरा"
+  },
+  "color_teal": {
+    "message": "नीला-हरा"
+  },
+  "use_color": {
+    "message": "$1 इस्तेमाल करें"
+  },
+  "hue_degrees": {
+    "message": "$1 डिग्री"
+  },
+  "opacity": {
+    "message": "अपारदर्शिता"
+  },
+  "effect_strength": {
+    "message": "प्रभाव की तीव्रता"
+  },
+  "invisible": {
+    "message": "अदृश्य"
+  },
+  "opaque": {
+    "message": "अपारदर्शी"
+  },
+  "no_effect": {
+    "message": "कोई प्रभाव नहीं"
+  },
+  "full_blend": {
+    "message": "पूरा मिश्रण"
+  },
+  "full_effect": {
+    "message": "पूरा प्रभाव"
+  },
+  "line_thickness": {
+    "message": "रेखा की मोटाई"
+  },
+  "pattern_spacing": {
+    "message": "पैटर्न का अंतर"
+  },
+  "pattern_size": {
+    "message": "पैटर्न का आकार"
+  },
+  "pattern_spacing_hint": {
+    "message": "अधिक अंतर से पाठ के लिए ज़्यादा जगह बचती है।"
+  },
+  "pattern_size_hint": {
+    "message": "बड़े चौखानों के लिए आकार बढ़ाएँ।"
+  },
+  "blend_hint": {
+    "message": "चुनी गई रंगत का गहरा रूप इस्तेमाल करता है। हल्की रंगत के लिए अपारदर्शिता घटाएँ।"
+  },
+  "balance_hint": {
+    "message": "चुनी गई रंगत के अनुसार नीचे के रंगों के लाल, हरे और नीले चैनल बदलता है।"
+  },
+  "style_patterned_lines": {
+    "message": "स्थिर काले-सफ़ेद खंड। ऊपर के चित्र में किनारे चुनें।"
+  },
+  "style_lines": {
+    "message": "ऊपर के चित्र में किनारे चुनें। आउटलाइन से विपरीत रंग का पतला किनारा जुड़ता है।"
+  },
+  "style_bordered": {
+    "message": "चुनी गई पंक्ति और/या स्तंभ को पतले काले-सफ़ेद बॉर्डर के साथ भरता है। बॉर्डर अपारदर्शी रहते हैं; 0% पर पूरा गाइड छिप जाता है।"
+  },
+  "style_patterned_borders": {
+    "message": "चुनी गई पंक्ति और/या स्तंभ को काले-सफ़ेद पैटर्न वाले बॉर्डर के साथ भरता है। बॉर्डर अपारदर्शी रहते हैं; 0% पर पूरा गाइड छिप जाता है।"
+  },
+  "style_checkered": {
+    "message": "काले-सफ़ेद चौखाने। पाठ पढ़ने योग्य रखने के लिए अपारदर्शिता और पैटर्न का आकार बदलें।"
+  },
+  "style_highlight": {
+    "message": "चुनी गई पंक्ति और/या स्तंभ को भरता है।"
+  },
+  "saving": {
+    "message": "सहेज रहे हैं…"
+  },
+  "saved": {
+    "message": "बदलाव तुरंत लागू होते हैं।"
+  },
+  "reset_settings": {
+    "message": "सेटिंग रीसेट करें"
+  },
+  "reset_hint": {
+    "message": "गाइड की डिफ़ॉल्ट सेटिंग लौटाता है और सभी कस्टम सेटिंग हटाता है। हाल की स्प्रेडशीट बनी रहती हैं।"
+  },
+  "back_settings": {
+    "message": "← सेटिंग पर लौटें"
+  },
+  "recent_open": {
+    "message": "हाल की / खुली"
+  },
+  "about_link": {
+    "message": "परिचय"
+  },
+  "connection_error": {
+    "message": "एक्सटेंशन से जुड़ नहीं सके। उसे फिर लोड करें और दोबारा कोशिश करें।"
+  },
+  "color_picker": {
+    "message": "रंग चयनकर्ता"
+  },
+  "picker_open": {
+    "message": "रंग चुनें"
+  },
+  "picker_done": {
+    "message": "हो गया"
+  },
+  "picker_close": {
+    "message": "रंग चुनना पूरा करें"
+  },
+  "picker_hue": {
+    "message": "रंगत स्लाइडर"
+  },
+  "picker_alpha": {
+    "message": "अपारदर्शिता स्लाइडर"
+  },
+  "picker_instruction": {
+    "message": "संतृप्ति और चमक। चुनने के लिए ऊपर, नीचे, बाएँ और दाएँ तीर वाले बटन इस्तेमाल करें।"
+  },
+  "picker_swatch": {
+    "message": "रंग का नमूना"
+  },
+  "picker_clear": {
+    "message": "रंग हटाएँ"
+  },
+  "picker_format": {
+    "message": "रंग का फ़ॉर्मैट"
+  },
+  "picker_marker": {
+    "message": "संतृप्ति: {s}। चमक: {v}।"
+  },
+  "language_choose": {
+    "message": "भाषा चुनें"
+  },
+  "language_current": {
+    "message": "भाषा: $1। भाषा चुनें।"
+  },
+  "language_browser": {
+    "message": "ब्राउज़र की भाषा"
+  },
+  "language_save_error": {
+    "message": "भाषा सहेज नहीं सके। फिर कोशिश करें।"
+  },
+  "open_spreadsheets": {
+    "message": "खुली स्प्रेडशीट"
+  },
+  "workbook_views": {
+    "message": "स्प्रेडशीट"
+  },
+  "workbook_tab_open": {
+    "message": "खुली"
+  },
+  "workbook_tab_recent": {
+    "message": "हाल की"
+  },
+  "workbook_tab_services": {
+    "message": "सेवाएँ"
+  },
+  "recent_spreadsheets": {
+    "message": "हाल की स्प्रेडशीट"
+  },
+  "refresh": {
+    "message": "रीफ़्रेश करें"
+  },
+  "clear": {
+    "message": "साफ़ करें"
+  },
+  "remember_recents": {
+    "message": "हाल की स्प्रेडशीट याद रखें"
+  },
+  "recents_hint": {
+    "message": "Crosshair के साथ हाल में इस्तेमाल की गई स्प्रेडशीट केवल इस ब्राउज़र में सहेजी जाती हैं। इसे बंद करने से सूची साफ़ हो जाती है। एन्क्रिप्शन कुंजी वाले CryptPad लिंक शामिल नहीं किए जाते।"
+  },
+  "open_hint": {
+    "message": "इस ब्राउज़र में पहले से खुली स्प्रेडशीट पर जाएँ।"
+  },
+  "services_hint": {
+    "message": "स्प्रेडशीट बनाने या खोजने के लिए समर्थित सेवा खोलें।"
+  },
+  "open_empty": {
+    "message": "इस ब्राउज़र में कोई स्प्रेडशीट खुली नहीं है।"
+  },
+  "recents_empty": {
+    "message": "आपकी इस्तेमाल की गई स्प्रेडशीट बंद करने के बाद यहाँ दिखेंगी।"
+  },
+  "recents_off": {
+    "message": "हाल की स्प्रेडशीट याद रखना बंद है।"
+  },
+  "recents_all_open": {
+    "message": "आपकी सभी हाल की स्प्रेडशीट पहले से खुली सूची में हैं।"
+  },
+  "private_recents": {
+    "message": "निजी ब्राउज़िंग: केवल खुली स्प्रेडशीट दिखाई जाती हैं। हाल की सूची में कुछ नहीं जोड़ा जाता।"
+  },
+  "workbooks_load_error": {
+    "message": "स्प्रेडशीट लोड नहीं हो सकीं। सूची रीफ़्रेश करके देखें।"
+  },
+  "switch_workbook": {
+    "message": "$1 पर जाएँ"
+  },
+  "open_workbook": {
+    "message": "$1 खोलें"
+  },
+  "workbook_current": {
+    "message": "मौजूदा टैब"
+  },
+  "workbook_open": {
+    "message": "खुली"
+  },
+  "workbook_recent": {
+    "message": "हाल की"
+  },
+  "workbook_tabs": {
+    "message": "$1 टैब"
+  },
+  "remove_workbook": {
+    "message": "$1 को हाल की सूची से हटाएँ"
+  },
+  "workbook_removed": {
+    "message": "हाल की सूची से हटा दिया गया।"
+  },
+  "recents_cleared": {
+    "message": "हाल की स्प्रेडशीट की सूची साफ़ कर दी गई।"
+  },
+  "recents_remembering": {
+    "message": "हाल की स्प्रेडशीट याद रखी जाएँगी।"
+  },
+  "recents_stopped": {
+    "message": "हाल की स्प्रेडशीट की सूची साफ़ कर दी गई। याद रखना बंद है।"
+  },
+  "private_error": {
+    "message": "निजी ब्राउज़िंग में हाल की सूची उपलब्ध नहीं है।"
+  },
+  "workbook_invalid": {
+    "message": "अमान्य स्प्रेडशीट"
+  },
+  "workbook_unavailable": {
+    "message": "यह स्प्रेडशीट अब इस सूची में उपलब्ध नहीं है।"
+  },
+  "recent_action_unknown": {
+    "message": "हाल की सूची में अज्ञात कार्रवाई"
+  },
+  "workbook_action_unknown": {
+    "message": "स्प्रेडशीट सूची में अज्ञात कार्रवाई"
+  },
+  "scope_edit_blocked": {
+    "message": "गाइड बदलने के लिए सेटिंग का सक्रिय दायरा खोलें।"
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — समर्थित स्प्रेडशीट खोलें"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair की सेटिंग"
+  },
+  "start_title": {
+    "message": "केवल स्प्रेडशीट में उपलब्ध"
+  },
+  "start_description": {
+    "message": "समर्थित स्प्रेडशीट खोलें, फिर Spreadsheet Crosshair की सेटिंग के लिए टूलबार बटन पर क्लिक करें।"
+  },
+  "services_title": {
+    "message": "स्प्रेडशीट सेवा खोलें"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google की स्प्रेडशीट"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "एन्क्रिप्ट की गई स्प्रेडशीट"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Zoho की स्प्रेडशीट"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS की ऑनलाइन स्प्रेडशीट"
+  },
+  "start_hint": {
+    "message": "पहले से स्प्रेडशीट में हैं? उसके लोड होने तक प्रतीक्षा करें या एक्सटेंशन अपडेट करने के बाद टैब फिर लोड करें।"
+  },
+  "about_title": {
+    "message": "Spreadsheet Crosshair के बारे में"
+  },
+  "about_summary": {
+    "message": "Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet और WPS Sheets के लिए पंक्ति और स्तंभ गाइड।"
+  },
+  "about_features": {
+    "message": "पॉइंटर के नीचे वाले और चयनित सेल के लिए रेखाएँ या हाइलाइट चुनें। उनका रूप बदलें और सभी स्प्रेडशीट, अलग वर्कबुक या अलग शीट के लिए सेटिंग सहेजें।"
+  },
+  "developed_maintained_by": {
+    "message": "विकास और रखरखाव"
+  },
+  "originally_based_on": {
+    "message": "मूल रूप से आधारित"
+  },
+  "by": {
+    "message": "द्वारा"
+  },
+  "privacy": {
+    "message": "गोपनीयता"
+  },
+  "privacy_processing": {
+    "message": "गाइड आपके डिवाइस पर बनाए जाते हैं और स्प्रेडशीट के मान या फ़ॉर्मैट नहीं बदलते। एक्सटेंशन स्प्रेडशीट डेटा अपलोड नहीं करता, विश्लेषण टूल इस्तेमाल नहीं करता और विज्ञापन नहीं दिखाता।"
+  },
+  "privacy_storage": {
+    "message": "गाइड की सेटिंग और भाषा की पसंद इसी ब्राउज़र में स्थानीय रूप से सहेजी जाती हैं। वर्कबुक और शीट की कस्टम सेटिंग में दस्तावेज़ की पहचान, लिंक या शीट के नाम भी सहेजे जाते हैं।"
+  },
+  "privacy_recents": {
+    "message": "खुली स्प्रेडशीट खोजने के लिए टैब के शीर्षक और पते इस्तेमाल करता है। याद रखना चालू होने पर अधिकतम 10 वर्कबुक के नाम और लिंक स्थानीय रूप से सहेजता है। अगर आप एक्सटेंशन को निजी विंडो में अनुमति देते हैं, तो वहाँ केवल खुली वर्कबुक दिखाई जाती हैं और हाल की सूची न दिखाई जाती है, न सहेजी जाती है।"
+  },
+  "saved_data": {
+    "message": "सहेजा गया डेटा प्रबंधित करें"
+  },
+  "privacy_reset_detail": {
+    "message": "गाइड की डिफ़ॉल्ट सेटिंग लौटाता है और वर्कबुक व शीट की सहेजी गई सेटिंग हटाता है। भाषा, हाल की वर्कबुक और याद रखने की पसंद बनी रहती है।"
+  },
+  "privacy_recent_controls": {
+    "message": "से आप हाल की अलग-अलग प्रविष्टियाँ हटा सकते हैं या सूची साफ़ कर सकते हैं। याद रखना बंद करने से सूची भी साफ़ होती है और नई प्रविष्टियाँ सहेजना रुक जाता है।"
+  },
+  "privacy_full": {
+    "message": "पूरी गोपनीयता नीति पढ़ें (अंग्रेज़ी में)"
+  },
+  "credits": {
+    "message": "श्रेय और लाइसेंस"
+  },
+  "distributed_under": {
+    "message": "इसके अंतर्गत वितरित"
+  },
+  "mit_license": {
+    "message": "MIT लाइसेंस"
+  },
+  "coloris_credit": {
+    "message": "रंग चयनकर्ता: Mohammed Bassit का Coloris।"
+  },
+  "third_party": {
+    "message": "तीसरे पक्ष की सूचनाएँ"
+  },
+  "translation_note": {
+    "message": "अनुवाद AI की मदद से किए गए हैं। सुधारों का स्वागत है।"
+  }
+}

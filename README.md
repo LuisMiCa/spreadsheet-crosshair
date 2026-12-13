@@ -171,11 +171,17 @@ The Academy site's small HTML-table demo is not treated as the WPS editor.
 ## Settings panel and scopes
 
 Use the flag button between **Beta** and **Close** to choose **English**,
-**Português (Portugal)**, or **Browser language**. The saved choice overrides the
+**Português (Portugal)**, **Português (Brasil)**, **Español**, **Français**,
+**Deutsch**, **Italiano**, **日本語**, **简体中文**, **繁體中文**, **हिन्दी**,
+or **Browser language**. The saved choice overrides the
 browser language for the extension interface and updates other open panels,
 the toolbar popup, and About immediately. It is shared across workbooks and
-remains after Reset settings. Browser language uses Portuguese for Portuguese
-browser locales and English otherwise. The browser's own extension listing and
+remains after Reset settings. Browser language selects the matching supported
+language and falls back to English. Brazilian Portuguese and both Chinese scripts
+are distinguished; Traditional Chinese is also used for Hong Kong and Macau.
+The language menu scrolls in short windows. A small notice in the menu and About
+explains that translations were made with AI and welcomes corrections.
+The browser's own extension listing and
 keyboard-command descriptions continue to use its language setting.
 
 Keep the panel open while working in the grid. It follows the active workbook and
@@ -470,7 +476,7 @@ bundled extension page embedded inside the spreadsheet, isolated from the
 spreadsheet's scripts and keyboard shortcuts.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
-available from **About, credits & privacy** in the panel.
+available from **About** in the panel.
 
 ## Development and checks
 
@@ -545,12 +551,13 @@ Open `http://127.0.0.1:8000/tests/workbooks.html` for workbook-link recognition,
 deduplication, recent-list limits, private browsing, tab reuse, deletion races,
 and the shared popup/panel controls, including Firefox's embedded frame without
 direct access to the tabs API.
-Open `http://127.0.0.1:8000/tests/localization.html` for English/Portuguese
+Open `http://127.0.0.1:8000/tests/localization.html` for all eleven languages,
 switching, browser-language overrides, persistence across pages, translated
 controls and accessibility labels, colour-picker text, and Reset behavior.
-Translation catalogs live in `_locales/en/messages.json` and
-`_locales/pt_PT/messages.json`. Keep their keys and substitution tokens aligned;
-the packaging tests check these and include both catalogs and flag assets.
+Translation catalogs live in `_locales/<locale>/messages.json`. Keep their keys
+and substitution tokens aligned with English; the packaging tests check all
+catalogs and include their flag assets. Supported locale names, flags and browser
+language matching are defined in `scripts/I18n.js`.
 
 Run the release-package checks with Python 3.10 or later:
 

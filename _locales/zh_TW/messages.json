@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "為 Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet 及 WPS Sheets 提供游標停留與選取儲存格的輔助線。"
+  },
+  "showHideGuidesDescription": {
+    "message": "顯示／隱藏所有輔助線"
+  },
+  "showHideSettingsDescription": {
+    "message": "顯示／隱藏設定"
+  },
+  "showHideSelectedDescription": {
+    "message": "顯示／隱藏選取儲存格輔助線"
+  },
+  "showHideHoveredDescription": {
+    "message": "顯示／隱藏游標輔助線"
+  },
+  "cycleSelectedDescription": {
+    "message": "循環切換選取儲存格輔助線"
+  },
+  "cycleHoveredDescription": {
+    "message": "循環切換游標輔助線"
+  },
+  "keyboard_shortcuts": {
+    "message": "鍵盤快速鍵"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "隱藏兩種輔助線，再次顯示時恢復原本的模式。"
+  },
+  "shortcut_cycle_hint": {
+    "message": "列 → 欄 → 列與欄 → 無 → 列…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "以最近使用的模式顯示此類輔助線，或將其隱藏。"
+  },
+  "shortcut_scope_hint": {
+    "message": "快速鍵適用於整個瀏覽器。輔助線操作使用目前試算表的設定。循環切換模式或顯示輔助線時，也會恢復整體顯示狀態。"
+  },
+  "shortcut_unassigned": {
+    "message": "未指派"
+  },
+  "shortcuts_manage": {
+    "message": "管理快速鍵"
+  },
+  "shortcuts_loading": {
+    "message": "正在載入快速鍵…"
+  },
+  "shortcuts_error": {
+    "message": "無法載入或開啟鍵盤快速鍵設定，請再試一次。"
+  },
+  "shortcuts_firefox_manual": {
+    "message": "開啟 about:addons，然後在齒輪選單中選擇「管理擴充套件快速鍵」。"
+  },
+  "guides_hidden": {
+    "message": "所有輔助線皆已隱藏。"
+  },
+  "show_guides": {
+    "message": "顯示輔助線"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair 設定"
+  },
+  "panel_move": {
+    "message": "拖曳以移動設定視窗"
+  },
+  "panel_resize": {
+    "message": "拖曳以調整設定視窗高度"
+  },
+  "panel_close": {
+    "message": "關閉設定"
+  },
+  "scope_group": {
+    "message": "套用範圍"
+  },
+  "scope_global": {
+    "message": "全域"
+  },
+  "scope_book": {
+    "message": "活頁簿"
+  },
+  "scope_tab": {
+    "message": "工作表"
+  },
+  "scope_in_use": {
+    "message": "此工作表正在使用"
+  },
+  "scope_view": {
+    "message": "檢視$1設定"
+  },
+  "scope_use": {
+    "message": "使用$1設定"
+  },
+  "scope_help": {
+    "message": "點選名稱以檢視設定；選取旁邊的圓圈以啟用。"
+  },
+  "scope_global_description": {
+    "message": "適用於沒有自訂設定的所有活頁簿與工作表的預設值。"
+  },
+  "scope_book_description": {
+    "message": "套用至此活頁簿，但有個別設定的工作表除外。"
+  },
+  "scope_tab_description": {
+    "message": "僅套用至此工作表，優先於活頁簿與全域設定。"
+  },
+  "scope_viewing_using": {
+    "message": "檢視中：$1 · 使用中：$2。選取此範圍的圓圈即可編輯。"
+  },
+  "scope_read_only": {
+    "message": "此範圍內的輔助線控制項為唯讀。"
+  },
+  "guide_settings": {
+    "message": "輔助線設定"
+  },
+  "guide_hovered": {
+    "message": "游標"
+  },
+  "guide_selected": {
+    "message": "選取"
+  },
+  "guide_hovered_hint": {
+    "message": "滑鼠游標下方儲存格的輔助線。"
+  },
+  "guide_selected_hint": {
+    "message": "已選取儲存格的輔助線。"
+  },
+  "guides": {
+    "message": "輔助線"
+  },
+  "guides_hovered": {
+    "message": "游標輔助線"
+  },
+  "guides_selected": {
+    "message": "選取輔助線"
+  },
+  "diagram_hovered": {
+    "message": "游標輔助線選擇：邊緣用來選擇線條，儲存格用來選擇醒目提示"
+  },
+  "diagram_selected": {
+    "message": "選取輔助線選擇：邊緣用來選擇線條，儲存格用來選擇醒目提示"
+  },
+  "guides_on": {
+    "message": "開"
+  },
+  "guides_off": {
+    "message": "關"
+  },
+  "diagram_edges": {
+    "message": "邊緣：線條"
+  },
+  "diagram_cells": {
+    "message": "儲存格：醒目提示"
+  },
+  "diagram_hint": {
+    "message": "停留游標以預覽 · 點選以切換"
+  },
+  "line_above": {
+    "message": "上方線條"
+  },
+  "line_below": {
+    "message": "下方線條"
+  },
+  "line_left": {
+    "message": "左側線條"
+  },
+  "line_right": {
+    "message": "右側線條"
+  },
+  "lines_above_left": {
+    "message": "上方與左側線條"
+  },
+  "lines_above_right": {
+    "message": "上方與右側線條"
+  },
+  "lines_below_left": {
+    "message": "下方與左側線條"
+  },
+  "lines_below_right": {
+    "message": "下方與右側線條"
+  },
+  "row_highlight": {
+    "message": "列醒目提示"
+  },
+  "column_highlight": {
+    "message": "欄醒目提示"
+  },
+  "crosshair_highlight": {
+    "message": "列與欄醒目提示"
+  },
+  "toggle_target": {
+    "message": "切換$1"
+  },
+  "show_target": {
+    "message": "顯示$1"
+  },
+  "hide_target": {
+    "message": "隱藏$1"
+  },
+  "row": {
+    "message": "列"
+  },
+  "column": {
+    "message": "欄"
+  },
+  "both": {
+    "message": "兩者"
+  },
+  "line_style": {
+    "message": "線條樣式"
+  },
+  "fill_style": {
+    "message": "填滿樣式"
+  },
+  "borders": {
+    "message": "框線"
+  },
+  "solid": {
+    "message": "單色"
+  },
+  "outlined": {
+    "message": "外框"
+  },
+  "patterned": {
+    "message": "圖樣"
+  },
+  "checkered": {
+    "message": "棋盤格"
+  },
+  "none": {
+    "message": "無"
+  },
+  "balance_outline_hint": {
+    "message": "平衡模式的外框在調整效果強度時仍保持黑白；0% 會隱藏整個輔助效果。"
+  },
+  "color_mode": {
+    "message": "色彩模式"
+  },
+  "mode_overlay": {
+    "message": "疊加"
+  },
+  "mode_blend": {
+    "message": "混合"
+  },
+  "mode_balance": {
+    "message": "平衡"
+  },
+  "color": {
+    "message": "色彩"
+  },
+  "tint_hue": {
+    "message": "色調"
+  },
+  "hex_color": {
+    "message": "十六進位色碼"
+  },
+  "quick_colors": {
+    "message": "快速色彩"
+  },
+  "color_blue": {
+    "message": "藍色"
+  },
+  "color_purple": {
+    "message": "紫色"
+  },
+  "color_magenta": {
+    "message": "洋紅"
+  },
+  "color_red": {
+    "message": "紅色"
+  },
+  "color_orange": {
+    "message": "橘色"
+  },
+  "color_lime": {
+    "message": "萊姆綠"
+  },
+  "color_green": {
+    "message": "綠色"
+  },
+  "color_teal": {
+    "message": "藍綠色"
+  },
+  "use_color": {
+    "message": "使用$1"
+  },
+  "hue_degrees": {
+    "message": "$1度"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "effect_strength": {
+    "message": "效果強度"
+  },
+  "invisible": {
+    "message": "不可見"
+  },
+  "opaque": {
+    "message": "不透明"
+  },
+  "no_effect": {
+    "message": "無效果"
+  },
+  "full_blend": {
+    "message": "最大混合"
+  },
+  "full_effect": {
+    "message": "最大效果"
+  },
+  "line_thickness": {
+    "message": "線條粗細"
+  },
+  "pattern_spacing": {
+    "message": "圖樣間距"
+  },
+  "pattern_size": {
+    "message": "圖樣大小"
+  },
+  "pattern_spacing_hint": {
+    "message": "加大間距可為文字保留更多空間。"
+  },
+  "pattern_size_hint": {
+    "message": "加大尺寸可放大棋盤格。"
+  },
+  "blend_hint": {
+    "message": "使用所選色調的鮮明版本。降低不透明度可讓色調更柔和。"
+  },
+  "balance_hint": {
+    "message": "依照所選色調調整下方色彩的紅、綠、藍色版。"
+  },
+  "style_patterned_lines": {
+    "message": "靜態黑白線段。請在上方示意圖中選取邊緣。"
+  },
+  "style_lines": {
+    "message": "請在上方示意圖中選取邊緣。外框會加入一圈細的對比色輪廓。"
+  },
+  "style_bordered": {
+    "message": "填滿所選列及／或欄，並加上細黑白框線。框線保持不透明；0% 會隱藏整個輔助效果。"
+  },
+  "style_patterned_borders": {
+    "message": "填滿所選列及／或欄，並加上黑白圖樣框線。框線保持不透明；0% 會隱藏整個輔助效果。"
+  },
+  "style_checkered": {
+    "message": "黑白棋盤格。請調整不透明度與圖樣大小，讓文字保持清晰可讀。"
+  },
+  "style_highlight": {
+    "message": "填滿所選列及／或欄。"
+  },
+  "saving": {
+    "message": "正在儲存…"
+  },
+  "saved": {
+    "message": "變更會立即套用。"
+  },
+  "reset_settings": {
+    "message": "重設設定"
+  },
+  "reset_hint": {
+    "message": "還原輔助線預設值並清除所有自訂設定。最近使用的試算表會保留。"
+  },
+  "back_settings": {
+    "message": "← 返回設定"
+  },
+  "recent_open": {
+    "message": "最近／已開啟"
+  },
+  "about_link": {
+    "message": "關於"
+  },
+  "connection_error": {
+    "message": "無法連線至擴充套件。請重新載入後再試一次。"
+  },
+  "color_picker": {
+    "message": "色彩選擇器"
+  },
+  "picker_open": {
+    "message": "選擇色彩"
+  },
+  "picker_done": {
+    "message": "完成"
+  },
+  "picker_close": {
+    "message": "完成色彩選擇"
+  },
+  "picker_hue": {
+    "message": "色相滑桿"
+  },
+  "picker_alpha": {
+    "message": "不透明度滑桿"
+  },
+  "picker_instruction": {
+    "message": "飽和度與亮度。使用上、下、左、右方向鍵進行選擇。"
+  },
+  "picker_swatch": {
+    "message": "色票"
+  },
+  "picker_clear": {
+    "message": "清除色彩"
+  },
+  "picker_format": {
+    "message": "色彩格式"
+  },
+  "picker_marker": {
+    "message": "飽和度：{s}。亮度：{v}。"
+  },
+  "language_choose": {
+    "message": "選擇語言"
+  },
+  "language_current": {
+    "message": "語言：$1。選擇語言。"
+  },
+  "language_browser": {
+    "message": "瀏覽器語言"
+  },
+  "language_save_error": {
+    "message": "無法儲存語言設定，請再試一次。"
+  },
+  "open_spreadsheets": {
+    "message": "已開啟的試算表"
+  },
+  "workbook_views": {
+    "message": "試算表"
+  },
+  "workbook_tab_open": {
+    "message": "已開啟"
+  },
+  "workbook_tab_recent": {
+    "message": "最近"
+  },
+  "workbook_tab_services": {
+    "message": "服務"
+  },
+  "recent_spreadsheets": {
+    "message": "最近使用的試算表"
+  },
+  "refresh": {
+    "message": "重新整理"
+  },
+  "clear": {
+    "message": "清除"
+  },
+  "remember_recents": {
+    "message": "記住最近使用的試算表"
+  },
+  "recents_hint": {
+    "message": "最近透過 Crosshair 使用的試算表僅儲存在此瀏覽器中。關閉此選項會清空清單。含有加密金鑰的 CryptPad 連結不會被記錄。"
+  },
+  "open_hint": {
+    "message": "切換至此瀏覽器中已開啟的試算表。"
+  },
+  "services_hint": {
+    "message": "開啟支援的服務以建立或尋找試算表。"
+  },
+  "open_empty": {
+    "message": "此瀏覽器中沒有已開啟的試算表。"
+  },
+  "recents_empty": {
+    "message": "使用過的試算表會在關閉後顯示於此處。"
+  },
+  "recents_off": {
+    "message": "記錄最近使用試算表的功能已關閉。"
+  },
+  "recents_all_open": {
+    "message": "所有最近使用的試算表都已列在「已開啟」中。"
+  },
+  "private_recents": {
+    "message": "隱私瀏覽：只顯示已開啟的試算表，不新增任何最近使用記錄。"
+  },
+  "workbooks_load_error": {
+    "message": "無法載入試算表，請嘗試重新整理清單。"
+  },
+  "switch_workbook": {
+    "message": "切換至$1"
+  },
+  "open_workbook": {
+    "message": "開啟$1"
+  },
+  "workbook_current": {
+    "message": "目前分頁"
+  },
+  "workbook_open": {
+    "message": "已開啟"
+  },
+  "workbook_recent": {
+    "message": "最近"
+  },
+  "workbook_tabs": {
+    "message": "$1個分頁"
+  },
+  "remove_workbook": {
+    "message": "從最近記錄中移除$1"
+  },
+  "workbook_removed": {
+    "message": "已從最近記錄中移除。"
+  },
+  "recents_cleared": {
+    "message": "已清空最近使用的試算表清單。"
+  },
+  "recents_remembering": {
+    "message": "將記錄最近使用的試算表。"
+  },
+  "recents_stopped": {
+    "message": "已清空最近使用的試算表清單，並關閉記錄功能。"
+  },
+  "private_error": {
+    "message": "隱私瀏覽模式下無法使用最近記錄。"
+  },
+  "workbook_invalid": {
+    "message": "無效的試算表"
+  },
+  "workbook_unavailable": {
+    "message": "該試算表已不在此清單中。"
+  },
+  "recent_action_unknown": {
+    "message": "未知的最近記錄清單操作"
+  },
+  "workbook_action_unknown": {
+    "message": "未知的試算表清單操作"
+  },
+  "scope_edit_blocked": {
+    "message": "請開啟目前套用的設定範圍以編輯輔助線。"
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — 請開啟支援的試算表"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair 設定"
+  },
+  "start_title": {
+    "message": "僅能在試算表中使用"
+  },
+  "start_description": {
+    "message": "開啟支援的試算表，再點選工具列按鈕以開啟 Spreadsheet Crosshair 設定。"
+  },
+  "services_title": {
+    "message": "開啟試算表服務"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google 試算表"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "加密試算表"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Zoho 試算表"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS 線上試算表"
+  },
+  "start_hint": {
+    "message": "已經開啟試算表了嗎？請等待載入完成，或在更新擴充套件後重新載入分頁。"
+  },
+  "about_title": {
+    "message": "關於 Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "為 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 及 WPS Sheets 提供列與欄輔助線。"
+  },
+  "about_features": {
+    "message": "為游標下方及已選取的儲存格選擇線條或醒目提示。自訂外觀，並為所有試算表、個別活頁簿或個別工作表儲存設定。"
+  },
+  "developed_maintained_by": {
+    "message": "開發與維護："
+  },
+  "originally_based_on": {
+    "message": "最初以此為基礎："
+  },
+  "by": {
+    "message": "作者："
+  },
+  "privacy": {
+    "message": "隱私"
+  },
+  "privacy_processing": {
+    "message": "輔助線在您的裝置上繪製，不會變更試算表的數值或格式。本擴充套件不會上傳試算表資料、使用分析工具或顯示廣告。"
+  },
+  "privacy_storage": {
+    "message": "輔助線設定與語言偏好儲存在此瀏覽器本機。活頁簿及工作表的自訂設定也會儲存文件識別碼、連結或工作表名稱。"
+  },
+  "privacy_recents": {
+    "message": "使用分頁標題與網址尋找已開啟的試算表。啟用記錄後，會在本機儲存最多 10 個活頁簿名稱與連結。如果您允許擴充套件在隱私視窗中執行，它只顯示在該視窗開啟的活頁簿，不顯示也不儲存最近記錄。"
+  },
+  "saved_data": {
+    "message": "管理已儲存的資料"
+  },
+  "privacy_reset_detail": {
+    "message": "會還原輔助線預設值，並移除活頁簿及工作表的已儲存設定。語言選擇、最近使用的活頁簿與記錄偏好會保留。"
+  },
+  "privacy_recent_controls": {
+    "message": "可移除個別最近記錄或清空清單。關閉記錄功能也會清空清單並停止儲存最近記錄。"
+  },
+  "privacy_full": {
+    "message": "閱讀完整隱私權政策（英文）"
+  },
+  "credits": {
+    "message": "致謝與授權"
+  },
+  "distributed_under": {
+    "message": "發佈授權："
+  },
+  "mit_license": {
+    "message": "MIT 授權條款"
+  },
+  "coloris_credit": {
+    "message": "色彩選擇器：Mohammed Bassit 開發的 Coloris。"
+  },
+  "third_party": {
+    "message": "第三方聲明"
+  },
+  "translation_note": {
+    "message": "翻譯由 AI 完成，歡迎提供修正建議。"
+  }
+}

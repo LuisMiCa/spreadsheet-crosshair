@@ -4,13 +4,15 @@
 .language-toggle:hover, .language-menu button:hover { background: #edf3ff; }
 .language-toggle img, .language-menu img { display: block; flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px #26364d26; }
 .language-code { font-size: 8px; line-height: 1; font-weight: 650; }
-.language-menu { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; min-width: 196px; padding: 5px; border: 1px solid #c6d3e6; border-radius: 8px; background: #fff; box-shadow: 0 6px 22px #14233b26; }
+.language-menu { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; width: 240px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 88px); box-sizing: border-box; padding: 5px; border: 1px solid #c6d3e6; border-radius: 8px; background: #fff; box-shadow: 0 6px 22px #14233b26; }
+.language-options { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.language-note { flex-shrink: 0; margin: 5px 4px 2px; padding-top: 6px; border-top: 1px solid #e4e9f1; font-size: 10px; line-height: 1.5; color: #627087; }
 .language-menu[hidden], .language-error[hidden] { display: none; }
-.app-header .language-menu { right: -40px; min-width: min(196px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+.app-header .language-menu { right: -40px; }
 .language-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 7px 9px; border: 0; border-radius: 5px; background: transparent; color: #26364d; text-align: left; font: inherit; cursor: pointer; }
 .language-menu button[aria-pressed='true'] { background: #edf3ff; color: #1d4ed8; font-weight: 600; }
 .language-menu button[data-language='auto'] { margin-top: 4px; border-top: 1px solid #e4e9f1; border-radius: 0 0 5px 5px; }
-.language-error { margin: 4px; color: #b42318; font-size: 11px; }
+.language-error { flex-shrink: 0; margin: 4px; color: #b42318; font-size: 11px; }
 .language-control button:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
 .panel-drag .beta { flex-shrink: 0; }
 .style-options label { display: flex; }

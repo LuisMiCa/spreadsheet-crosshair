@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "为 Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet 和 WPS Sheets 提供悬停及选中单元格辅助线。"
+  },
+  "showHideGuidesDescription": {
+    "message": "显示/隐藏所有辅助线"
+  },
+  "showHideSettingsDescription": {
+    "message": "显示/隐藏设置"
+  },
+  "showHideSelectedDescription": {
+    "message": "显示/隐藏选中单元格辅助线"
+  },
+  "showHideHoveredDescription": {
+    "message": "显示/隐藏悬停单元格辅助线"
+  },
+  "cycleSelectedDescription": {
+    "message": "循环切换选中单元格辅助线"
+  },
+  "cycleHoveredDescription": {
+    "message": "循环切换悬停单元格辅助线"
+  },
+  "keyboard_shortcuts": {
+    "message": "键盘快捷键"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "隐藏两类辅助线，再次显示时恢复原来的模式。"
+  },
+  "shortcut_cycle_hint": {
+    "message": "行 → 列 → 行和列 → 无 → 行…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "以最近使用的模式显示此类辅助线，或将其隐藏。"
+  },
+  "shortcut_scope_hint": {
+    "message": "快捷键适用于整个浏览器。辅助线操作使用当前电子表格的设置。循环切换模式或显示辅助线时，也会恢复整体可见性。"
+  },
+  "shortcut_unassigned": {
+    "message": "未分配"
+  },
+  "shortcuts_manage": {
+    "message": "管理快捷键"
+  },
+  "shortcuts_loading": {
+    "message": "正在加载快捷键…"
+  },
+  "shortcuts_error": {
+    "message": "无法加载或打开键盘快捷键设置，请重试。"
+  },
+  "shortcuts_firefox_manual": {
+    "message": "打开 about:addons，然后在齿轮菜单中选择“管理扩展快捷键”。"
+  },
+  "guides_hidden": {
+    "message": "所有辅助线均已隐藏。"
+  },
+  "show_guides": {
+    "message": "显示辅助线"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair 设置"
+  },
+  "panel_move": {
+    "message": "拖动以移动设置窗口"
+  },
+  "panel_resize": {
+    "message": "拖动以调整设置窗口的高度"
+  },
+  "panel_close": {
+    "message": "关闭设置"
+  },
+  "scope_group": {
+    "message": "适用范围"
+  },
+  "scope_global": {
+    "message": "全局"
+  },
+  "scope_book": {
+    "message": "工作簿"
+  },
+  "scope_tab": {
+    "message": "工作表"
+  },
+  "scope_in_use": {
+    "message": "此工作表正在使用"
+  },
+  "scope_view": {
+    "message": "查看$1设置"
+  },
+  "scope_use": {
+    "message": "使用$1设置"
+  },
+  "scope_help": {
+    "message": "点击名称查看设置；选择旁边的圆圈以启用。"
+  },
+  "scope_global_description": {
+    "message": "适用于没有自定义设置的所有工作簿和工作表的默认值。"
+  },
+  "scope_book_description": {
+    "message": "适用于此工作簿，但有独立设置的工作表除外。"
+  },
+  "scope_tab_description": {
+    "message": "仅适用于此工作表，优先于工作簿和全局设置。"
+  },
+  "scope_viewing_using": {
+    "message": "正在查看：$1 · 正在使用：$2。选择此范围的圆圈即可编辑。"
+  },
+  "scope_read_only": {
+    "message": "此范围内的辅助线控件为只读。"
+  },
+  "guide_settings": {
+    "message": "辅助线设置"
+  },
+  "guide_hovered": {
+    "message": "悬停"
+  },
+  "guide_selected": {
+    "message": "选中"
+  },
+  "guide_hovered_hint": {
+    "message": "鼠标指针下方单元格的辅助线。"
+  },
+  "guide_selected_hint": {
+    "message": "选中单元格的辅助线。"
+  },
+  "guides": {
+    "message": "辅助线"
+  },
+  "guides_hovered": {
+    "message": "悬停辅助线"
+  },
+  "guides_selected": {
+    "message": "选中辅助线"
+  },
+  "diagram_hovered": {
+    "message": "悬停辅助线选择：边缘用于选择线条，单元格用于选择高亮"
+  },
+  "diagram_selected": {
+    "message": "选中辅助线选择：边缘用于选择线条，单元格用于选择高亮"
+  },
+  "guides_on": {
+    "message": "开"
+  },
+  "guides_off": {
+    "message": "关"
+  },
+  "diagram_edges": {
+    "message": "边缘：线条"
+  },
+  "diagram_cells": {
+    "message": "单元格：高亮"
+  },
+  "diagram_hint": {
+    "message": "悬停预览 · 点击切换"
+  },
+  "line_above": {
+    "message": "上方线条"
+  },
+  "line_below": {
+    "message": "下方线条"
+  },
+  "line_left": {
+    "message": "左侧线条"
+  },
+  "line_right": {
+    "message": "右侧线条"
+  },
+  "lines_above_left": {
+    "message": "上方和左侧线条"
+  },
+  "lines_above_right": {
+    "message": "上方和右侧线条"
+  },
+  "lines_below_left": {
+    "message": "下方和左侧线条"
+  },
+  "lines_below_right": {
+    "message": "下方和右侧线条"
+  },
+  "row_highlight": {
+    "message": "行高亮"
+  },
+  "column_highlight": {
+    "message": "列高亮"
+  },
+  "crosshair_highlight": {
+    "message": "行和列高亮"
+  },
+  "toggle_target": {
+    "message": "切换$1"
+  },
+  "show_target": {
+    "message": "显示$1"
+  },
+  "hide_target": {
+    "message": "隐藏$1"
+  },
+  "row": {
+    "message": "行"
+  },
+  "column": {
+    "message": "列"
+  },
+  "both": {
+    "message": "两者"
+  },
+  "line_style": {
+    "message": "线条样式"
+  },
+  "fill_style": {
+    "message": "填充样式"
+  },
+  "borders": {
+    "message": "边框"
+  },
+  "solid": {
+    "message": "纯色"
+  },
+  "outlined": {
+    "message": "描边"
+  },
+  "patterned": {
+    "message": "图案"
+  },
+  "checkered": {
+    "message": "棋盘格"
+  },
+  "none": {
+    "message": "无"
+  },
+  "balance_outline_hint": {
+    "message": "平衡模式的描边在改变效果强度时仍保持黑白；0% 会隐藏整个辅助效果。"
+  },
+  "color_mode": {
+    "message": "颜色模式"
+  },
+  "mode_overlay": {
+    "message": "叠加"
+  },
+  "mode_blend": {
+    "message": "混合"
+  },
+  "mode_balance": {
+    "message": "平衡"
+  },
+  "color": {
+    "message": "颜色"
+  },
+  "tint_hue": {
+    "message": "色调"
+  },
+  "hex_color": {
+    "message": "十六进制颜色"
+  },
+  "quick_colors": {
+    "message": "快捷颜色"
+  },
+  "color_blue": {
+    "message": "蓝色"
+  },
+  "color_purple": {
+    "message": "紫色"
+  },
+  "color_magenta": {
+    "message": "品红"
+  },
+  "color_red": {
+    "message": "红色"
+  },
+  "color_orange": {
+    "message": "橙色"
+  },
+  "color_lime": {
+    "message": "青柠绿"
+  },
+  "color_green": {
+    "message": "绿色"
+  },
+  "color_teal": {
+    "message": "蓝绿色"
+  },
+  "use_color": {
+    "message": "使用$1"
+  },
+  "hue_degrees": {
+    "message": "$1度"
+  },
+  "opacity": {
+    "message": "不透明度"
+  },
+  "effect_strength": {
+    "message": "效果强度"
+  },
+  "invisible": {
+    "message": "不可见"
+  },
+  "opaque": {
+    "message": "不透明"
+  },
+  "no_effect": {
+    "message": "无效果"
+  },
+  "full_blend": {
+    "message": "最大混合"
+  },
+  "full_effect": {
+    "message": "最大效果"
+  },
+  "line_thickness": {
+    "message": "线条粗细"
+  },
+  "pattern_spacing": {
+    "message": "图案间距"
+  },
+  "pattern_size": {
+    "message": "图案大小"
+  },
+  "pattern_spacing_hint": {
+    "message": "增大间距可为文字留出更多空间。"
+  },
+  "pattern_size_hint": {
+    "message": "增大尺寸可放大棋盘格。"
+  },
+  "blend_hint": {
+    "message": "使用所选色调的鲜艳版本。降低不透明度可使着色更柔和。"
+  },
+  "balance_hint": {
+    "message": "根据所选色调调整下方颜色的红、绿、蓝通道。"
+  },
+  "style_patterned_lines": {
+    "message": "静态黑白线段。请在上方示意图中选择边缘。"
+  },
+  "style_lines": {
+    "message": "请在上方示意图中选择边缘。描边会添加一圈细的对比色轮廓。"
+  },
+  "style_bordered": {
+    "message": "填充所选行和/或列，并添加细黑白边框。边框保持不透明；0% 会隐藏整个辅助效果。"
+  },
+  "style_patterned_borders": {
+    "message": "填充所选行和/或列，并添加黑白图案边框。边框保持不透明；0% 会隐藏整个辅助效果。"
+  },
+  "style_checkered": {
+    "message": "黑白棋盘格。请调整不透明度和图案大小，保持文字清晰可读。"
+  },
+  "style_highlight": {
+    "message": "填充所选行和/或列。"
+  },
+  "saving": {
+    "message": "正在保存…"
+  },
+  "saved": {
+    "message": "更改会立即生效。"
+  },
+  "reset_settings": {
+    "message": "重置设置"
+  },
+  "reset_hint": {
+    "message": "恢复辅助线默认值并清除所有自定义设置。最近使用的电子表格会保留。"
+  },
+  "back_settings": {
+    "message": "← 返回设置"
+  },
+  "recent_open": {
+    "message": "最近 / 已打开"
+  },
+  "about_link": {
+    "message": "关于"
+  },
+  "connection_error": {
+    "message": "无法连接到扩展。请重新加载扩展后重试。"
+  },
+  "color_picker": {
+    "message": "颜色选择器"
+  },
+  "picker_open": {
+    "message": "选择颜色"
+  },
+  "picker_done": {
+    "message": "完成"
+  },
+  "picker_close": {
+    "message": "完成颜色选择"
+  },
+  "picker_hue": {
+    "message": "色相滑块"
+  },
+  "picker_alpha": {
+    "message": "不透明度滑块"
+  },
+  "picker_instruction": {
+    "message": "饱和度和亮度。使用上、下、左、右方向键进行选择。"
+  },
+  "picker_swatch": {
+    "message": "色样"
+  },
+  "picker_clear": {
+    "message": "清除颜色"
+  },
+  "picker_format": {
+    "message": "颜色格式"
+  },
+  "picker_marker": {
+    "message": "饱和度：{s}。亮度：{v}。"
+  },
+  "language_choose": {
+    "message": "选择语言"
+  },
+  "language_current": {
+    "message": "语言：$1。选择语言。"
+  },
+  "language_browser": {
+    "message": "浏览器语言"
+  },
+  "language_save_error": {
+    "message": "无法保存语言设置，请重试。"
+  },
+  "open_spreadsheets": {
+    "message": "已打开的电子表格"
+  },
+  "workbook_views": {
+    "message": "电子表格"
+  },
+  "workbook_tab_open": {
+    "message": "已打开"
+  },
+  "workbook_tab_recent": {
+    "message": "最近"
+  },
+  "workbook_tab_services": {
+    "message": "服务"
+  },
+  "recent_spreadsheets": {
+    "message": "最近使用的电子表格"
+  },
+  "refresh": {
+    "message": "刷新"
+  },
+  "clear": {
+    "message": "清除"
+  },
+  "remember_recents": {
+    "message": "记住最近使用的电子表格"
+  },
+  "recents_hint": {
+    "message": "最近通过 Crosshair 使用的电子表格仅保存在此浏览器中。关闭此选项会清空列表。含有加密密钥的 CryptPad 链接不会被记录。"
+  },
+  "open_hint": {
+    "message": "切换到此浏览器中已打开的电子表格。"
+  },
+  "services_hint": {
+    "message": "打开支持的服务，创建或查找电子表格。"
+  },
+  "open_empty": {
+    "message": "此浏览器中没有已打开的电子表格。"
+  },
+  "recents_empty": {
+    "message": "使用过的电子表格将在关闭后显示在这里。"
+  },
+  "recents_off": {
+    "message": "记录最近使用的电子表格功能已关闭。"
+  },
+  "recents_all_open": {
+    "message": "所有最近使用的电子表格均已列在“已打开”中。"
+  },
+  "private_recents": {
+    "message": "隐私浏览：仅显示已打开的电子表格，不添加任何最近使用记录。"
+  },
+  "workbooks_load_error": {
+    "message": "无法加载电子表格，请尝试刷新列表。"
+  },
+  "switch_workbook": {
+    "message": "切换到$1"
+  },
+  "open_workbook": {
+    "message": "打开$1"
+  },
+  "workbook_current": {
+    "message": "当前标签页"
+  },
+  "workbook_open": {
+    "message": "已打开"
+  },
+  "workbook_recent": {
+    "message": "最近"
+  },
+  "workbook_tabs": {
+    "message": "$1个标签页"
+  },
+  "remove_workbook": {
+    "message": "从最近记录中移除$1"
+  },
+  "workbook_removed": {
+    "message": "已从最近记录中移除。"
+  },
+  "recents_cleared": {
+    "message": "已清空最近使用的电子表格列表。"
+  },
+  "recents_remembering": {
+    "message": "将记录最近使用的电子表格。"
+  },
+  "recents_stopped": {
+    "message": "已清空最近使用的电子表格列表，并关闭记录功能。"
+  },
+  "private_error": {
+    "message": "隐私浏览模式下无法使用最近记录。"
+  },
+  "workbook_invalid": {
+    "message": "无效的电子表格"
+  },
+  "workbook_unavailable": {
+    "message": "该电子表格已不在此列表中。"
+  },
+  "recent_action_unknown": {
+    "message": "未知的最近记录列表操作"
+  },
+  "workbook_action_unknown": {
+    "message": "未知的电子表格列表操作"
+  },
+  "scope_edit_blocked": {
+    "message": "请打开当前生效的设置范围以编辑辅助线。"
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — 请打开支持的电子表格"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair 设置"
+  },
+  "start_title": {
+    "message": "仅在电子表格中可用"
+  },
+  "start_description": {
+    "message": "打开支持的电子表格，然后点击工具栏按钮进入 Spreadsheet Crosshair 设置。"
+  },
+  "services_title": {
+    "message": "打开电子表格服务"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google 电子表格"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "加密电子表格"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Zoho 电子表格"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS 在线电子表格"
+  },
+  "start_hint": {
+    "message": "已经打开电子表格？请等待加载完成，或在更新扩展后重新加载标签页。"
+  },
+  "about_title": {
+    "message": "关于 Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "为 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 和 WPS Sheets 提供行列辅助线。"
+  },
+  "about_features": {
+    "message": "为鼠标指针下方及选中的单元格选择线条或高亮。自定义外观，并为所有电子表格、单个工作簿或单个工作表保存设置。"
+  },
+  "developed_maintained_by": {
+    "message": "开发和维护："
+  },
+  "originally_based_on": {
+    "message": "最初基于"
+  },
+  "by": {
+    "message": "作者："
+  },
+  "privacy": {
+    "message": "隐私"
+  },
+  "privacy_processing": {
+    "message": "辅助线在您的设备上绘制，不改变电子表格的数值或格式。本扩展不上传电子表格数据、不使用分析工具，也不显示广告。"
+  },
+  "privacy_storage": {
+    "message": "辅助线设置和语言偏好保存在此浏览器本地。工作簿和工作表的自定义设置还会保存文档标识符、链接或工作表名称。"
+  },
+  "privacy_recents": {
+    "message": "使用标签页标题和地址查找已打开的电子表格。启用记录后，会在本地保存最多 10 个工作簿名称及链接。如果您允许扩展在隐私窗口中运行，它只显示在那里打开的工作簿，不显示也不保存最近记录。"
+  },
+  "saved_data": {
+    "message": "管理已保存的数据"
+  },
+  "privacy_reset_detail": {
+    "message": "会恢复辅助线默认值，并移除工作簿和工作表的已保存设置。语言选择、最近使用的工作簿及记录偏好会保留。"
+  },
+  "privacy_recent_controls": {
+    "message": "可移除单条最近记录或清空列表。关闭记录功能也会清空列表并停止保存最近记录。"
+  },
+  "privacy_full": {
+    "message": "阅读完整隐私政策（英文）"
+  },
+  "credits": {
+    "message": "致谢与许可"
+  },
+  "distributed_under": {
+    "message": "发布许可："
+  },
+  "mit_license": {
+    "message": "MIT 许可证"
+  },
+  "coloris_credit": {
+    "message": "颜色选择器：Mohammed Bassit 开发的 Coloris。"
+  },
+  "third_party": {
+    "message": "第三方声明"
+  },
+  "translation_note": {
+    "message": "翻译由 AI 完成，欢迎提出修正建议。"
+  }
+}

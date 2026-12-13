@@ -59,6 +59,11 @@ section p:last-child {
   margin-bottom: 0;
 }
 
+.translation-note {
+  color: #627087;
+  font-size: 13px;
+}
+
 ul {
   padding-left: 24px;
 }

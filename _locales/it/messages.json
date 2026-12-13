@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "Guide al passaggio del puntatore e alla selezione per Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet e WPS Sheets."
+  },
+  "showHideGuidesDescription": {
+    "message": "Mostra/nascondi tutte le guide"
+  },
+  "showHideSettingsDescription": {
+    "message": "Mostra/nascondi impostazioni"
+  },
+  "showHideSelectedDescription": {
+    "message": "Mostra/nascondi guide di selezione"
+  },
+  "showHideHoveredDescription": {
+    "message": "Mostra/nascondi guide del puntatore"
+  },
+  "cycleSelectedDescription": {
+    "message": "Scorri le modalità delle guide di selezione"
+  },
+  "cycleHoveredDescription": {
+    "message": "Scorri le modalità delle guide del puntatore"
+  },
+  "keyboard_shortcuts": {
+    "message": "Scorciatoie da tastiera"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "Nascondi entrambi i tipi; mostrali di nuovo nelle modalità precedenti."
+  },
+  "shortcut_cycle_hint": {
+    "message": "Riga → Colonna → Riga + Colonna → Nessuna → Riga…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "Mostra queste guide nell'ultima modalità usata oppure nascondile."
+  },
+  "shortcut_scope_hint": {
+    "message": "Le combinazioni di tasti valgono per tutto il browser. Le azioni usano le impostazioni del foglio di calcolo attivo. Scorrere le modalità o mostrare una guida ripristina anche la visibilità generale."
+  },
+  "shortcut_unassigned": {
+    "message": "Non assegnata"
+  },
+  "shortcuts_manage": {
+    "message": "Gestisci scorciatoie"
+  },
+  "shortcuts_loading": {
+    "message": "Caricamento scorciatoie…"
+  },
+  "shortcuts_error": {
+    "message": "Impossibile caricare o aprire le scorciatoie da tastiera. Riprova."
+  },
+  "shortcuts_firefox_manual": {
+    "message": "Apri about:addons, poi scegli Gestisci scorciatoie da tastiera nel menu a ingranaggio."
+  },
+  "guides_hidden": {
+    "message": "Tutte le guide sono nascoste."
+  },
+  "show_guides": {
+    "message": "Mostra guide"
+  },
+  "panel_title": {
+    "message": "Impostazioni di Spreadsheet Crosshair"
+  },
+  "panel_move": {
+    "message": "Trascina per spostare le impostazioni"
+  },
+  "panel_resize": {
+    "message": "Trascina per regolare l'altezza delle impostazioni"
+  },
+  "panel_close": {
+    "message": "Chiudi impostazioni"
+  },
+  "scope_group": {
+    "message": "Ambito"
+  },
+  "scope_global": {
+    "message": "Globale"
+  },
+  "scope_book": {
+    "message": "Cartella"
+  },
+  "scope_tab": {
+    "message": "Foglio"
+  },
+  "scope_in_use": {
+    "message": "In uso per questo foglio"
+  },
+  "scope_view": {
+    "message": "Visualizza impostazioni: $1"
+  },
+  "scope_use": {
+    "message": "Usa impostazioni: $1"
+  },
+  "scope_help": {
+    "message": "Fai clic su un nome per vedere le impostazioni; seleziona il cerchio per attivarle."
+  },
+  "scope_global_description": {
+    "message": "Valori predefiniti per tutte le cartelle e i fogli senza impostazioni personalizzate."
+  },
+  "scope_book_description": {
+    "message": "Si applica a questa cartella, tranne ai fogli con impostazioni proprie."
+  },
+  "scope_tab_description": {
+    "message": "Si applica solo a questo foglio, con precedenza su Cartella e Globale."
+  },
+  "scope_viewing_using": {
+    "message": "Vista: $1 · In uso: $2. Seleziona il cerchio di questo ambito per modificare."
+  },
+  "scope_read_only": {
+    "message": "I controlli delle guide sono di sola lettura in questo ambito."
+  },
+  "guide_settings": {
+    "message": "Impostazioni delle guide"
+  },
+  "guide_hovered": {
+    "message": "Puntatore"
+  },
+  "guide_selected": {
+    "message": "Selezione"
+  },
+  "guide_hovered_hint": {
+    "message": "Guide per la cella sotto il puntatore."
+  },
+  "guide_selected_hint": {
+    "message": "Guide per le celle selezionate."
+  },
+  "guides": {
+    "message": "Guide"
+  },
+  "guides_hovered": {
+    "message": "Guide del puntatore"
+  },
+  "guides_selected": {
+    "message": "Guide di selezione"
+  },
+  "diagram_hovered": {
+    "message": "Guide del puntatore: i bordi selezionano le linee, le celle le evidenziazioni"
+  },
+  "diagram_selected": {
+    "message": "Guide di selezione: i bordi selezionano le linee, le celle le evidenziazioni"
+  },
+  "guides_on": {
+    "message": "Attive"
+  },
+  "guides_off": {
+    "message": "Disattive"
+  },
+  "diagram_edges": {
+    "message": "Bordi: linee"
+  },
+  "diagram_cells": {
+    "message": "Celle: evidenziazioni"
+  },
+  "diagram_hint": {
+    "message": "Passa il puntatore per l'anteprima · Fai clic per attivare/disattivare"
+  },
+  "line_above": {
+    "message": "Linea sopra"
+  },
+  "line_below": {
+    "message": "Linea sotto"
+  },
+  "line_left": {
+    "message": "Linea a sinistra"
+  },
+  "line_right": {
+    "message": "Linea a destra"
+  },
+  "lines_above_left": {
+    "message": "Linee sopra e a sinistra"
+  },
+  "lines_above_right": {
+    "message": "Linee sopra e a destra"
+  },
+  "lines_below_left": {
+    "message": "Linee sotto e a sinistra"
+  },
+  "lines_below_right": {
+    "message": "Linee sotto e a destra"
+  },
+  "row_highlight": {
+    "message": "Evidenziazione della riga"
+  },
+  "column_highlight": {
+    "message": "Evidenziazione della colonna"
+  },
+  "crosshair_highlight": {
+    "message": "Evidenziazioni di riga e colonna"
+  },
+  "toggle_target": {
+    "message": "Attiva/disattiva $1"
+  },
+  "show_target": {
+    "message": "Mostra $1"
+  },
+  "hide_target": {
+    "message": "Nascondi $1"
+  },
+  "row": {
+    "message": "Riga"
+  },
+  "column": {
+    "message": "Colonna"
+  },
+  "both": {
+    "message": "Entrambe"
+  },
+  "line_style": {
+    "message": "Stile delle linee"
+  },
+  "fill_style": {
+    "message": "Stile di riempimento"
+  },
+  "borders": {
+    "message": "Bordi"
+  },
+  "solid": {
+    "message": "Tinta unita"
+  },
+  "outlined": {
+    "message": "Con contorno"
+  },
+  "patterned": {
+    "message": "A motivi"
+  },
+  "checkered": {
+    "message": "A scacchi"
+  },
+  "none": {
+    "message": "Nessuna"
+  },
+  "balance_outline_hint": {
+    "message": "I contorni in Bilanciamento restano bianchi e neri al variare dell'intensità; lo 0% nasconde l'intera guida."
+  },
+  "color_mode": {
+    "message": "Modalità colore"
+  },
+  "mode_overlay": {
+    "message": "Sovrapposizione"
+  },
+  "mode_blend": {
+    "message": "Fusione"
+  },
+  "mode_balance": {
+    "message": "Bilanciamento"
+  },
+  "color": {
+    "message": "Colore"
+  },
+  "tint_hue": {
+    "message": "Tonalità"
+  },
+  "hex_color": {
+    "message": "Colore esadecimale"
+  },
+  "quick_colors": {
+    "message": "Colori rapidi"
+  },
+  "color_blue": {
+    "message": "Blu"
+  },
+  "color_purple": {
+    "message": "Viola"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Rosso"
+  },
+  "color_orange": {
+    "message": "Arancione"
+  },
+  "color_lime": {
+    "message": "Verde lime"
+  },
+  "color_green": {
+    "message": "Verde"
+  },
+  "color_teal": {
+    "message": "Verde acqua"
+  },
+  "use_color": {
+    "message": "Usa $1"
+  },
+  "hue_degrees": {
+    "message": "$1 gradi"
+  },
+  "opacity": {
+    "message": "Opacità"
+  },
+  "effect_strength": {
+    "message": "Intensità dell'effetto"
+  },
+  "invisible": {
+    "message": "Invisibile"
+  },
+  "opaque": {
+    "message": "Opaco"
+  },
+  "no_effect": {
+    "message": "Nessun effetto"
+  },
+  "full_blend": {
+    "message": "Fusione massima"
+  },
+  "full_effect": {
+    "message": "Effetto massimo"
+  },
+  "line_thickness": {
+    "message": "Spessore delle linee"
+  },
+  "pattern_spacing": {
+    "message": "Spaziatura del motivo"
+  },
+  "pattern_size": {
+    "message": "Dimensione del motivo"
+  },
+  "pattern_spacing_hint": {
+    "message": "Una spaziatura maggiore lascia più spazio al testo."
+  },
+  "pattern_size_hint": {
+    "message": "Aumenta la dimensione per ottenere scacchi più grandi."
+  },
+  "blend_hint": {
+    "message": "Usa una versione vivace della tonalità scelta. Riduci l'opacità per una tinta più delicata."
+  },
+  "balance_hint": {
+    "message": "Modifica i canali rosso, verde e blu sottostanti usando la tonalità scelta."
+  },
+  "style_patterned_lines": {
+    "message": "Segmenti fissi bianchi e neri. Seleziona i bordi nel diagramma qui sopra."
+  },
+  "style_lines": {
+    "message": "Seleziona i bordi nel diagramma qui sopra. Con contorno aggiunge un sottile bordo di contrasto."
+  },
+  "style_bordered": {
+    "message": "Riempie la riga e/o colonna scelta con sottili bordi bianchi e neri. I bordi restano opachi; lo 0% nasconde l'intera guida."
+  },
+  "style_patterned_borders": {
+    "message": "Riempie la riga e/o colonna scelta con bordi a motivi bianchi e neri. I bordi restano opachi; lo 0% nasconde l'intera guida."
+  },
+  "style_checkered": {
+    "message": "Scacchi bianchi e neri. Regola opacità e dimensione del motivo per mantenere leggibile il testo."
+  },
+  "style_highlight": {
+    "message": "Riempie la riga e/o colonna scelta."
+  },
+  "saving": {
+    "message": "Salvataggio…"
+  },
+  "saved": {
+    "message": "Le modifiche si applicano subito."
+  },
+  "reset_settings": {
+    "message": "Ripristina impostazioni"
+  },
+  "reset_hint": {
+    "message": "Ripristina le guide predefinite e rimuove tutte le personalizzazioni. I fogli recenti vengono conservati."
+  },
+  "back_settings": {
+    "message": "← Torna alle impostazioni"
+  },
+  "recent_open": {
+    "message": "Recenti / Aperti"
+  },
+  "about_link": {
+    "message": "Informazioni"
+  },
+  "connection_error": {
+    "message": "Impossibile connettersi all'estensione. Ricaricala e riprova."
+  },
+  "color_picker": {
+    "message": "Selettore colore"
+  },
+  "picker_open": {
+    "message": "Scegli colore"
+  },
+  "picker_done": {
+    "message": "Fine"
+  },
+  "picker_close": {
+    "message": "Termina la scelta del colore"
+  },
+  "picker_hue": {
+    "message": "Cursore della tonalità"
+  },
+  "picker_alpha": {
+    "message": "Cursore dell'opacità"
+  },
+  "picker_instruction": {
+    "message": "Saturazione e luminosità. Usa i tasti freccia su, giù, sinistra e destra per selezionare."
+  },
+  "picker_swatch": {
+    "message": "Campione di colore"
+  },
+  "picker_clear": {
+    "message": "Cancella colore"
+  },
+  "picker_format": {
+    "message": "Formato del colore"
+  },
+  "picker_marker": {
+    "message": "Saturazione: {s}. Luminosità: {v}."
+  },
+  "language_choose": {
+    "message": "Scegli lingua"
+  },
+  "language_current": {
+    "message": "Lingua: $1. Scegli lingua."
+  },
+  "language_browser": {
+    "message": "Lingua del browser"
+  },
+  "language_save_error": {
+    "message": "Impossibile salvare la lingua. Riprova."
+  },
+  "open_spreadsheets": {
+    "message": "Fogli di calcolo aperti"
+  },
+  "workbook_views": {
+    "message": "Fogli di calcolo"
+  },
+  "workbook_tab_open": {
+    "message": "Aperti"
+  },
+  "workbook_tab_recent": {
+    "message": "Recenti"
+  },
+  "workbook_tab_services": {
+    "message": "Servizi"
+  },
+  "recent_spreadsheets": {
+    "message": "Fogli di calcolo recenti"
+  },
+  "refresh": {
+    "message": "Aggiorna"
+  },
+  "clear": {
+    "message": "Cancella"
+  },
+  "remember_recents": {
+    "message": "Ricorda i fogli di calcolo recenti"
+  },
+  "recents_hint": {
+    "message": "Usati di recente con Crosshair e salvati solo in questo browser. Disattivando questa opzione si cancella l'elenco. Sono esclusi i link CryptPad contenenti chiavi di crittografia."
+  },
+  "open_hint": {
+    "message": "Passa a un foglio di calcolo già aperto in questo browser."
+  },
+  "services_hint": {
+    "message": "Apri un servizio supportato per creare o trovare un foglio di calcolo."
+  },
+  "open_empty": {
+    "message": "Nessun foglio di calcolo aperto in questo browser."
+  },
+  "recents_empty": {
+    "message": "I fogli di calcolo usati appariranno qui dopo averli chiusi."
+  },
+  "recents_off": {
+    "message": "La memorizzazione dei fogli di calcolo recenti è disattivata."
+  },
+  "recents_all_open": {
+    "message": "Tutti i fogli di calcolo recenti sono già elencati in Aperti."
+  },
+  "private_recents": {
+    "message": "Navigazione privata: vengono mostrati solo i fogli aperti. Nulla viene aggiunto ai Recenti."
+  },
+  "workbooks_load_error": {
+    "message": "Impossibile caricare i fogli di calcolo. Prova ad aggiornare l'elenco."
+  },
+  "switch_workbook": {
+    "message": "Passa a $1"
+  },
+  "open_workbook": {
+    "message": "Apri $1"
+  },
+  "workbook_current": {
+    "message": "Scheda attuale"
+  },
+  "workbook_open": {
+    "message": "Aperto"
+  },
+  "workbook_recent": {
+    "message": "Recente"
+  },
+  "workbook_tabs": {
+    "message": "$1 schede"
+  },
+  "remove_workbook": {
+    "message": "Rimuovi $1 dai Recenti"
+  },
+  "workbook_removed": {
+    "message": "Rimosso dai Recenti."
+  },
+  "recents_cleared": {
+    "message": "Elenco dei fogli di calcolo recenti cancellato."
+  },
+  "recents_remembering": {
+    "message": "I fogli di calcolo recenti verranno ricordati."
+  },
+  "recents_stopped": {
+    "message": "Elenco dei fogli di calcolo recenti cancellato. La memorizzazione è disattivata."
+  },
+  "private_error": {
+    "message": "I Recenti non sono disponibili nella navigazione privata."
+  },
+  "workbook_invalid": {
+    "message": "Foglio di calcolo non valido"
+  },
+  "workbook_unavailable": {
+    "message": "Questo foglio di calcolo non è più disponibile nell'elenco."
+  },
+  "recent_action_unknown": {
+    "message": "Azione sconosciuta nell'elenco dei recenti"
+  },
+  "workbook_action_unknown": {
+    "message": "Azione sconosciuta nell'elenco dei fogli di calcolo"
+  },
+  "scope_edit_blocked": {
+    "message": "Apri l'ambito attivo delle impostazioni per modificare le guide."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — apri un foglio di calcolo supportato"
+  },
+  "toolbar_ready": {
+    "message": "Impostazioni di Spreadsheet Crosshair"
+  },
+  "start_title": {
+    "message": "Disponibile solo nei fogli di calcolo"
+  },
+  "start_description": {
+    "message": "Apri un foglio di calcolo supportato, poi fai clic sul pulsante della barra degli strumenti per le impostazioni di Spreadsheet Crosshair."
+  },
+  "services_title": {
+    "message": "Apri un servizio di fogli di calcolo"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Fogli di calcolo Google"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Fogli di calcolo crittografati"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Fogli di calcolo Zoho"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "Fogli di calcolo WPS online"
+  },
+  "start_hint": {
+    "message": "Sei già in un foglio di calcolo? Attendi che finisca il caricamento oppure ricarica la scheda dopo aver aggiornato l'estensione."
+  },
+  "about_title": {
+    "message": "Informazioni su Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "Guide di righe e colonne per Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
+  },
+  "about_features": {
+    "message": "Scegli linee o evidenziazioni per la cella sotto il puntatore e per le celle selezionate. Personalizzane l'aspetto e salva le impostazioni per tutti i fogli di calcolo, singole cartelle o singoli fogli."
+  },
+  "developed_maintained_by": {
+    "message": "Sviluppato e mantenuto da"
+  },
+  "originally_based_on": {
+    "message": "Basato originariamente su"
+  },
+  "by": {
+    "message": "di"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "privacy_processing": {
+    "message": "Le guide vengono disegnate sul dispositivo senza cambiare valori o formattazione. L'estensione non carica dati dei fogli di calcolo, non usa strumenti di analisi e non mostra pubblicità."
+  },
+  "privacy_storage": {
+    "message": "Le impostazioni delle guide e la lingua vengono salvate localmente in questo browser. Le impostazioni personalizzate di cartelle e fogli salvano anche identificativi dei documenti, link o nomi dei fogli."
+  },
+  "privacy_recents": {
+    "message": "usa titoli e indirizzi delle schede per trovare i fogli di calcolo aperti. Con la memorizzazione attiva, salva localmente fino a 10 nomi di cartelle e relativi link. Se consenti l'estensione nelle finestre private, mostra solo le cartelle aperte lì e non mostra né salva i recenti."
+  },
+  "saved_data": {
+    "message": "Gestione dei dati salvati"
+  },
+  "privacy_reset_detail": {
+    "message": "ripristina le guide predefinite e rimuove le impostazioni di cartelle e fogli. Conserva la lingua, le cartelle recenti e la preferenza di memorizzazione."
+  },
+  "privacy_recent_controls": {
+    "message": "consente di rimuovere singole voci recenti o cancellare l'elenco. Disattivare la memorizzazione cancella anche l'elenco e interrompe il salvataggio dei recenti."
+  },
+  "privacy_full": {
+    "message": "Leggi l'informativa completa sulla privacy (in inglese)"
+  },
+  "credits": {
+    "message": "Crediti e licenza"
+  },
+  "distributed_under": {
+    "message": "Distribuito con"
+  },
+  "mit_license": {
+    "message": "Licenza MIT"
+  },
+  "coloris_credit": {
+    "message": "Selettore colore: Coloris di Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Note di terze parti"
+  },
+  "translation_note": {
+    "message": "Le traduzioni sono state realizzate con l'IA. Le correzioni sono benvenute."
+  }
+}

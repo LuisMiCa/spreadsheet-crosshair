@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "Guías de selección y al pasar el puntero para Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet y WPS Sheets."
+  },
+  "showHideGuidesDescription": {
+    "message": "Mostrar/ocultar todas las guías"
+  },
+  "showHideSettingsDescription": {
+    "message": "Mostrar/ocultar ajustes"
+  },
+  "showHideSelectedDescription": {
+    "message": "Mostrar/ocultar guías de selección"
+  },
+  "showHideHoveredDescription": {
+    "message": "Mostrar/ocultar guías del puntero"
+  },
+  "cycleSelectedDescription": {
+    "message": "Recorrer modos de las guías de selección"
+  },
+  "cycleHoveredDescription": {
+    "message": "Recorrer modos de las guías del puntero"
+  },
+  "keyboard_shortcuts": {
+    "message": "Atajos de teclado"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "Oculta ambos tipos; vuelve a mostrarlos con sus modos anteriores."
+  },
+  "shortcut_cycle_hint": {
+    "message": "Fila → Columna → Fila + Columna → Ninguna → Fila…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "Muestra estas guías en su último modo u ocúltalas."
+  },
+  "shortcut_scope_hint": {
+    "message": "Los atajos se aplican a todo este navegador. Las acciones usan los ajustes de la hoja de cálculo activa. Recorrer los modos o mostrar una guía también restaura la visibilidad general."
+  },
+  "shortcut_unassigned": {
+    "message": "Sin asignar"
+  },
+  "shortcuts_manage": {
+    "message": "Gestionar atajos"
+  },
+  "shortcuts_loading": {
+    "message": "Cargando atajos…"
+  },
+  "shortcuts_error": {
+    "message": "No se pudieron cargar o abrir los atajos de teclado. Inténtalo de nuevo."
+  },
+  "shortcuts_firefox_manual": {
+    "message": "Abre about:addons y elige Gestionar atajos de extensiones en el menú del engranaje."
+  },
+  "guides_hidden": {
+    "message": "Todas las guías están ocultas."
+  },
+  "show_guides": {
+    "message": "Mostrar guías"
+  },
+  "panel_title": {
+    "message": "Ajustes de Spreadsheet Crosshair"
+  },
+  "panel_move": {
+    "message": "Arrastra para mover los ajustes"
+  },
+  "panel_resize": {
+    "message": "Arrastra para ajustar la altura de los ajustes"
+  },
+  "panel_close": {
+    "message": "Cerrar ajustes"
+  },
+  "scope_group": {
+    "message": "Ámbito"
+  },
+  "scope_global": {
+    "message": "Global"
+  },
+  "scope_book": {
+    "message": "Libro"
+  },
+  "scope_tab": {
+    "message": "Hoja"
+  },
+  "scope_in_use": {
+    "message": "En uso en esta hoja"
+  },
+  "scope_view": {
+    "message": "Ver ajustes de $1"
+  },
+  "scope_use": {
+    "message": "Usar ajustes de $1"
+  },
+  "scope_help": {
+    "message": "Haz clic en un nombre para ver sus ajustes; selecciona su círculo para activarlos."
+  },
+  "scope_global_description": {
+    "message": "Valores predeterminados para todos los libros y hojas sin ajustes propios."
+  },
+  "scope_book_description": {
+    "message": "Se aplica a este libro, salvo a las hojas con ajustes propios."
+  },
+  "scope_tab_description": {
+    "message": "Se aplica solo a esta hoja y tiene prioridad sobre Libro y Global."
+  },
+  "scope_viewing_using": {
+    "message": "Viendo $1 · En uso: $2. Selecciona el círculo de este ámbito para editar."
+  },
+  "scope_read_only": {
+    "message": "Los controles de las guías son de solo lectura en este ámbito."
+  },
+  "guide_settings": {
+    "message": "Ajustes de las guías"
+  },
+  "guide_hovered": {
+    "message": "Puntero"
+  },
+  "guide_selected": {
+    "message": "Selección"
+  },
+  "guide_hovered_hint": {
+    "message": "Guías para la celda bajo el puntero."
+  },
+  "guide_selected_hint": {
+    "message": "Guías para las celdas seleccionadas."
+  },
+  "guides": {
+    "message": "Guías"
+  },
+  "guides_hovered": {
+    "message": "Guías del puntero"
+  },
+  "guides_selected": {
+    "message": "Guías de selección"
+  },
+  "diagram_hovered": {
+    "message": "Guías del puntero: los bordes eligen líneas y las celdas eligen resaltados"
+  },
+  "diagram_selected": {
+    "message": "Guías de selección: los bordes eligen líneas y las celdas eligen resaltados"
+  },
+  "guides_on": {
+    "message": "Activadas"
+  },
+  "guides_off": {
+    "message": "Desactivadas"
+  },
+  "diagram_edges": {
+    "message": "Bordes: líneas"
+  },
+  "diagram_cells": {
+    "message": "Celdas: resaltados"
+  },
+  "diagram_hint": {
+    "message": "Pasa el puntero para previsualizar · Haz clic para alternar"
+  },
+  "line_above": {
+    "message": "Línea superior"
+  },
+  "line_below": {
+    "message": "Línea inferior"
+  },
+  "line_left": {
+    "message": "Línea izquierda"
+  },
+  "line_right": {
+    "message": "Línea derecha"
+  },
+  "lines_above_left": {
+    "message": "Líneas superior e izquierda"
+  },
+  "lines_above_right": {
+    "message": "Líneas superior y derecha"
+  },
+  "lines_below_left": {
+    "message": "Líneas inferior e izquierda"
+  },
+  "lines_below_right": {
+    "message": "Líneas inferior y derecha"
+  },
+  "row_highlight": {
+    "message": "Resaltado de fila"
+  },
+  "column_highlight": {
+    "message": "Resaltado de columna"
+  },
+  "crosshair_highlight": {
+    "message": "Resaltados de fila y columna"
+  },
+  "toggle_target": {
+    "message": "Alternar $1"
+  },
+  "show_target": {
+    "message": "Mostrar $1"
+  },
+  "hide_target": {
+    "message": "Ocultar $1"
+  },
+  "row": {
+    "message": "Fila"
+  },
+  "column": {
+    "message": "Columna"
+  },
+  "both": {
+    "message": "Ambas"
+  },
+  "line_style": {
+    "message": "Estilo de línea"
+  },
+  "fill_style": {
+    "message": "Estilo de relleno"
+  },
+  "borders": {
+    "message": "Bordes"
+  },
+  "solid": {
+    "message": "Sólido"
+  },
+  "outlined": {
+    "message": "Con contorno"
+  },
+  "patterned": {
+    "message": "Con patrón"
+  },
+  "checkered": {
+    "message": "A cuadros"
+  },
+  "none": {
+    "message": "Ninguno"
+  },
+  "balance_outline_hint": {
+    "message": "Los contornos de Equilibrio se mantienen en blanco y negro al cambiar la intensidad; el 0 % oculta toda la guía."
+  },
+  "color_mode": {
+    "message": "Modo de color"
+  },
+  "mode_overlay": {
+    "message": "Superposición"
+  },
+  "mode_blend": {
+    "message": "Mezcla"
+  },
+  "mode_balance": {
+    "message": "Equilibrio"
+  },
+  "color": {
+    "message": "Color"
+  },
+  "tint_hue": {
+    "message": "Tono del tinte"
+  },
+  "hex_color": {
+    "message": "Color hexadecimal"
+  },
+  "quick_colors": {
+    "message": "Colores rápidos"
+  },
+  "color_blue": {
+    "message": "Azul"
+  },
+  "color_purple": {
+    "message": "Morado"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Rojo"
+  },
+  "color_orange": {
+    "message": "Naranja"
+  },
+  "color_lime": {
+    "message": "Verde lima"
+  },
+  "color_green": {
+    "message": "Verde"
+  },
+  "color_teal": {
+    "message": "Verde azulado"
+  },
+  "use_color": {
+    "message": "Usar $1"
+  },
+  "hue_degrees": {
+    "message": "$1 grados"
+  },
+  "opacity": {
+    "message": "Opacidad"
+  },
+  "effect_strength": {
+    "message": "Intensidad del efecto"
+  },
+  "invisible": {
+    "message": "Invisible"
+  },
+  "opaque": {
+    "message": "Opaco"
+  },
+  "no_effect": {
+    "message": "Sin efecto"
+  },
+  "full_blend": {
+    "message": "Mezcla completa"
+  },
+  "full_effect": {
+    "message": "Efecto completo"
+  },
+  "line_thickness": {
+    "message": "Grosor de línea"
+  },
+  "pattern_spacing": {
+    "message": "Separación del patrón"
+  },
+  "pattern_size": {
+    "message": "Tamaño del patrón"
+  },
+  "pattern_spacing_hint": {
+    "message": "Una mayor separación deja más espacio para el texto."
+  },
+  "pattern_size_hint": {
+    "message": "Aumenta el tamaño para obtener cuadros más grandes."
+  },
+  "blend_hint": {
+    "message": "Usa una versión viva del tono elegido. Reduce la opacidad para un tinte más sutil."
+  },
+  "balance_hint": {
+    "message": "Modifica los canales rojo, verde y azul subyacentes con el tono elegido."
+  },
+  "style_patterned_lines": {
+    "message": "Segmentos estáticos en blanco y negro. Selecciona los bordes en el diagrama superior."
+  },
+  "style_lines": {
+    "message": "Selecciona los bordes en el diagrama superior. Con contorno añade un borde fino de contraste."
+  },
+  "style_bordered": {
+    "message": "Rellena la fila o columna elegida con bordes finos en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
+  },
+  "style_patterned_borders": {
+    "message": "Rellena la fila o columna elegida con bordes de patrón en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
+  },
+  "style_checkered": {
+    "message": "Cuadros en blanco y negro. Ajusta la opacidad y el tamaño para mantener el texto legible."
+  },
+  "style_highlight": {
+    "message": "Rellena la fila o columna elegida."
+  },
+  "saving": {
+    "message": "Guardando…"
+  },
+  "saved": {
+    "message": "Los cambios se aplican de inmediato."
+  },
+  "reset_settings": {
+    "message": "Restablecer ajustes"
+  },
+  "reset_hint": {
+    "message": "Restaura los valores predeterminados de las guías y elimina los ajustes propios. Se conservan las hojas recientes."
+  },
+  "back_settings": {
+    "message": "← Volver a los ajustes"
+  },
+  "recent_open": {
+    "message": "Recientes / Abiertas"
+  },
+  "about_link": {
+    "message": "Acerca de"
+  },
+  "connection_error": {
+    "message": "No se pudo conectar con la extensión. Recárgala e inténtalo de nuevo."
+  },
+  "color_picker": {
+    "message": "Selector de color"
+  },
+  "picker_open": {
+    "message": "Elegir color"
+  },
+  "picker_done": {
+    "message": "Listo"
+  },
+  "picker_close": {
+    "message": "Terminar de elegir color"
+  },
+  "picker_hue": {
+    "message": "Control de tono"
+  },
+  "picker_alpha": {
+    "message": "Control de opacidad"
+  },
+  "picker_instruction": {
+    "message": "Saturación y brillo. Usa las flechas arriba, abajo, izquierda y derecha para seleccionar."
+  },
+  "picker_swatch": {
+    "message": "Muestra de color"
+  },
+  "picker_clear": {
+    "message": "Borrar color"
+  },
+  "picker_format": {
+    "message": "Formato del color"
+  },
+  "picker_marker": {
+    "message": "Saturación: {s}. Brillo: {v}."
+  },
+  "language_choose": {
+    "message": "Elegir idioma"
+  },
+  "language_current": {
+    "message": "Idioma: $1. Elegir idioma."
+  },
+  "language_browser": {
+    "message": "Idioma del navegador"
+  },
+  "language_save_error": {
+    "message": "No se pudo guardar el idioma. Inténtalo de nuevo."
+  },
+  "open_spreadsheets": {
+    "message": "Hojas de cálculo abiertas"
+  },
+  "workbook_views": {
+    "message": "Hojas de cálculo"
+  },
+  "workbook_tab_open": {
+    "message": "Abiertas"
+  },
+  "workbook_tab_recent": {
+    "message": "Recientes"
+  },
+  "workbook_tab_services": {
+    "message": "Servicios"
+  },
+  "recent_spreadsheets": {
+    "message": "Hojas de cálculo recientes"
+  },
+  "refresh": {
+    "message": "Actualizar"
+  },
+  "clear": {
+    "message": "Borrar"
+  },
+  "remember_recents": {
+    "message": "Recordar hojas de cálculo recientes"
+  },
+  "recents_hint": {
+    "message": "Usadas recientemente con Crosshair y guardadas solo en este navegador. Desactivar esta opción borra la lista. Se excluyen los enlaces de CryptPad que contienen claves de cifrado."
+  },
+  "open_hint": {
+    "message": "Cambia a una hoja de cálculo ya abierta en este navegador."
+  },
+  "services_hint": {
+    "message": "Abre un servicio compatible para crear o buscar una hoja de cálculo."
+  },
+  "open_empty": {
+    "message": "No hay hojas de cálculo abiertas en este navegador."
+  },
+  "recents_empty": {
+    "message": "Las hojas de cálculo que uses aparecerán aquí después de cerrarlas."
+  },
+  "recents_off": {
+    "message": "El historial de hojas de cálculo recientes está desactivado."
+  },
+  "recents_all_open": {
+    "message": "Todas las hojas de cálculo recientes ya figuran en Abiertas."
+  },
+  "private_recents": {
+    "message": "Navegación privada: solo se muestran las hojas de cálculo abiertas. No se añade nada a Recientes."
+  },
+  "workbooks_load_error": {
+    "message": "No se pudieron cargar las hojas de cálculo. Intenta actualizar la lista."
+  },
+  "switch_workbook": {
+    "message": "Cambiar a $1"
+  },
+  "open_workbook": {
+    "message": "Abrir $1"
+  },
+  "workbook_current": {
+    "message": "Pestaña actual"
+  },
+  "workbook_open": {
+    "message": "Abierta"
+  },
+  "workbook_recent": {
+    "message": "Reciente"
+  },
+  "workbook_tabs": {
+    "message": "$1 pestañas"
+  },
+  "remove_workbook": {
+    "message": "Quitar $1 de Recientes"
+  },
+  "workbook_removed": {
+    "message": "Eliminado de Recientes."
+  },
+  "recents_cleared": {
+    "message": "Se borró la lista de hojas de cálculo recientes."
+  },
+  "recents_remembering": {
+    "message": "Se recordarán las hojas de cálculo recientes."
+  },
+  "recents_stopped": {
+    "message": "Se borró la lista de hojas de cálculo recientes. El historial está desactivado."
+  },
+  "private_error": {
+    "message": "Recientes no está disponible en navegación privada."
+  },
+  "workbook_invalid": {
+    "message": "Hoja de cálculo no válida"
+  },
+  "workbook_unavailable": {
+    "message": "Esa hoja de cálculo ya no está disponible en esta lista."
+  },
+  "recent_action_unknown": {
+    "message": "Acción desconocida en la lista de recientes"
+  },
+  "workbook_action_unknown": {
+    "message": "Acción desconocida en la lista de hojas de cálculo"
+  },
+  "scope_edit_blocked": {
+    "message": "Abre el ámbito de ajustes activo para editar las guías."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — abre una hoja de cálculo compatible"
+  },
+  "toolbar_ready": {
+    "message": "Ajustes de Spreadsheet Crosshair"
+  },
+  "start_title": {
+    "message": "Solo disponible en hojas de cálculo"
+  },
+  "start_description": {
+    "message": "Abre una hoja de cálculo compatible y haz clic en el botón de la barra de herramientas para abrir los ajustes de Spreadsheet Crosshair."
+  },
+  "services_title": {
+    "message": "Abrir un servicio de hojas de cálculo"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Hojas de cálculo de Google"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Hojas de cálculo cifradas"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Hojas de cálculo de Zoho"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "Hojas de cálculo en línea de WPS"
+  },
+  "start_hint": {
+    "message": "¿Ya estás en una hoja de cálculo? Espera a que termine de cargar o recarga la pestaña tras actualizar la extensión."
+  },
+  "about_title": {
+    "message": "Acerca de Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "Guías de filas y columnas para Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet y WPS Sheets."
+  },
+  "about_features": {
+    "message": "Elige líneas o resaltados para la celda bajo el puntero y las celdas seleccionadas. Personaliza su aspecto y guarda ajustes para todas las hojas de cálculo, cada libro o cada hoja."
+  },
+  "developed_maintained_by": {
+    "message": "Desarrollado y mantenido por"
+  },
+  "originally_based_on": {
+    "message": "Basado originalmente en"
+  },
+  "by": {
+    "message": "por"
+  },
+  "privacy": {
+    "message": "Privacidad"
+  },
+  "privacy_processing": {
+    "message": "Las guías se dibujan en tu dispositivo sin cambiar los valores ni el formato de la hoja de cálculo. La extensión no envía datos de las hojas de cálculo, no usa analíticas ni muestra anuncios."
+  },
+  "privacy_storage": {
+    "message": "Los ajustes de las guías y tu idioma se guardan localmente en este navegador. Los ajustes propios de libros y hojas también guardan identificadores de documentos, enlaces o nombres de hojas."
+  },
+  "privacy_recents": {
+    "message": "usa los títulos y direcciones de las pestañas para encontrar tus hojas de cálculo abiertas. Si el historial está activado, guarda localmente hasta 10 nombres de libros y sus enlaces. Si permites la extensión en ventanas privadas, solo muestra los libros abiertos allí y no muestra ni guarda recientes."
+  },
+  "saved_data": {
+    "message": "Gestionar datos guardados"
+  },
+  "privacy_reset_detail": {
+    "message": "restaura los valores predeterminados de las guías y elimina los ajustes de libros y hojas. Se conservan el idioma, los libros recientes y la preferencia del historial."
+  },
+  "privacy_recent_controls": {
+    "message": "permite quitar entradas recientes o borrar la lista. Desactivar el historial también borra la lista y deja de guardar recientes."
+  },
+  "privacy_full": {
+    "message": "Leer la política de privacidad completa (en inglés)"
+  },
+  "credits": {
+    "message": "Créditos y licencia"
+  },
+  "distributed_under": {
+    "message": "Distribuido bajo la"
+  },
+  "mit_license": {
+    "message": "Licencia MIT"
+  },
+  "coloris_credit": {
+    "message": "Selector de color: Coloris, de Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Avisos de terceros"
+  },
+  "translation_note": {
+    "message": "Las traducciones se hicieron con IA. Agradecemos las correcciones."
+  }
+}

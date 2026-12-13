@@ -363,7 +363,7 @@
     "message": "Recent / Open"
   },
   "about_link": {
-    "message": "About, credits & privacy"
+    "message": "About"
   },
   "connection_error": {
     "message": "Could not connect to the extension. Reload it and try again."
@@ -625,5 +625,8 @@
   },
   "third_party": {
     "message": "Third-party notices"
+  },
+  "translation_note": {
+    "message": "Translations were made with AI. Corrections are welcome."
   }
 }

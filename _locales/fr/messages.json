@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "Repères de survol et de sélection pour Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet et WPS Sheets."
+  },
+  "showHideGuidesDescription": {
+    "message": "Afficher/masquer tous les repères"
+  },
+  "showHideSettingsDescription": {
+    "message": "Afficher/masquer les paramètres"
+  },
+  "showHideSelectedDescription": {
+    "message": "Afficher/masquer les repères de sélection"
+  },
+  "showHideHoveredDescription": {
+    "message": "Afficher/masquer les repères de survol"
+  },
+  "cycleSelectedDescription": {
+    "message": "Parcourir les modes des repères de sélection"
+  },
+  "cycleHoveredDescription": {
+    "message": "Parcourir les modes des repères de survol"
+  },
+  "keyboard_shortcuts": {
+    "message": "Raccourcis clavier"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "Masquer les deux types, puis les réafficher dans leurs modes précédents."
+  },
+  "shortcut_cycle_hint": {
+    "message": "Ligne → Colonne → Ligne + Colonne → Aucun → Ligne…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "Afficher ces repères dans leur dernier mode ou les masquer."
+  },
+  "shortcut_scope_hint": {
+    "message": "Les raccourcis s'appliquent à tout ce navigateur. Les actions utilisent les paramètres de la feuille de calcul active. Parcourir les modes ou afficher un repère rétablit aussi la visibilité générale."
+  },
+  "shortcut_unassigned": {
+    "message": "Non attribué"
+  },
+  "shortcuts_manage": {
+    "message": "Gérer les raccourcis"
+  },
+  "shortcuts_loading": {
+    "message": "Chargement des raccourcis…"
+  },
+  "shortcuts_error": {
+    "message": "Impossible de charger ou d'ouvrir les raccourcis clavier. Réessayez."
+  },
+  "shortcuts_firefox_manual": {
+    "message": "Ouvrez about:addons, puis choisissez Gérer les raccourcis d'extensions dans le menu en forme d'engrenage."
+  },
+  "guides_hidden": {
+    "message": "Tous les repères sont masqués."
+  },
+  "show_guides": {
+    "message": "Afficher les repères"
+  },
+  "panel_title": {
+    "message": "Paramètres de Spreadsheet Crosshair"
+  },
+  "panel_move": {
+    "message": "Faire glisser pour déplacer les paramètres"
+  },
+  "panel_resize": {
+    "message": "Faire glisser pour ajuster la hauteur des paramètres"
+  },
+  "panel_close": {
+    "message": "Fermer les paramètres"
+  },
+  "scope_group": {
+    "message": "Portée"
+  },
+  "scope_global": {
+    "message": "Globale"
+  },
+  "scope_book": {
+    "message": "Classeur"
+  },
+  "scope_tab": {
+    "message": "Feuille"
+  },
+  "scope_in_use": {
+    "message": "Utilisée pour cette feuille"
+  },
+  "scope_view": {
+    "message": "Voir les paramètres : $1"
+  },
+  "scope_use": {
+    "message": "Utiliser les paramètres : $1"
+  },
+  "scope_help": {
+    "message": "Cliquez sur un nom pour voir ses paramètres ; sélectionnez son cercle pour les activer."
+  },
+  "scope_global_description": {
+    "message": "Valeurs par défaut pour les classeurs et feuilles sans paramètres personnalisés."
+  },
+  "scope_book_description": {
+    "message": "S'applique à ce classeur, sauf aux feuilles ayant leurs propres paramètres."
+  },
+  "scope_tab_description": {
+    "message": "S'applique uniquement à cette feuille, en priorité sur Classeur et Globale."
+  },
+  "scope_viewing_using": {
+    "message": "Affichage : $1 · Utilisation : $2. Sélectionnez le cercle de cette portée pour modifier."
+  },
+  "scope_read_only": {
+    "message": "Les commandes des repères sont en lecture seule pour cette portée."
+  },
+  "guide_settings": {
+    "message": "Paramètres des repères"
+  },
+  "guide_hovered": {
+    "message": "Survol"
+  },
+  "guide_selected": {
+    "message": "Sélection"
+  },
+  "guide_hovered_hint": {
+    "message": "Repères de la cellule sous le pointeur."
+  },
+  "guide_selected_hint": {
+    "message": "Repères des cellules sélectionnées."
+  },
+  "guides": {
+    "message": "Repères"
+  },
+  "guides_hovered": {
+    "message": "Repères de survol"
+  },
+  "guides_selected": {
+    "message": "Repères de sélection"
+  },
+  "diagram_hovered": {
+    "message": "Repères de survol : les bords choisissent les lignes, les cellules choisissent les surbrillances"
+  },
+  "diagram_selected": {
+    "message": "Repères de sélection : les bords choisissent les lignes, les cellules choisissent les surbrillances"
+  },
+  "guides_on": {
+    "message": "Activés"
+  },
+  "guides_off": {
+    "message": "Désactivés"
+  },
+  "diagram_edges": {
+    "message": "Bords : lignes"
+  },
+  "diagram_cells": {
+    "message": "Cellules : surbrillances"
+  },
+  "diagram_hint": {
+    "message": "Survolez pour un aperçu · Cliquez pour activer/désactiver"
+  },
+  "line_above": {
+    "message": "Ligne du haut"
+  },
+  "line_below": {
+    "message": "Ligne du bas"
+  },
+  "line_left": {
+    "message": "Ligne de gauche"
+  },
+  "line_right": {
+    "message": "Ligne de droite"
+  },
+  "lines_above_left": {
+    "message": "Lignes du haut et de gauche"
+  },
+  "lines_above_right": {
+    "message": "Lignes du haut et de droite"
+  },
+  "lines_below_left": {
+    "message": "Lignes du bas et de gauche"
+  },
+  "lines_below_right": {
+    "message": "Lignes du bas et de droite"
+  },
+  "row_highlight": {
+    "message": "Surbrillance de ligne"
+  },
+  "column_highlight": {
+    "message": "Surbrillance de colonne"
+  },
+  "crosshair_highlight": {
+    "message": "Surbrillances de ligne et de colonne"
+  },
+  "toggle_target": {
+    "message": "Activer/désactiver $1"
+  },
+  "show_target": {
+    "message": "Afficher $1"
+  },
+  "hide_target": {
+    "message": "Masquer $1"
+  },
+  "row": {
+    "message": "Ligne"
+  },
+  "column": {
+    "message": "Colonne"
+  },
+  "both": {
+    "message": "Les deux"
+  },
+  "line_style": {
+    "message": "Style de ligne"
+  },
+  "fill_style": {
+    "message": "Style de remplissage"
+  },
+  "borders": {
+    "message": "Bordures"
+  },
+  "solid": {
+    "message": "Uni"
+  },
+  "outlined": {
+    "message": "Avec contour"
+  },
+  "patterned": {
+    "message": "À motifs"
+  },
+  "checkered": {
+    "message": "Damier"
+  },
+  "none": {
+    "message": "Aucun"
+  },
+  "balance_outline_hint": {
+    "message": "Les contours en mode Équilibre restent noirs et blancs quelle que soit l'intensité ; 0 % masque tout le repère."
+  },
+  "color_mode": {
+    "message": "Mode de couleur"
+  },
+  "mode_overlay": {
+    "message": "Superposition"
+  },
+  "mode_blend": {
+    "message": "Mélange"
+  },
+  "mode_balance": {
+    "message": "Équilibre"
+  },
+  "color": {
+    "message": "Couleur"
+  },
+  "tint_hue": {
+    "message": "Teinte"
+  },
+  "hex_color": {
+    "message": "Couleur hexadécimale"
+  },
+  "quick_colors": {
+    "message": "Couleurs rapides"
+  },
+  "color_blue": {
+    "message": "Bleu"
+  },
+  "color_purple": {
+    "message": "Violet"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Rouge"
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_lime": {
+    "message": "Vert citron"
+  },
+  "color_green": {
+    "message": "Vert"
+  },
+  "color_teal": {
+    "message": "Bleu-vert"
+  },
+  "use_color": {
+    "message": "Utiliser $1"
+  },
+  "hue_degrees": {
+    "message": "$1 degrés"
+  },
+  "opacity": {
+    "message": "Opacité"
+  },
+  "effect_strength": {
+    "message": "Intensité de l'effet"
+  },
+  "invisible": {
+    "message": "Invisible"
+  },
+  "opaque": {
+    "message": "Opaque"
+  },
+  "no_effect": {
+    "message": "Aucun effet"
+  },
+  "full_blend": {
+    "message": "Mélange maximal"
+  },
+  "full_effect": {
+    "message": "Effet maximal"
+  },
+  "line_thickness": {
+    "message": "Épaisseur de ligne"
+  },
+  "pattern_spacing": {
+    "message": "Espacement du motif"
+  },
+  "pattern_size": {
+    "message": "Taille du motif"
+  },
+  "pattern_spacing_hint": {
+    "message": "Un espacement plus large laisse plus de place au texte."
+  },
+  "pattern_size_hint": {
+    "message": "Augmentez la taille pour agrandir les carreaux."
+  },
+  "blend_hint": {
+    "message": "Utilise une version vive de la teinte choisie. Réduisez l'opacité pour une teinte plus discrète."
+  },
+  "balance_hint": {
+    "message": "Modifie les canaux rouge, vert et bleu sous-jacents avec la teinte choisie."
+  },
+  "style_patterned_lines": {
+    "message": "Segments fixes noirs et blancs. Sélectionnez les bords dans le schéma ci-dessus."
+  },
+  "style_lines": {
+    "message": "Sélectionnez les bords dans le schéma ci-dessus. Avec contour ajoute une fine bordure contrastée."
+  },
+  "style_bordered": {
+    "message": "Remplit la ligne et/ou la colonne choisie avec de fines bordures noires et blanches. Les bordures restent opaques ; 0 % masque tout le repère."
+  },
+  "style_patterned_borders": {
+    "message": "Remplit la ligne et/ou la colonne choisie avec des bordures à motifs noirs et blancs. Les bordures restent opaques ; 0 % masque tout le repère."
+  },
+  "style_checkered": {
+    "message": "Carreaux noirs et blancs. Ajustez l'opacité et la taille du motif pour garder le texte lisible."
+  },
+  "style_highlight": {
+    "message": "Remplit la ligne et/ou la colonne choisie."
+  },
+  "saving": {
+    "message": "Enregistrement…"
+  },
+  "saved": {
+    "message": "Les modifications s'appliquent immédiatement."
+  },
+  "reset_settings": {
+    "message": "Réinitialiser les paramètres"
+  },
+  "reset_hint": {
+    "message": "Rétablit les repères par défaut et supprime les paramètres personnalisés. Les feuilles récentes sont conservées."
+  },
+  "back_settings": {
+    "message": "← Retour aux paramètres"
+  },
+  "recent_open": {
+    "message": "Récents / Ouverts"
+  },
+  "about_link": {
+    "message": "À propos"
+  },
+  "connection_error": {
+    "message": "Impossible de se connecter à l'extension. Rechargez-la et réessayez."
+  },
+  "color_picker": {
+    "message": "Sélecteur de couleur"
+  },
+  "picker_open": {
+    "message": "Choisir une couleur"
+  },
+  "picker_done": {
+    "message": "Terminé"
+  },
+  "picker_close": {
+    "message": "Terminer le choix de couleur"
+  },
+  "picker_hue": {
+    "message": "Curseur de teinte"
+  },
+  "picker_alpha": {
+    "message": "Curseur d'opacité"
+  },
+  "picker_instruction": {
+    "message": "Saturation et luminosité. Utilisez les flèches haut, bas, gauche et droite pour sélectionner."
+  },
+  "picker_swatch": {
+    "message": "Échantillon de couleur"
+  },
+  "picker_clear": {
+    "message": "Effacer la couleur"
+  },
+  "picker_format": {
+    "message": "Format de couleur"
+  },
+  "picker_marker": {
+    "message": "Saturation : {s}. Luminosité : {v}."
+  },
+  "language_choose": {
+    "message": "Choisir la langue"
+  },
+  "language_current": {
+    "message": "Langue : $1. Choisir la langue."
+  },
+  "language_browser": {
+    "message": "Langue du navigateur"
+  },
+  "language_save_error": {
+    "message": "Impossible d'enregistrer la langue. Réessayez."
+  },
+  "open_spreadsheets": {
+    "message": "Feuilles de calcul ouvertes"
+  },
+  "workbook_views": {
+    "message": "Feuilles de calcul"
+  },
+  "workbook_tab_open": {
+    "message": "Ouverts"
+  },
+  "workbook_tab_recent": {
+    "message": "Récents"
+  },
+  "workbook_tab_services": {
+    "message": "Services"
+  },
+  "recent_spreadsheets": {
+    "message": "Feuilles de calcul récentes"
+  },
+  "refresh": {
+    "message": "Actualiser"
+  },
+  "clear": {
+    "message": "Effacer"
+  },
+  "remember_recents": {
+    "message": "Mémoriser les feuilles de calcul récentes"
+  },
+  "recents_hint": {
+    "message": "Utilisées récemment avec Crosshair et enregistrées uniquement dans ce navigateur. Désactiver cette option efface la liste. Les liens CryptPad contenant des clés de chiffrement sont exclus."
+  },
+  "open_hint": {
+    "message": "Passez à une feuille de calcul déjà ouverte dans ce navigateur."
+  },
+  "services_hint": {
+    "message": "Ouvrez un service compatible pour créer ou trouver une feuille de calcul."
+  },
+  "open_empty": {
+    "message": "Aucune feuille de calcul ouverte dans ce navigateur."
+  },
+  "recents_empty": {
+    "message": "Les feuilles de calcul utilisées apparaîtront ici après leur fermeture."
+  },
+  "recents_off": {
+    "message": "La mémorisation des feuilles de calcul récentes est désactivée."
+  },
+  "recents_all_open": {
+    "message": "Toutes vos feuilles de calcul récentes figurent déjà dans Ouverts."
+  },
+  "private_recents": {
+    "message": "Navigation privée : seules les feuilles de calcul ouvertes sont affichées. Rien n'est ajouté aux Récents."
+  },
+  "workbooks_load_error": {
+    "message": "Impossible de charger les feuilles de calcul. Essayez d'actualiser la liste."
+  },
+  "switch_workbook": {
+    "message": "Passer à $1"
+  },
+  "open_workbook": {
+    "message": "Ouvrir $1"
+  },
+  "workbook_current": {
+    "message": "Onglet actuel"
+  },
+  "workbook_open": {
+    "message": "Ouvert"
+  },
+  "workbook_recent": {
+    "message": "Récent"
+  },
+  "workbook_tabs": {
+    "message": "$1 onglets"
+  },
+  "remove_workbook": {
+    "message": "Retirer $1 des Récents"
+  },
+  "workbook_removed": {
+    "message": "Retiré des Récents."
+  },
+  "recents_cleared": {
+    "message": "La liste des feuilles de calcul récentes a été effacée."
+  },
+  "recents_remembering": {
+    "message": "Les feuilles de calcul récentes seront mémorisées."
+  },
+  "recents_stopped": {
+    "message": "La liste des feuilles de calcul récentes a été effacée. La mémorisation est désactivée."
+  },
+  "private_error": {
+    "message": "Les Récents ne sont pas disponibles en navigation privée."
+  },
+  "workbook_invalid": {
+    "message": "Feuille de calcul non valide"
+  },
+  "workbook_unavailable": {
+    "message": "Cette feuille de calcul n'est plus disponible dans cette liste."
+  },
+  "recent_action_unknown": {
+    "message": "Action inconnue dans la liste des récents"
+  },
+  "workbook_action_unknown": {
+    "message": "Action inconnue dans la liste des feuilles de calcul"
+  },
+  "scope_edit_blocked": {
+    "message": "Ouvrez la portée active des paramètres pour modifier les repères."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair — ouvrez une feuille de calcul compatible"
+  },
+  "toolbar_ready": {
+    "message": "Paramètres de Spreadsheet Crosshair"
+  },
+  "start_title": {
+    "message": "Disponible uniquement dans les feuilles de calcul"
+  },
+  "start_description": {
+    "message": "Ouvrez une feuille de calcul compatible, puis cliquez sur le bouton de la barre d'outils pour accéder aux paramètres de Spreadsheet Crosshair."
+  },
+  "services_title": {
+    "message": "Ouvrir un service de feuilles de calcul"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Feuilles de calcul Google"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Feuilles de calcul chiffrées"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Feuilles de calcul Zoho"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "Feuilles de calcul WPS en ligne"
+  },
+  "start_hint": {
+    "message": "Vous êtes déjà dans une feuille de calcul ? Attendez la fin du chargement ou rechargez l'onglet après la mise à jour de l'extension."
+  },
+  "about_title": {
+    "message": "À propos de Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "Repères de lignes et de colonnes pour Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet et WPS Sheets."
+  },
+  "about_features": {
+    "message": "Choisissez des lignes ou des surbrillances pour la cellule sous le pointeur et les cellules sélectionnées. Personnalisez leur apparence et enregistrez les paramètres pour tous les classeurs, un classeur ou une feuille."
+  },
+  "developed_maintained_by": {
+    "message": "Développé et maintenu par"
+  },
+  "originally_based_on": {
+    "message": "Basé à l'origine sur"
+  },
+  "by": {
+    "message": "par"
+  },
+  "privacy": {
+    "message": "Confidentialité"
+  },
+  "privacy_processing": {
+    "message": "Les repères sont dessinés sur votre appareil sans modifier les valeurs ni la mise en forme. L'extension ne transmet aucune donnée des feuilles de calcul, n'utilise aucun outil d'analyse et n'affiche aucune publicité."
+  },
+  "privacy_storage": {
+    "message": "Les paramètres des repères et votre langue sont enregistrés localement dans ce navigateur. Les paramètres personnalisés des classeurs et feuilles enregistrent aussi des identifiants de documents, des liens ou des noms de feuilles."
+  },
+  "privacy_recents": {
+    "message": "utilise les titres et adresses des onglets pour trouver vos feuilles de calcul ouvertes. Si la mémorisation est activée, jusqu'à 10 noms de classeurs et leurs liens sont enregistrés localement. Si l'extension est autorisée dans les fenêtres privées, seuls les classeurs ouverts dans ces fenêtres sont affichés, sans afficher ni enregistrer de récents."
+  },
+  "saved_data": {
+    "message": "Gérer les données enregistrées"
+  },
+  "privacy_reset_detail": {
+    "message": "rétablit les repères par défaut et supprime les paramètres des classeurs et feuilles. La langue, les classeurs récents et la préférence de mémorisation sont conservés."
+  },
+  "privacy_recent_controls": {
+    "message": "permet de retirer des entrées récentes ou d'effacer la liste. Désactiver la mémorisation efface aussi la liste et arrête l'enregistrement des récents."
+  },
+  "privacy_full": {
+    "message": "Lire la politique de confidentialité complète (en anglais)"
+  },
+  "credits": {
+    "message": "Crédits et licence"
+  },
+  "distributed_under": {
+    "message": "Distribué sous la"
+  },
+  "mit_license": {
+    "message": "Licence MIT"
+  },
+  "coloris_credit": {
+    "message": "Sélecteur de couleur : Coloris, par Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Mentions de tiers"
+  },
+  "translation_note": {
+    "message": "Les traductions ont été réalisées avec l'IA. Vos corrections sont les bienvenues."
+  }
+}

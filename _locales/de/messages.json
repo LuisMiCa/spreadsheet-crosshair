@@ -1,0 +1,632 @@
+{
+  "extensionDescription": {
+    "message": "Hilfslinien für Mauszeiger und Auswahl in Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet und WPS Sheets."
+  },
+  "showHideGuidesDescription": {
+    "message": "Alle Hilfslinien ein-/ausblenden"
+  },
+  "showHideSettingsDescription": {
+    "message": "Einstellungen ein-/ausblenden"
+  },
+  "showHideSelectedDescription": {
+    "message": "Auswahlhilfen ein-/ausblenden"
+  },
+  "showHideHoveredDescription": {
+    "message": "Zeigerhilfen ein-/ausblenden"
+  },
+  "cycleSelectedDescription": {
+    "message": "Auswahlhilfen durchschalten"
+  },
+  "cycleHoveredDescription": {
+    "message": "Zeigerhilfen durchschalten"
+  },
+  "keyboard_shortcuts": {
+    "message": "Tastenkombinationen"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "Beide Arten ausblenden und anschließend mit den bisherigen Modi wieder einblenden."
+  },
+  "shortcut_cycle_hint": {
+    "message": "Zeile → Spalte → Zeile + Spalte → Keine → Zeile…"
+  },
+  "shortcut_toggle_hint": {
+    "message": "Diese Hilfen im zuletzt verwendeten Modus einblenden oder ausblenden."
+  },
+  "shortcut_scope_hint": {
+    "message": "Die Tastenzuweisungen gelten im gesamten Browser. Die Aktionen verwenden die Einstellungen der aktiven Tabelle. Beim Durchschalten oder Einblenden wird auch die allgemeine Sichtbarkeit wiederhergestellt."
+  },
+  "shortcut_unassigned": {
+    "message": "Nicht zugewiesen"
+  },
+  "shortcuts_manage": {
+    "message": "Tastenkombinationen verwalten"
+  },
+  "shortcuts_loading": {
+    "message": "Tastenkombinationen werden geladen…"
+  },
+  "shortcuts_error": {
+    "message": "Tastenkombinationen konnten nicht geladen oder geöffnet werden. Bitte erneut versuchen."
+  },
+  "shortcuts_firefox_manual": {
+    "message": "Öffnen Sie about:addons und wählen Sie im Zahnradmenü „Tastenkombinationen von Erweiterungen verwalten“."
+  },
+  "guides_hidden": {
+    "message": "Alle Hilfslinien sind ausgeblendet."
+  },
+  "show_guides": {
+    "message": "Hilfslinien einblenden"
+  },
+  "panel_title": {
+    "message": "Spreadsheet Crosshair – Einstellungen"
+  },
+  "panel_move": {
+    "message": "Ziehen, um die Einstellungen zu verschieben"
+  },
+  "panel_resize": {
+    "message": "Ziehen, um die Höhe der Einstellungen zu ändern"
+  },
+  "panel_close": {
+    "message": "Einstellungen schließen"
+  },
+  "scope_group": {
+    "message": "Geltungsbereich"
+  },
+  "scope_global": {
+    "message": "Global"
+  },
+  "scope_book": {
+    "message": "Mappe"
+  },
+  "scope_tab": {
+    "message": "Blatt"
+  },
+  "scope_in_use": {
+    "message": "Für dieses Blatt verwendet"
+  },
+  "scope_view": {
+    "message": "Einstellungen für $1 ansehen"
+  },
+  "scope_use": {
+    "message": "Einstellungen für $1 verwenden"
+  },
+  "scope_help": {
+    "message": "Zum Ansehen auf einen Namen klicken; zum Aktivieren den zugehörigen Kreis auswählen."
+  },
+  "scope_global_description": {
+    "message": "Standardwerte für alle Arbeitsmappen und Blätter ohne eigene Einstellungen."
+  },
+  "scope_book_description": {
+    "message": "Gilt für diese Arbeitsmappe, außer für Blätter mit eigenen Einstellungen."
+  },
+  "scope_tab_description": {
+    "message": "Gilt nur für dieses Blatt und hat Vorrang vor Mappe und Global."
+  },
+  "scope_viewing_using": {
+    "message": "Ansicht: $1 · Verwendet: $2. Zum Bearbeiten den Kreis dieses Bereichs auswählen."
+  },
+  "scope_read_only": {
+    "message": "Die Hilfslinien-Einstellungen sind in diesem Bereich schreibgeschützt."
+  },
+  "guide_settings": {
+    "message": "Hilfslinien-Einstellungen"
+  },
+  "guide_hovered": {
+    "message": "Mauszeiger"
+  },
+  "guide_selected": {
+    "message": "Auswahl"
+  },
+  "guide_hovered_hint": {
+    "message": "Hilfen für die Zelle unter dem Mauszeiger."
+  },
+  "guide_selected_hint": {
+    "message": "Hilfen für die ausgewählten Zellen."
+  },
+  "guides": {
+    "message": "Hilfslinien"
+  },
+  "guides_hovered": {
+    "message": "Zeigerhilfen"
+  },
+  "guides_selected": {
+    "message": "Auswahlhilfen"
+  },
+  "diagram_hovered": {
+    "message": "Zeigerhilfen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
+  },
+  "diagram_selected": {
+    "message": "Auswahlhilfen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
+  },
+  "guides_on": {
+    "message": "An"
+  },
+  "guides_off": {
+    "message": "Aus"
+  },
+  "diagram_edges": {
+    "message": "Ränder: Linien"
+  },
+  "diagram_cells": {
+    "message": "Zellen: Hervorhebungen"
+  },
+  "diagram_hint": {
+    "message": "Vorschau beim Darüberfahren · Zum Umschalten klicken"
+  },
+  "line_above": {
+    "message": "Linie oben"
+  },
+  "line_below": {
+    "message": "Linie unten"
+  },
+  "line_left": {
+    "message": "Linie links"
+  },
+  "line_right": {
+    "message": "Linie rechts"
+  },
+  "lines_above_left": {
+    "message": "Linien oben und links"
+  },
+  "lines_above_right": {
+    "message": "Linien oben und rechts"
+  },
+  "lines_below_left": {
+    "message": "Linien unten und links"
+  },
+  "lines_below_right": {
+    "message": "Linien unten und rechts"
+  },
+  "row_highlight": {
+    "message": "Zeilenhervorhebung"
+  },
+  "column_highlight": {
+    "message": "Spaltenhervorhebung"
+  },
+  "crosshair_highlight": {
+    "message": "Zeilen- und Spaltenhervorhebung"
+  },
+  "toggle_target": {
+    "message": "$1 umschalten"
+  },
+  "show_target": {
+    "message": "$1 einblenden"
+  },
+  "hide_target": {
+    "message": "$1 ausblenden"
+  },
+  "row": {
+    "message": "Zeile"
+  },
+  "column": {
+    "message": "Spalte"
+  },
+  "both": {
+    "message": "Beide"
+  },
+  "line_style": {
+    "message": "Linienstil"
+  },
+  "fill_style": {
+    "message": "Füllstil"
+  },
+  "borders": {
+    "message": "Rahmen"
+  },
+  "solid": {
+    "message": "Einfarbig"
+  },
+  "outlined": {
+    "message": "Mit Kontur"
+  },
+  "patterned": {
+    "message": "Gemustert"
+  },
+  "checkered": {
+    "message": "Kariert"
+  },
+  "none": {
+    "message": "Keine"
+  },
+  "balance_outline_hint": {
+    "message": "Konturen im Modus Balance bleiben unabhängig von der Effektstärke schwarzweiß; 0 % blendet die gesamte Hilfe aus."
+  },
+  "color_mode": {
+    "message": "Farbmodus"
+  },
+  "mode_overlay": {
+    "message": "Überlagern"
+  },
+  "mode_blend": {
+    "message": "Mischen"
+  },
+  "mode_balance": {
+    "message": "Balance"
+  },
+  "color": {
+    "message": "Farbe"
+  },
+  "tint_hue": {
+    "message": "Farbton"
+  },
+  "hex_color": {
+    "message": "Hex-Farbe"
+  },
+  "quick_colors": {
+    "message": "Schnellfarben"
+  },
+  "color_blue": {
+    "message": "Blau"
+  },
+  "color_purple": {
+    "message": "Violett"
+  },
+  "color_magenta": {
+    "message": "Magenta"
+  },
+  "color_red": {
+    "message": "Rot"
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_lime": {
+    "message": "Limettengrün"
+  },
+  "color_green": {
+    "message": "Grün"
+  },
+  "color_teal": {
+    "message": "Blaugrün"
+  },
+  "use_color": {
+    "message": "$1 verwenden"
+  },
+  "hue_degrees": {
+    "message": "$1 Grad"
+  },
+  "opacity": {
+    "message": "Deckkraft"
+  },
+  "effect_strength": {
+    "message": "Effektstärke"
+  },
+  "invisible": {
+    "message": "Unsichtbar"
+  },
+  "opaque": {
+    "message": "Deckend"
+  },
+  "no_effect": {
+    "message": "Kein Effekt"
+  },
+  "full_blend": {
+    "message": "Maximale Mischung"
+  },
+  "full_effect": {
+    "message": "Maximaler Effekt"
+  },
+  "line_thickness": {
+    "message": "Linienstärke"
+  },
+  "pattern_spacing": {
+    "message": "Musterabstand"
+  },
+  "pattern_size": {
+    "message": "Mustergröße"
+  },
+  "pattern_spacing_hint": {
+    "message": "Ein größerer Abstand lässt mehr Platz für Text."
+  },
+  "pattern_size_hint": {
+    "message": "Für größere Karos die Größe erhöhen."
+  },
+  "blend_hint": {
+    "message": "Verwendet eine kräftige Variante des gewählten Farbtons. Für eine dezente Tönung die Deckkraft verringern."
+  },
+  "balance_hint": {
+    "message": "Verschiebt die darunterliegenden Rot-, Grün- und Blaukanäle anhand des gewählten Farbtons."
+  },
+  "style_patterned_lines": {
+    "message": "Feste schwarzweiße Segmente. Wählen Sie die Ränder im Diagramm oben."
+  },
+  "style_lines": {
+    "message": "Wählen Sie die Ränder im Diagramm oben. Mit Kontur fügt einen dünnen Kontrastrand hinzu."
+  },
+  "style_bordered": {
+    "message": "Füllt die gewählte Zeile und/oder Spalte mit dünnen schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Hilfe aus."
+  },
+  "style_patterned_borders": {
+    "message": "Füllt die gewählte Zeile und/oder Spalte mit gemusterten schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Hilfe aus."
+  },
+  "style_checkered": {
+    "message": "Schwarzweiße Karos. Deckkraft und Mustergröße so anpassen, dass Text lesbar bleibt."
+  },
+  "style_highlight": {
+    "message": "Füllt die gewählte Zeile und/oder Spalte."
+  },
+  "saving": {
+    "message": "Speichern…"
+  },
+  "saved": {
+    "message": "Änderungen werden sofort angewendet."
+  },
+  "reset_settings": {
+    "message": "Einstellungen zurücksetzen"
+  },
+  "reset_hint": {
+    "message": "Stellt die Standardhilfen wieder her und entfernt alle eigenen Einstellungen. Zuletzt verwendete Tabellen bleiben erhalten."
+  },
+  "back_settings": {
+    "message": "← Zurück zu den Einstellungen"
+  },
+  "recent_open": {
+    "message": "Zuletzt / Offen"
+  },
+  "about_link": {
+    "message": "Über"
+  },
+  "connection_error": {
+    "message": "Keine Verbindung zur Erweiterung. Bitte neu laden und erneut versuchen."
+  },
+  "color_picker": {
+    "message": "Farbwähler"
+  },
+  "picker_open": {
+    "message": "Farbe auswählen"
+  },
+  "picker_done": {
+    "message": "Fertig"
+  },
+  "picker_close": {
+    "message": "Farbauswahl abschließen"
+  },
+  "picker_hue": {
+    "message": "Farbtonregler"
+  },
+  "picker_alpha": {
+    "message": "Deckkraftregler"
+  },
+  "picker_instruction": {
+    "message": "Sättigung und Helligkeit. Mit den Pfeiltasten nach oben, unten, links und rechts auswählen."
+  },
+  "picker_swatch": {
+    "message": "Farbmuster"
+  },
+  "picker_clear": {
+    "message": "Farbe löschen"
+  },
+  "picker_format": {
+    "message": "Farbformat"
+  },
+  "picker_marker": {
+    "message": "Sättigung: {s}. Helligkeit: {v}."
+  },
+  "language_choose": {
+    "message": "Sprache auswählen"
+  },
+  "language_current": {
+    "message": "Sprache: $1. Sprache auswählen."
+  },
+  "language_browser": {
+    "message": "Browsersprache"
+  },
+  "language_save_error": {
+    "message": "Die Sprache konnte nicht gespeichert werden. Bitte erneut versuchen."
+  },
+  "open_spreadsheets": {
+    "message": "Geöffnete Tabellen"
+  },
+  "workbook_views": {
+    "message": "Tabellen"
+  },
+  "workbook_tab_open": {
+    "message": "Offen"
+  },
+  "workbook_tab_recent": {
+    "message": "Zuletzt"
+  },
+  "workbook_tab_services": {
+    "message": "Dienste"
+  },
+  "recent_spreadsheets": {
+    "message": "Zuletzt verwendete Tabellen"
+  },
+  "refresh": {
+    "message": "Aktualisieren"
+  },
+  "clear": {
+    "message": "Leeren"
+  },
+  "remember_recents": {
+    "message": "Zuletzt verwendete Tabellen merken"
+  },
+  "recents_hint": {
+    "message": "Zuletzt mit Crosshair verwendet und nur in diesem Browser gespeichert. Beim Deaktivieren wird die Liste geleert. CryptPad-Links mit Verschlüsselungsschlüsseln werden ausgeschlossen."
+  },
+  "open_hint": {
+    "message": "Zu einer bereits in diesem Browser geöffneten Tabelle wechseln."
+  },
+  "services_hint": {
+    "message": "Einen unterstützten Dienst öffnen, um eine Tabelle zu erstellen oder zu finden."
+  },
+  "open_empty": {
+    "message": "Keine Tabellen in diesem Browser geöffnet."
+  },
+  "recents_empty": {
+    "message": "Verwendete Tabellen erscheinen hier, nachdem Sie sie geschlossen haben."
+  },
+  "recents_off": {
+    "message": "Das Merken zuletzt verwendeter Tabellen ist deaktiviert."
+  },
+  "recents_all_open": {
+    "message": "Alle zuletzt verwendeten Tabellen stehen bereits unter Offen."
+  },
+  "private_recents": {
+    "message": "Privater Modus: Nur geöffnete Tabellen werden angezeigt. Der Verlauf wird nicht ergänzt."
+  },
+  "workbooks_load_error": {
+    "message": "Tabellen konnten nicht geladen werden. Bitte die Liste aktualisieren."
+  },
+  "switch_workbook": {
+    "message": "Zu $1 wechseln"
+  },
+  "open_workbook": {
+    "message": "$1 öffnen"
+  },
+  "workbook_current": {
+    "message": "Aktueller Tab"
+  },
+  "workbook_open": {
+    "message": "Offen"
+  },
+  "workbook_recent": {
+    "message": "Zuletzt"
+  },
+  "workbook_tabs": {
+    "message": "$1 Tabs"
+  },
+  "remove_workbook": {
+    "message": "$1 aus dem Verlauf entfernen"
+  },
+  "workbook_removed": {
+    "message": "Aus dem Verlauf entfernt."
+  },
+  "recents_cleared": {
+    "message": "Liste zuletzt verwendeter Tabellen geleert."
+  },
+  "recents_remembering": {
+    "message": "Zuletzt verwendete Tabellen werden gemerkt."
+  },
+  "recents_stopped": {
+    "message": "Liste zuletzt verwendeter Tabellen geleert. Das Merken ist deaktiviert."
+  },
+  "private_error": {
+    "message": "Der Verlauf ist im privaten Modus nicht verfügbar."
+  },
+  "workbook_invalid": {
+    "message": "Ungültige Tabelle"
+  },
+  "workbook_unavailable": {
+    "message": "Diese Tabelle ist in der Liste nicht mehr verfügbar."
+  },
+  "recent_action_unknown": {
+    "message": "Unbekannte Aktion in der Verlaufsliste"
+  },
+  "workbook_action_unknown": {
+    "message": "Unbekannte Aktion in der Tabellenliste"
+  },
+  "scope_edit_blocked": {
+    "message": "Zum Bearbeiten der Hilfen den aktiven Einstellungsbereich öffnen."
+  },
+  "toolbar_idle": {
+    "message": "Spreadsheet Crosshair – eine unterstützte Tabelle öffnen"
+  },
+  "toolbar_ready": {
+    "message": "Spreadsheet Crosshair – Einstellungen"
+  },
+  "start_title": {
+    "message": "Nur in Tabellen verfügbar"
+  },
+  "start_description": {
+    "message": "Öffnen Sie eine unterstützte Tabelle und klicken Sie auf die Schaltfläche in der Symbolleiste, um die Einstellungen von Spreadsheet Crosshair zu öffnen."
+  },
+  "services_title": {
+    "message": "Tabellendienst öffnen"
+  },
+  "open_sheets": {
+    "message": "Google Sheets"
+  },
+  "sheets_description": {
+    "message": "Google-Tabellen"
+  },
+  "open_excel": {
+    "message": "Excel"
+  },
+  "open_onlyoffice": {
+    "message": "ONLYOFFICE"
+  },
+  "onlyoffice_description": {
+    "message": "DocSpace"
+  },
+  "open_cryptpad": {
+    "message": "CryptPad"
+  },
+  "cryptpad_description": {
+    "message": "Verschlüsselte Tabellen"
+  },
+  "open_zoho": {
+    "message": "Zoho Sheet"
+  },
+  "zoho_description": {
+    "message": "Zoho-Tabellen"
+  },
+  "open_wps": {
+    "message": "WPS Sheets"
+  },
+  "wps_description": {
+    "message": "WPS-Onlinetabellen"
+  },
+  "start_hint": {
+    "message": "Bereits in einer Tabelle? Warten Sie, bis sie fertig geladen ist, oder laden Sie den Tab nach dem Aktualisieren der Erweiterung neu."
+  },
+  "about_title": {
+    "message": "Über Spreadsheet Crosshair"
+  },
+  "about_summary": {
+    "message": "Zeilen- und Spaltenhilfen für Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet und WPS Sheets."
+  },
+  "about_features": {
+    "message": "Wählen Sie Linien oder Hervorhebungen für die Zelle unter dem Mauszeiger und ausgewählte Zellen. Passen Sie das Aussehen an und speichern Sie Einstellungen für alle Tabellen, einzelne Arbeitsmappen oder Blätter."
+  },
+  "developed_maintained_by": {
+    "message": "Entwickelt und gepflegt von"
+  },
+  "originally_based_on": {
+    "message": "Ursprünglich basierend auf"
+  },
+  "by": {
+    "message": "von"
+  },
+  "privacy": {
+    "message": "Datenschutz"
+  },
+  "privacy_processing": {
+    "message": "Hilfen werden auf Ihrem Gerät gezeichnet, ohne Tabellenwerte oder Formatierungen zu ändern. Die Erweiterung lädt keine Tabellendaten hoch, nutzt keine Analysewerkzeuge und zeigt keine Werbung."
+  },
+  "privacy_storage": {
+    "message": "Hilfslinien-Einstellungen und Sprachwahl werden lokal in diesem Browser gespeichert. Eigene Einstellungen für Arbeitsmappen und Blätter speichern auch Dokumentkennungen, Links oder Blattnamen."
+  },
+  "privacy_recents": {
+    "message": "verwendet Tabtitel und Adressen, um Ihre geöffneten Tabellen zu finden. Bei aktiviertem Verlauf werden bis zu 10 Arbeitsmappennamen und Links lokal gespeichert. Wenn Sie die Erweiterung in privaten Fenstern erlauben, zeigt sie nur dort geöffnete Arbeitsmappen an und weder zeigt noch speichert sie den Verlauf."
+  },
+  "saved_data": {
+    "message": "Gespeicherte Daten verwalten"
+  },
+  "privacy_reset_detail": {
+    "message": "stellt die Standardhilfen wieder her und entfernt gespeicherte Einstellungen für Arbeitsmappen und Blätter. Sprachwahl, zuletzt verwendete Arbeitsmappen und die Verlaufseinstellung bleiben erhalten."
+  },
+  "privacy_recent_controls": {
+    "message": "ermöglicht das Entfernen einzelner Einträge oder das Leeren der Liste. Das Deaktivieren des Verlaufs leert ebenfalls die Liste und beendet das Speichern."
+  },
+  "privacy_full": {
+    "message": "Vollständige Datenschutzerklärung lesen (Englisch)"
+  },
+  "credits": {
+    "message": "Mitwirkende und Lizenz"
+  },
+  "distributed_under": {
+    "message": "Veröffentlicht unter der"
+  },
+  "mit_license": {
+    "message": "MIT-Lizenz"
+  },
+  "coloris_credit": {
+    "message": "Farbwähler: Coloris von Mohammed Bassit."
+  },
+  "third_party": {
+    "message": "Hinweise zu Drittanbietern"
+  },
+  "translation_note": {
+    "message": "Die Übersetzungen wurden mit KI erstellt. Korrekturen sind willkommen."
+  }
+}
