@@ -5,6 +5,15 @@
   "showHideGuidesDescription": {
     "message": "Show/hide all guides"
   },
+  "showHideSettingsDescription": {
+    "message": "Show/Hide Settings"
+  },
+  "showHideSelectedDescription": {
+    "message": "Show/hide Selected guides"
+  },
+  "showHideHoveredDescription": {
+    "message": "Show/hide Hovered guides"
+  },
   "cycleSelectedDescription": {
     "message": "Cycle Selected guides"
   },
@@ -14,17 +23,17 @@
   "keyboard_shortcuts": {
     "message": "Keyboard shortcuts"
   },
-  "shortcut_open_panel": {
-    "message": "Open extension panel"
-  },
   "shortcut_show_hide_hint": {
     "message": "Hide both types; show them again with their previous modes."
   },
   "shortcut_cycle_hint": {
     "message": "Row → Column → Row + Column → None → Row…"
   },
+  "shortcut_toggle_hint": {
+    "message": "Show this guide in its last mode, or hide it."
+  },
   "shortcut_scope_hint": {
-    "message": "Key assignments apply throughout this browser. Guide actions use the active spreadsheet settings. Cycling also shows hidden guides."
+    "message": "Key assignments apply throughout this browser. Guide actions use the active spreadsheet settings. Cycling or showing a guide also restores overall visibility."
   },
   "shortcut_unassigned": {
     "message": "Not assigned"

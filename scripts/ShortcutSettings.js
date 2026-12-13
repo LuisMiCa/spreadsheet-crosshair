@@ -2,9 +2,11 @@
 // Firefox's embedded settings frame where the commands API is unavailable.
 class ShortcutSettings {
   static actions = [
-    ['_execute_action', 'shortcut_open_panel', ''],
+    ['_execute_action', 'showHideSettingsDescription', ''],
     ['showHideGuides', 'showHideGuidesDescription', 'shortcut_show_hide_hint'],
+    ['showHideSelected', 'showHideSelectedDescription', 'shortcut_toggle_hint'],
     ['cycleSelected', 'cycleSelectedDescription', 'shortcut_cycle_hint'],
+    ['showHideHovered', 'showHideHoveredDescription', 'shortcut_toggle_hint'],
     ['cycleHovered', 'cycleHoveredDescription', 'shortcut_cycle_hint'],
   ]
 
@@ -17,7 +19,7 @@ class ShortcutSettings {
     mount.innerHTML = `
       <summary data-i18n="keyboard_shortcuts">Keyboard shortcuts</summary>
       <div class="shortcut-content">
-        <p class="shortcut-hint" data-i18n="shortcut_scope_hint">Key assignments apply throughout this browser. Guide actions use the active spreadsheet settings. Cycling also shows hidden guides.</p>
+        <p class="shortcut-hint" data-i18n="shortcut_scope_hint">Key assignments apply throughout this browser. Guide actions use the active spreadsheet settings. Cycling or showing a guide also restores overall visibility.</p>
         <dl class="shortcut-list" data-shortcut-primary></dl>
         <button class="panel-button" type="button" data-shortcut-manage data-i18n="shortcuts_manage">Manage shortcuts</button>
         <p class="shortcut-status" role="status" aria-live="polite"></p>

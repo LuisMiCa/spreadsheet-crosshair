@@ -212,7 +212,10 @@ class PackageTests(unittest.TestCase):
                                          '_locales/pt_PT/messages.json'} <= names)
                         self.assertNotIn('_locales/ja/messages.json', names)
                         self.assertEqual(manifest["permissions"], ["storage", "tabs"])
-                        self.assertEqual(set(manifest['commands']), {'_execute_action', 'showHideGuides', 'cycleSelected', 'cycleHovered'})
+                        self.assertEqual(set(manifest['commands']), {'_execute_action', 'showHideGuides', 'showHideSelected',
+                            'showHideHovered', 'cycleSelected', 'cycleHovered'})
+                        self.assertEqual(manifest['commands']['_execute_action']['description'], '__MSG_showHideSettingsDescription__')
+                        self.assertTrue(all('suggested_key' not in command for command in manifest['commands'].values()))
                         self.assertIn('scripts/ShortcutSettings.js', names)
                         self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js",
                                          "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)

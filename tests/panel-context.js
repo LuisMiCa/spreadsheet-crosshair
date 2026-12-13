@@ -13,6 +13,7 @@ function installPanelContextMock(seed) {
     shortcutReads: 0, shortcutOpens: 0, shortcuts: [
       { name: '_execute_action', shortcut: 'Alt+Shift+S' },
       { name: 'showHideGuides', shortcut: 'Alt+Shift+H' },
+      { name: 'showHideSelected', shortcut: '' }, { name: 'showHideHovered', shortcut: '' },
       { name: 'cycleSelected', shortcut: '' }, { name: 'cycleHovered', shortcut: '' },
     ],
   }
@@ -1031,10 +1032,11 @@ function installPanelContextMock(seed) {
     shortcutSettings.open = true
     await until(() => shortcuts.doc.querySelector('[data-shortcut="showHideGuides"]').textContent === 'Alt+Shift+H',
       'shortcut assignments load through the background')
-    assert(shortcuts.doc.querySelectorAll('[data-shortcut-primary] .shortcut-row').length === 4 &&
-      shortcuts.doc.querySelectorAll('[data-shortcut]').length === 4 &&
+    assert(shortcuts.doc.querySelectorAll('[data-shortcut-primary] .shortcut-row').length === 6 &&
+      shortcuts.doc.querySelectorAll('[data-shortcut]').length === 6 &&
+      shortcuts.doc.querySelector('[data-i18n="showHideSettingsDescription"]').textContent === 'Show/Hide Settings' &&
       shortcuts.doc.querySelector('[data-shortcut="cycleSelected"]').textContent === 'Not assigned',
-      'The settings show exactly four actions and identify unassigned keys')
+      'The settings show all six actions, the settings visibility label, and unassigned keys')
     const writesBeforeShortcuts = shortcuts.harness.writes.length
     shortcuts.doc.querySelector('[data-shortcut-manage]').click()
     await until(() => shortcuts.harness.shortcutOpens === 1, 'opening browser shortcut settings')

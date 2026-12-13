@@ -5,6 +5,15 @@
   "showHideGuidesDescription": {
     "message": "Mostrar/ocultar todas as guias"
   },
+  "showHideSettingsDescription": {
+    "message": "Mostrar/ocultar definições"
+  },
+  "showHideSelectedDescription": {
+    "message": "Mostrar/ocultar guias da célula selecionada"
+  },
+  "showHideHoveredDescription": {
+    "message": "Mostrar/ocultar guias da célula apontada"
+  },
   "cycleSelectedDescription": {
     "message": "Percorrer guias da célula selecionada"
   },
@@ -14,17 +23,17 @@
   "keyboard_shortcuts": {
     "message": "Atalhos de teclado"
   },
-  "shortcut_open_panel": {
-    "message": "Abrir painel da extensão"
-  },
   "shortcut_show_hide_hint": {
     "message": "Oculte ambos os tipos e volte a mostrar os modos anteriores."
   },
   "shortcut_cycle_hint": {
     "message": "Linha → Coluna → Linha e coluna → Nenhuma → Linha…"
   },
+  "shortcut_toggle_hint": {
+    "message": "Mostre estas guias no último modo usado ou oculte-as."
+  },
   "shortcut_scope_hint": {
-    "message": "Os atalhos são definidos para todo o navegador. As ações usam as definições ativas da folha de cálculo. Percorrer os modos também mostra as guias ocultas."
+    "message": "Os atalhos são definidos para todo o navegador. As ações usam as definições ativas da folha de cálculo. Percorrer os modos ou mostrar guias também repõe a visibilidade geral."
   },
   "shortcut_unassigned": {
     "message": "Não definido"

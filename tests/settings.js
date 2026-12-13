@@ -189,7 +189,7 @@ function runSettingsTests() {
   assert(CrosshairSettings.resolve(state, special).scope === 'book', 'Document keys cannot modify settings prototypes')
   const reset = CrosshairSettings.defaults()
   for (const scope of ['global', 'book', 'tab']) {
-    let shortcuts = CrosshairSettings.defaults()
+    let shortcuts = CrosshairSettings.normalize(CrosshairSettings.defaults())
     if (scope !== 'global') CrosshairSettings.override(shortcuts, scope, context, true)
     const options = () => CrosshairSettings.resolve(shortcuts, context).options
     for (const guide of ['selected', 'hovered']) {
@@ -205,6 +205,22 @@ function runSettingsTests() {
         assert(JSON.stringify(options()[otherGuide]) === otherBefore,
           `${scope} ${guide} cycle leaves the other guide unchanged`)
       }
+      const toggle = guide === 'selected' ? 'showHideSelected' : 'showHideHovered'
+      for (const mode of ['row', 'column', 'crosshair']) {
+        CrosshairSettings.update(shortcuts, scope, context, guide, { mode })
+        const before = JSON.stringify(options()[guide])
+        CrosshairSettings.shortcut(shortcuts, context, toggle)
+        assert(options()[guide].mode === 'none' && options()[guide].lastMode === mode,
+          `${scope} ${guide} hide remembers ${mode}`)
+        shortcuts = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: shortcuts })
+        CrosshairSettings.shortcut(shortcuts, context, toggle)
+        assert(JSON.stringify(options()[guide]) === before && JSON.stringify(options()[otherGuide]) === otherBefore,
+          `${scope} ${guide} show restores ${mode} and its appearance without changing the other guide`)
+      }
+      CrosshairSettings.visibility(shortcuts, scope, context, true)
+      CrosshairSettings.shortcut(shortcuts, context, toggle)
+      assert(!options().guidesHidden && options()[guide].mode === 'crosshair',
+        `${scope} ${guide} show makes the guide visible when all guides were hidden`)
     }
     for (const selected of CrosshairSettings.modes) {
       for (const hovered of CrosshairSettings.modes) {

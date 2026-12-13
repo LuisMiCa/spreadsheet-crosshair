@@ -333,12 +333,18 @@ assignments. Use **Manage shortcuts** to open the browser's shortcut editor.
 Firefox opens the editor at this extension; Chrome opens
 `chrome://extensions/shortcuts`. No keys are assigned by default.
 
-- **Open extension panel** acts like the toolbar button, including in Firefox.
+- **Show/Hide Settings** acts like the toolbar button. Firefox uses this name in
+  its shortcut editor; Chrome keeps its own toolbar-activation label.
 - **Show/hide all guides** changes visibility without changing either guide's
   saved mode or appearance. Showing them again preserves a guide set to None.
+- **Show/hide Selected guides** and **Show/hide Hovered guides** independently
+  hide a guide or restore its last row/column mode, keeping its appearance.
 - **Cycle Selected guides** and **Cycle Hovered guides** independently follow
   Row → Column → Row + Column → None → Row. Cycling also shows hidden guides,
   and Hovered updates at the stationary mouse pointer.
+
+Cycling or showing an individual guide also restores overall visibility when
+Show/hide all guides has hidden them.
 
 Guide actions use the currently effective Global, Workbook, or Worksheet
 settings. Key assignments belong to the browser. Reset settings restores guide

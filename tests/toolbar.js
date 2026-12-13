@@ -283,15 +283,27 @@
       'Show/hide keeps the original mixed guide combination')
     await api.commands.onCommand.emit('showHideGuides')
     assert(!shortcutOptions().guidesHidden && shortcutOptions().hovered.mode === 'none', 'Showing guides does not enable a disabled Hovered guide')
+    await api.commands.onCommand.emit('showHideSelected')
+    assert(shortcutOptions().selected.mode === 'none' && shortcutOptions().selected.lastMode === 'column' && shortcutOptions().hovered.mode === 'none',
+      'The Selected show/hide shortcut hides just Selected and remembers its direction')
+    await api.commands.onCommand.emit('showHideSelected')
+    assert(shortcutOptions().selected.mode === 'column' && shortcutOptions().selected.color === shortcutColour,
+      'The Selected show/hide shortcut restores its previous mode and appearance')
+    await api.commands.onCommand.emit('showHideHovered')
+    assert(shortcutOptions().hovered.mode === 'crosshair' && shortcutOptions().selected.mode === 'column',
+      'The Hovered show/hide shortcut restores its saved direction independently')
+    await api.commands.onCommand.emit('showHideHovered')
+    assert(shortcutOptions().hovered.mode === 'none' && shortcutOptions().selected.mode === 'column',
+      'The Hovered show/hide shortcut leaves Selected unchanged')
     assert(JSON.stringify(harness.storage[CrosshairSettings.key].global) === globalBeforeShortcuts,
       'Guide shortcuts do not write to a different settings scope')
-    assert(harness.guideShortcutFrames.length === 4 && harness.guideShortcutFrames.every(target => target.tabId === 2 && target.frameId === 7),
+    assert(harness.guideShortcutFrames.length === 8 && harness.guideShortcutFrames.every(target => target.tabId === 2 && target.frameId === 7),
       'New guide shortcuts refresh hover only in the owning workbook frame')
     const lockedVisibility = await request({ type: 'settings:visibility', scope: 'global', context: workbook, hidden: true })
     assert(!lockedVisibility.ok, 'The master visibility control cannot edit an inactive scope')
     const shortcutSender = { url: api.runtime.getURL('pages/panel.html') }
     const shortcutList = await request({ type: 'shortcuts:get' }, shortcutSender)
-    assert(shortcutList.ok && shortcutList.commands.length === 4, 'The background supplies exactly four keyboard assignments to settings')
+    assert(shortcutList.ok && shortcutList.commands.length === 6, 'The background supplies all six keyboard assignments to settings')
     const readsBeforeUntrusted = harness.shortcutReads
     for (const listener of api.runtime.onMessage.listeners) listener({ type: 'shortcuts:get' }, { url: 'https://example.com/' }, () => {})
     await tick()

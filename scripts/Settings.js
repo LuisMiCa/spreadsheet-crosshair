@@ -10,7 +10,7 @@ class CrosshairSettings {
   static colorModes = ['custom', 'balanced', 'balance']
   static rowPositions = ['above', 'below', 'both']
   static columnPositions = ['left', 'right', 'both']
-  static shortcutCommands = ['showHideGuides', 'cycleSelected', 'cycleHovered']
+  static shortcutCommands = ['showHideGuides', 'showHideSelected', 'showHideHovered', 'cycleSelected', 'cycleHovered']
 
   static defaults() {
     return {
@@ -192,10 +192,18 @@ class CrosshairSettings {
     if (!this.shortcutCommands.includes(command)) throw new Error('Unknown shortcut command')
     const { scope, options } = this.resolve(state, context)
     if (command === 'showHideGuides') return this.visibility(state, scope, context, !options.guidesHidden)
-    const guide = command === 'cycleSelected' ? 'selected' : 'hovered'
-    const cycle = ['row', 'column', 'crosshair', 'none']
-    this.update(state, scope, context, guide, { mode: cycle[(cycle.indexOf(options[guide].mode) + 1) % cycle.length] })
-    // Cycling should immediately show its result.
+    const guide = command === 'cycleSelected' || command === 'showHideSelected' ? 'selected' : 'hovered'
+    const profile = options[guide]
+    let mode
+    if (command === 'showHideSelected' || command === 'showHideHovered') {
+      // Showing a guide restores its saved direction rather than restarting its cycle.
+      mode = profile.mode === 'none' ? profile.lastMode : options.guidesHidden ? profile.mode : 'none'
+    } else {
+      const cycle = ['row', 'column', 'crosshair', 'none']
+      mode = cycle[(cycle.indexOf(profile.mode) + 1) % cycle.length]
+    }
+    this.update(state, scope, context, guide, { mode })
+    // Individual actions should immediately show their result.
     return this.visibility(state, scope, context, false)
   }
 }
