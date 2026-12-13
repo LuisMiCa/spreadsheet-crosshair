@@ -85,15 +85,18 @@ function runGuideStyleTests() {
     renderer.options.hovered.colorMode = 'balanced'
     renderer.options.hovered.color = '#5c0eec'
     const hoverLayer = container.querySelector('[data-layer="hover"]')
-    for (const opacity of [0, 0.25, 0.5, 0.75, 1]) {
+    for (const [opacity, tint] of [
+      [0, 'rgb(101, 38, 217)'], [0.25, 'rgb(101, 38, 217)'], [0.5, 'rgb(101, 38, 217)'],
+      [0.75, 'rgb(98, 29, 226)'], [1, 'rgb(90, 0, 255)'],
+    ]) {
       renderer.options.hovered.opacity = opacity
       renderer.update()
       assert(hoverLayer.style.mixBlendMode === 'hard-light' && hoverLayer.style.opacity === String(opacity),
         `Blend uses its requested opacity at ${opacity * 100}%`)
       assert(renderer.isHoverEnabled === (opacity > 0) && visible('hover').length === (opacity > 0 ? 2 : 0),
         `Blend visibility follows the opacity at ${opacity * 100}%`)
-      assert(visible('hover').every(e => e.style.backgroundColor === 'rgb(101, 38, 217)'),
-        'Blend uses the stronger saturated hue without blending with an inverse')
+      assert(visible('hover').every(e => e.style.backgroundColor === tint),
+        `Blend preserves lower-strength tints and reaches full saturation at 100% (testing ${opacity * 100}%)`)
     }
     renderer.options.hovered.contrastOutline = true
     renderer.update()
@@ -106,6 +109,8 @@ function runGuideStyleTests() {
     const shifts = firstValues.split(/\s+/).map(Number)
     assert(shifts[9] <= -0.15 && shifts[14] >= 0.15,
       'Balance at 50% visibly shifts both light and dark fills')
+    assert(Math.abs(shifts[9] + 0.2) < 1e-10 && Math.abs(shifts[14] - 0.2) < 1e-10,
+      'Balance preserves its existing channel shifts at 50% strength')
     assert(hoverLayer.style.opacity === '1' && hoverLayer.style.backdropFilter.includes('#' + matrix.parentElement.id),
       'Balance uses the guide strength in a local SVG backdrop filter')
     assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2,
@@ -113,6 +118,11 @@ function runGuideStyleTests() {
     assert(visible('hover').length === 2 && visible('hover').every(e => e.parentElement === hoverLayer &&
       e.style.backgroundColor === 'transparent' && !e.style.backdropFilter),
       'Balance is applied on the parent once, including at the crosshair intersection')
+    renderer.options.hovered.opacity = 1
+    renderer.update()
+    const maximumShifts = matrix.getAttribute('values').split(/\s+/).map(Number)
+    assert(Math.abs(maximumShifts[9] + 0.8) < 1e-10 && Math.abs(maximumShifts[14] - 0.8) < 1e-10,
+      'Balance at 100% doubles its previous maximum channel shifts')
     renderer.options.hovered.opacity = 0.8
     renderer.update()
     assert(matrix.getAttribute('values') !== firstValues && container.querySelectorAll('feColorMatrix').length === 1,

@@ -303,10 +303,13 @@ union is painted once, so their intersection does not become darker. Patterns
 expand at reduced browser zoom to retain visible screen pixels. They are static
 and never animate.
 
-Blend combines the chosen hue at 70% saturation with the sheet using
-Hard Light. It keeps opacity adjustable without the uniform grey midpoint of
-partial inversion. Balance shifts the underlying red, green, and blue
-channels around mid-grey, making the effect more noticeable on white fills.
+Blend combines the chosen hue with the sheet using Hard Light. It keeps 70%
+saturation through 50% opacity, then smoothly increases to full saturation at
+100%. It keeps opacity adjustable without the uniform grey midpoint of partial
+inversion. Balance shifts the underlying red, green, and blue channels around
+mid-grey, making the effect more noticeable on white fills. Strengths above 50%
+receive a smooth boost, reaching channel shifts of up to 80 percentage points at
+100%. Lower strengths retain their existing appearance in both modes.
 Both use the hue of the chosen colour, balancing brightness and saturation
 automatically. Neutral colours without a hue use purple.
 

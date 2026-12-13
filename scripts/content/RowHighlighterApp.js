@@ -82,7 +82,8 @@ class RowHighlighterApp {
       const spacing = profile.patternSpacing * pixel
       const filtered = profile.colorMode === 'balance' && !neutral
       const color = neutral ? 'transparent' : profile.colorMode === 'balanced'
-        ? '#' + this._hueColor(profile.color, 0.7).map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
+        ? '#' + this._hueColor(profile.color, 0.7 + 0.3 * this._strengthBoost(profile.opacity))
+          .map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
         : filtered ? 'transparent' : profile.color
       const tasks = profile.opacity > 0
         ? this._getHighlightTasks(rects, viewport, source, profile).map(task => ({ ...task, color,
@@ -135,6 +136,11 @@ class RowHighlighterApp {
     }
   }
 
+  _strengthBoost(strength) {
+    // Keep existing lower strengths and smoothly increase the upper half.
+    return Math.max(0, strength * 2 - 1) ** 2
+  }
+
   _hueColor(color, saturation) {
     const [r, g, b] = color.slice(1).match(/../g).map(channel => parseInt(channel, 16) / 255)
     const high = Math.max(r, g, b), low = Math.min(r, g, b), delta = high - low
@@ -174,7 +180,8 @@ class RowHighlighterApp {
       const pure = this._hueColor(profile.color, 1)
       // Centre shifts on mid-grey so white fills darken visibly instead of
       // clipping most of a brightness-preserving shift back to white.
-      const [r, g, b] = pure.map(channel => (channel - 0.5) * 0.8 * profile.opacity)
+      const strength = 0.8 * (profile.opacity + this._strengthBoost(profile.opacity))
+      const [r, g, b] = pure.map(channel => (channel - 0.5) * strength)
       filter.matrix.setAttribute('values', `1 0 0 0 ${r} 0 1 0 0 ${g} 0 0 1 0 ${b} 0 0 0 1 0`)
       filter.key = key
     }
