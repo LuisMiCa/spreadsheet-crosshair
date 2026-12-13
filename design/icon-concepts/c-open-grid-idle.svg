@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" stroke-linejoin="round" stroke-linecap="round">
-  <title>Open grid — idle — Spreadsheet Crosshair concept</title>
-  <style>@media (max-width: 24px) { .grid { display: none; }  }</style>
-  <path d="M10 36H118M10 68H118M10 100H74M36 10V118M68 10V118M100 10V70" stroke="#8292AA" stroke-width="3"/>
-  <path d="M10 25V10H25M103 10H118V25M10 103V118H25" stroke="#8292AA" stroke-width="6"/>
-  <rect x="25" y="33" width="24" height="24" rx="2" fill="#F5F8FC" stroke="#8292AA" stroke-width="5"/>
-  <path transform="translate(84 82)" d="M0 0 31 19 18 23 25 38 17 42 10 27 0 35Z" fill="#F5F8FC" stroke="#8292AA" stroke-width="4"/>
-</svg>
