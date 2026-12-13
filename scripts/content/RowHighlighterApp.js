@@ -37,7 +37,7 @@ class RowHighlighterApp {
   }
 
   get isHoverEnabled() {
-    return this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
+    return !this.options.guidesHidden && this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
   }
 
   update() {
@@ -52,7 +52,7 @@ class RowHighlighterApp {
     const viewport = sheet
       ? this.locator.getViewport?.() ?? SheetGeometry.viewport(sheet)
       : { x: 0, y: 0, width: 0, height: 0 }
-    const activeRects = this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
+    const activeRects = !this.options.guidesHidden && this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
       ? this.locator.getHighlightRectList() : []
     const hoverRects =
       this.isHoverEnabled && this.hoverPoint

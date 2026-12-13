@@ -4,6 +4,7 @@ ExtensionI18n.apply(document)
 const languageControl = ExtensionI18n.mountSwitcher(document.getElementById('language-switcher'))
 const t = (key, values) => ExtensionI18n.t(key, values)
 const extension = globalThis.browser ?? chrome
+new ShortcutSettings(document.getElementById('keyboard-shortcuts'))
 const scopeNames = { global: 'scope_global', book: 'scope_book', tab: 'scope_tab' }
 const colors = [
   ['#0e65eb', 'color_blue'], ['#5c0eec', 'color_purple'], ['#ec0ed6', 'color_magenta'], ['#ec0e2f', 'color_red'],
@@ -151,6 +152,8 @@ const render = (force = false) => {
     note.hidden = !inactive
     note.textContent = inactive ? t('scope_viewing_using', [t(scopeNames[scope]), t(scopeNames[effective.scope])]) : ''
     const options = CrosshairSettings.editor(state, scope, context)
+    document.getElementById('guides-hidden').hidden = !options.guidesHidden
+    document.getElementById('show-guides').disabled = readOnly
     for (const button of document.querySelectorAll('[data-guide]')) {
       const selected = button.dataset.guide === guide
       button.setAttribute('aria-selected', String(selected))
@@ -423,6 +426,14 @@ for (const radio of document.querySelectorAll('[data-activate-scope]')) {
     activateScope(radios[next].dataset.activateScope)
   })
 }
+document.getElementById('show-guides').addEventListener('click', () => {
+  if (scope !== CrosshairSettings.resolve(state, context).scope) return
+  const targetScope = scope
+  const targetContext = context && { ...context }
+  void persist({ type: 'settings:visibility', scope: targetScope, context: targetContext, hidden: false },
+    () => CrosshairSettings.visibility(state, targetScope, targetContext, false))
+})
+
 document.getElementById('reset-all').addEventListener('click', () => {
   closeColorPicker()
   void persist({ type: 'settings:reset' }, () => { state = CrosshairSettings.defaults(); scope = 'global' })

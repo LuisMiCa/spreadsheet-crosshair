@@ -212,6 +212,8 @@ class PackageTests(unittest.TestCase):
                                          '_locales/pt_PT/messages.json'} <= names)
                         self.assertNotIn('_locales/ja/messages.json', names)
                         self.assertEqual(manifest["permissions"], ["storage", "tabs"])
+                        self.assertEqual(set(manifest['commands']), {'_execute_action', 'showHideGuides', 'cycleSelected', 'cycleHovered'})
+                        self.assertIn('scripts/ShortcutSettings.js', names)
                         self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js",
                                          "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)
                         self.assertNotIn("side_panel", manifest)

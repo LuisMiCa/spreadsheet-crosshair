@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "0.6.57",
+  "version": "0.6.58",
   "manifest_version": 3,
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
@@ -381,14 +381,15 @@
     "tabs"
   ],
   "commands": {
-    "toggleRow": {
-      "description": "__MSG_toggleRowDescription__"
+    "_execute_action": {},
+    "showHideGuides": {
+      "description": "__MSG_showHideGuidesDescription__"
     },
-    "toggleColumn": {
-      "description": "__MSG_toggleColumnDescription__"
+    "cycleSelected": {
+      "description": "__MSG_cycleSelectedDescription__"
     },
-    "toggleBoth": {
-      "description": "__MSG_toggleBothDescription__"
+    "cycleHovered": {
+      "description": "__MSG_cycleHoveredDescription__"
     }
   },
   "browser_specific_settings": {

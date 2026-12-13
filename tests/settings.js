@@ -188,6 +188,48 @@ function runSettingsTests() {
   CrosshairSettings.override(state, 'book', special, true)
   assert(CrosshairSettings.resolve(state, special).scope === 'book', 'Document keys cannot modify settings prototypes')
   const reset = CrosshairSettings.defaults()
+  for (const scope of ['global', 'book', 'tab']) {
+    let shortcuts = CrosshairSettings.defaults()
+    if (scope !== 'global') CrosshairSettings.override(shortcuts, scope, context, true)
+    const options = () => CrosshairSettings.resolve(shortcuts, context).options
+    for (const guide of ['selected', 'hovered']) {
+      const otherGuide = guide === 'selected' ? 'hovered' : 'selected'
+      CrosshairSettings.update(shortcuts, scope, context, guide, { mode: 'row', color: '#123456', thickness: 4, opacity: 0.6 })
+      const otherBefore = JSON.stringify(options()[otherGuide])
+      const appearance = ({ mode, lastMode, ...rest }) => JSON.stringify(rest)
+      const appearanceBefore = appearance(options()[guide])
+      for (const next of ['column', 'crosshair', 'none', 'row']) {
+        CrosshairSettings.shortcut(shortcuts, context, guide === 'selected' ? 'cycleSelected' : 'cycleHovered')
+        assert(options()[guide].mode === next && appearance(options()[guide]) === appearanceBefore,
+          `${scope} ${guide} cycles to ${next} without changing its appearance`)
+        assert(JSON.stringify(options()[otherGuide]) === otherBefore,
+          `${scope} ${guide} cycle leaves the other guide unchanged`)
+      }
+    }
+    for (const selected of CrosshairSettings.modes) {
+      for (const hovered of CrosshairSettings.modes) {
+        CrosshairSettings.update(shortcuts, scope, context, 'selected', { mode: selected })
+        CrosshairSettings.update(shortcuts, scope, context, 'hovered', { mode: hovered })
+        const before = JSON.stringify(options())
+        CrosshairSettings.shortcut(shortcuts, context, 'showHideGuides')
+        shortcuts = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: shortcuts })
+        assert(options().guidesHidden && options().selected.mode === selected && options().hovered.mode === hovered,
+          `${scope} hide preserves ${selected}/${hovered}, including after reloading`)
+        CrosshairSettings.shortcut(shortcuts, context, 'showHideGuides')
+        assert(JSON.stringify(options()) === before, `${scope} show restores the exact guide combination`)
+      }
+    }
+    CrosshairSettings.update(shortcuts, scope, context, 'selected', { mode: 'none' })
+    CrosshairSettings.visibility(shortcuts, scope, context, true)
+    CrosshairSettings.shortcut(shortcuts, context, 'cycleSelected')
+    assert(!options().guidesHidden && options().selected.mode === 'row',
+      `${scope} cycling shows the resulting guide immediately`)
+    if (scope !== 'global') assert(JSON.stringify(CrosshairSettings.options(shortcuts.global)) === JSON.stringify(CrosshairSettings.options(reset.global)),
+      `${scope} shortcuts do not change Global defaults`)
+  }
+  assert(CrosshairSettings.options({}).guidesHidden === false &&
+    CrosshairSettings.options({ guidesHidden: 'true' }).guidesHidden === false,
+    'Existing settings remain visible and invalid hidden values are rejected')
   assert(Object.keys(reset.books).length === 0 && Object.keys(reset.tabs).length === 0, 'Reset clears all overrides')
   assert(reset.global.selected.mode === 'row' && reset.global.selected.style === 'bordered' &&
     reset.global.selected.colorMode === 'balanced' && reset.global.selected.color === '#8080ff' && reset.global.selected.opacity === 0.3,

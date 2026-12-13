@@ -142,6 +142,18 @@ function runGuideStyleTests() {
     renderer.update()
     assert(hoverLayer.style.backdropFilter === 'none' && hoverLayer.style.clipPath === 'none' &&
       hoverLayer.style.mixBlendMode === 'normal', 'Returning to Overlay clears filter and blend styles')
+    const beforeHiding = CrosshairSettings.options(renderer.options)
+    renderer.setOptions({ ...beforeHiding, guidesHidden: true })
+    renderer.update()
+    assert(visible('active').length === 0 && visible('hover').length === 0 && !renderer.isHoverEnabled,
+      'The master visibility switch hides both Selected and Hovered rendering')
+    assert(JSON.stringify(renderer.options.selected) === JSON.stringify(beforeHiding.selected) &&
+      JSON.stringify(renderer.options.hovered) === JSON.stringify(beforeHiding.hovered),
+      'Hiding guides keeps their direction and appearance intact')
+    renderer.setOptions(beforeHiding)
+    renderer.update()
+    assert(visible('active').length > 0 && visible('hover').length > 0,
+      'Showing guides restores both rendered guide types')
     Object.assign(renderer.options.selected, { mode: 'crosshair', style: 'bordered', opacity: 0.2 })
     renderer.options.hovered.mode = 'none'
     renderer.update()

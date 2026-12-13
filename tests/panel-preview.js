@@ -42,4 +42,23 @@ async function runPanelPreviewTests() {
   })
   assert(restored?.bookKey === context.bookKey && restored.frameId === 0,
     'A page restored from browser navigation answers workbook queries again')
+  const shortcut = (target = context) => runtimeListeners.forEach(listener =>
+    listener({ type: 'guides:shortcut', context: target }, {}, () => {}))
+  pointer(150, 245)
+  await flush()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control' }))
+  await flush()
+  assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Keyboard input clears ordinary hover tracking')
+  shortcut()
+  await flush()
+  assert(visibleBands().some(e => e.dataset.source === 'hover'), 'A guide shortcut restores highlighting at the stationary pointer')
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control' }))
+  shortcut({ ...context, tabKey: 'another-worksheet' })
+  await flush()
+  assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'A shortcut cannot restore hover for another worksheet')
+  pointer(15, 15)
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control' }))
+  shortcut()
+  await flush()
+  assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Shortcut refreshes do not restore an old grid point when the pointer is over a header')
 }

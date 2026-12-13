@@ -10,6 +10,11 @@ function installPanelContextMock(seed) {
   const harness = window.panelHarness = {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
     holdContexts: false, contexts: [], contextReads: 0, holdWrites: false, saves: [],
+    shortcutReads: 0, shortcutOpens: 0, shortcuts: [
+      { name: '_execute_action', shortcut: 'Alt+Shift+S' },
+      { name: 'showHideGuides', shortcut: 'Alt+Shift+H' },
+      { name: 'cycleSelected', shortcut: '' }, { name: 'cycleHovered', shortcut: '' },
+    ],
   }
   if (seed.popupScreen) {
     harness.popupScreen = seed.popupScreen
@@ -22,6 +27,12 @@ function installPanelContextMock(seed) {
     runtime: {
       getManifest: () => ({ version: 'test' }),
       async sendMessage(message) {
+        if (message.type === 'shortcuts:get') {
+          harness.shortcutReads++
+          if (harness.failShortcuts) throw new Error('Could not load or open keyboard shortcuts. Please try again.')
+          return { ok: true, commands: structuredClone(harness.shortcuts) }
+        }
+        if (message.type === 'shortcuts:open') { harness.shortcutOpens++; return { ok: true } }
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') {
           if (message.tabId !== 10 || message.frameId !== ownerFrameId) throw new Error('Context request left its owning workbook frame')
@@ -42,6 +53,8 @@ function installPanelContextMock(seed) {
             CrosshairSettings.update(harness.state, message.scope, message.context, message.mode, message.patch)
           } else if (message.type === 'settings:scope') {
             CrosshairSettings.activate(harness.state, message.scope, message.context)
+          } else if (message.type === 'settings:visibility') {
+            CrosshairSettings.visibility(harness.state, message.scope, message.context, message.hidden)
           } else if (message.type === 'settings:reset') harness.state = CrosshairSettings.defaults()
         }
         const response = { ok: true, state: structuredClone(harness.state) }
@@ -1002,6 +1015,44 @@ function installPanelContextMock(seed) {
     promoted.host.destroy()
     assert(promoted.host.statePort === null, 'Destroying a promoted panel closes its state channel')
     promoted.ownerFrame.remove()
+    const hiddenState = CrosshairSettings.defaults()
+    hiddenState.global.guidesHidden = true
+    hiddenState.global.hovered.mode = 'none'
+    const shortcuts = await createPanel(second, hiddenState)
+    assert(!shortcuts.win.browser.commands && !shortcuts.doc.getElementById('guides-hidden').hidden,
+      'The embedded Firefox panel shows the master visibility state without direct commands access')
+    const profilesBeforeShow = JSON.stringify([hiddenState.global.selected, hiddenState.global.hovered])
+    shortcuts.doc.getElementById('show-guides').click()
+    await until(() => !shortcuts.harness.state.global.guidesHidden, 'showing guides from the panel')
+    assert(JSON.stringify([shortcuts.harness.state.global.selected, shortcuts.harness.state.global.hovered]) === profilesBeforeShow &&
+      shortcuts.doc.getElementById('guides-hidden').hidden,
+      'Show guides restores visibility and leaves the disabled hover guide disabled')
+    const shortcutSettings = shortcuts.doc.getElementById('keyboard-shortcuts')
+    shortcutSettings.open = true
+    await until(() => shortcuts.doc.querySelector('[data-shortcut="showHideGuides"]').textContent === 'Alt+Shift+H',
+      'shortcut assignments load through the background')
+    assert(shortcuts.doc.querySelectorAll('[data-shortcut-primary] .shortcut-row').length === 4 &&
+      shortcuts.doc.querySelectorAll('[data-shortcut]').length === 4 &&
+      shortcuts.doc.querySelector('[data-shortcut="cycleSelected"]').textContent === 'Not assigned',
+      'The settings show exactly four actions and identify unassigned keys')
+    const writesBeforeShortcuts = shortcuts.harness.writes.length
+    shortcuts.doc.querySelector('[data-shortcut-manage]').click()
+    await until(() => shortcuts.harness.shortcutOpens === 1, 'opening browser shortcut settings')
+    shortcuts.harness.shortcuts.find(command => command.name === 'cycleSelected').shortcut = 'Ctrl+Shift+Y'
+    shortcuts.win.dispatchEvent(new shortcuts.win.Event('focus'))
+    await until(() => shortcuts.doc.querySelector('[data-shortcut="cycleSelected"]').textContent === 'Ctrl+Shift+Y',
+      'updated browser shortcuts refresh on returning to settings')
+    assert(shortcuts.harness.writes.length === writesBeforeShortcuts, 'Managing shortcut bindings never writes guide settings')
+    await shortcuts.win.browser.storage.local.set({ crosshairLanguage: 'pt_PT' })
+    assert(shortcuts.doc.querySelector('[data-shortcut="cycleHovered"]').textContent === 'Não definido' &&
+      shortcutSettings.querySelector('summary').textContent === 'Atalhos de teclado',
+      'Shortcut descriptions and unassigned values follow the saved language')
+    shortcuts.harness.failShortcuts = true
+    shortcuts.win.dispatchEvent(new shortcuts.win.Event('focus'))
+    await until(() => !shortcuts.doc.querySelector('.shortcut-error').hidden, 'shortcut failure feedback')
+    assert(shortcuts.doc.querySelector('.shortcut-error').textContent.includes('Não foi possível'),
+      'A shortcut refresh failure shows a translated error without changing the guide settings')
+    shortcuts.frame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

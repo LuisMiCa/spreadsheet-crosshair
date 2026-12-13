@@ -326,9 +326,23 @@ Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid, dragging, or using the keyboard clears only the hover guides. While editing
 the panel, Hovered can stay on the last hovered cell so colour, opacity,
 and style changes can be judged without moving the pointer back into the grid.
-Returning to the grid resumes normal hover tracking. Shortcuts
-change Selected in the currently effective scope and leave Hovered unchanged. Configure
-keyboard shortcuts at chrome://extensions/shortcuts.
+Returning to the grid resumes normal hover tracking.
+
+**Keyboard shortcuts** near the bottom of settings shows the current browser
+assignments. Use **Manage shortcuts** to open the browser's shortcut editor.
+Firefox opens the editor at this extension; Chrome opens
+`chrome://extensions/shortcuts`. No keys are assigned by default.
+
+- **Open extension panel** acts like the toolbar button, including in Firefox.
+- **Show/hide all guides** changes visibility without changing either guide's
+  saved mode or appearance. Showing them again preserves a guide set to None.
+- **Cycle Selected guides** and **Cycle Hovered guides** independently follow
+  Row → Column → Row + Column → None → Row. Cycling also shows hidden guides,
+  and Hovered updates at the stationary mouse pointer.
+
+Guide actions use the currently effective Global, Workbook, or Worksheet
+settings. Key assignments belong to the browser. Reset settings restores guide
+visibility and defaults; browser shortcut assignments are kept.
 
 ## Recent and open spreadsheets
 

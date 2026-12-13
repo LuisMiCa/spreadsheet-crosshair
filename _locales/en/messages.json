@@ -2,14 +2,50 @@
   "extensionDescription": {
     "message": "Hover and selection guides for Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet and WPS Sheets."
   },
-  "toggleRowDescription": {
-    "message": "Toggle row highlight"
+  "showHideGuidesDescription": {
+    "message": "Show/hide all guides"
   },
-  "toggleColumnDescription": {
-    "message": "Toggle column highlight"
+  "cycleSelectedDescription": {
+    "message": "Cycle Selected guides"
   },
-  "toggleBothDescription": {
-    "message": "Toggle row and column highlight"
+  "cycleHoveredDescription": {
+    "message": "Cycle Hovered guides"
+  },
+  "keyboard_shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcut_open_panel": {
+    "message": "Open extension panel"
+  },
+  "shortcut_show_hide_hint": {
+    "message": "Hide both types; show them again with their previous modes."
+  },
+  "shortcut_cycle_hint": {
+    "message": "Row → Column → Row + Column → None → Row…"
+  },
+  "shortcut_scope_hint": {
+    "message": "Key assignments apply throughout this browser. Guide actions use the active spreadsheet settings. Cycling also shows hidden guides."
+  },
+  "shortcut_unassigned": {
+    "message": "Not assigned"
+  },
+  "shortcuts_manage": {
+    "message": "Manage shortcuts"
+  },
+  "shortcuts_loading": {
+    "message": "Loading shortcuts…"
+  },
+  "shortcuts_error": {
+    "message": "Could not load or open keyboard shortcuts. Please try again."
+  },
+  "shortcuts_firefox_manual": {
+    "message": "Open about:addons, then use the gear menu → Manage Extension Shortcuts."
+  },
+  "guides_hidden": {
+    "message": "All guides are hidden."
+  },
+  "show_guides": {
+    "message": "Show guides"
   },
   "panel_title": {
     "message": "Spreadsheet Crosshair settings"

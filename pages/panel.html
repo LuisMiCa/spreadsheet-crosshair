@@ -14,6 +14,7 @@
     <script src="../scripts/Settings.js" defer></script>
     <script src="../scripts/WorkbookList.js" defer></script>
     <script src="../scripts/GuideSelector.js" defer></script>
+    <script src="../scripts/ShortcutSettings.js" defer></script>
     <script src="../scripts/panel.js" defer></script>
   </head>
   <body>
@@ -57,6 +58,10 @@
                 <p id="scope-description" data-i18n="scope_global_description">Defaults for every workbook and worksheet without custom settings.</p>
                 <p id="scope-note" class="scope-note" role="status" aria-live="polite" hidden></p>
               </div>
+              <div id="guides-hidden" class="guides-hidden" role="status" hidden>
+                <span data-i18n="guides_hidden">All guides are hidden.</span>
+                <button id="show-guides" type="button" data-i18n="show_guides">Show guides</button>
+              </div>
               <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Guide settings" data-i18n-aria-label="guide_settings">
                 <button id="guide-tab-hovered" type="button" role="tab" data-guide="hovered" aria-controls="guide-panel-hovered" aria-selected="true" data-i18n="guide_hovered">Hovered</button>
                 <button id="guide-tab-selected" type="button" role="tab" data-guide="selected" aria-controls="guide-panel-selected" aria-selected="false" tabindex="-1" data-i18n="guide_selected">Selected</button>
@@ -65,6 +70,7 @@
             </section>
             <p id="save-status" class="save-status" role="status" aria-live="polite" data-i18n="saved">Changes apply immediately.</p>
             <p id="error" class="error" role="alert" hidden></p>
+            <details id="keyboard-shortcuts" class="shortcut-settings"></details>
             <button id="reset-all" class="reset" type="button" data-i18n="reset_settings">Reset settings</button>
             <p class="reset-hint" data-i18n="reset_hint">Restore guide defaults and clear all overrides. Recent spreadsheets are kept.</p>
           </div>

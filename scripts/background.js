@@ -71,6 +71,21 @@ const save = async (work) => {
 }
 
 extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type?.startsWith('shortcuts:')) {
+    if (!sender.url?.startsWith(extension.runtime.getURL('pages/'))) return
+    const operation = (async () => {
+      await ExtensionI18n.ready
+      if (message.type === 'shortcuts:get') return { commands: await extension.commands.getAll() }
+      if (message.type !== 'shortcuts:open') throw new Error(ExtensionI18n.t('shortcuts_error'))
+      if (typeof extension.commands.openShortcutSettings === 'function') await extension.commands.openShortcutSettings()
+      else if (typeof extension.runtime.getBrowserInfo === 'function') throw new Error(ExtensionI18n.t('shortcuts_firefox_manual'))
+      else await extension.tabs.create({ url: 'chrome://extensions/shortcuts' })
+      return {}
+    })()
+    operation.then(result => sendResponse({ ok: true, ...result }),
+      error => sendResponse({ ok: false, error: error.message }))
+    return true
+  }
   if (message?.type === 'cryptpad:document') {
     if (!Number.isInteger(sender.tab?.id) || !WorkbookLinks.cryptpadHost(sender.url, true)) return
     WorkbookLinks.cryptpadKey(sender.tab.url).then(bookKey => sendResponse(bookKey
@@ -115,7 +130,7 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: true, tabId: sender.tab?.id, frameId: sender.frameId })
     return
   }
-  if (!message || !['settings:get', 'settings:update', 'settings:scope', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
+  if (!message || !['settings:get', 'settings:update', 'settings:scope', 'settings:visibility', 'settings:reset', 'context:get', 'preview:hover'].includes(message.type)) return
   const operation = message.type === 'preview:hover'
     ? extension.tabs.sendMessage(message.tabId, { type: 'hover:preview', context: message.context, active: message.active }, { frameId: message.frameId }).then(() => ({}))
     : message.type === 'context:get'
@@ -135,7 +150,8 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
             if (message.scope !== CrosshairSettings.resolve(state, message.context).scope) {
               throw new Error(ExtensionI18n.t('scope_edit_blocked'))
             }
-            CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
+            if (message.type === 'settings:visibility') CrosshairSettings.visibility(state, message.scope, message.context, message.hidden)
+            else CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
           }
         })
       })
@@ -167,21 +183,16 @@ extension.action.onClicked.addListener(async tab => {
 })
 
 extension.commands.onCommand.addListener(async (command) => {
-  if (!['toggleRow', 'toggleColumn', 'toggleBoth'].includes(command)) return
+  if (!CrosshairSettings.shortcutCommands.includes(command)) return
   const [tab] = await extension.tabs.query({ active: true, lastFocusedWindow: true })
   const context = await getContext(tab?.id)
   if (!context) return
-  serialize(() => save(state => {
-    const effective = CrosshairSettings.resolve(state, context)
-    const axes = CrosshairSettings.axes(effective.options.selected.mode)
-    if (command === 'toggleBoth') {
-      axes.row = axes.column = !(axes.row || axes.column)
-    } else if (command === 'toggleRow') axes.row = !axes.row
-    else axes.column = !axes.column
-    CrosshairSettings.update(state, effective.scope, context, 'selected', {
-      mode: CrosshairSettings.mode(axes.row, axes.column),
-    })
-  })).catch(error => console.error('Could not update guide settings:', error))
+  try {
+    await serialize(() => save(state => CrosshairSettings.shortcut(state, context, command)))
+    if (Number.isInteger(context.frameId)) {
+      await extension.tabs.sendMessage(tab.id, { type: 'guides:shortcut', context }, { frameId: context.frameId }).catch(() => {})
+    }
+  } catch (error) { console.error('Could not update guide settings:', error) }
 })
 
 serialize(readSettings).catch(error => console.error('Could not load guide settings:', error))

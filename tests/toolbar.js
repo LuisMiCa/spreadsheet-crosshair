@@ -16,6 +16,8 @@
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
     toolbarWrites: [], settingsWrites: 0,
+    shortcutReads: 0, shortcutOpens: 0,
+    guideShortcutFrames: [],
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
@@ -48,6 +50,7 @@
       async query(options) { return options.active ? [{ id: harness.active }] : [...harness.tabs.keys()].map(id => ({ id })) },
       async create(details) { harness.createdTabs.push(details) },
       async sendMessage(tabId, message, options) {
+        if (message.type === 'guides:shortcut') { harness.guideShortcutFrames.push({ tabId, ...options }); return { ok: true } }
         if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
         if (message.type === 'zoho:document-changed') { harness.zohoRefreshes.push(tabId); return { ok: true } }
         if (message.type === 'wps:document-changed') { harness.wpsRefreshes.push(tabId); return { ok: true } }
@@ -71,7 +74,10 @@
       async set(items) { if (items[CrosshairSettings.key]) harness.settingsWrites++; Object.assign(harness.storage, structuredClone(items)) },
       async clear() { harness.storage = {} },
     } },
-    commands: { onCommand: event() },
+    commands: { onCommand: event(), async getAll() {
+      harness.shortcutReads++
+      return ['_execute_action', ...CrosshairSettings.shortcutCommands].map(name => ({ name, shortcut: '' }))
+    } },
   }
   const request = (message, sender = {}) => new Promise(resolve => {
     for (const listener of api.runtime.onMessage.listeners) listener(message, sender, resolve)
@@ -259,6 +265,57 @@
     const invalidScope = await request({ type: 'settings:scope', scope: 'tab', context: { bookKey: workbook.bookKey } })
     assert(invalidScope.ok === false && JSON.stringify(harness.storage) === beforeInvalid,
       'A scope activation without a worksheet cannot partially alter settings')
+    const shortcutTab = harness.active
+    harness.active = 2
+    await request({ type: 'settings:update', scope: 'tab', context: workbook, mode: 'selected', patch: { mode: 'row' } })
+    const selectedBeforeShortcuts = CrosshairSettings.resolve(harness.storage[CrosshairSettings.key], workbook).options.selected
+    const shortcutColour = selectedBeforeShortcuts.color
+    const globalBeforeShortcuts = JSON.stringify(harness.storage[CrosshairSettings.key].global)
+    const shortcutOptions = () => CrosshairSettings.resolve(harness.storage[CrosshairSettings.key], workbook).options
+    await api.commands.onCommand.emit('cycleSelected')
+    assert(shortcutOptions().selected.mode === 'column' && shortcutOptions().selected.color === shortcutColour,
+      'The real command listener cycles Selected in the active worksheet scope without changing its appearance')
+    await api.commands.onCommand.emit('cycleHovered')
+    assert(shortcutOptions().hovered.mode === 'none' && shortcutOptions().selected.mode === 'column',
+      'The real command listener cycles Hovered independently')
+    await api.commands.onCommand.emit('showHideGuides')
+    assert(shortcutOptions().guidesHidden && shortcutOptions().selected.mode === 'column' && shortcutOptions().hovered.mode === 'none',
+      'Show/hide keeps the original mixed guide combination')
+    await api.commands.onCommand.emit('showHideGuides')
+    assert(!shortcutOptions().guidesHidden && shortcutOptions().hovered.mode === 'none', 'Showing guides does not enable a disabled Hovered guide')
+    assert(JSON.stringify(harness.storage[CrosshairSettings.key].global) === globalBeforeShortcuts,
+      'Guide shortcuts do not write to a different settings scope')
+    assert(harness.guideShortcutFrames.length === 4 && harness.guideShortcutFrames.every(target => target.tabId === 2 && target.frameId === 7),
+      'New guide shortcuts refresh hover only in the owning workbook frame')
+    const lockedVisibility = await request({ type: 'settings:visibility', scope: 'global', context: workbook, hidden: true })
+    assert(!lockedVisibility.ok, 'The master visibility control cannot edit an inactive scope')
+    const shortcutSender = { url: api.runtime.getURL('pages/panel.html') }
+    const shortcutList = await request({ type: 'shortcuts:get' }, shortcutSender)
+    assert(shortcutList.ok && shortcutList.commands.length === 4, 'The background supplies exactly four keyboard assignments to settings')
+    const readsBeforeUntrusted = harness.shortcutReads
+    for (const listener of api.runtime.onMessage.listeners) listener({ type: 'shortcuts:get' }, { url: 'https://example.com/' }, () => {})
+    await tick()
+    assert(harness.shortcutReads === readsBeforeUntrusted, 'Web pages cannot read or open shortcut management through the settings messages')
+    const shortcutTabsBefore = harness.createdTabs.length
+    const chromeShortcuts = await request({ type: 'shortcuts:open' }, shortcutSender)
+    assert(chromeShortcuts.ok && harness.createdTabs.at(-1).url === 'chrome://extensions/shortcuts',
+      'Chrome opens its native shortcut management page')
+    api.commands.openShortcutSettings = async () => { harness.shortcutOpens++ }
+    const firefoxShortcuts = await request({ type: 'shortcuts:open' }, shortcutSender)
+    assert(firefoxShortcuts.ok && harness.shortcutOpens === 1 && harness.createdTabs.length === shortcutTabsBefore + 1,
+      'Firefox opens and highlights its native shortcut settings through the supported API')
+    delete api.commands.openShortcutSettings
+    api.runtime.getBrowserInfo = async () => ({ name: 'Firefox' })
+    const oldFirefoxShortcuts = await request({ type: 'shortcuts:open' }, shortcutSender)
+    assert(!oldFirefoxShortcuts.ok && oldFirefoxShortcuts.error.includes('about:addons') &&
+      harness.createdTabs.length === shortcutTabsBefore + 1, 'Older Firefox provides instructions instead of opening a Chrome-only page')
+    delete api.runtime.getBrowserInfo
+    harness.createdTabs.splice(shortcutTabsBefore)
+    harness.active = 1
+    const writesBeforeUnsupported = harness.settingsWrites
+    await api.commands.onCommand.emit('showHideGuides')
+    assert(harness.settingsWrites === writesBeforeUnsupported, 'Guide shortcuts do nothing outside a supported spreadsheet')
+    harness.active = shortcutTab
     for (const remember of [true, false]) {
       const recents = { remember, recent: remember ? [{
         key: 'sheets:remembered-book', provider: 'sheets', name: 'Remembered workbook',

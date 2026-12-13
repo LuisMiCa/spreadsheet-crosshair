@@ -20,6 +20,7 @@ let observedTabs = null
 let settingsRequest = 0
 let previewingHover = false
 let pointerInDocument = false
+let pointerPoint = null
 let settingsPanel = null
 let frameIdentity = null
 let pageActive = true
@@ -88,8 +89,9 @@ const updateHover = (event) => {
   pointerInDocument = true
   previewingHover = false
   const previous = app.hoverPoint
-  app.hoverPoint = event.pointerType !== 'touch' && event.buttons === 0
+  pointerPoint = event.pointerType !== 'touch' && event.buttons === 0
     ? { x: event.clientX, y: event.clientY } : null
+  app.hoverPoint = pointerPoint
   if (app.isHoverEnabled &&
     (previous?.x !== app.hoverPoint?.x || previous?.y !== app.hoverPoint?.y)) updateHighlight()
 }
@@ -98,6 +100,7 @@ window.addEventListener('pointerdown', updateHover, true)
 window.addEventListener('pointerup', updateHover, true)
 const leaveDocument = () => {
   pointerInDocument = false
+  pointerPoint = null
   app.hoverPoint = previewingHover ? app.lastHoverPoint : null
   updateHighlight()
 }
@@ -177,6 +180,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   if (message.type === 'wps:document-changed') {
     if (typeof WpsActiveCellLocator !== 'undefined' && locator instanceof WpsActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
+    return
+  }
+  if (message.type === 'guides:shortcut') {
+    refreshContext()
+    if (!sheetContext || message.context?.bookKey !== sheetContext.bookKey ||
+      message.context?.tabKey !== sheetContext.tabKey) return
+    if (pointerInDocument && pointerPoint) app.hoverPoint = pointerPoint
+    scheduler.request()
+    sendResponse({ ok: true })
     return
   }
   if (message.type === 'hover:preview') {

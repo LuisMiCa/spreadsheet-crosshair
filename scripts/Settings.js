@@ -10,11 +10,13 @@ class CrosshairSettings {
   static colorModes = ['custom', 'balanced', 'balance']
   static rowPositions = ['above', 'below', 'both']
   static columnPositions = ['left', 'right', 'both']
+  static shortcutCommands = ['showHideGuides', 'cycleSelected', 'cycleHovered']
 
   static defaults() {
     return {
       version: this.version,
       global: {
+        guidesHidden: false,
         selected: {
           mode: 'row', lastMode: 'row', style: 'bordered', colorMode: 'balanced',
           rowPosition: 'below', columnPosition: 'right',
@@ -69,6 +71,7 @@ class CrosshairSettings {
   static options(value) {
     const defaults = this.defaults().global
     return {
+      guidesHidden: value?.guidesHidden === true,
       selected: this.profile(value?.selected, defaults.selected),
       hovered: this.profile(value?.hovered, defaults.hovered),
     }
@@ -173,5 +176,26 @@ class CrosshairSettings {
     options[mode] = this.profile({ ...options[mode], ...patch }, this.defaults().global[mode])
     if (record) record.lastAccess = Date.now()
     return state
+  }
+
+  static visibility(state, scope, context, hidden) {
+    if (!['global', 'book', 'tab'].includes(scope)) throw new Error('Unknown settings scope')
+    const record = scope === 'global' ? null : this.record(state, scope, context)
+    if (scope !== 'global' && !record?.enabled) throw new Error('Enable custom settings first')
+    const options = record ? record.options : state.global
+    options.guidesHidden = hidden === true
+    if (record) record.lastAccess = Date.now()
+    return state
+  }
+
+  static shortcut(state, context, command) {
+    if (!this.shortcutCommands.includes(command)) throw new Error('Unknown shortcut command')
+    const { scope, options } = this.resolve(state, context)
+    if (command === 'showHideGuides') return this.visibility(state, scope, context, !options.guidesHidden)
+    const guide = command === 'cycleSelected' ? 'selected' : 'hovered'
+    const cycle = ['row', 'column', 'crosshair', 'none']
+    this.update(state, scope, context, guide, { mode: cycle[(cycle.indexOf(options[guide].mode) + 1) % cycle.length] })
+    // Cycling should immediately show its result.
+    return this.visibility(state, scope, context, false)
   }
 }
