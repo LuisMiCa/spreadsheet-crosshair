@@ -1,8 +1,12 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 12 December 2026
+Last updated: 13 December 2026
 
 Maintainer: Luis Carvalho
+
+Project website: https://luismica.github.io/spreadsheet-crosshair/
+
+Source code and support: https://github.com/LuisMiCa/spreadsheet-crosshair
 
 Spreadsheet Crosshair processes information on your device to draw guides in Google
 Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, Zoho, and WPS spreadsheets.
@@ -163,6 +167,12 @@ preferences remain in extension messaging and local storage.
 
 ## Questions
 
-For privacy questions, contact Luis Carvalho through the support contact on this
-fork's store listing once published. This fork is independently maintained; the
-original author's contact details are not its support channel.
+For privacy questions, contact Luis Carvalho through the project's
+[GitHub issues](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+The website, source-code, support and translation-correction links open external
+pages only when you choose them. The extension does not attach spreadsheet data
+or saved settings to these links. GitHub and the spreadsheet services handle
+visits to their sites under their own privacy policies.
+
+This fork is independently maintained; the original author's contact details are
+not its support channel.

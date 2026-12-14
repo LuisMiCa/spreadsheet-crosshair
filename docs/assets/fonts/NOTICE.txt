@@ -1,0 +1,16 @@
+Website fonts
+
+Space Grotesk, IBM Plex Sans and IBM Plex Mono are self-hosted for this website.
+Their font files were obtained from Google Fonts, with the original SIL Open
+Font License notices retained alongside them:
+
+- spacegrotesk-OFL.txt
+- ibmplexsans-OFL.txt
+- ibmplexmono-OFL.txt
+
+Sources:
+https://github.com/google/fonts/tree/main/ofl/spacegrotesk
+https://github.com/google/fonts/tree/main/ofl/ibmplexsans
+https://github.com/google/fonts/tree/main/ofl/ibmplexmono
+
+These fonts are website assets and are not bundled in the browser extension.

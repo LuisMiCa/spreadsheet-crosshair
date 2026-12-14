@@ -203,10 +203,11 @@ class PackageTests(unittest.TestCase):
                         self.assertNotIn('scripts/content/types.js', names)
                         self.assertEqual(archive.testzip(), None)
                         self.assertTrue({"LICENSE", "NOTICE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"} <= names)
-                        self.assertFalse(any(name.startswith(("tests/", "tools/", ".git", "dist/")) for name in names))
+                        self.assertFalse(any(name.startswith(("tests/", "tools/", ".git", "dist/", "docs/")) for name in names))
                         self.assertNotIn("manifest.firefox.json", names)
                         manifest = json.loads(archive.read("manifest.json"))
                         manifests.append(manifest)
+                        self.assertEqual(manifest['homepage_url'], 'https://luismica.github.io/spreadsheet-crosshair/')
                         self.assertEqual(manifest["action"]["default_popup"], "pages/start.html")
                         self.assertTrue(set(manifest["action"]["default_icon"].values()) <= names)
                         self.assertIn("scripts/ToolbarAction.js", names)
@@ -242,7 +243,9 @@ class PackageTests(unittest.TestCase):
                             self.assertNotIn("browser_specific_settings", manifest)
                         else:
                             self.assertIn("scripts", manifest["background"])
-                            self.assertNotEqual(manifest["browser_specific_settings"]["gecko"]["id"], "{669962c5-0a3b-4e48-a7e1-020aa9c012c8}")
+                            gecko = manifest['browser_specific_settings']['gecko']
+                            self.assertEqual(gecko['id'], '{62b8dbd7-d074-4e9d-811c-116690ab5ce9}')
+                            self.assertEqual(gecko['data_collection_permissions'], {'required': ['none']})
 
                         for name in names:
                             if not name.endswith((".html", ".css")):

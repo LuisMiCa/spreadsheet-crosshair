@@ -1,5 +1,10 @@
 # Spreadsheet Crosshair
 
+[Website](https://luismica.github.io/spreadsheet-crosshair/) ·
+[Source code](https://github.com/LuisMiCa/spreadsheet-crosshair) ·
+[Report an issue](https://github.com/LuisMiCa/spreadsheet-crosshair/issues) ·
+[Contribute](CONTRIBUTING.md)
+
 Row and column guides for **Google Sheets**, **Microsoft Excel Online**,
 **ONLYOFFICE DocSpace**, **CryptPad**, **Zoho Sheet**, and **WPS Sheets**, with
 optional mouse-hover markers that work alongside selected-cell highlighting.
@@ -30,7 +35,8 @@ listing yet.
   effect strength.
 - Independent line thickness and optional contrast outlines for coloured lines.
 - Global defaults with optional workbook and worksheet overrides.
-- Keyboard commands toggle the selected row, column, or both.
+- Keyboard shortcuts show/hide all guides, show/hide either guide independently,
+  and cycle Selected or Hovered through row, column, both, and none.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
   scheduled around selection and scroll updates.
 - Local processing and settings storage. No analytics or data uploads.
@@ -44,6 +50,10 @@ listing yet.
 
 After changing or updating the extension, reload it on the extensions page and
 reload the spreadsheet tab so the new content scripts are loaded.
+
+For Microsoft Edge, open edge://extensions, enable **Developer mode**, and use
+**Load unpacked** with this same directory. The Chrome ZIP is also the package
+to submit to Microsoft Edge Add-ons.
 
 For Firefox, run `python tools/package.py --browser firefox`, then use **Load
 Temporary Add-on** at about:debugging#/runtime/this-firefox to load the ZIP from
@@ -478,6 +488,16 @@ spreadsheet's scripts and keyboard shortcuts.
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
 available from **About** in the panel.
 
+## Support and contributions
+
+Report bugs and suggest features in
+[this project's issue tracker](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+Translation corrections are welcome through the
+[translation form](https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, checks, and translation guidelines.
+The About page links to this fork's website, source code and support; the original
+author remains credited separately.
+
 ## Development and checks
 
 The extension uses plain JavaScript and bundled local assets; no compilation or
@@ -577,6 +597,7 @@ visible. This checks browser zoom separately from spreadsheet zoom.
 
 ## Packaging and publication
 
+    python tools/build_site.py
     python tools/package.py
     python tools/package.py --browser all
 
@@ -584,6 +605,29 @@ Packages appear in dist/. Each contains only runtime assets, privacy information
 and licence notices. The Firefox build uses its own manifest and extension ID.
 See [PUBLISHING.md](PUBLISHING.md) for release steps, remaining publication tasks,
 and a draft store description.
+
+## Project website
+
+The GitHub Pages site lives in `docs/`, with a landing page, real extension
+screenshots, beta installation instructions and a public privacy-policy page. Edit
+`docs/index.html`, `docs/assets/site.css` and `docs/assets/site.js` for the main
+page. Its design follows the TreeX4GD website, with light/dark themes and a
+responsive section menu. Fonts are self-hosted under `docs/assets/fonts/` with
+their licences. Screenshot provenance is in `docs/assets/screenshots/README.md`.
+The policy page is generated from `PRIVACY.md`; its surrounding layout is
+in `tools/site/privacy.html`.
+
+After changing the privacy policy, extension icon or manifest version, run:
+
+```sh
+python tools/build_site.py
+python tools/build_site.py --check
+```
+
+Preview with `python -m http.server 8765 --bind 127.0.0.1 --directory docs`.
+Run `python tools/check_browser.py website` for interaction and responsive checks.
+To publish, enable **Settings → Pages → Deploy from a branch → main → /docs**
+in the GitHub repository. See [PUBLISHING.md](PUBLISHING.md) for the full setup.
 
 ## Licence and credits
 

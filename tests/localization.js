@@ -136,6 +136,11 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     assert(about.doc.documentElement.lang === 'pt-PT' && start.doc.documentElement.lang === 'pt-PT' &&
       about.doc.querySelector('h2').textContent === 'Privacidade' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
       'New About and toolbar pages restore the saved Portuguese preference')
+    const projectLinks = [...about.doc.querySelectorAll('.project-links a')]
+    assert(projectLinks.map(link => link.href).join('|') ===
+      'https://luismica.github.io/spreadsheet-crosshair/|https://github.com/LuisMiCa/spreadsheet-crosshair|https://github.com/LuisMiCa/spreadsheet-crosshair/issues' &&
+      projectLinks.every(link => link.target === '_blank' && link.relList.contains('noopener')),
+      'Project links lead to this fork and open safely outside the About page')
     await until(() => start.doc.querySelector('.workbook-open strong'), 'localized workbook row')
     const workbookTabs = [...start.doc.querySelectorAll('[data-workbook-view]')]
     assert(workbookTabs.map(button => button.textContent).join('|') === 'Recentes|Abertas|Serviços',
@@ -187,8 +192,11 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       assert(about.doc.documentElement.lang === locale.replace('_', '-') && start.doc.documentElement.lang === locale.replace('_', '-'),
         `${locale}: the choice updates other open pages`)
       const note = panel.doc.querySelector('.language-note').textContent
-      assert(note && about.doc.querySelector('.translation-note').textContent === note && !note.includes('translation_note'),
-        `${locale}: the translated AI notice appears in the picker and About`)
+      const correctionUrl = 'https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml'
+      assert(note && about.doc.querySelector('.translation-note').textContent === note && !note.includes('translation_note') &&
+        panel.doc.querySelector('.language-note').href === correctionUrl &&
+        about.doc.querySelector('.translation-note a').href === correctionUrl,
+        `${locale}: both translated AI notices link to this fork's correction form`)
       for (const width of [260, 340]) {
         panel.frame.style.width = `${width}px`
         panel.frame.style.height = '420px'

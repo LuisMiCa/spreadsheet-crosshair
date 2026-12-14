@@ -21,7 +21,7 @@ from render_icons import find_browser
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = {name: name + '.html' for name in (
     'hover', 'onlyoffice', 'zoho', 'wps', 'panel-host', 'panel-context',
-    'workbooks', 'toolbar', 'localization',
+    'workbooks', 'toolbar', 'localization', 'website',
 )}
 FIXTURES['cryptpad'] = 'onlyoffice.html?provider=cryptpad'
 

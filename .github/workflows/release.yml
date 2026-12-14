@@ -18,6 +18,9 @@ jobs:
       - name: Validate release packaging
         run: python3 -m unittest discover -s tests -p 'test_*.py'
 
+      - name: Check generated website files
+        run: python3 tools/build_site.py --check
+
       - name: Build Chrome and Firefox packages
         env:
           RELEASE_TAG: ${{ github.ref_name }}

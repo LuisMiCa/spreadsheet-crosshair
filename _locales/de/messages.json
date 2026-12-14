@@ -626,6 +626,15 @@
   "third_party": {
     "message": "Hinweise zu Drittanbietern"
   },
+  "project_website": {
+    "message": "Website"
+  },
+  "project_source": {
+    "message": "Quellcode"
+  },
+  "project_support": {
+    "message": "Problem melden"
+  },
   "translation_note": {
     "message": "Die Übersetzungen wurden mit KI erstellt. Korrekturen sind willkommen."
   }

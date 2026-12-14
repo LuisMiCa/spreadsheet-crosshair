@@ -626,6 +626,15 @@
   "third_party": {
     "message": "तीसरे पक्ष की सूचनाएँ"
   },
+  "project_website": {
+    "message": "वेबसाइट"
+  },
+  "project_source": {
+    "message": "सोर्स कोड"
+  },
+  "project_support": {
+    "message": "समस्या की रिपोर्ट करें"
+  },
   "translation_note": {
     "message": "अनुवाद AI की मदद से किए गए हैं। सुधारों का स्वागत है।"
   }

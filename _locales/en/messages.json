@@ -626,6 +626,15 @@
   "third_party": {
     "message": "Third-party notices"
   },
+  "project_website": {
+    "message": "Website"
+  },
+  "project_source": {
+    "message": "Source code"
+  },
+  "project_support": {
+    "message": "Report an issue"
+  },
   "translation_note": {
     "message": "Translations were made with AI. Corrections are welcome."
   }

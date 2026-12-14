@@ -626,6 +626,15 @@
   "third_party": {
     "message": "第三方声明"
   },
+  "project_website": {
+    "message": "项目网站"
+  },
+  "project_source": {
+    "message": "源代码"
+  },
+  "project_support": {
+    "message": "报告问题"
+  },
   "translation_note": {
     "message": "翻译由 AI 完成，欢迎提出修正建议。"
   }

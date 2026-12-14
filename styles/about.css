@@ -64,6 +64,9 @@ section p:last-child {
   font-size: 13px;
 }
 
+.translation-note a { color: inherit; }
+.project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+
 ul {
   padding-left: 24px;
 }

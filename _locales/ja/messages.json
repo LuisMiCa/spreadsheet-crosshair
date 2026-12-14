@@ -626,6 +626,15 @@
   "third_party": {
     "message": "サードパーティーの表記"
   },
+  "project_website": {
+    "message": "ウェブサイト"
+  },
+  "project_source": {
+    "message": "ソースコード"
+  },
+  "project_support": {
+    "message": "問題を報告"
+  },
   "translation_note": {
     "message": "翻訳にはAIを使用しています。修正のご提案を歓迎します。"
   }

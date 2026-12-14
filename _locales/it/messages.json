@@ -626,6 +626,15 @@
   "third_party": {
     "message": "Note di terze parti"
   },
+  "project_website": {
+    "message": "Sito web"
+  },
+  "project_source": {
+    "message": "Codice sorgente"
+  },
+  "project_support": {
+    "message": "Segnala un problema"
+  },
   "translation_note": {
     "message": "Le traduzioni sono state realizzate con l'IA. Le correzioni sono benvenute."
   }

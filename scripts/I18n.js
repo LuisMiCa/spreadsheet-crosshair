@@ -107,7 +107,7 @@ class ExtensionI18n {
   static mountSwitcher(mount) {
     const control = document.createElement('div')
     control.className = 'language-control'
-    control.innerHTML = '<button type="button" class="language-toggle" aria-haspopup="dialog" aria-controls="language-menu" aria-expanded="false"><img width="24" height="16" alt="" /><span class="language-code" aria-hidden="true"></span></button><div id="language-menu" class="language-menu" role="dialog" hidden><div class="language-options"></div><p class="language-note" data-i18n="translation_note"></p><p class="language-error" role="alert" hidden></p></div>'
+    control.innerHTML = '<button type="button" class="language-toggle" aria-haspopup="dialog" aria-controls="language-menu" aria-expanded="false"><img width="24" height="16" alt="" /><span class="language-code" aria-hidden="true"></span></button><div id="language-menu" class="language-menu" role="dialog" hidden><div class="language-options"></div><a class="language-note" href="https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml" target="_blank" rel="noopener" data-i18n="translation_note"></a><p class="language-error" role="alert" hidden></p></div>'
     const toggle = control.querySelector('.language-toggle')
     const menu = control.querySelector('.language-menu')
     const options = control.querySelector('.language-options')
