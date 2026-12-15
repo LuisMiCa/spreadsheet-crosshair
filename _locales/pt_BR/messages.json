@@ -9,16 +9,16 @@
     "message": "Mostrar/ocultar configurações"
   },
   "showHideSelectedDescription": {
-    "message": "Mostrar/ocultar guias da célula selecionada"
+    "message": "Mostrar/ocultar guias da seleção"
   },
   "showHideHoveredDescription": {
     "message": "Mostrar/ocultar guias do ponteiro"
   },
   "cycleSelectedDescription": {
-    "message": "Percorrer guias da célula selecionada"
+    "message": "Percorrer modos das guias da seleção"
   },
   "cycleHoveredDescription": {
-    "message": "Percorrer guias do ponteiro"
+    "message": "Percorrer modos das guias do ponteiro"
   },
   "keyboard_shortcuts": {
     "message": "Atalhos de teclado"
@@ -75,13 +75,13 @@
     "message": "Global"
   },
   "scope_book": {
-    "message": "Pasta"
+    "message": "Arquivo"
   },
   "scope_tab": {
     "message": "Planilha"
   },
   "scope_in_use": {
-    "message": "Em utilização nesta planilha"
+    "message": "Em uso nesta planilha"
   },
   "scope_view": {
     "message": "Ver configurações: $1"
@@ -99,7 +99,7 @@
     "message": "Aplica-se a esta pasta de trabalho, exceto às planilhas com configurações próprias."
   },
   "scope_tab_description": {
-    "message": "Aplica-se apenas a esta planilha, com prioridade sobre Pasta e Global."
+    "message": "Aplica-se apenas a esta planilha, com prioridade sobre Arquivo e Global."
   },
   "scope_viewing_using": {
     "message": "Visualizando: $1 · Em uso: $2. Selecione o círculo deste escopo para editar."
@@ -213,7 +213,7 @@
     "message": "Bordas"
   },
   "solid": {
-    "message": "Sólido"
+    "message": "Contínuo"
   },
   "outlined": {
     "message": "Com contorno"
@@ -321,16 +321,16 @@
     "message": "Aumente o tamanho para obter quadrados maiores."
   },
   "blend_hint": {
-    "message": "Usa uma versão viva da matiz escolhida. Reduza a opacidade para um tom mais sutil."
+    "message": "Usa uma versão vívida do matiz escolhido. Reduza a opacidade para uma coloração mais sutil."
   },
   "balance_hint": {
-    "message": "Altera os canais vermelho, verde e azul das células com a matiz escolhida."
+    "message": "Ajusta os canais vermelho, verde e azul das cores na tela, usando o matiz escolhido."
   },
   "style_patterned_lines": {
     "message": "Segmentos fixos em preto e branco. Selecione os limites no diagrama acima."
   },
   "style_lines": {
-    "message": "Selecione os limites no diagrama acima. Com contorno acrescenta um rebordo fino de contraste."
+    "message": "Selecione os limites no diagrama acima. Com contorno acrescenta uma borda fina de contraste."
   },
   "style_bordered": {
     "message": "Preenche a linha e/ou coluna escolhida com contornos finos em preto e branco. Os contornos mantêm-se opacos; 0% oculta toda a guia."
@@ -567,16 +567,19 @@
     "message": "Planilhas WPS online"
   },
   "start_hint": {
-    "message": "Já está numa planilha? Asalve até terminar o carregamento ou recarregue o aba após atualizar a extensão."
+    "message": "Já está em uma planilha? Aguarde o carregamento terminar ou recarregue a aba após atualizar a extensão."
   },
   "about_title": {
     "message": "Sobre o Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
+    "message": "O Spreadsheet Crosshair mostra linhas ou realces de linha e coluna para ajudar você a acompanhar as células selecionadas e a célula sob o ponteiro."
   },
   "about_features": {
-    "message": "Escolha linhas ou realces para a célula sob o ponteiro e para as células selecionadas. Personalize a aparência e salve configurações para todas as planilhas, para cada pasta de trabalho ou para cada planilha."
+    "message": "Escolha linha, coluna ou ambas para cada tipo de guia. Personalize os dois tipos separadamente, com configurações para todos os arquivos, uma pasta de trabalho ou uma planilha."
+  },
+  "about_supported_services": {
+    "message": "Compatível com Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Desenvolvido e mantido por"
@@ -588,22 +591,25 @@
     "message": "por"
   },
   "privacy": {
-    "message": "Privacidade"
+    "message": "Privacidade e segurança"
   },
   "privacy_processing": {
     "message": "As guias são desenhadas no seu dispositivo sem alterar os valores ou a formatação da planilha. A extensão não envia dados das planilhas, não coleta estatísticas de uso nem mostra anúncios."
+  },
+  "privacy_security": {
+    "message": "O acesso a sites é limitado aos serviços de planilhas e páginas de edição compatíveis. As configurações são gerenciadas nas páginas da própria extensão."
   },
   "privacy_storage": {
     "message": "As configurações das guias e a preferência de idioma são salvas localmente neste navegador. As configurações próprias das pastas de trabalho e planilhas também salvam identificadores de documentos, links ou nomes de planilhas."
   },
   "privacy_recents": {
-    "message": "usa os títulos e endereços das abas para encontrar as planilhas abertas. Com o histórico ativado, salva localmente até 10 nomes de pastas de trabalho e seus links. Se você permitir a extensão em janelas privativas, ela mostra apenas as pastas abertas nessas janelas e não mostra nem salva recentes."
+    "message": "usa os títulos e endereços das abas para encontrar as planilhas abertas. Com o histórico ativado, salva localmente até 10 nomes de pastas de trabalho e seus links. Se você permitir a extensão em janelas privativas, ela mostra apenas as pastas de trabalho abertas nessas janelas e não mostra nem salva recentes."
   },
   "saved_data": {
     "message": "Gerenciar dados salvos"
   },
   "privacy_reset_detail": {
-    "message": "restaura os valores padrão das guias e remove as configurações próprias das pastas de trabalho e planilhas. O idioma escolhido, as pastas recentes e a preferência de histórico são mantidos."
+    "message": "restaura os valores padrão das guias e remove as configurações próprias das pastas de trabalho e planilhas. O idioma escolhido, as pastas de trabalho recentes e a preferência de histórico são mantidos."
   },
   "privacy_recent_controls": {
     "message": "permite remover entradas recentes ou limpar a lista. Desativar o histórico também limpa a lista e impede que novos recentes sejam salvos."
@@ -615,7 +621,7 @@
     "message": "Créditos e licença"
   },
   "distributed_under": {
-    "message": "Distribuído ao abrigo da"
+    "message": "Distribuído sob a"
   },
   "mit_license": {
     "message": "Licença MIT"

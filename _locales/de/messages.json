@@ -1,24 +1,24 @@
 {
   "extensionDescription": {
-    "message": "Hilfslinien für Mauszeiger und Auswahl in Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet und WPS Sheets."
+    "message": "Markierungen für Mauszeiger und Auswahl in Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet und WPS Sheets."
   },
   "showHideGuidesDescription": {
-    "message": "Alle Hilfslinien ein-/ausblenden"
+    "message": "Alle Markierungen ein-/ausblenden"
   },
   "showHideSettingsDescription": {
     "message": "Einstellungen ein-/ausblenden"
   },
   "showHideSelectedDescription": {
-    "message": "Auswahlhilfen ein-/ausblenden"
+    "message": "Auswahlmarkierungen ein-/ausblenden"
   },
   "showHideHoveredDescription": {
-    "message": "Zeigerhilfen ein-/ausblenden"
+    "message": "Zeigermarkierungen ein-/ausblenden"
   },
   "cycleSelectedDescription": {
-    "message": "Auswahlhilfen durchschalten"
+    "message": "Modi der Auswahlmarkierungen durchschalten"
   },
   "cycleHoveredDescription": {
-    "message": "Zeigerhilfen durchschalten"
+    "message": "Modi der Zeigermarkierungen durchschalten"
   },
   "keyboard_shortcuts": {
     "message": "Tastenkombinationen"
@@ -51,19 +51,19 @@
     "message": "Öffnen Sie about:addons und wählen Sie im Zahnradmenü „Tastenkombinationen von Erweiterungen verwalten“."
   },
   "guides_hidden": {
-    "message": "Alle Hilfslinien sind ausgeblendet."
+    "message": "Alle Markierungen sind ausgeblendet."
   },
   "show_guides": {
-    "message": "Hilfslinien einblenden"
+    "message": "Markierungen einblenden"
   },
   "panel_title": {
     "message": "Spreadsheet Crosshair – Einstellungen"
   },
   "panel_move": {
-    "message": "Ziehen, um die Einstellungen zu verschieben"
+    "message": "Ziehen, um das Einstellungsfenster zu verschieben"
   },
   "panel_resize": {
-    "message": "Ziehen, um die Höhe der Einstellungen zu ändern"
+    "message": "Ziehen, um die Höhe des Einstellungsfensters zu ändern"
   },
   "panel_close": {
     "message": "Einstellungen schließen"
@@ -75,7 +75,7 @@
     "message": "Global"
   },
   "scope_book": {
-    "message": "Mappe"
+    "message": "Datei"
   },
   "scope_tab": {
     "message": "Blatt"
@@ -99,16 +99,16 @@
     "message": "Gilt für diese Arbeitsmappe, außer für Blätter mit eigenen Einstellungen."
   },
   "scope_tab_description": {
-    "message": "Gilt nur für dieses Blatt und hat Vorrang vor Mappe und Global."
+    "message": "Gilt nur für dieses Blatt und hat Vorrang vor Datei und Global."
   },
   "scope_viewing_using": {
     "message": "Ansicht: $1 · Verwendet: $2. Zum Bearbeiten den Kreis dieses Bereichs auswählen."
   },
   "scope_read_only": {
-    "message": "Die Hilfslinien-Einstellungen sind in diesem Bereich schreibgeschützt."
+    "message": "Die Einstellungen der Markierungen sind in diesem Bereich schreibgeschützt."
   },
   "guide_settings": {
-    "message": "Hilfslinien-Einstellungen"
+    "message": "Markierungseinstellungen"
   },
   "guide_hovered": {
     "message": "Mauszeiger"
@@ -117,25 +117,25 @@
     "message": "Auswahl"
   },
   "guide_hovered_hint": {
-    "message": "Hilfen für die Zelle unter dem Mauszeiger."
+    "message": "Markierungen für die Zelle unter dem Mauszeiger."
   },
   "guide_selected_hint": {
-    "message": "Hilfen für die ausgewählten Zellen."
+    "message": "Markierungen für die ausgewählten Zellen."
   },
   "guides": {
-    "message": "Hilfslinien"
+    "message": "Markierungen"
   },
   "guides_hovered": {
-    "message": "Zeigerhilfen"
+    "message": "Zeigermarkierungen"
   },
   "guides_selected": {
-    "message": "Auswahlhilfen"
+    "message": "Auswahlmarkierungen"
   },
   "diagram_hovered": {
-    "message": "Zeigerhilfen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
+    "message": "Zeigermarkierungen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
   },
   "diagram_selected": {
-    "message": "Auswahlhilfen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
+    "message": "Auswahlmarkierungen: An den Rändern Linien, in den Zellen Hervorhebungen auswählen"
   },
   "guides_on": {
     "message": "An"
@@ -213,7 +213,7 @@
     "message": "Rahmen"
   },
   "solid": {
-    "message": "Einfarbig"
+    "message": "Durchgezogen"
   },
   "outlined": {
     "message": "Mit Kontur"
@@ -228,7 +228,7 @@
     "message": "Keine"
   },
   "balance_outline_hint": {
-    "message": "Konturen im Modus Balance bleiben unabhängig von der Effektstärke schwarzweiß; 0 % blendet die gesamte Hilfe aus."
+    "message": "Konturen im Modus Balance bleiben unabhängig von der Effektstärke schwarzweiß; 0 % blendet die gesamte Markierung aus."
   },
   "color_mode": {
     "message": "Farbmodus"
@@ -324,7 +324,7 @@
     "message": "Verwendet eine kräftige Variante des gewählten Farbtons. Für eine dezente Tönung die Deckkraft verringern."
   },
   "balance_hint": {
-    "message": "Verschiebt die darunterliegenden Rot-, Grün- und Blaukanäle anhand des gewählten Farbtons."
+    "message": "Passt die Rot-, Grün- und Blaukanäle der Bildschirmfarben anhand des gewählten Farbtons an."
   },
   "style_patterned_lines": {
     "message": "Feste schwarzweiße Segmente. Wählen Sie die Ränder im Diagramm oben."
@@ -333,10 +333,10 @@
     "message": "Wählen Sie die Ränder im Diagramm oben. Mit Kontur fügt einen dünnen Kontrastrand hinzu."
   },
   "style_bordered": {
-    "message": "Füllt die gewählte Zeile und/oder Spalte mit dünnen schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Hilfe aus."
+    "message": "Füllt die gewählte Zeile und/oder Spalte mit dünnen schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Markierung aus."
   },
   "style_patterned_borders": {
-    "message": "Füllt die gewählte Zeile und/oder Spalte mit gemusterten schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Hilfe aus."
+    "message": "Füllt die gewählte Zeile und/oder Spalte mit gemusterten schwarzweißen Rahmen. Die Rahmen bleiben deckend; 0 % blendet die gesamte Markierung aus."
   },
   "style_checkered": {
     "message": "Schwarzweiße Karos. Deckkraft und Mustergröße so anpassen, dass Text lesbar bleibt."
@@ -354,7 +354,7 @@
     "message": "Einstellungen zurücksetzen"
   },
   "reset_hint": {
-    "message": "Stellt die Standardhilfen wieder her und entfernt alle eigenen Einstellungen. Zuletzt verwendete Tabellen bleiben erhalten."
+    "message": "Stellt die Standardmarkierungen wieder her und entfernt alle eigenen Einstellungen. Zuletzt verwendete Tabellen bleiben erhalten."
   },
   "back_settings": {
     "message": "← Zurück zu den Einstellungen"
@@ -516,7 +516,7 @@
     "message": "Unbekannte Aktion in der Tabellenliste"
   },
   "scope_edit_blocked": {
-    "message": "Zum Bearbeiten der Hilfen den aktiven Einstellungsbereich öffnen."
+    "message": "Zum Bearbeiten der Markierungen den aktiven Einstellungsbereich öffnen."
   },
   "toolbar_idle": {
     "message": "Spreadsheet Crosshair – eine unterstützte Tabelle öffnen"
@@ -573,10 +573,13 @@
     "message": "Über Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Zeilen- und Spaltenhilfen für Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet und WPS Sheets."
+    "message": "Spreadsheet Crosshair markiert Zeilen und Spalten mit Linien oder Hervorhebungen, damit Sie ausgewählte Zellen und die Zelle unter dem Mauszeiger leichter verfolgen können."
   },
   "about_features": {
-    "message": "Wählen Sie Linien oder Hervorhebungen für die Zelle unter dem Mauszeiger und ausgewählte Zellen. Passen Sie das Aussehen an und speichern Sie Einstellungen für alle Tabellen, einzelne Arbeitsmappen oder Blätter."
+    "message": "Wählen Sie für jede Markierungsart Zeile, Spalte oder beides. Passen Sie beide Arten getrennt an, mit Einstellungen für alle Tabellen, eine Arbeitsmappe oder ein Blatt."
+  },
+  "about_supported_services": {
+    "message": "Unterstützt Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet und WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Entwickelt und gepflegt von"
@@ -588,22 +591,25 @@
     "message": "von"
   },
   "privacy": {
-    "message": "Datenschutz"
+    "message": "Datenschutz und Sicherheit"
   },
   "privacy_processing": {
-    "message": "Hilfen werden auf Ihrem Gerät gezeichnet, ohne Tabellenwerte oder Formatierungen zu ändern. Die Erweiterung lädt keine Tabellendaten hoch, nutzt keine Analysewerkzeuge und zeigt keine Werbung."
+    "message": "Markierungen werden auf Ihrem Gerät gezeichnet, ohne Tabellenwerte oder Formatierungen zu ändern. Die Erweiterung lädt keine Tabellendaten hoch, nutzt keine Analysewerkzeuge und zeigt keine Werbung."
+  },
+  "privacy_security": {
+    "message": "Der Websitezugriff ist auf die unterstützten Tabellendienste und Editorseiten beschränkt. Die Einstellungen werden auf eigenen Seiten der Erweiterung verwaltet."
   },
   "privacy_storage": {
-    "message": "Hilfslinien-Einstellungen und Sprachwahl werden lokal in diesem Browser gespeichert. Eigene Einstellungen für Arbeitsmappen und Blätter speichern auch Dokumentkennungen, Links oder Blattnamen."
+    "message": "Markierungseinstellungen und Sprachwahl werden lokal in diesem Browser gespeichert. Eigene Einstellungen für Arbeitsmappen und Blätter speichern auch Dokumentkennungen, Links oder Blattnamen."
   },
   "privacy_recents": {
-    "message": "verwendet Tabtitel und Adressen, um Ihre geöffneten Tabellen zu finden. Bei aktiviertem Verlauf werden bis zu 10 Arbeitsmappennamen und Links lokal gespeichert. Wenn Sie die Erweiterung in privaten Fenstern erlauben, zeigt sie nur dort geöffnete Arbeitsmappen an und weder zeigt noch speichert sie den Verlauf."
+    "message": "verwendet Tabtitel und Adressen, um Ihre geöffneten Tabellen zu finden. Bei aktiviertem Verlauf werden bis zu 10 Arbeitsmappennamen und Links lokal gespeichert. Wenn Sie die Erweiterung in privaten Fenstern erlauben, zeigt sie nur dort geöffnete Arbeitsmappen an. Der Verlauf wird dort weder angezeigt noch gespeichert."
   },
   "saved_data": {
     "message": "Gespeicherte Daten verwalten"
   },
   "privacy_reset_detail": {
-    "message": "stellt die Standardhilfen wieder her und entfernt gespeicherte Einstellungen für Arbeitsmappen und Blätter. Sprachwahl, zuletzt verwendete Arbeitsmappen und die Verlaufseinstellung bleiben erhalten."
+    "message": "stellt die Standardmarkierungen wieder her und entfernt gespeicherte Einstellungen für Arbeitsmappen und Blätter. Sprachwahl, zuletzt verwendete Arbeitsmappen und die Verlaufseinstellung bleiben erhalten."
   },
   "privacy_recent_controls": {
     "message": "ermöglicht das Entfernen einzelner Einträge oder das Leeren der Liste. Das Deaktivieren des Verlaufs leert ebenfalls die Liste und beendet das Speichern."

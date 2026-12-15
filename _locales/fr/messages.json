@@ -60,10 +60,10 @@
     "message": "Paramètres de Spreadsheet Crosshair"
   },
   "panel_move": {
-    "message": "Faire glisser pour déplacer les paramètres"
+    "message": "Faire glisser pour déplacer le panneau de paramètres"
   },
   "panel_resize": {
-    "message": "Faire glisser pour ajuster la hauteur des paramètres"
+    "message": "Faire glisser pour ajuster la hauteur du panneau de paramètres"
   },
   "panel_close": {
     "message": "Fermer les paramètres"
@@ -213,7 +213,7 @@
     "message": "Bordures"
   },
   "solid": {
-    "message": "Uni"
+    "message": "Continu"
   },
   "outlined": {
     "message": "Avec contour"
@@ -324,7 +324,7 @@
     "message": "Utilise une version vive de la teinte choisie. Réduisez l'opacité pour une teinte plus discrète."
   },
   "balance_hint": {
-    "message": "Modifie les canaux rouge, vert et bleu sous-jacents avec la teinte choisie."
+    "message": "Ajuste les canaux rouge, vert et bleu des couleurs à l'écran avec la teinte choisie."
   },
   "style_patterned_lines": {
     "message": "Segments fixes noirs et blancs. Sélectionnez les bords dans le schéma ci-dessus."
@@ -573,10 +573,13 @@
     "message": "À propos de Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Repères de lignes et de colonnes pour Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet et WPS Sheets."
+    "message": "Spreadsheet Crosshair affiche des lignes ou des surbrillances de lignes et de colonnes pour suivre les cellules sélectionnées et la cellule sous le pointeur."
   },
   "about_features": {
-    "message": "Choisissez des lignes ou des surbrillances pour la cellule sous le pointeur et les cellules sélectionnées. Personnalisez leur apparence et enregistrez les paramètres pour tous les classeurs, un classeur ou une feuille."
+    "message": "Choisissez une ligne, une colonne ou les deux pour chaque type de repère. Personnalisez les deux types séparément, avec des paramètres pour tous les classeurs, un classeur ou une feuille."
+  },
+  "about_supported_services": {
+    "message": "Compatible avec Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet et WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Développé et maintenu par"
@@ -588,10 +591,13 @@
     "message": "par"
   },
   "privacy": {
-    "message": "Confidentialité"
+    "message": "Confidentialité et sécurité"
   },
   "privacy_processing": {
     "message": "Les repères sont dessinés sur votre appareil sans modifier les valeurs ni la mise en forme. L'extension ne transmet aucune donnée des feuilles de calcul, n'utilise aucun outil d'analyse et n'affiche aucune publicité."
+  },
+  "privacy_security": {
+    "message": "L'accès aux sites est limité aux services de feuilles de calcul et aux pages d'édition pris en charge. Les paramètres sont gérés dans les pages propres à l'extension."
   },
   "privacy_storage": {
     "message": "Les paramètres des repères et votre langue sont enregistrés localement dans ce navigateur. Les paramètres personnalisés des classeurs et feuilles enregistrent aussi des identifiants de documents, des liens ou des noms de feuilles."

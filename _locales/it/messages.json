@@ -60,10 +60,10 @@
     "message": "Impostazioni di Spreadsheet Crosshair"
   },
   "panel_move": {
-    "message": "Trascina per spostare le impostazioni"
+    "message": "Trascina per spostare il pannello delle impostazioni"
   },
   "panel_resize": {
-    "message": "Trascina per regolare l'altezza delle impostazioni"
+    "message": "Trascina per regolare l'altezza del pannello delle impostazioni"
   },
   "panel_close": {
     "message": "Chiudi impostazioni"
@@ -75,7 +75,7 @@
     "message": "Globale"
   },
   "scope_book": {
-    "message": "Cartella"
+    "message": "File"
   },
   "scope_tab": {
     "message": "Foglio"
@@ -93,13 +93,13 @@
     "message": "Fai clic su un nome per vedere le impostazioni; seleziona il cerchio per attivarle."
   },
   "scope_global_description": {
-    "message": "Valori predefiniti per tutte le cartelle e i fogli senza impostazioni personalizzate."
+    "message": "Valori predefiniti per tutte le cartelle di lavoro e i fogli senza impostazioni personalizzate."
   },
   "scope_book_description": {
-    "message": "Si applica a questa cartella, tranne ai fogli con impostazioni proprie."
+    "message": "Si applica a questa cartella di lavoro, tranne ai fogli con impostazioni proprie."
   },
   "scope_tab_description": {
-    "message": "Si applica solo a questo foglio, con precedenza su Cartella e Globale."
+    "message": "Si applica solo a questo foglio, con precedenza su File e Globale."
   },
   "scope_viewing_using": {
     "message": "Vista: $1 · In uso: $2. Seleziona il cerchio di questo ambito per modificare."
@@ -213,7 +213,7 @@
     "message": "Bordi"
   },
   "solid": {
-    "message": "Tinta unita"
+    "message": "Continuo"
   },
   "outlined": {
     "message": "Con contorno"
@@ -324,7 +324,7 @@
     "message": "Usa una versione vivace della tonalità scelta. Riduci l'opacità per una tinta più delicata."
   },
   "balance_hint": {
-    "message": "Modifica i canali rosso, verde e blu sottostanti usando la tonalità scelta."
+    "message": "Regola i canali rosso, verde e blu dei colori sullo schermo usando la tonalità scelta."
   },
   "style_patterned_lines": {
     "message": "Segmenti fissi bianchi e neri. Seleziona i bordi nel diagramma qui sopra."
@@ -573,10 +573,13 @@
     "message": "Informazioni su Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guide di righe e colonne per Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
+    "message": "Spreadsheet Crosshair mostra linee o evidenziazioni di righe e colonne per aiutarti a seguire le celle selezionate e quella sotto il puntatore."
   },
   "about_features": {
-    "message": "Scegli linee o evidenziazioni per la cella sotto il puntatore e per le celle selezionate. Personalizzane l'aspetto e salva le impostazioni per tutti i fogli di calcolo, singole cartelle o singoli fogli."
+    "message": "Scegli riga, colonna o entrambe per ogni tipo di guida. Personalizza i due tipi separatamente, con impostazioni per tutti i fogli di calcolo, una cartella di lavoro o un foglio."
+  },
+  "about_supported_services": {
+    "message": "Compatibile con Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Sviluppato e mantenuto da"
@@ -588,22 +591,25 @@
     "message": "di"
   },
   "privacy": {
-    "message": "Privacy"
+    "message": "Privacy e sicurezza"
   },
   "privacy_processing": {
     "message": "Le guide vengono disegnate sul dispositivo senza cambiare valori o formattazione. L'estensione non carica dati dei fogli di calcolo, non usa strumenti di analisi e non mostra pubblicità."
   },
+  "privacy_security": {
+    "message": "L'accesso ai siti è limitato ai servizi di fogli di calcolo e alle pagine di modifica supportati. Le impostazioni sono gestite nelle pagine dell'estensione."
+  },
   "privacy_storage": {
-    "message": "Le impostazioni delle guide e la lingua vengono salvate localmente in questo browser. Le impostazioni personalizzate di cartelle e fogli salvano anche identificativi dei documenti, link o nomi dei fogli."
+    "message": "Le impostazioni delle guide e la lingua vengono salvate localmente in questo browser. Le impostazioni personalizzate di cartelle di lavoro e fogli salvano anche identificativi dei documenti, link o nomi dei fogli."
   },
   "privacy_recents": {
-    "message": "usa titoli e indirizzi delle schede per trovare i fogli di calcolo aperti. Con la memorizzazione attiva, salva localmente fino a 10 nomi di cartelle e relativi link. Se consenti l'estensione nelle finestre private, mostra solo le cartelle aperte lì e non mostra né salva i recenti."
+    "message": "usa titoli e indirizzi delle schede per trovare i fogli di calcolo aperti. Con la memorizzazione attiva, salva localmente fino a 10 nomi di cartelle di lavoro e relativi link. Se consenti l'estensione nelle finestre private, mostra solo le cartelle di lavoro aperte lì e non mostra né salva i recenti."
   },
   "saved_data": {
     "message": "Gestione dei dati salvati"
   },
   "privacy_reset_detail": {
-    "message": "ripristina le guide predefinite e rimuove le impostazioni di cartelle e fogli. Conserva la lingua, le cartelle recenti e la preferenza di memorizzazione."
+    "message": "ripristina le guide predefinite e rimuove le impostazioni di cartelle di lavoro e fogli. Conserva la lingua, le cartelle di lavoro recenti e la preferenza di memorizzazione."
   },
   "privacy_recent_controls": {
     "message": "consente di rimuovere singole voci recenti o cancellare l'elenco. Disattivare la memorizzazione cancella anche l'elenco e interrompe il salvataggio dei recenti."

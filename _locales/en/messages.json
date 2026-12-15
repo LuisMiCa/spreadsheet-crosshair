@@ -60,10 +60,10 @@
     "message": "Spreadsheet Crosshair settings"
   },
   "panel_move": {
-    "message": "Drag to move settings"
+    "message": "Drag to move the settings panel"
   },
   "panel_resize": {
-    "message": "Drag to resize settings vertically"
+    "message": "Drag to resize the settings panel vertically"
   },
   "panel_close": {
     "message": "Close settings"
@@ -324,7 +324,7 @@
     "message": "Uses a vivid version of the chosen hue. Lower opacity for a subtler tint."
   },
   "balance_hint": {
-    "message": "Shifts the underlying red, green, and blue channels using the chosen hue."
+    "message": "Adjusts the red, green and blue channels of colours on screen using the chosen hue."
   },
   "style_patterned_lines": {
     "message": "Static black-and-white segments. Select edges in the diagram above."
@@ -573,10 +573,13 @@
     "message": "About Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Row and column guides for Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet and WPS Sheets."
+    "message": "Spreadsheet Crosshair adds row and column lines or highlights to help you follow selected cells and the cell under your pointer."
   },
   "about_features": {
-    "message": "Choose lines or highlights for the cell under the pointer and for selected cells. Customise their appearance and save settings for all spreadsheets, individual workbooks or individual worksheets."
+    "message": "Choose row, column or both for each guide. Customise the two guide types separately, with settings for all spreadsheets, one workbook or one worksheet."
+  },
+  "about_supported_services": {
+    "message": "Works with Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet and WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Developed and maintained by"
@@ -588,10 +591,13 @@
     "message": "by"
   },
   "privacy": {
-    "message": "Privacy"
+    "message": "Privacy and security"
   },
   "privacy_processing": {
     "message": "Guides are drawn on your device without changing spreadsheet values or formatting. The extension does not upload spreadsheet data, use analytics, or show ads."
+  },
+  "privacy_security": {
+    "message": "Site access is restricted to the supported spreadsheet websites and editor pages. Settings are managed in the extension's own pages."
   },
   "privacy_storage": {
     "message": "Guide settings and your language preference are saved locally in this browser. Custom workbook and worksheet settings also store document identifiers, links or worksheet names."

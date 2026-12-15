@@ -49,6 +49,8 @@ h2 {
   font-weight: 500;
 }
 
+.supported-services { color: #5f6368; font-size: 15px; }
+
 section {
   margin-top: 28px;
   padding-top: 24px;

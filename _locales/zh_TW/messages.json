@@ -15,10 +15,10 @@
     "message": "顯示／隱藏游標輔助線"
   },
   "cycleSelectedDescription": {
-    "message": "循環切換選取儲存格輔助線"
+    "message": "循環切換選取儲存格輔助線模式"
   },
   "cycleHoveredDescription": {
-    "message": "循環切換游標輔助線"
+    "message": "循環切換游標輔助線模式"
   },
   "keyboard_shortcuts": {
     "message": "鍵盤快速鍵"
@@ -213,7 +213,7 @@
     "message": "框線"
   },
   "solid": {
-    "message": "單色"
+    "message": "實線"
   },
   "outlined": {
     "message": "外框"
@@ -246,7 +246,7 @@
     "message": "色彩"
   },
   "tint_hue": {
-    "message": "色調"
+    "message": "色相"
   },
   "hex_color": {
     "message": "十六進位色碼"
@@ -324,7 +324,7 @@
     "message": "使用所選色調的鮮明版本。降低不透明度可讓色調更柔和。"
   },
   "balance_hint": {
-    "message": "依照所選色調調整下方色彩的紅、綠、藍色版。"
+    "message": "依照所選色相調整螢幕上色彩的紅、綠、藍色版。"
   },
   "style_patterned_lines": {
     "message": "靜態黑白線段。請在上方示意圖中選取邊緣。"
@@ -573,10 +573,13 @@
     "message": "關於 Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "為 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 及 WPS Sheets 提供列與欄輔助線。"
+    "message": "Spreadsheet Crosshair 以列欄線條或醒目提示，協助您追蹤已選取及游標下方的儲存格。"
   },
   "about_features": {
-    "message": "為游標下方及已選取的儲存格選擇線條或醒目提示。自訂外觀，並為所有試算表、個別活頁簿或個別工作表儲存設定。"
+    "message": "每種輔助效果都可選擇列、欄或兩者，並分別自訂外觀。設定可套用至所有試算表、個別活頁簿或個別工作表。"
+  },
+  "about_supported_services": {
+    "message": "支援 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 及 WPS Sheets。"
   },
   "developed_maintained_by": {
     "message": "開發與維護："
@@ -588,10 +591,13 @@
     "message": "作者："
   },
   "privacy": {
-    "message": "隱私"
+    "message": "隱私與安全"
   },
   "privacy_processing": {
     "message": "輔助線在您的裝置上繪製，不會變更試算表的數值或格式。本擴充套件不會上傳試算表資料、使用分析工具或顯示廣告。"
+  },
+  "privacy_security": {
+    "message": "網站存取權限僅限於支援的試算表服務及其編輯頁面。設定在擴充套件本身的頁面中管理。"
   },
   "privacy_storage": {
     "message": "輔助線設定與語言偏好儲存在此瀏覽器本機。活頁簿及工作表的自訂設定也會儲存文件識別碼、連結或工作表名稱。"

@@ -15,10 +15,10 @@
     "message": "ホバーセルのガイドを表示／非表示"
   },
   "cycleSelectedDescription": {
-    "message": "選択セルのガイドを順に切り替え"
+    "message": "選択ガイドのモードを順に切り替え"
   },
   "cycleHoveredDescription": {
-    "message": "ホバーセルのガイドを順に切り替え"
+    "message": "ホバーガイドのモードを順に切り替え"
   },
   "keyboard_shortcuts": {
     "message": "キーボードショートカット"
@@ -213,7 +213,7 @@
     "message": "枠線"
   },
   "solid": {
-    "message": "単色"
+    "message": "実線"
   },
   "outlined": {
     "message": "縁取り"
@@ -246,7 +246,7 @@
     "message": "色"
   },
   "tint_hue": {
-    "message": "色合い"
+    "message": "色相"
   },
   "hex_color": {
     "message": "16進数の色"
@@ -324,7 +324,7 @@
     "message": "選択した色相を鮮やかに使います。不透明度を下げると淡い色合いになります。"
   },
   "balance_hint": {
-    "message": "選択した色相を使い、下にある色の赤・緑・青の各チャンネルを調整します。"
+    "message": "選択した色相を使い、画面に表示される色の赤・緑・青の各チャンネルを調整します。"
   },
   "style_patterned_lines": {
     "message": "動かない白黒の線分です。上の図で辺を選択してください。"
@@ -573,25 +573,31 @@
     "message": "Spreadsheet Crosshair について"
   },
   "about_summary": {
-    "message": "Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet、WPS Sheets 用の行と列のガイドです。"
+    "message": "Spreadsheet Crosshair は行・列の線やハイライトを表示し、選択したセルとポインターの下のセルの位置を見失わないようにします。"
   },
   "about_features": {
-    "message": "ポインターの下のセルや選択したセルに、線やハイライトを表示できます。外観を調整し、すべてのスプレッドシート、ブックごと、シートごとに設定を保存できます。"
+    "message": "ガイドごとに行、列、または両方を選べます。2種類のガイドを個別に調整し、すべてのスプレッドシート、ブックごと、シートごとに設定できます。"
+  },
+  "about_supported_services": {
+    "message": "Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet、WPS Sheets に対応しています。"
   },
   "developed_maintained_by": {
     "message": "開発・メンテナンス："
   },
   "originally_based_on": {
-    "message": "原作："
+    "message": "ベースとなった拡張機能："
   },
   "by": {
     "message": "作者："
   },
   "privacy": {
-    "message": "プライバシー"
+    "message": "プライバシーとセキュリティ"
   },
   "privacy_processing": {
     "message": "ガイドは端末上で描画され、スプレッドシートの値や書式を変更しません。拡張機能はスプレッドシートのデータをアップロードせず、利用状況の分析や広告表示も行いません。"
+  },
+  "privacy_security": {
+    "message": "サイトへのアクセスは、対応するスプレッドシートサービスと編集ページに限定されています。設定は拡張機能独自のページで管理します。"
   },
   "privacy_storage": {
     "message": "ガイドの設定と言語の選択は、このブラウザー内に保存します。ブックやシートの個別設定には、文書の識別子、リンク、シート名も保存します。"

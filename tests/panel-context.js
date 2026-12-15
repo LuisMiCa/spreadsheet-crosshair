@@ -448,7 +448,8 @@ function installPanelContextMock(seed) {
     await edit('hovered', 'opacity', '35')
     assert(!doc.getElementById('hovered-opacity').disabled &&
       doc.querySelector('[data-mode="hovered"] [data-opacity-label]').textContent === 'Effect strength' &&
-      doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('underlying red, green, and blue'),
+      doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('red, green and blue') &&
+      doc.querySelector('[data-mode="hovered"] .blend-hint').textContent.includes('on screen'),
       'Balance exposes its adjustable effect strength')
     doc.querySelector('[data-mode="hovered"] .color-presets button[data-color="#ec0ed6"]').click()
     await tick()

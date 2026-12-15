@@ -9,16 +9,16 @@
     "message": "Mostrar/ocultar definições"
   },
   "showHideSelectedDescription": {
-    "message": "Mostrar/ocultar guias da célula selecionada"
+    "message": "Mostrar/ocultar guias da seleção"
   },
   "showHideHoveredDescription": {
     "message": "Mostrar/ocultar guias da célula apontada"
   },
   "cycleSelectedDescription": {
-    "message": "Percorrer guias da célula selecionada"
+    "message": "Percorrer modos das guias da seleção"
   },
   "cycleHoveredDescription": {
-    "message": "Percorrer guias da célula apontada"
+    "message": "Percorrer modos das guias da célula apontada"
   },
   "keyboard_shortcuts": {
     "message": "Atalhos de teclado"
@@ -60,10 +60,10 @@
     "message": "Definições do Spreadsheet Crosshair"
   },
   "panel_move": {
-    "message": "Arraste para mover as definições"
+    "message": "Arraste para mover o painel de definições"
   },
   "panel_resize": {
-    "message": "Arraste para ajustar a altura das definições"
+    "message": "Arraste para ajustar a altura do painel de definições"
   },
   "panel_close": {
     "message": "Fechar definições"
@@ -105,7 +105,7 @@
     "message": "A ver: $1 · Em uso: $2. Selecione o círculo deste âmbito para editar."
   },
   "scope_read_only": {
-    "message": "Os controlos das guias estão apenas para consulta neste contexto."
+    "message": "Os controlos das guias são apenas para consulta neste âmbito."
   },
   "guide_settings": {
     "message": "Definições das guias"
@@ -213,7 +213,7 @@
     "message": "Contornos"
   },
   "solid": {
-    "message": "Sólido"
+    "message": "Contínuo"
   },
   "outlined": {
     "message": "Com contorno"
@@ -321,10 +321,10 @@
     "message": "Aumente o tamanho para obter quadrados maiores."
   },
   "blend_hint": {
-    "message": "Usa uma versão viva da matiz escolhida. Reduza a opacidade para um tom mais discreto."
+    "message": "Usa uma versão viva do matiz escolhido. Reduza a opacidade para um tom mais discreto."
   },
   "balance_hint": {
-    "message": "Altera os canais vermelho, verde e azul das células com a matiz escolhida."
+    "message": "Ajusta os canais vermelho, verde e azul das cores no ecrã, usando o matiz escolhido."
   },
   "style_patterned_lines": {
     "message": "Segmentos fixos a preto e branco. Selecione os limites no diagrama acima."
@@ -516,7 +516,7 @@
     "message": "Ação desconhecida na lista de folhas de cálculo"
   },
   "scope_edit_blocked": {
-    "message": "Abra o contexto ativo das definições para editar as guias."
+    "message": "Abra o âmbito de definições em utilização para editar as guias."
   },
   "toolbar_idle": {
     "message": "Spreadsheet Crosshair — abra uma folha de cálculo compatível"
@@ -573,10 +573,13 @@
     "message": "Acerca do Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guias de linha e coluna para o Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
+    "message": "O Spreadsheet Crosshair mostra linhas ou realces de linha e coluna para ajudar a acompanhar as células selecionadas e a célula sob o ponteiro."
   },
   "about_features": {
-    "message": "Escolha linhas ou realces para a célula apontada e para as células selecionadas. Personalize o aspeto e guarde definições para todas as folhas de cálculo, para cada livro ou para cada folha."
+    "message": "Escolha linha, coluna ou ambas para cada tipo de guia. Personalize os dois tipos separadamente, com definições para todas as folhas de cálculo, um livro ou uma folha."
+  },
+  "about_supported_services": {
+    "message": "Compatível com Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet e WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Desenvolvido e mantido por"
@@ -588,10 +591,13 @@
     "message": "por"
   },
   "privacy": {
-    "message": "Privacidade"
+    "message": "Privacidade e segurança"
   },
   "privacy_processing": {
     "message": "As guias são desenhadas no seu dispositivo sem alterar os valores ou a formatação da folha de cálculo. A extensão não envia dados da folha de cálculo, não recolhe estatísticas de utilização nem mostra publicidade."
+  },
+  "privacy_security": {
+    "message": "O acesso a sites está limitado aos serviços de folhas de cálculo e páginas de edição suportados. As definições são geridas nas páginas da própria extensão."
   },
   "privacy_storage": {
     "message": "As definições das guias e a preferência de idioma são guardadas localmente neste navegador. As definições próprias dos livros e das folhas também guardam identificadores de documentos, ligações ou nomes de folhas."

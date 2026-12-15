@@ -145,7 +145,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     const about = await create('about')
     const start = await create('start')
     assert(about.doc.documentElement.lang === 'pt-PT' && start.doc.documentElement.lang === 'pt-PT' &&
-      about.doc.querySelector('h2').textContent === 'Privacidade' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
+      about.doc.querySelector('h2').textContent === 'Privacidade e segurança' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
       'New About and toolbar pages restore the saved Portuguese preference')
     const aboutLink = start.doc.getElementById('about-link')
     shared.deferAbout = true
@@ -219,6 +219,13 @@ function installLocalizationMock(browserLanguage, rootUrl) {
         panel.doc.getElementById('panel-close').title === closeLabel, `${locale}: selecting a language saves and applies it`)
       assert(about.doc.documentElement.lang === locale.replace('_', '-') && start.doc.documentElement.lang === locale.replace('_', '-'),
         `${locale}: the choice updates other open pages`)
+      const catalog = await (await fetch(`../_locales/${locale}/messages.json`)).json()
+      assert(about.doc.querySelector('.summary').textContent === catalog.about_summary.message &&
+        about.doc.querySelector('[data-i18n="about_supported_services"]').textContent === catalog.about_supported_services.message &&
+        about.doc.querySelector('#privacy-heading').textContent === catalog.privacy.message &&
+        about.doc.querySelector('[data-i18n="privacy_security"]').textContent === catalog.privacy_security.message &&
+        about.doc.querySelector('[data-i18n="privacy_storage"]').closest('section').getAttribute('aria-labelledby') === 'saved-data-heading',
+        `${locale}: About explains the purpose, supported services, privacy/security and saved data in the correct sections`)
       const note = panel.doc.querySelector('.language-note').textContent
       const correctionUrl = 'https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml'
       assert(note && about.doc.querySelector('.translation-note').textContent === note && !note.includes('translation_note') &&
@@ -236,6 +243,11 @@ function installLocalizationMock(browserLanguage, rootUrl) {
             return rect.left >= 0 && rect.right <= width &&
               panel.doc.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === control
           }), `${locale}: the ${width}px layout fits and the thin footer controls remain usable`)
+        about.frame.style.width = `${width}px`
+        await tick()
+        const languageButton = about.doc.querySelector('.language-toggle').getBoundingClientRect()
+        assert(about.doc.documentElement.scrollWidth <= width && languageButton.left >= 0 && languageButton.right <= width,
+          `${locale}: the ${width}px About page and language control fit without horizontal overflow`)
       }
       const reopened = await create('panel')
       assert(reopened.doc.getElementById('panel-close').title === closeLabel, `${locale}: reopening restores the saved choice`)

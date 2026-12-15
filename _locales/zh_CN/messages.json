@@ -15,10 +15,10 @@
     "message": "显示/隐藏悬停单元格辅助线"
   },
   "cycleSelectedDescription": {
-    "message": "循环切换选中单元格辅助线"
+    "message": "循环切换选中单元格辅助线模式"
   },
   "cycleHoveredDescription": {
-    "message": "循环切换悬停单元格辅助线"
+    "message": "循环切换悬停单元格辅助线模式"
   },
   "keyboard_shortcuts": {
     "message": "键盘快捷键"
@@ -213,7 +213,7 @@
     "message": "边框"
   },
   "solid": {
-    "message": "纯色"
+    "message": "实线"
   },
   "outlined": {
     "message": "描边"
@@ -246,7 +246,7 @@
     "message": "颜色"
   },
   "tint_hue": {
-    "message": "色调"
+    "message": "色相"
   },
   "hex_color": {
     "message": "十六进制颜色"
@@ -324,7 +324,7 @@
     "message": "使用所选色调的鲜艳版本。降低不透明度可使着色更柔和。"
   },
   "balance_hint": {
-    "message": "根据所选色调调整下方颜色的红、绿、蓝通道。"
+    "message": "根据所选色相调整屏幕上颜色的红、绿、蓝通道。"
   },
   "style_patterned_lines": {
     "message": "静态黑白线段。请在上方示意图中选择边缘。"
@@ -573,10 +573,13 @@
     "message": "关于 Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "为 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 和 WPS Sheets 提供行列辅助线。"
+    "message": "Spreadsheet Crosshair 通过行列线条或高亮，帮助您跟踪选中的单元格和鼠标指针下的单元格。"
   },
   "about_features": {
-    "message": "为鼠标指针下方及选中的单元格选择线条或高亮。自定义外观，并为所有电子表格、单个工作簿或单个工作表保存设置。"
+    "message": "可为每类辅助效果选择行、列或两者，并分别自定义外观。设置可以适用于所有电子表格、单个工作簿或单个工作表。"
+  },
+  "about_supported_services": {
+    "message": "支持 Google Sheets、Microsoft Excel Online、ONLYOFFICE DocSpace、CryptPad、Zoho Sheet 和 WPS Sheets。"
   },
   "developed_maintained_by": {
     "message": "开发和维护："
@@ -588,10 +591,13 @@
     "message": "作者："
   },
   "privacy": {
-    "message": "隐私"
+    "message": "隐私与安全"
   },
   "privacy_processing": {
     "message": "辅助线在您的设备上绘制，不改变电子表格的数值或格式。本扩展不上传电子表格数据、不使用分析工具，也不显示广告。"
+  },
+  "privacy_security": {
+    "message": "网站访问权限仅限于支持的电子表格服务及其编辑页面。设置在扩展自身的页面中管理。"
   },
   "privacy_storage": {
     "message": "辅助线设置和语言偏好保存在此浏览器本地。工作簿和工作表的自定义设置还会保存文档标识符、链接或工作表名称。"

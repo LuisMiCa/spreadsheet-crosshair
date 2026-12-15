@@ -60,10 +60,10 @@
     "message": "Ajustes de Spreadsheet Crosshair"
   },
   "panel_move": {
-    "message": "Arrastra para mover los ajustes"
+    "message": "Arrastra para mover el panel de ajustes"
   },
   "panel_resize": {
-    "message": "Arrastra para ajustar la altura de los ajustes"
+    "message": "Arrastra para ajustar la altura del panel de ajustes"
   },
   "panel_close": {
     "message": "Cerrar ajustes"
@@ -213,7 +213,7 @@
     "message": "Bordes"
   },
   "solid": {
-    "message": "Sólido"
+    "message": "Continuo"
   },
   "outlined": {
     "message": "Con contorno"
@@ -324,7 +324,7 @@
     "message": "Usa una versión viva del tono elegido. Reduce la opacidad para un tinte más sutil."
   },
   "balance_hint": {
-    "message": "Modifica los canales rojo, verde y azul subyacentes con el tono elegido."
+    "message": "Ajusta los canales rojo, verde y azul de los colores en pantalla con el tono elegido."
   },
   "style_patterned_lines": {
     "message": "Segmentos estáticos en blanco y negro. Selecciona los bordes en el diagrama superior."
@@ -333,16 +333,16 @@
     "message": "Selecciona los bordes en el diagrama superior. Con contorno añade un borde fino de contraste."
   },
   "style_bordered": {
-    "message": "Rellena la fila o columna elegida con bordes finos en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
+    "message": "Rellena la fila y/o columna seleccionadas y añade bordes finos en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
   },
   "style_patterned_borders": {
-    "message": "Rellena la fila o columna elegida con bordes de patrón en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
+    "message": "Rellena la fila y/o columna seleccionadas y añade bordes con patrón en blanco y negro. Los bordes permanecen opacos; el 0 % oculta toda la guía."
   },
   "style_checkered": {
     "message": "Cuadros en blanco y negro. Ajusta la opacidad y el tamaño para mantener el texto legible."
   },
   "style_highlight": {
-    "message": "Rellena la fila o columna elegida."
+    "message": "Rellena la fila y/o columna seleccionadas."
   },
   "saving": {
     "message": "Guardando…"
@@ -573,10 +573,13 @@
     "message": "Acerca de Spreadsheet Crosshair"
   },
   "about_summary": {
-    "message": "Guías de filas y columnas para Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet y WPS Sheets."
+    "message": "Spreadsheet Crosshair muestra líneas o resaltados de filas y columnas para ayudarte a seguir las celdas seleccionadas y la celda bajo el puntero."
   },
   "about_features": {
-    "message": "Elige líneas o resaltados para la celda bajo el puntero y las celdas seleccionadas. Personaliza su aspecto y guarda ajustes para todas las hojas de cálculo, cada libro o cada hoja."
+    "message": "Elige fila, columna o ambas para cada tipo de guía. Personaliza los dos tipos por separado, con ajustes para todas las hojas de cálculo, un libro o una hoja."
+  },
+  "about_supported_services": {
+    "message": "Compatible con Google Sheets, Microsoft Excel Online, ONLYOFFICE DocSpace, CryptPad, Zoho Sheet y WPS Sheets."
   },
   "developed_maintained_by": {
     "message": "Desarrollado y mantenido por"
@@ -588,10 +591,13 @@
     "message": "por"
   },
   "privacy": {
-    "message": "Privacidad"
+    "message": "Privacidad y seguridad"
   },
   "privacy_processing": {
     "message": "Las guías se dibujan en tu dispositivo sin cambiar los valores ni el formato de la hoja de cálculo. La extensión no envía datos de las hojas de cálculo, no usa analíticas ni muestra anuncios."
+  },
+  "privacy_security": {
+    "message": "El acceso a sitios se limita a los servicios de hojas de cálculo y páginas de edición compatibles. Los ajustes se gestionan en las páginas de la propia extensión."
   },
   "privacy_storage": {
     "message": "Los ajustes de las guías y tu idioma se guardan localmente en este navegador. Los ajustes propios de libros y hojas también guardan identificadores de documentos, enlaces o nombres de hojas."
