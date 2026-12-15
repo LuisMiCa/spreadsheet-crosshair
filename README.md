@@ -487,6 +487,8 @@ spreadsheet's scripts and keyboard shortcuts.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
 available from **About** in the panel.
+Technical explanations of `world: "MAIN"`, `all_frames: true` and their limits
+are in the [store reviewer notes](PUBLISHING.md#chrome-web-store-reviewer-notes).
 
 ## Support and contributions
 
