@@ -15,7 +15,6 @@
 .language-menu button[data-language='auto'] { margin-top: 4px; border-top: 1px solid #e4e9f1; border-radius: 0 0 5px 5px; }
 .language-error { flex-shrink: 0; margin: 4px; color: #b42318; font-size: 11px; }
 .language-control :is(button, a):focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
-.panel-drag .beta { flex-shrink: 0; }
 .style-options label { display: flex; }
 .style-options span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .style-options input { z-index: 1; }

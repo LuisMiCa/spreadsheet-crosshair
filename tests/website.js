@@ -69,7 +69,7 @@
     for (const details of doc.querySelectorAll('.installation-guide')) details.querySelector('summary').click()
     assert([...doc.querySelectorAll('.installation-guide')].every(details => details.open) &&
       doc.getElementById('install').textContent.includes('Load Temporary Add-on') &&
-      doc.getElementById('install').textContent.includes('Load unpacked'), 'Both beta installation guides expand')
+      doc.getElementById('install').textContent.includes('Load unpacked'), 'Both GitHub installation guides expand')
     assert(win.performance.getEntriesByType('resource').every(entry => new URL(entry.name).origin === location.origin),
       'Screenshots, scripts and self-hosted fonts load without external requests')
     doc.querySelector('.privacy-link').click()

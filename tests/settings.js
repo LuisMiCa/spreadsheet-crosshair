@@ -132,7 +132,7 @@ function runSettingsTests() {
   const outdated = structuredClone(state)
   outdated.version = CrosshairSettings.version - 1
   assert(JSON.stringify(CrosshairSettings.fromStorage({ [CrosshairSettings.key]: outdated })) ===
-    JSON.stringify(CrosshairSettings.defaults()), 'Earlier beta formats reset to defaults')
+    JSON.stringify(CrosshairSettings.defaults()), 'Incompatible earlier settings formats reset to defaults')
 
   const normalized = CrosshairSettings.normalize({ global: { selected: {
     mode: 'invalid', style: 'invalid', rowPosition: 'left', columnPosition: 'above',

@@ -30,7 +30,6 @@ h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 0; 
 .panel-tool { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid #d5deeb; border-radius: 7px; background: #fff; color: #46566e; padding: 0; line-height: 1; }
 .panel-tool svg { display: block; flex-shrink: 0; }
 .panel-tool:hover { background: #fff0ef; border-color: #efcfcd; color: #b84444; }
-.beta { color: #854d0e; background: #fef3c7; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
 main { padding: 12px 14px; }
 .scope-header {
   --scope-padding-top: 12px;
@@ -153,7 +152,7 @@ footer button:hover { text-decoration: underline; }
 #clr-picker .clr-swatches:empty { display: none; }
 #clr-picker.picker-contained { left: max(12px, calc((100vw - 260px) / 2)) !important; top: 52px !important; }
 @media (max-width: 300px) {
-  .panel-drag .beta, .panel-drag > img { display: none; }
+  .panel-drag > img { display: none; }
   main { padding: 0 10px 12px; }
   .scope-header { --scope-padding-top: 0px; margin: 0 -10px; padding-inline: 10px; }
   .guide-card { padding: 11px; }

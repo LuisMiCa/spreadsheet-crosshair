@@ -120,6 +120,8 @@ section { padding-block: 96px; }
 .setup-card summary { font-family: var(--font-display); font-size: 18px; font-weight: 600; cursor: pointer; }
 .setup-card ol { margin: 24px 0 0; padding-left: 22px; color: var(--color-ink-muted); }
 .setup-card li + li { margin-top: 14px; }
+.setup-card p { margin-top: 20px; color: var(--color-ink-muted); font-size: 15px; }
+.setup-card p a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 code { padding: .05em .3em; border-radius: 4px; background: var(--color-surface-2); font: .85em/1.5 var(--font-mono); overflow-wrap: anywhere; }
 .setup-note { margin-top: 24px; color: var(--color-ink-muted); font-size: 14px; }
 

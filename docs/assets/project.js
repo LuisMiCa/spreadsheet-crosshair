@@ -1,1 +1,1 @@
-globalThis.CrosshairWebsite = Object.freeze({"version": "0.6.61"});
+globalThis.CrosshairWebsite = Object.freeze({"version": "1.0.0"});

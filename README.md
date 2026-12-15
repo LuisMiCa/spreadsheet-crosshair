@@ -14,8 +14,9 @@ Maintained by **Luis Carvalho**. This is an independent fork of
 by [matsu7089](https://addons.mozilla.org/ja/firefox/user/16565021/).
 See [NOTICE](NOTICE) for attribution and a description of the changes.
 
-This fork is being prepared for its first release. It has no published store
-listing yet.
+**Version 1.0.0** is the first stable release of this fork. Distribution starts
+with GitHub; Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons listings
+are planned.
 
 ## Features
 
@@ -41,27 +42,99 @@ listing yet.
   scheduled around selection and scroll updates.
 - Local processing and settings storage. No analytics or data uploads.
 
-## Install locally in Chrome
+## Install from GitHub before the store release
 
-1. Open chrome://extensions and enable **Developer mode**.
-2. Choose **Load unpacked** and select this directory (the one containing manifest.json).
-3. Open or reload a Google Sheets, Excel Online, hosted ONLYOFFICE DocSpace, cryptpad.fr, Zoho, or WPS spreadsheet.
-4. Click the extension icon to open its settings panel inside the spreadsheet.
+Open [GitHub Releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases)
+and expand **Assets** for the version you want to try. Download the package
+ending in **`-chrome.zip`** for Chrome or Microsoft Edge, or **`-firefox.zip`** for
+Firefox. These packages are ready to load; Python is only needed when building
+from source. GitHub's automatic **Source code (zip)** download is the repository
+archive and contains the Chrome manifest, so Firefox users should use the
+Firefox release asset.
 
-After changing or updating the extension, reload it on the extensions page and
-reload the spreadsheet tab so the new content scripts are loaded.
+### Chrome and Microsoft Edge
 
-For Microsoft Edge, open edge://extensions, enable **Developer mode**, and use
-**Load unpacked** with this same directory. The Chrome ZIP is also the package
-to submit to Microsoft Edge Add-ons.
+1. Extract the `-chrome.zip` package into a folder you intend to keep.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select the extracted folder containing
+   `manifest.json`.
+5. Open or reload a supported spreadsheet, then click the extension icon to
+   open its settings. You can pin the icon using the browser's Extensions menu.
 
-For Firefox, run `python tools/package.py --browser firefox`, then use **Load
-Temporary Add-on** at about:debugging#/runtime/this-firefox to load the ZIP from
-dist/. Before overwriting a ZIP already loaded in Firefox, remove the temporary
-add-on and close Firefox so it releases the file. Rebuild, reopen Firefox, load
-the rebuilt ZIP, then refresh Excel.
-Allow site access for `excel.cloud.microsoft` and `officeapps.live.com` if Firefox
-asks; Excel can use either domain for its workbook frames.
+The unpacked extension stays installed across browser restarts. Keep its folder
+in place: the browser loads the files from that location. To update, extract the
+new package into the same folder, click **Reload** on the extensions page, and
+reload your spreadsheet tabs. GitHub installations currently update manually.
+
+### Firefox: temporary installation
+
+The current `-firefox.zip` release package is unsigned and can be loaded for
+testing in ordinary Firefox:
+
+1. Download the `-firefox.zip` package and leave it zipped.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Choose **Load Temporary Add-on** and select the ZIP.
+4. Open or reload a supported spreadsheet and click the extension icon.
+5. Allow access to the matching spreadsheet sites when Firefox asks. Excel can
+   use both `excel.cloud.microsoft` and `officeapps.live.com` for editor frames.
+
+**Firefox removes temporary add-ons when it restarts.** Repeat steps 2–3 after
+each restart. Using **Load Temporary Add-on** has this behavior in Developer
+Edition and Nightly too. For a persistent installation, use one of the following
+methods.
+
+### Firefox: persistent installation for testing
+
+Advanced testers can keep an unsigned build installed in **Firefox Developer
+Edition** or **Firefox Nightly**. Use a separate testing profile because the
+following preference disables add-on signature enforcement for that profile.
+Ordinary Firefox Release does not support this bypass.
+
+1. Open Developer Edition or Nightly with your testing profile.
+2. Open `about:config`, find `xpinstall.signatures.required`, and set it to `false`.
+3. Make a copy of the `-firefox.zip` package and change the copy's extension to
+   `.xpi`, for example `spreadsheet-crosshair-VERSION-firefox-unsigned.xpi`.
+   An XPI is a ZIP with a different filename extension; renaming it does not sign it.
+4. Open `about:addons`, use the gear menu, and choose **Install Add-on From File**.
+5. Select the unsigned XPI and accept the installation prompts, then reload your
+   spreadsheet tabs. This installation stays installed after a browser restart.
+
+Use **Install Add-on From File** for this method. Loading the same build through
+`about:debugging` still creates a temporary installation. The Firefox package
+already includes the fixed add-on ID needed for persistent testing.
+
+### Firefox: signed GitHub releases
+
+A **Mozilla-signed XPI** can stay installed in ordinary Firefox even before the
+extension has a public Firefox Add-ons listing. The maintainer can obtain signing
+for self-distribution through Mozilla's **unlisted** channel and publish that XPI
+as a GitHub release asset.
+
+When a signed XPI is provided, download it, open `about:addons`, and choose
+**gear menu → Install Add-on From File**. Select the signed XPI and accept the
+prompts. This is the recommended persistent installation for ordinary Firefox;
+it uses the browser's normal signature checks. The Firefox ZIP provided here is
+unsigned. Updates from GitHub are installed manually.
+
+### Building from source
+
+Chrome and Edge can load a checkout of this repository directly using **Load
+unpacked**. For Firefox, use Python 3.10 or later to build the Firefox-specific
+package:
+
+```sh
+python tools/package.py --browser firefox
+```
+
+Load the resulting `dist/*-firefox.zip` using the relevant Firefox instructions
+above. Reload the extension and the spreadsheet tab after making changes. If
+Firefox holds a loaded ZIP open, remove the temporary add-on and close Firefox
+before rebuilding that same ZIP, then reopen Firefox and load the rebuilt file.
+
+See Mozilla's instructions for [temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/),
+[persistent development testing](https://extensionworkshop.com/documentation/develop/testing-persistent-and-restart-features/)
+and [signing for self-distribution](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
 
 A separate installation has its own local preferences. Settings from the original
 extension do not transfer automatically. Running both extensions on the same page
@@ -180,7 +253,7 @@ The Academy site's small HTML-table demo is not treated as the WPS editor.
 
 ## Settings panel and scopes
 
-Use the flag button between **Beta** and **Close** to choose **English**,
+Use the flag button beside **Close** to choose **English**,
 **Português (Portugal)**, **Português (Brasil)**, **Español**, **Français**,
 **Deutsch**, **Italiano**, **日本語**, **简体中文**, **繁體中文**, **हिन्दी**,
 or **Browser language**. The saved choice overrides the
@@ -335,8 +408,8 @@ an SVG backdrop filter over a clipped union of the guide bands. It needs testing
 in live spreadsheets, especially in Firefox: Firefox's screenshot APIs omit
 backdrop filters, so automated snapshots cannot establish the effect's visibility.
 
-Incompatible earlier beta settings formats reset to defaults; no migration is
-performed.
+Version 1.0.0 keeps settings from compatible development builds. Settings from
+incompatible older formats reset to defaults; no migration is performed.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid, dragging, or using the keyboard clears only the hover guides. While editing
@@ -487,8 +560,6 @@ spreadsheet's scripts and keyboard shortcuts.
 
 See the [full privacy policy](PRIVACY.md). Credits and a privacy summary are also
 available from **About** in the panel.
-Technical explanations of `world: "MAIN"`, `all_frames: true` and their limits
-are in the [store reviewer notes](PUBLISHING.md#chrome-web-store-reviewer-notes).
 
 ## Support and contributions
 
@@ -605,13 +676,13 @@ visible. This checks browser zoom separately from spreadsheet zoom.
 
 Packages appear in dist/. Each contains only runtime assets, privacy information,
 and licence notices. The Firefox build uses its own manifest and extension ID.
-See [PUBLISHING.md](PUBLISHING.md) for release steps, remaining publication tasks,
-and a draft store description.
+See the installation instructions above for GitHub packages and signed Firefox
+releases.
 
 ## Project website
 
 The GitHub Pages site lives in `docs/`, with a landing page, real extension
-screenshots, beta installation instructions and a public privacy-policy page. Edit
+screenshots, GitHub installation instructions and a public privacy-policy page. Edit
 `docs/index.html`, `docs/assets/site.css` and `docs/assets/site.js` for the main
 page. Its design follows the TreeX4GD website, with light/dark themes and a
 responsive section menu. Fonts are self-hosted under `docs/assets/fonts/` with
@@ -629,7 +700,7 @@ python tools/build_site.py --check
 Preview with `python -m http.server 8765 --bind 127.0.0.1 --directory docs`.
 Run `python tools/check_browser.py website` for interaction and responsive checks.
 To publish, enable **Settings → Pages → Deploy from a branch → main → /docs**
-in the GitHub repository. See [PUBLISHING.md](PUBLISHING.md) for the full setup.
+in the GitHub repository.
 
 ## Licence and credits
 

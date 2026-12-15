@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 13 December 2026
+Last updated: 15 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -102,9 +102,10 @@ information handled by those services.
 Preferences and saved document identifiers stay in the current browser profile
 until you press **Reset settings**, remove the extension, or
 clear its extension storage. Disabling a workbook or worksheet override restores inherited
-settings and keeps the disabled custom entry. Re-enabling custom settings
-replaces its options with a fresh copy of the current parent settings. There is
-no automatic time-based expiry. Beta updates may restore defaults when the settings format changes.
+settings and keeps the disabled custom entry. The first activation copies the
+current parent settings; re-enabling an existing entry restores its saved custom
+settings. There is no automatic time-based expiry. Settings from an incompatible
+older format reset to defaults when loaded.
 **Reset settings** restores guide defaults and removes saved workbook and
 worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
 The language selected with the flag button is also saved locally and kept when

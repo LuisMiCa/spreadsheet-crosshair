@@ -1,7 +1,7 @@
 # Product screenshots
 
-Captured on 14 December 2026 from the actual packaged Spreadsheet Crosshair
-0.6.61 extension running in a temporary Firefox profile. These are native browser
+Captured on 15 December 2026 from the actual packaged Spreadsheet Crosshair
+1.0.0 extension running in a temporary Firefox profile. These are native browser
 screenshots, with no generated replacement UI, repainted guides or compositing.
 
 - zoho-sheet.png shows the extension's real guide rendering and floating

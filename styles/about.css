@@ -85,15 +85,6 @@ li + li {
   color: #5f6368;
 }
 
-.beta {
-  padding: 2px 10px;
-  border-radius: 12px;
-  background: #fef3c7;
-  color: #854d0e;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 a {
   color: #0b57d0;
   text-underline-offset: 3px;
