@@ -269,7 +269,7 @@ settings and the chosen scope. Closing and reopening retains the tab you chose.
 
 Hovered defaults to Crosshair Patterned Lines Below the row and Left of the
 column, with 70% opacity, 1 px thickness, and 16 px pattern spacing. Selected
-defaults to a row Highlight with solid borders, using Blend with `#8080ff` tint
+defaults to a row Highlight without borders, using Blend with `#8080ff` tint
 and 30% opacity. Use **Reset settings** to apply these defaults
 to an existing installation.
 Clicking a line target switches to lines; clicking a cell target switches to

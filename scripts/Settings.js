@@ -18,7 +18,7 @@ class CrosshairSettings {
       global: {
         guidesHidden: false,
         selected: {
-          mode: 'row', lastMode: 'row', style: 'bordered', colorMode: 'balanced',
+          mode: 'row', lastMode: 'row', style: 'highlight', colorMode: 'balanced',
           rowPosition: 'below', columnPosition: 'right',
           color: '#8080ff', opacity: 0.3, thickness: 1, contrastOutline: false,
           patternSpacing: 12,
