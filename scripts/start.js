@@ -4,6 +4,16 @@ ExtensionI18n.apply(document)
 ExtensionI18n.mountSwitcher(document.getElementById('language-switcher'))
 const extension = globalThis.browser ?? chrome
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
+document.getElementById('about-link').addEventListener('click', async event => {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  try {
+    await extension.tabs.create({ url: extension.runtime.getURL('pages/about.html') })
+    window.close()
+  } catch {
+    // Keep the popup available so the user can retry if opening the tab fails.
+  }
+})
 // Request the native maximum, then fit a smaller viewport if the browser
 // needs room for its toolbar or screen edges. Ignore transient startup sizes.
 let popupFitTimer

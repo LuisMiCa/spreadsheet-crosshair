@@ -1,6 +1,8 @@
 function installLocalizationMock(browserLanguage, rootUrl) {
   const shared = window.parent.localizationHarness
   const localListeners = new Set()
+  window.testCloseCount = 0
+  window.close = () => { window.testCloseCount++ }
   const api = window.browser = {
     i18n: { getUILanguage: () => browserLanguage },
     storage: {
@@ -37,7 +39,15 @@ function installLocalizationMock(browserLanguage, rootUrl) {
         return { ok: true, state: structuredClone(shared.data.crosshairSettings) }
       },
     },
-    tabs: { query: async () => [{ id: 10 }] },
+    tabs: {
+      query: async () => [{ id: 10 }],
+      async create(options) {
+        shared.aboutCalls.push(options)
+        if (shared.failAbout) throw new Error('Tab creation failed')
+        if (shared.deferAbout) await new Promise(resolve => shared.aboutResolvers.push(resolve))
+        return { id: 99, ...options }
+      },
+    },
   }
   window.addEventListener('pagehide', () => { for (const listener of localListeners) shared.listeners.delete(listener) })
   location.hash = 'tabId=10&frameId=0'
@@ -69,6 +79,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     })
     const shared = window.localizationHarness = {
       listeners: new Set(), guideWrites: 0, failSave: false,
+      aboutCalls: [], aboutResolvers: [], deferAbout: false, failAbout: false,
       context: { bookKey: 'locale-book', tabKey: 'sheet-1' },
       data: { crosshairSettings: CrosshairSettings.defaults(), crosshairLanguage: 'auto',
         crosshairWorkbooks: { remember: true, recent: [] } },
@@ -136,6 +147,23 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     assert(about.doc.documentElement.lang === 'pt-PT' && start.doc.documentElement.lang === 'pt-PT' &&
       about.doc.querySelector('h2').textContent === 'Privacidade' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
       'New About and toolbar pages restore the saved Portuguese preference')
+    const aboutLink = start.doc.getElementById('about-link')
+    shared.deferAbout = true
+    aboutLink.click()
+    await until(() => shared.aboutResolvers.length === 1, 'About tab request')
+    assert(shared.aboutCalls.length === 1 && shared.aboutCalls[0].url === new URL('pages/about.html', rootUrl).href &&
+      start.win.testCloseCount === 0, 'About opens exactly one extension tab and waits for it before closing the toolbar popup')
+    shared.aboutResolvers.shift()()
+    await until(() => start.win.testCloseCount === 1, 'toolbar popup closes after About opens')
+    shared.deferAbout = false
+    shared.failAbout = true
+    aboutLink.click()
+    await tick()
+    assert(start.win.testCloseCount === 1, 'A failed About tab request leaves the popup available for retry')
+    shared.failAbout = false
+    aboutLink.click()
+    await until(() => start.win.testCloseCount === 2, 'About retry closes popup')
+    assert(shared.aboutCalls.length === 3, 'About can be retried after a tab-creation failure')
     const projectLinks = [...about.doc.querySelectorAll('.project-links a')]
     assert(projectLinks.map(link => link.href).join('|') ===
       'https://luismica.github.io/spreadsheet-crosshair/|https://github.com/LuisMiCa/spreadsheet-crosshair|https://github.com/LuisMiCa/spreadsheet-crosshair/issues' &&
