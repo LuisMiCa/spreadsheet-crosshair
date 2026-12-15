@@ -1,0 +1,15 @@
+{
+  "extensionDescription": {
+    "message": "Highlight a row (and column) of current cell in Google Sheets and Microsoft Excel Online.",
+    "description": "Description of the extension."
+  },
+  "toggleRowDescription": {
+    "message": "Toggle row highlight"
+  },
+  "toggleColumnDescription": {
+    "message": "Toggle column highlight"
+  },
+  "toggleBothDescription": {
+    "message": "Toggle row and column highlight"
+  }
+}
