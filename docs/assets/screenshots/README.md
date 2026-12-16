@@ -1,16 +1,21 @@
 # Product screenshots
 
-Captured on 15 December 2026 from the actual packaged Spreadsheet Crosshair
-1.0.0 extension running in a temporary Firefox profile. These are native browser
-screenshots, with no generated replacement UI, repainted guides or compositing.
+These images show Spreadsheet Crosshair 1.0.0. The workbook example and the
+individual control screenshots have different capture and editing histories.
 
-- zoho-sheet.png shows the extension's real guide rendering and floating
-  settings panel in the public Zoho Sheet example used during adapter testing.
-  The workbook is a generic "Lease Provision Prefill" template with example
-  entries. No private browser profile or signed-in account was used.
-- The other PNGs show the extension's own settings and service controls in its
-  native toolbar layout. Workbook and Worksheet scopes require an active
-  spreadsheet context, so those scope controls can be disabled in these captures.
+- google-sheets.png is an edited version of a screenshot supplied by the
+  maintainer on 16 December 2026. It shows the extension in Chrome on a Google
+  Sheets workbook containing fictitious order data. AI-assisted image editing
+  obscured the spreadsheet document ID in the address bar and added a mouse
+  pointer inside K11, above and to the right of the hovered guide intersection,
+  matching the Below row / Left of column settings. The edited export is
+  1705 x 923 pixels.
+- hovered-guides.png, selected-guides.png, keyboard-shortcuts.png and services.png
+  were captured on 15 December 2026 from the actual packaged extension in a
+  temporary Firefox profile. These are unmodified native browser screenshots
+  showing the extension's settings and service controls in their toolbar layout.
+  Workbook and Worksheet scopes require an active spreadsheet context, so those
+  scope controls can be disabled in these captures.
 
 Keep screenshots paired with the extension version used to capture them.
 Capture fresh images from the real extension when its interface changes.
