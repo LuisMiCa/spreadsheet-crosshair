@@ -37,6 +37,12 @@ It does not transmit data to the maintainer or other third parties.
   geometry snapshot while the page is visible. It does not retrieve cell values,
   make document-data requests, or change the selection, values, or formatting.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
+- **Temporary popup view:** native toolbar settings popups remember their viewed
+  scope, Hovered/Selected tab and scroll position in the browser's in-memory
+  session storage. A browser tab ID, editor frame ID, document/worksheet identifiers
+  and applied scope keep this view tied to the same workbook and worksheet.
+  This state is not written to local or sync storage and is not transmitted.
+  It is removed when the browser tab closes or the browser restarts.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
@@ -122,7 +128,8 @@ There is no developer-operated server holding a copy.
 
 ## Permissions
 
-- **storage:** saves preferences, document-specific settings, and recents locally.
+- **storage:** saves preferences, document-specific settings, and recents locally,
+  and keeps temporary popup view state in browser-session memory.
 - **tabs:** reads tab URLs and titles to recognize open workbook tabs and focus
   them instead of opening duplicates. No browser-history API access is requested.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts

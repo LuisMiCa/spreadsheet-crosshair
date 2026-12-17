@@ -60,7 +60,10 @@ extension.tabs.onUpdated.addListener((tabId, change, tab) => {
   } else if (change.status === 'complete') { void refreshToolbar(tabId); if (tab?.active) void rememberWorkbook(tabId) }
   else if (change.title && tab?.active) void rememberWorkbook(tabId)
 })
-extension.tabs.onRemoved.addListener(tabId => toolbar.forget(tabId))
+extension.tabs.onRemoved.addListener(tabId => {
+  toolbar.forget(tabId)
+  extension.storage.session?.remove(`crosshairPopupView:${tabId}`).catch(() => {})
+})
 extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
 
 const save = async (work) => {

@@ -73,6 +73,21 @@ function installPanelContextMock(seed) {
       },
     } },
   }
+  if (seed.sessionMemory) {
+    const memory = window.parent.popupSessionMemory
+    api.storage.session = {
+      async get(key) {
+        const result = structuredClone({ [key]: memory.items[key] })
+        if (memory.fail) throw new Error('Session storage unavailable')
+        if (memory.holdReads) await new Promise(resolve => memory.reads.push(resolve))
+        return result
+      },
+      async set(items) {
+        if (memory.fail) throw new Error('Session storage unavailable')
+        Object.assign(memory.items, structuredClone(items))
+      },
+    }
+  }
   harness.switchTo = (context, tabId = 10, frameId = ownerFrameId) => {
     if (tabId === 10 && frameId === ownerFrameId) harness.context = context
     harness.notifyState({ visible: true })
@@ -963,6 +978,66 @@ function installPanelContextMock(seed) {
     popup.doc.dispatchEvent(new popup.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     assert(popup.harness.closed === true, 'Escape dismisses the native popup when no picker is open')
     popup.frame.remove()
+    const popupMemory = window.popupSessionMemory = { items: {}, holdReads: false, reads: [], fail: false }
+    const popupOptions = { popup: true, sessionMemory: true, frameHeight: 420 }
+    const originalPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
+    await until(() => originalPopup.doc.body.getBoundingClientRect().height === 420, 'initial remembered popup fit')
+    originalPopup.doc.getElementById('guide-tab-selected').click()
+    originalPopup.doc.getElementById('scope-book').click()
+    originalPopup.doc.getElementById('selected-opacity').scrollIntoView({ block: 'start' })
+    await tick()
+    const rememberedScroll = originalPopup.doc.getElementById('panel-scroll').scrollTop
+    assert(rememberedScroll > 100 && popupMemory.items['crosshairPopupView:10']?.scrollTop === rememberedScroll,
+      'A popup saves its current guide, viewed scope and scroll position in session memory while it is open')
+    const rememberedPopupView = structuredClone(popupMemory.items['crosshairPopupView:10'])
+    originalPopup.frame.remove()
+    const reopenedPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
+    await until(() => reopenedPopup.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true' &&
+      Math.abs(reopenedPopup.doc.getElementById('panel-scroll').scrollTop - rememberedScroll) < 1,
+      'restoring a recreated native popup after it fits its viewport')
+    assert(reopenedPopup.doc.getElementById('scope-book').getAttribute('aria-pressed') === 'true' &&
+      reopenedPopup.doc.querySelector('[data-activate-scope=global]').checked && reopenedPopup.harness.writes.length === 0,
+      'Restoring the viewed scope never changes the applied scope or writes guide settings')
+    reopenedPopup.doc.getElementById('workbooks-show').click()
+    await tick()
+    assert(popupMemory.items['crosshairPopupView:10'].scrollTop === rememberedScroll,
+      'Navigating Recent / Open does not replace the remembered settings scroll position')
+    reopenedPopup.frame.remove()
+    const anotherSheetPopup = await createPanel({ ...cryptpadContext, tabKey: 'sheet:8' }, CrosshairSettings.defaults(), popupOptions)
+    await new Promise(resolve => setTimeout(resolve, 200))
+    assert(anotherSheetPopup.doc.getElementById('panel-scroll').scrollTop === 0 &&
+      anotherSheetPopup.doc.getElementById('guide-tab-hovered').getAttribute('aria-selected') === 'true',
+      'A different worksheet starts fresh instead of restoring another worksheet\'s popup view')
+    anotherSheetPopup.frame.remove()
+    popupMemory.items['crosshairPopupView:10'] = rememberedPopupView
+    popupMemory.holdReads = true
+    const quicklyClosedPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
+    await until(() => popupMemory.reads.length === 1, 'session read for a quickly closed popup')
+    quicklyClosedPopup.win.dispatchEvent(new quicklyClosedPopup.win.Event('pagehide'))
+    quicklyClosedPopup.frame.remove()
+    assert(JSON.stringify(popupMemory.items['crosshairPopupView:10']) === JSON.stringify(rememberedPopupView),
+      'Closing before restoration finishes does not overwrite the remembered view with startup defaults')
+    popupMemory.reads.shift()()
+    const slowPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
+    await until(() => popupMemory.reads.length === 1, 'delayed popup session read')
+    slowPopup.doc.getElementById('guide-tab-hovered').click()
+    slowPopup.doc.getElementById('panel-scroll').scrollTop = 100
+    await tick()
+    popupMemory.reads.shift()()
+    popupMemory.holdReads = false
+    await new Promise(resolve => setTimeout(resolve, 220))
+    assert(slowPopup.doc.getElementById('guide-tab-hovered').getAttribute('aria-selected') === 'true' &&
+      slowPopup.doc.getElementById('panel-scroll').scrollTop === 100,
+      'A delayed session read cannot override new guide or scroll choices')
+    slowPopup.frame.remove()
+    popupMemory.fail = true
+    const unavailablePopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
+    unavailablePopup.doc.getElementById('guide-tab-selected').click()
+    await tick()
+    assert(unavailablePopup.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true' &&
+      unavailablePopup.doc.getElementById('error').hidden,
+      'Optional session memory failures do not block settings or display a false settings error')
+    unavailablePopup.frame.remove()
     const clipped = await createPanel(cryptpadContext, CrosshairSettings.defaults(), {
       popup: true, frameHeight: 600, popupScreen: { availTop: 0, height: 550, top: 77 },
     })
@@ -1106,6 +1181,83 @@ function installPanelContextMock(seed) {
     assert(shortcuts.doc.querySelector('.shortcut-error').textContent.includes('Não foi possível'),
       'A shortcut refresh failure shows a translated error without changing the guide settings')
     shortcuts.frame.remove()
+
+    const stickyState = CrosshairSettings.defaults()
+    Object.assign(stickyState.global.selected, { mode: 'crosshair', style: 'highlight', colorMode: 'custom' })
+    Object.assign(stickyState.global.hovered, { mode: 'crosshair', style: 'lines', colorMode: 'custom' })
+    const stacked = await createPanel(first, stickyState, { frameHeight: 420 })
+    const scroll = stacked.doc.getElementById('panel-scroll')
+    const tabs = stacked.doc.getElementById('guide-tabs')
+    const checkStack = label => {
+      const title = stacked.doc.querySelector('.app-header').getBoundingClientRect()
+      const scopes = stacked.doc.querySelector('.scopes').getBoundingClientRect()
+      const bar = tabs.getBoundingClientRect()
+      const active = tabs.querySelector('[aria-selected="true"]')
+      const button = active.getBoundingClientRect()
+      const scope = stacked.doc.querySelector('.scope-option:has([aria-pressed="true"])').getBoundingClientRect()
+      assert(Math.abs(scopes.top - title.bottom) < 1 && Math.abs(bar.top - scopes.bottom) < 1 &&
+        scope.top >= title.bottom + 2 && scope.bottom <= bar.top - 2 &&
+        bar.bottom < scroll.getBoundingClientRect().bottom &&
+        stacked.doc.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2) === active,
+        `${label}: scope buttons and the active guide tab stay visible, separate and clickable`)
+    }
+    for (const width of [340, 260]) {
+      stacked.frame.style.width = `${width}px`
+      stacked.doc.getElementById('guide-tab-selected').click()
+      await tick()
+      scroll.scrollTop = 0
+      await tick()
+      const fadeOpacity = () => Number(stacked.win.getComputedStyle(tabs, '::after').opacity)
+      assert(fadeOpacity() === 0, 'Unscrolled guide content keeps its card corners and has no top fade')
+      const pinStart = tabs.getBoundingClientRect().top - scroll.getBoundingClientRect().top -
+        parseFloat(stacked.win.getComputedStyle(tabs).top)
+      scroll.scrollTop = pinStart
+      await tick()
+      assert(fadeOpacity() === 0, 'Pinning the guide tabs alone does not fade unscrolled card content')
+      scroll.scrollTop += 14
+      await tick()
+      assert(fadeOpacity() === 1, 'The fade appears when card content passes underneath the pinned tabs')
+      scroll.scrollTop = 0
+      await tick()
+      assert(fadeOpacity() === 0, 'Returning to the start of the card removes the top fade')
+      const color = stacked.doc.getElementById('selected-color')
+      color.scrollIntoView({ block: 'start' })
+      await tick()
+      checkStack(`${width}px scrolled colour settings`)
+      assert(color.getBoundingClientRect().top >= tabs.getBoundingClientRect().bottom + 21,
+        'Scrolling a colour field into view leaves it below the sticky tabs and fade')
+      const previousScroll = scroll.scrollTop
+      stacked.stateHost.post({ open: true, visible: false })
+      stacked.stateHost.post({ open: true, visible: true })
+      await tick()
+      checkStack(`${width}px returning to a scrolled panel`)
+      assert(scroll.scrollTop === previousScroll &&
+        stacked.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
+        'Returning to settings preserves the scroll position and identifies the Selected guide')
+      const hoveredColor = stacked.harness.state.global.hovered.color
+      color.value = width === 340 ? '#123456' : '#654321'
+      color.dispatchEvent(new stacked.win.Event('input', { bubbles: true }))
+      await tick()
+      assert(stacked.harness.state.global.selected.color === color.value &&
+        stacked.harness.state.global.hovered.color === hoveredColor,
+        'Editing colour after returning to the panel changes Selected without changing Hovered')
+      const hovered = stacked.doc.getElementById('guide-tab-hovered').getBoundingClientRect()
+      stacked.doc.elementFromPoint(hovered.x + hovered.width / 2, hovered.y + hovered.height / 2).click()
+      await tick()
+      assert(stacked.doc.getElementById('guide-tab-hovered').getAttribute('aria-selected') === 'true' &&
+        !stacked.doc.getElementById('guide-panel-hovered').hidden,
+        'The pinned Hovered tab can switch the edited guide from a scrolled position')
+      stacked.doc.getElementById('keyboard-shortcuts').open = true
+      scroll.scrollTop = scroll.scrollHeight
+      await tick()
+      checkStack(`${width}px bottom of settings`)
+      stacked.doc.getElementById('keyboard-shortcuts').open = false
+    }
+    stacked.doc.getElementById('workbooks-show').click()
+    await tick()
+    assert(stacked.doc.getElementById('settings-view').hidden && tabs.getBoundingClientRect().height === 0,
+      'The settings headers do not cover the separate Recent / Open view')
+    stacked.frame.remove()
     results.textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

@@ -15,7 +15,7 @@
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
-    toolbarWrites: [], settingsWrites: 0,
+    toolbarWrites: [], settingsWrites: 0, session: {},
     shortcutReads: 0, shortcutOpens: 0,
     guideShortcutFrames: [],
   }
@@ -69,7 +69,9 @@
       },
     },
     runtime: { onMessage: event(), getURL: path => new URL(`../${path}`, location.href).href },
-    storage: { local: {
+    storage: { session: {
+      async remove(key) { delete harness.session[key] },
+    }, local: {
       async get() { return structuredClone(harness.storage) },
       async set(items) { if (items[CrosshairSettings.key]) harness.settingsWrites++; Object.assign(harness.storage, structuredClone(items)) },
       async clear() { harness.storage = {} },
@@ -222,7 +224,11 @@
     harness.holdContext = true
     const closing = toolbar.refresh(2)
     await until(() => harness.contexts.length === 1)
+    harness.session['crosshairPopupView:2'] = { guide: 'selected', scrollTop: 200 }
+    harness.session['crosshairPopupView:3'] = { guide: 'hovered', scrollTop: 100 }
     await api.tabs.onRemoved.emit(2)
+    assert(!harness.session['crosshairPopupView:2'] && harness.session['crosshairPopupView:3'].scrollTop === 100,
+      'Closing a browser tab clears only that tab\'s temporary popup view')
     const calls = harness.actionCalls
     harness.holdContext = false
     harness.contexts.shift()()

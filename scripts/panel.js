@@ -17,7 +17,10 @@ let scope = 'global'
 let guide = 'hovered'
 const ownerParams = new URLSearchParams(location.hash.slice(1))
 const popupMode = ownerParams.get('popup') === '1'
+let popupFitReady = Promise.resolve()
 if (popupMode) {
+  let fitted
+  popupFitReady = new Promise(resolve => { fitted = resolve })
   document.documentElement.classList.add('toolbar-panel')
   const drag = document.getElementById('panel-drag')
   drag.removeAttribute('title')
@@ -34,6 +37,7 @@ if (popupMode) {
         ? window.screen.availTop + window.screen.availHeight - window.mozInnerScreenY - 12 : 600
       const height = Math.floor(Math.min(600, window.innerHeight, screenHeight))
       if (height >= 200) document.body.style.height = `${height}px`
+      fitted()
     }, 150)
   }
   window.addEventListener('resize', fitPopup)
@@ -55,6 +59,57 @@ let workbookList = null
 let openColorInput = null
 let lastError = null
 let previewButtons = 0
+const popupViewKey = popupMode && Number.isInteger(owner.tabId) ? `crosshairPopupView:${owner.tabId}` : null
+let restoredPopupContext = null
+let popupViewRevision = 0
+let popupRestorePending = false
+let popupUserActed = false
+const popupContextKey = () => context?.bookKey ? JSON.stringify([
+  owner.frameId, context.bookKey, context.tabKey ?? null, CrosshairSettings.resolve(state, context).scope,
+]) : null
+const rememberPopupView = (userAction = false) => {
+  if (userAction === true) popupUserActed = true
+  if (!popupViewKey || !extension.storage.session || !context?.bookKey ||
+    document.getElementById('settings-view').hidden || popupRestorePending && !popupUserActed) return
+  popupViewRevision++
+  // Only transient UI state goes into browser-session memory, never local/sync.
+  void extension.storage.session.set({ [popupViewKey]: {
+    context: popupContextKey(), guide, scope,
+    scrollTop: document.getElementById('panel-scroll').scrollTop,
+  } }).catch(() => {})
+}
+const restorePopupView = async () => {
+  const key = popupContextKey()
+  if (!popupViewKey || !extension.storage.session || !key || restoredPopupContext === key) return
+  restoredPopupContext = key
+  popupRestorePending = true
+  const revision = popupViewRevision
+  try {
+    const saved = (await extension.storage.session.get(popupViewKey))[popupViewKey]
+    if (!saved || saved.context !== key || !['hovered', 'selected'].includes(saved.guide) ||
+      !['global', 'book', 'tab'].includes(saved.scope) || saved.scope === 'tab' && !context.tabKey ||
+      !Number.isFinite(saved.scrollTop) || saved.scrollTop < 0) return
+    await popupFitReady
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    // A slow read must not undo a new click/scroll or a worksheet/scope change.
+    if (revision !== popupViewRevision || key !== popupContextKey() ||
+      !document.getElementById('workbooks-view').hidden) return
+    guide = saved.guide
+    scope = saved.scope
+    render(true)
+    reportContentHeight()
+    document.getElementById('panel-scroll').scrollTop = saved.scrollTop
+    updateTabFade()
+  } catch { /* Optional UI memory must not prevent editing guide settings. */ }
+  finally { if (restoredPopupContext === key) popupRestorePending = false }
+}
+if (popupMode) {
+  for (const type of ['pointerdown', 'wheel', 'keydown']) {
+    window.addEventListener(type, () => { popupViewRevision++; popupUserActed = true }, { capture: true, passive: true })
+  }
+  window.addEventListener('blur', rememberPopupView)
+  window.addEventListener('pagehide', rememberPopupView)
+}
 
 const closeColorPicker = () => { if (openColorInput) Coloris.close() }
 const clearGuidePreviews = () => { for (const card of cards.values()) card.selector.clearPreview() }
@@ -94,6 +149,7 @@ const hueColor = hue => {
 }
 
 const showWorkbooks = (active, focus = true) => {
+  if (active) rememberPopupView(true)
   closeColorPicker()
   clearGuidePreviews()
   document.getElementById('settings-view').hidden = active
@@ -264,6 +320,7 @@ const persist = async (message, apply) => {
   } finally {
     pendingWrites--
     if (pendingWrites === 0) document.getElementById('save-status').textContent = t('saved')
+    rememberPopupView(true)
   }
 }
 
@@ -390,6 +447,7 @@ for (const button of document.querySelectorAll('[data-scope]')) {
     clearGuidePreviews()
     scope = button.dataset.scope
     render(true)
+    rememberPopupView(true)
   })
   button.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -403,7 +461,7 @@ for (const button of document.querySelectorAll('[data-scope]')) {
   })
 }
 for (const button of document.querySelectorAll('[data-guide]')) {
-  button.addEventListener('click', () => { closeColorPicker(); clearGuidePreviews(); guide = button.dataset.guide; render() })
+  button.addEventListener('click', () => { closeColorPicker(); clearGuidePreviews(); guide = button.dataset.guide; render(); rememberPopupView(true) })
   button.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
@@ -473,6 +531,7 @@ const refreshContext = async () => {
     render(changed)
     reportContentHeight()
     if (document.hasFocus()) previewHover(true)
+    await restorePopupView()
   } catch (error) { showError(error) }
 }
 
@@ -508,7 +567,28 @@ const postHost = (action, detail = {}, transfer = []) => {
 const panelHeader = document.querySelector('.app-header')
 const panelContent = document.getElementById('panel-content')
 const panelFooter = document.querySelector('footer')
+const panelScroll = document.getElementById('panel-scroll')
+const scopeButtons = document.querySelector('.scopes')
+const guideTabs = document.getElementById('guide-tabs')
+const modeCards = document.getElementById('mode-cards')
+const updateTabFade = () => {
+  const tabs = guideTabs.getBoundingClientRect()
+  const content = modeCards.getBoundingClientRect()
+  // The card border overlaps the tabs by one pixel even before scrolling.
+  // Fade only when card content is actually passing underneath the sticky row.
+  guideTabs.classList.toggle('content-scrolled', tabs.height > 0 &&
+    content.top < tabs.bottom - 2 && content.bottom > tabs.bottom)
+}
+panelScroll.addEventListener('scroll', updateTabFade, { passive: true })
+panelScroll.addEventListener('scroll', rememberPopupView, { passive: true })
 const reportContentHeight = () => {
+  // Stack below the visible scope buttons, whose height can change with width,
+  // language or touch targets. Keep focused controls clear of both sticky rows.
+  for (const [name, element] of [['scope-sticky-height', scopeButtons], ['guide-tabs-height', guideTabs]]) {
+    const height = element.getBoundingClientRect().height
+    if (height > 0) panelScroll.style.setProperty(`--${name}`, `${height}px`)
+  }
+  updateTabFade()
   if (!initialized || !visible || popupMode) return
   // Measure the full controls outside the scrollport's height constraint,
   // excluding the colour picker's temporary popup.
@@ -519,6 +599,8 @@ const contentObserver = new ResizeObserver(reportContentHeight)
 contentObserver.observe(panelHeader)
 contentObserver.observe(panelContent)
 contentObserver.observe(panelFooter)
+contentObserver.observe(scopeButtons)
+contentObserver.observe(guideTabs)
 document.getElementById('panel-close').addEventListener('click', () => postHost('close'))
 document.getElementById('workbooks-show').addEventListener('click', () => showWorkbooks(true))
 document.getElementById('workbooks-back').addEventListener('click', () => showWorkbooks(false))
