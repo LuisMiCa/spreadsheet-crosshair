@@ -373,6 +373,7 @@
       "scripts/ZohoLinks.js",
       "scripts/WpsLinks.js",
       "scripts/WorkbookLinks.js",
+      "scripts/WorkbookServices.js",
       "scripts/WorkbookLibrary.js",
       "scripts/background.js"
     ]

@@ -167,7 +167,9 @@ Only these matching pages have spreadsheet layout inspected. No browsing-history
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
 links open Google Sheets, Excel, the configured ONLYOFFICE DocSpace dashboard,
-CryptDrive, Zoho Sheet, or WPS Cloud only when you choose them. The shared **Recent / Open**
+CryptDrive, Zoho Sheet, or WPS Cloud only when you choose them. Service buttons
+open a tab in the requesting window, preserving private/incognito browsing.
+The shared **Recent / Open**
 list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 

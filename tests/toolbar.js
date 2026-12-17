@@ -16,7 +16,7 @@
     contexts: [], actions: [], holdContext: false, holdActions: false, popupOpens: 0, metadataRefreshes: [],
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
     toolbarWrites: [], settingsWrites: 0, session: {},
-    shortcutReads: 0, shortcutOpens: 0,
+    shortcutReads: 0, shortcutOpens: 0, tabDetails: new Map(),
     guideShortcutFrames: [],
   }
   const setAction = (field, details, value) => {
@@ -48,6 +48,10 @@
     tabs: {
       onActivated: event(), onUpdated: event(), onRemoved: event(),
       async query(options) { return options.active ? [{ id: harness.active }] : [...harness.tabs.keys()].map(id => ({ id })) },
+      async get(id) {
+        if (!harness.tabs.has(id)) throw new Error('Tab closed')
+        return { id, url: 'https://example.org/', windowId: 1, incognito: false, ...harness.tabDetails.get(id) }
+      },
       async create(details) { harness.createdTabs.push(details) },
       async sendMessage(tabId, message, options) {
         if (message.type === 'guides:shortcut') { harness.guideShortcutFrames.push({ tabId, ...options }); return { ok: true } }
@@ -461,6 +465,31 @@
     await toolbar.refresh(6)
     assert(harness.toolbarWrites.length === toolbarWrites + 3,
       'Forgetting a tab clears its cached toolbar state')
+    // Exercise the real private-message guard and service dispatch, not just
+    // the library mock used by the shared UI fixture.
+    harness.tabs.set(90, null)
+    harness.tabDetails.set(90, { windowId: 9, incognito: true })
+    const privateSender = { url: api.runtime.getURL('pages/start.html'), incognito: true }
+    const beforeServiceStorage = JSON.stringify(harness.storage)
+    const serviceCount = harness.createdTabs.length
+    const service = await request({ type: 'workbooks:service', provider: 'sheets', tabId: 90 }, privateSender)
+    assert(service.ok && JSON.stringify(harness.createdTabs.at(-1)) === JSON.stringify({
+      url: 'https://docs.google.com/spreadsheets/', windowId: 9, active: true }),
+      'Private extension pages can launch services through the background in their private window')
+    const embeddedService = await request({ type: 'workbooks:service', provider: 'excel', tabId: 90, active: false },
+      { url: api.runtime.getURL('pages/panel.html') })
+    assert(embeddedService.ok && harness.createdTabs.at(-1).windowId === 9 && harness.createdTabs.at(-1).active === false,
+      'The owning tab preserves privacy even when the sender does not expose an incognito flag')
+    const blockedService = await request({ type: 'workbooks:service', provider: 'https://evil.example/', tabId: 90 }, privateSender)
+    assert(!blockedService.ok && harness.createdTabs.length === serviceCount + 2,
+      'The background rejects arbitrary service destinations')
+    const blockedClear = await request({ type: 'workbooks:clear', tabId: 1 }, privateSender)
+    assert(!blockedClear.ok && JSON.stringify(harness.storage) === beforeServiceStorage,
+      'Allowing private service launches does not allow private pages to change normal history')
+    harness.tabs.delete(90)
+    const closedService = await request({ type: 'workbooks:service', provider: 'sheets', tabId: 90 }, privateSender)
+    assert(!closedService.ok && harness.createdTabs.length === serviceCount + 2,
+      'A closed private owner reports an error instead of opening a regular tab')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

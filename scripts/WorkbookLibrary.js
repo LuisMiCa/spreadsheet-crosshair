@@ -148,4 +148,15 @@ class WorkbookLibrary {
     await this.extension.tabs.create({ url: recent.url, active: true,
       ...(Number.isInteger(owner?.windowId) ? { windowId: owner.windowId } : {}) })
   }
+
+  async openService(provider, ownerTabId, active = true) {
+    const service = WorkbookServices.find(item => item.provider === provider)
+    if (!service) throw new Error(ExtensionI18n.t('workbook_action_unknown'))
+    if (!Number.isInteger(ownerTabId)) throw new Error(ExtensionI18n.t('connection_error'))
+    const owner = await this.extension.tabs.get(ownerTabId)
+    if (!Number.isInteger(owner?.windowId)) throw new Error(ExtensionI18n.t('connection_error'))
+    // windowId preserves normal/private browsing and avoids the background
+    // page's current-window fallback. If the owner closes, report the error.
+    await this.extension.tabs.create({ url: service.url, windowId: owner.windowId, active: active !== false })
+  }
 }

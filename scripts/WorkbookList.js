@@ -1,14 +1,7 @@
 // The toolbar popup and floating settings panel use the same local library.
 class WorkbookList {
   static nextId = 0
-  static services = [
-    { provider: 'cryptpad', name: 'open_cryptpad', description: 'cryptpad_description', image: 'cryptpad.png', url: 'https://cryptpad.fr/drive/' },
-    { provider: 'excel', name: 'open_excel', image: 'excel.svg', url: 'https://excel.cloud.microsoft/' },
-    { provider: 'sheets', name: 'open_sheets', description: 'sheets_description', image: 'sheets.svg', url: 'https://docs.google.com/spreadsheets/' },
-    { provider: 'onlyoffice', name: 'open_onlyoffice', description: 'onlyoffice_description', image: 'onlyoffice.ico', url: 'https://docspace-osgjh8.onlyoffice.com/dashboard' },
-    { provider: 'wps', name: 'open_wps', description: 'wps_description', image: 'wps.png', url: 'https://drive.wps.com/' },
-    { provider: 'zoho', name: 'open_zoho', description: 'zoho_description', image: 'zoho.ico', url: 'https://sheet.zoho.com/' },
-  ]
+  static services = WorkbookServices
 
   constructor(mount, { tabId, onOpen = () => {} } = {}) {
     this.extension = globalThis.browser ?? chrome
@@ -62,6 +55,18 @@ class WorkbookList {
     this.mount = mount
     this.tabs = [...mount.querySelectorAll('[data-workbook-view]')]
     this.panels = [...mount.querySelectorAll('[data-workbook-panel]')]
+    for (const [index, link] of [...mount.querySelectorAll('.services a')].entries()) {
+      const open = event => {
+        if (event.button !== 0 && event.button !== 1) return
+        // Plain extension-page links can open in a regular window even when
+        // the controls belong to a private tab. Always use its window instead.
+        event.preventDefault()
+        void this.openService(WorkbookList.services[index].provider,
+          event.button !== 1 && !event.ctrlKey && !event.metaKey)
+      }
+      link.addEventListener('click', open)
+      link.addEventListener('auxclick', open)
+    }
     for (const [index, tab] of this.tabs.entries()) {
       tab.addEventListener('click', () => this.selectView(tab.dataset.workbookView))
       tab.addEventListener('keydown', event => {
@@ -227,6 +232,7 @@ class WorkbookList {
   setBusy(busy) {
     this.busy = busy
     for (const button of this.mount.querySelectorAll('button:not([role="tab"]), input')) button.disabled = busy
+    for (const link of this.mount.querySelectorAll('.services a')) link.setAttribute('aria-disabled', String(busy))
     // Re-render the next response even when its data is unchanged.
     this.signature = ''
   }
@@ -251,6 +257,17 @@ class WorkbookList {
     try {
       await this.send('open', { key })
       this.onOpen()
+    } catch (error) { this.showError(error) }
+    finally { this.setBusy(false); await this.refresh() }
+  }
+
+  async openService(provider, active = true) {
+    if (this.busy) return
+    this.setBusy(true)
+    this.showError(null)
+    try {
+      await this.send('service', { provider, active })
+      if (active) this.onOpen()
     } catch (error) { this.showError(error) }
     finally { this.setBusy(false); await this.refresh() }
   }

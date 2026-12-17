@@ -224,7 +224,7 @@ class PackageTests(unittest.TestCase):
                         self.assertEqual(manifest['commands']['_execute_action']['description'], '__MSG_showHideSettingsDescription__')
                         self.assertTrue(all('suggested_key' not in command for command in manifest['commands'].values()))
                         self.assertIn('scripts/ShortcutSettings.js', names)
-                        self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookLibrary.js",
+                        self.assertTrue({"scripts/WorkbookLinks.js", "scripts/WorkbookServices.js", "scripts/WorkbookLibrary.js",
                                          "scripts/WorkbookList.js", "styles/workbooks.css"} <= names)
                         self.assertNotIn("side_panel", manifest)
                         self.assertNotIn("sidebar_action", manifest)

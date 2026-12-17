@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WpsLinks.js', 'WorkbookLinks.js', 'WorkbookLibrary.js')
+if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WpsLinks.js', 'WorkbookLinks.js', 'WorkbookServices.js', 'WorkbookLibrary.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -106,10 +106,11 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type?.startsWith('workbooks:')) {
     if (!sender.url?.startsWith(extension.runtime.getURL('pages/'))) return
     const action = message.type.slice('workbooks:'.length)
-    const operation = sender.incognito && !['list', 'open'].includes(action)
+    const operation = sender.incognito && !['list', 'open', 'service'].includes(action)
       ? Promise.reject(new Error(ExtensionI18n.t('private_error')))
       : action === 'list' ? workbooks.list(message.tabId)
       : action === 'open' ? workbooks.open(message.key, message.tabId)
+      : action === 'service' ? workbooks.openService(message.provider, message.tabId, message.active)
       : ['remember', 'remove', 'clear'].includes(action) ? workbooks.change(action, action === 'remember' ? message.enabled : message.key, message.tabId)
       : Promise.reject(new Error(ExtensionI18n.t('workbook_action_unknown')))
     operation.then(result => sendResponse({ ok: true, ...(result ?? {}) }),

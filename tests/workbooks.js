@@ -31,7 +31,7 @@ function installWorkbookPageMock(ownerId, embedded) {
   const sharepoint = 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default'
   const createHarness = () => {
     const h = { tabs: new Map(), ready: new Set(), data: { crosshairSettings: { sentinel: true } },
-      created: [], focused: [], updates: [], reads: [], contextKeys: new Map(), contextGate: null, createGate: null, rejectOpen: false }
+      created: [], focused: [], updates: [], reads: [], contextKeys: new Map(), contextGate: null, createGate: null, rejectOpen: false, rejectCreate: false }
     h.add = (id, url, extra = {}) => {
       const tab = { id, url, title: `Workbook ${id}`, windowId: 1, active: false, incognito: false,
         lastAccessed: id, ...extra }
@@ -54,9 +54,12 @@ function installWorkbookPageMock(ownerId, embedded) {
         },
         async create(detail) {
           if (h.createGate) await h.createGate
+          if (h.rejectCreate) throw new Error('Browser could not open a tab.')
           h.created.push(detail)
           const id = Math.max(100, ...h.tabs.keys()) + 1
-          h.add(id, detail.url, { active: true, windowId: detail.windowId ?? 1 })
+          const windowId = detail.windowId ?? 1
+          const owner = [...h.tabs.values()].find(tab => tab.windowId === windowId)
+          h.add(id, detail.url, { active: detail.active !== false, windowId, incognito: owner?.incognito === true })
           h.api.tabs.onCreated.emit(h.tabs.get(id))
           return h.tabs.get(id)
         },
@@ -86,6 +89,7 @@ function installWorkbookPageMock(ownerId, embedded) {
       try {
         const result = action === 'list' ? await h.library.list(message.tabId)
           : action === 'open' ? await h.library.open(message.key, message.tabId)
+          : action === 'service' ? await h.library.openService(message.provider, message.tabId, message.active)
           : await h.library.change(action, action === 'remember' ? message.enabled : message.key, message.tabId)
         return { ok: true, ...result }
       } catch (error) { return { ok: false, error: error.message } }
@@ -440,6 +444,28 @@ function installWorkbookPageMock(ownerId, embedded) {
     await redirects.library.list(0)
     equal(JSON.stringify(redirects.data), savedBeforeScan, 'Detection of redirected Excel tabs does not record extra visits')
 
+    const launchers = createHarness()
+    launchers.add(1, 'https://example.org/', { windowId: 7 })
+    launchers.add(2, 'https://example.org/', { windowId: 8, incognito: true })
+    launchers.add(3, 'https://example.org/', { windowId: undefined })
+    const beforeLaunch = JSON.stringify(launchers.data)
+    for (const ownerId of [1, 2]) for (const service of WorkbookServices) {
+      await launchers.library.openService(service.provider, ownerId)
+      equal(launchers.created.at(-1), { url: service.url, windowId: ownerId === 1 ? 7 : 8, active: true },
+        'Each service opens in its requesting window rather than the background default window')
+      assert([...launchers.tabs.values()].at(-1).incognito === (ownerId === 2),
+        'Service tabs inherit the private/normal state of the requesting window')
+    }
+    const launchesBeforeInvalid = launchers.created.length
+    for (const [provider, owner] of [['unknown', 1], ['https://evil.example/', 1],
+      ['sheets', undefined], ['sheets', 999], ['sheets', 3]]) {
+      let failed = false
+      try { await launchers.library.openService(provider, owner) } catch { failed = true }
+      assert(failed && launchers.created.length === launchesBeforeInvalid,
+        'Invalid services and missing or closed owners cannot fall back to a regular window')
+    }
+    equal(JSON.stringify(launchers.data), beforeLaunch, 'Service launchers do not save history or alter preferences')
+
     const h = createHarness(), library = h.library
     equal(await library.read(), { remember: true, recent: [] }, 'Remembering defaults on without needing a migration')
     h.add(1, sheet('alpha'), { active: true, title: 'Alpha - Google Sheets' }); h.ready.add(1)
@@ -588,7 +614,8 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => !two.remember.checked, 'Remember updates the other view')
     assert(!two.mount.querySelector('.workbook-recent-empty').hidden, 'Empty state explains that remembering is off')
     const privateMount = document.createElement('div'); document.body.append(privateMount)
-    const privateList = new WorkbookList(privateMount, { tabId: 4 }); privateList.show()
+    let privateOpens = 0
+    const privateList = new WorkbookList(privateMount, { tabId: 4, onOpen: () => { privateOpens++ } }); privateList.show()
     await until(() => !privateMount.querySelector('.workbook-private').hidden, 'private interface')
     expectView(privateList, 'recent')
     tab(privateList, 'recent').click(); expectView(privateList, 'recent')
@@ -597,6 +624,44 @@ function installWorkbookPageMock(ownerId, embedded) {
     tab(privateList, 'services').click()
     assert(!panelFor(privateList, 'services').hidden && privateMount.querySelectorAll('.services a').length === 6,
       'Private browsing can still use the Services tab')
+    const beforeServiceClicks = JSON.stringify(h.data)
+    for (const list of [one, privateList]) for (const [index, link] of [...list.mount.querySelectorAll('.services a')].entries()) {
+      const count = h.created.length
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+      assert(!link.dispatchEvent(click), 'Service clicks cancel the browser default navigation')
+      await until(() => !list.busy && h.created.length === count + 1, 'service launcher completion')
+      equal(h.created.at(-1), { url: WorkbookServices[index].url, windowId: list === one ? 1 : 4, active: true },
+        'Normal and private service buttons use their owning tab window')
+    }
+    const privateLink = privateMount.querySelector('.services a')
+    const privateOpensBeforeModifiers = privateOpens
+    for (const detail of [{ type: 'click', button: 0, ctrlKey: true }, { type: 'click', button: 0, metaKey: true },
+      { type: 'auxclick', button: 1 }]) {
+      const count = h.created.length
+      const click = new MouseEvent(detail.type, { ...detail, bubbles: true, cancelable: true })
+      assert(!privateLink.dispatchEvent(click), 'Modified and middle service clicks also cancel default navigation')
+      await until(() => !privateList.busy && h.created.length === count + 1, 'background service tab')
+      equal(h.created.at(-1), { url: WorkbookServices[0].url, windowId: 4, active: false },
+        'Ctrl, Cmd, and middle clicks keep background service tabs in the private window')
+    }
+    assert(privateOpens === privateOpensBeforeModifiers, 'Background-tab service clicks keep the controls open')
+    privateLink.href = 'https://evil.example/'
+    const beforeBusyClick = h.created.length
+    h.createGate = new Promise(resolve => { releaseCreate = resolve })
+    privateLink.click()
+    const duplicate = new MouseEvent('click', { bubbles: true, cancelable: true })
+    assert(!privateLink.dispatchEvent(duplicate), 'A busy service button still prevents normal-window navigation')
+    releaseCreate(); h.createGate = null
+    await until(() => !privateList.busy, 'busy service completion')
+    assert(h.created.length === beforeBusyClick + 1 && h.created.at(-1).url === WorkbookServices[0].url,
+      'Busy clicks open only one approved destination, independent of the link href')
+    h.rejectCreate = true
+    privateLink.click()
+    await until(() => !privateList.busy && !privateList.error.hidden, 'service opening failure feedback')
+    assert(privateList.error.textContent.includes('could not open a tab') && h.created.length === beforeBusyClick + 1,
+      'A failed service launch shows an error without a regular-window fallback')
+    h.rejectCreate = false
+    equal(JSON.stringify(h.data), beforeServiceClicks, 'Service clicks leave history and guide settings untouched')
     tab(one, 'open').click()
     h.rejectOpen = true
     one.mount.querySelector('.workbook-open-button').click()
@@ -714,6 +779,25 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => popup.doc.body.getBoundingClientRect().height === 600, 'popup returns to its maximum height')
     popup.doc.querySelector('.workbook-open-button').click()
     await until(() => popup.win.closedByList, 'popup closes after switching workbooks')
+    const privatePanel = await makePage('panel', 4)
+    await until(() => privatePanel.doc.querySelector('[data-activate-scope=global]')?.checked, 'private panel ready')
+    privatePanel.doc.getElementById('workbooks-show').click()
+    await until(() => !privatePanel.doc.querySelector('.workbook-private').hidden, 'private panel library')
+    privatePanel.doc.querySelector('[data-workbook-view="services"]').click()
+    const beforePrivatePanel = h.created.length
+    privatePanel.doc.querySelector('.service-icon.excel').closest('a').click()
+    await until(() => h.created.length === beforePrivatePanel + 1 && privatePanel.doc.getElementById('workbooks-view').hidden,
+      'private embedded panel service launch')
+    equal(h.created.at(-1), { url: 'https://excel.cloud.microsoft/', windowId: 4, active: true },
+      'The real embedded panel preserves its private window without access to the tabs API')
+    const privatePopup = await makePage('start', 4)
+    await until(() => privatePopup.doc.querySelector('.workbook-private')?.hidden === false, 'private toolbar popup library')
+    privatePopup.doc.querySelector('[data-workbook-view="services"]').click()
+    const beforePrivatePopup = h.created.length
+    privatePopup.doc.querySelector('.service-icon.sheets').closest('a').click()
+    await until(() => h.created.length === beforePrivatePopup + 1 && privatePopup.win.closedByList, 'private popup service launch')
+    equal(h.created.at(-1), { url: 'https://docs.google.com/spreadsheets/', windowId: 4, active: true },
+      'The real toolbar popup opens a service in its private window and closes after success')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

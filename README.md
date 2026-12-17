@@ -467,7 +467,9 @@ and guide tab. Recent is selected initially. The chosen tab survives list refres
 and switching back from settings while the window stays open. Use the left/right
 arrow keys, Home, or End to switch tabs from the keyboard. Services includes
 CryptPad, Excel, Google Sheets, ONLYOFFICE, WPS Sheets, and Zoho Sheet in
-alphabetical order in both windows.
+alphabetical order in both windows. Service buttons open a new tab in the window
+where you use them, preserving private/incognito browsing. Ctrl-click (Cmd-click
+on macOS) or middle-click opens the service in a background tab in that window.
 Closing and reopening the floating panel returns to settings, even when
 **Recent / Open** was showing. Reopening selects the active scope and retains the
 chosen guide tab.
