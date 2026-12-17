@@ -166,9 +166,9 @@ function installLocalizationMock(browserLanguage, rootUrl) {
     assert(shared.aboutCalls.length === 3, 'About can be retried after a tab-creation failure')
     const projectLinks = [...about.doc.querySelectorAll('.project-links a')]
     assert(projectLinks.map(link => link.href).join('|') ===
-      'https://luismica.github.io/spreadsheet-crosshair/|https://github.com/LuisMiCa/spreadsheet-crosshair|https://github.com/LuisMiCa/spreadsheet-crosshair/issues' &&
-      projectLinks.every(link => link.target === '_blank' && link.relList.contains('noopener')),
-      'Project links lead to this fork and open safely outside the About page')
+      'https://luismica.github.io/spreadsheet-crosshair/|https://github.com/LuisMiCa/spreadsheet-crosshair|https://github.com/LuisMiCa/spreadsheet-crosshair/issues|mailto:lumica.tools@gmail.com' &&
+      projectLinks.filter(link => link.protocol === 'https:').every(link => link.target === '_blank' && link.relList.contains('noopener')),
+      'Project links open this fork safely in a new tab or offer support through the configured email handler')
     await until(() => start.doc.querySelector('.workbook-open strong'), 'localized workbook row')
     const workbookTabs = [...start.doc.querySelectorAll('[data-workbook-view]')]
     assert(workbookTabs.map(button => button.textContent).join('|') === 'Recentes|Abertas|Serviços',
@@ -224,8 +224,10 @@ function installLocalizationMock(browserLanguage, rootUrl) {
         about.doc.querySelector('[data-i18n="about_supported_services"]').textContent === catalog.about_supported_services.message &&
         about.doc.querySelector('#privacy-heading').textContent === catalog.privacy.message &&
         about.doc.querySelector('[data-i18n="privacy_security"]').textContent === catalog.privacy_security.message &&
+        about.doc.querySelector('[data-i18n="project_email_support"]').textContent === catalog.project_email_support.message &&
+        about.doc.querySelector('.support-note').textContent === catalog.email_support_hint.message &&
         about.doc.querySelector('[data-i18n="privacy_storage"]').closest('section').getAttribute('aria-labelledby') === 'saved-data-heading',
-        `${locale}: About explains the purpose, supported services, privacy/security and saved data in the correct sections`)
+        `${locale}: About explains the purpose, supported services, email support, privacy/security and saved data in the correct sections`)
       const note = panel.doc.querySelector('.language-note').textContent
       const correctionUrl = 'https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml'
       assert(note && about.doc.querySelector('.translation-note').textContent === note && !note.includes('translation_note') &&
@@ -243,6 +245,17 @@ function installLocalizationMock(browserLanguage, rootUrl) {
             return rect.left >= 0 && rect.right <= width &&
               panel.doc.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === control
           }), `${locale}: the ${width}px layout fits and the thin footer controls remain usable`)
+        const scroller = panel.doc.getElementById('panel-scroll')
+        scroller.scrollTop = scroller.scrollHeight
+        await tick()
+        const scopeBounds = panel.doc.querySelector('.scopes').getBoundingClientRect()
+        const tabsBounds = panel.doc.getElementById('guide-tabs').getBoundingClientRect()
+        const activeTab = panel.doc.querySelector('#guide-tabs [aria-selected="true"]')
+        const activeBounds = activeTab.getBoundingClientRect()
+        assert(Math.abs(scopeBounds.top - panel.doc.querySelector('.app-header').getBoundingClientRect().bottom) < 1 &&
+          Math.abs(tabsBounds.top - scopeBounds.bottom) < 1 &&
+          panel.doc.elementFromPoint(activeBounds.x + activeBounds.width / 2, activeBounds.y + activeBounds.height / 2) === activeTab,
+          `${locale}: the ${width}px sticky headers fit translated labels without overlap or lost guide controls`)
         about.frame.style.width = `${width}px`
         await tick()
         const languageButton = about.doc.querySelector('.language-toggle').getBoundingClientRect()

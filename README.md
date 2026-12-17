@@ -3,6 +3,7 @@
 [Website](https://luismica.github.io/spreadsheet-crosshair/) ·
 [Source code](https://github.com/LuisMiCa/spreadsheet-crosshair) ·
 [Report an issue](https://github.com/LuisMiCa/spreadsheet-crosshair/issues) ·
+[Email support](mailto:lumica.tools@gmail.com) ·
 [Contribute](CONTRIBUTING.md)
 
 Row and column guides for **Google Sheets**, **Microsoft Excel Online**,
@@ -51,20 +52,27 @@ are planned.
   scheduled around selection and scroll updates.
 - Local processing and settings storage. No analytics or data uploads.
 
+## Browser compatibility
+
+Supported desktop browsers are **Chrome**, **Microsoft Edge**, **Brave**, and
+**Firefox**. Brave has been manually tested alongside Chrome and Edge. Other
+Chromium-based desktop browsers have not been verified.
+
 ## Install from GitHub before the store release
 
 Open [GitHub Releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases)
 and expand **Assets** for the version you want to try. Download the package
-ending in **`-chrome.zip`** for Chrome or Microsoft Edge, or **`-firefox.zip`** for
-Firefox. These packages are ready to load; Python is only needed when building
-from source. GitHub's automatic **Source code (zip)** download is the repository
+ending in **`-chrome.zip`** for Chrome, Microsoft Edge or Brave, or
+**`-firefox.zip`** for Firefox. These packages are ready to load; Python is only
+needed when building from source. GitHub's automatic **Source code (zip)** download is the repository
 archive and contains the Chrome manifest, so Firefox users should use the
 Firefox release asset.
 
-### Chrome and Microsoft Edge
+### Chrome, Microsoft Edge and Brave
 
 1. Extract the `-chrome.zip` package into a folder you intend to keep.
-2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+2. Open `chrome://extensions` in Chrome, `edge://extensions` in Edge, or
+   `brave://extensions` in Brave.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select the extracted folder containing
    `manifest.json`.
@@ -128,8 +136,8 @@ unsigned. Updates from GitHub are installed manually.
 
 ### Building from source
 
-Chrome and Edge can load a checkout of this repository directly using **Load
-unpacked**. For Firefox, use Python 3.10 or later to build the Firefox-specific
+Chrome, Edge and Brave can load a checkout of this repository directly using
+**Load unpacked**. For Firefox, use Python 3.10 or later to build the Firefox-specific
 package:
 
 ```sh
@@ -588,9 +596,15 @@ Report bugs and suggest features in
 [this project's issue tracker](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
 Translation corrections are welcome through the
 [translation form](https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml).
+
+**Email support:** [lumica.tools@gmail.com](mailto:lumica.tools@gmail.com).
+Use this option if you don't have a GitHub account or prefer not to create one
+just to report an issue. Bug reports, feature suggestions and translation
+corrections are welcome by email too.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, checks, and translation guidelines.
-The About page links to this fork's website, source code and support; the original
-author remains credited separately.
+The About page links to this fork's website, source code, GitHub Issues and email
+support; the original author remains credited separately.
 
 ## Development and checks
 

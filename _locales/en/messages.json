@@ -624,7 +624,7 @@
     "message": "restores guide defaults and removes saved workbook and worksheet settings. Your language choice, recent workbooks and Remember preference are kept."
   },
   "privacy_recent_controls": {
-    "message": "lets you remove individual recent entries or clear the list. Turning Remember off also clears the list and stops saving recents."
+    "message": "You can remove individual recent entries or clear the list. Turning Remember off also clears the list and stops saving recents."
   },
   "privacy_full": {
     "message": "Read the full privacy policy (English)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Report an issue"
+  },
+  "project_email_support": {
+    "message": "Email support"
+  },
+  "email_support_hint": {
+    "message": "Email support is available if you don't have a GitHub account or prefer not to create one."
   },
   "translation_note": {
     "message": "Translations were made with AI. Corrections are welcome."

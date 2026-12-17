@@ -4,6 +4,11 @@ Source code: https://github.com/LuisMiCa/spreadsheet-crosshair
 
 Report bugs, propose features, and suggest translation corrections through
 [GitHub Issues](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+**Email support:** [lumica.tools@gmail.com](mailto:lumica.tools@gmail.com).
+Use email if you don't have a GitHub account or prefer not to create one just to
+report an issue. You can also send feature suggestions and translation corrections.
+
 Pull requests are welcome. For a larger change, describe the intended behavior
 in an issue first so the implementation can be discussed.
 
@@ -17,7 +22,8 @@ cd spreadsheet-crosshair
 ```
 
 There are no runtime dependencies to install. JavaScript and CSS are shipped
-directly. Load the directory using **Load unpacked** in Chrome or Microsoft Edge.
+directly. Load the directory using **Load unpacked** in Chrome, Microsoft Edge or
+Brave.
 For Firefox, use Python 3.10 or later to build the Firefox ZIP and load it as a
 temporary add-on at `about:debugging#/runtime/this-firefox`:
 
@@ -44,7 +50,8 @@ python tools/package.py --browser all
 
 The browser fixtures use an installed Chromium browser and a temporary profile.
 Run checks relevant to the change, and describe the validation in the pull request.
-The Chrome package also serves Microsoft Edge. Firefox uses its own manifest.
+The Chrome package also serves Microsoft Edge and Brave. Firefox uses its own
+manifest.
 Keep the Firefox extension ID stable and the data declaration consistent with
 what the extension actually does.
 

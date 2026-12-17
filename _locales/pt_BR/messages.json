@@ -624,7 +624,7 @@
     "message": "restaura os valores padrão das guias e remove as configurações próprias das pastas de trabalho e planilhas. O idioma escolhido, as pastas de trabalho recentes e a preferência de histórico são mantidos."
   },
   "privacy_recent_controls": {
-    "message": "permite remover entradas recentes ou limpar a lista. Desativar o histórico também limpa a lista e impede que novos recentes sejam salvos."
+    "message": "Você pode remover entradas recentes ou limpar a lista. Desativar o histórico também limpa a lista e impede que novos recentes sejam salvos."
   },
   "privacy_full": {
     "message": "Ler a política de privacidade completa (em inglês)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Relatar um problema"
+  },
+  "project_email_support": {
+    "message": "Suporte por e-mail"
+  },
+  "email_support_hint": {
+    "message": "O suporte por e-mail está disponível se você não tiver uma conta no GitHub ou preferir não criar uma."
   },
   "translation_note": {
     "message": "As traduções foram feitas com IA. Correções são bem-vindas."

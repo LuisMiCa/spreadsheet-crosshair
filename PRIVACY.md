@@ -181,8 +181,10 @@ preferences remain in extension messaging and local storage.
 
 ## Questions
 
-For privacy questions, contact Luis Carvalho through the project's
+For privacy questions, email Luis Carvalho at `lumica.tools@gmail.com` or use the project's
 [GitHub issues](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+Email support is available if you don't have a GitHub account or prefer not to create one.
+The email link uses your configured email app; you choose what to include and send.
 The website, source-code, support and translation-correction links open external
 pages only when you choose them. The extension does not attach spreadsheet data
 or saved settings to these links. GitHub and the spreadsheet services handle

@@ -624,7 +624,7 @@
     "message": "restaura los valores predeterminados de las guías y elimina los ajustes de libros y hojas. Se conservan el idioma, los libros recientes y la preferencia del historial."
   },
   "privacy_recent_controls": {
-    "message": "permite quitar entradas recientes o borrar la lista. Desactivar el historial también borra la lista y deja de guardar recientes."
+    "message": "Puedes quitar entradas recientes o borrar la lista. Desactivar el historial también borra la lista y deja de guardar recientes."
   },
   "privacy_full": {
     "message": "Leer la política de privacidad completa (en inglés)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Informar de un problema"
+  },
+  "project_email_support": {
+    "message": "Asistencia por correo electrónico"
+  },
+  "email_support_hint": {
+    "message": "Puedes recibir asistencia por correo electrónico si no tienes una cuenta de GitHub o prefieres no crear una."
   },
   "translation_note": {
     "message": "Las traducciones se hicieron con IA. Agradecemos las correcciones."

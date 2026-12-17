@@ -624,7 +624,7 @@
     "message": "會還原輔助線預設值，並移除活頁簿及工作表的已儲存設定。語言選擇、最近使用的活頁簿與記錄偏好會保留。"
   },
   "privacy_recent_controls": {
-    "message": "可移除個別最近記錄或清空清單。關閉記錄功能也會清空清單並停止儲存最近記錄。"
+    "message": "您可以移除個別最近記錄或清空清單。關閉記錄功能也會清空清單並停止儲存最近記錄。"
   },
   "privacy_full": {
     "message": "閱讀完整隱私權政策（英文）"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "回報問題"
+  },
+  "project_email_support": {
+    "message": "電子郵件支援"
+  },
+  "email_support_hint": {
+    "message": "如果您沒有 GitHub 帳號或不想建立帳號，可以透過電子郵件取得支援。"
   },
   "translation_note": {
     "message": "翻譯由 AI 完成，歡迎提供修正建議。"

@@ -624,7 +624,7 @@
     "message": "ripristina le guide predefinite e rimuove le impostazioni di cartelle di lavoro e fogli. Conserva la lingua, le cartelle di lavoro recenti e la preferenza di memorizzazione."
   },
   "privacy_recent_controls": {
-    "message": "consente di rimuovere singole voci recenti o cancellare l'elenco. Disattivare la memorizzazione cancella anche l'elenco e interrompe il salvataggio dei recenti."
+    "message": "Puoi rimuovere singole voci recenti o cancellare l'elenco. Disattivare la memorizzazione cancella anche l'elenco e interrompe il salvataggio dei recenti."
   },
   "privacy_full": {
     "message": "Leggi l'informativa completa sulla privacy (in inglese)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Segnala un problema"
+  },
+  "project_email_support": {
+    "message": "Assistenza via email"
+  },
+  "email_support_hint": {
+    "message": "L'assistenza via email è disponibile se non hai un account GitHub o preferisci non crearne uno."
   },
   "translation_note": {
     "message": "Le traduzioni sono state realizzate con l'IA. Le correzioni sono benvenute."

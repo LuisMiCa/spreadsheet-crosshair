@@ -624,7 +624,7 @@
     "message": "rétablit les repères par défaut et supprime les paramètres des classeurs et feuilles. La langue, les classeurs récents et la préférence de mémorisation sont conservés."
   },
   "privacy_recent_controls": {
-    "message": "permet de retirer des entrées récentes ou d'effacer la liste. Désactiver la mémorisation efface aussi la liste et arrête l'enregistrement des récents."
+    "message": "Vous pouvez retirer des entrées récentes ou effacer la liste. Désactiver la mémorisation efface aussi la liste et arrête l'enregistrement des récents."
   },
   "privacy_full": {
     "message": "Lire la politique de confidentialité complète (en anglais)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Signaler un problème"
+  },
+  "project_email_support": {
+    "message": "Assistance par e-mail"
+  },
+  "email_support_hint": {
+    "message": "L’assistance par e-mail est disponible si vous n’avez pas de compte GitHub ou préférez ne pas en créer un."
   },
   "translation_note": {
     "message": "Les traductions ont été réalisées avec l'IA. Vos corrections sont les bienvenues."

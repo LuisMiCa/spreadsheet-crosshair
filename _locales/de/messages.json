@@ -624,7 +624,7 @@
     "message": "stellt die Standardmarkierungen wieder her und entfernt gespeicherte Einstellungen für Arbeitsmappen und Blätter. Sprachwahl, zuletzt verwendete Arbeitsmappen und die Verlaufseinstellung bleiben erhalten."
   },
   "privacy_recent_controls": {
-    "message": "ermöglicht das Entfernen einzelner Einträge oder das Leeren der Liste. Das Deaktivieren des Verlaufs leert ebenfalls die Liste und beendet das Speichern."
+    "message": "Sie können einzelne Einträge entfernen oder die Liste leeren. Das Deaktivieren des Verlaufs leert ebenfalls die Liste und beendet das Speichern."
   },
   "privacy_full": {
     "message": "Vollständige Datenschutzerklärung lesen (Englisch)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Problem melden"
+  },
+  "project_email_support": {
+    "message": "Support per E-Mail"
+  },
+  "email_support_hint": {
+    "message": "Support per E-Mail ist verfügbar, wenn Sie kein GitHub-Konto haben oder keines erstellen möchten."
   },
   "translation_note": {
     "message": "Die Übersetzungen wurden mit KI erstellt. Korrekturen sind willkommen."

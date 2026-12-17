@@ -624,7 +624,7 @@
     "message": "repõe as predefinições das guias e remove as definições próprias dos livros e das folhas. O idioma escolhido, os livros recentes e a preferência de memorização são mantidos."
   },
   "privacy_recent_controls": {
-    "message": "permite remover entradas recentes ou limpar a lista. Desativar a memorização também limpa a lista e impede que sejam guardados novos recentes."
+    "message": "Pode remover entradas recentes ou limpar a lista. Desativar a memorização também limpa a lista e impede que sejam guardados novos recentes."
   },
   "privacy_full": {
     "message": "Ler a política de privacidade completa (em inglês)"
@@ -652,6 +652,12 @@
   },
   "project_support": {
     "message": "Comunicar um problema"
+  },
+  "project_email_support": {
+    "message": "Apoio por email"
+  },
+  "email_support_hint": {
+    "message": "O apoio por email está disponível se não tiver uma conta GitHub ou preferir não criar uma."
   },
   "translation_note": {
     "message": "As traduções foram feitas com IA. Agradecemos as correções."
