@@ -55,16 +55,19 @@ class WpsSdkGeometry {
       return rect ? { ...rect, clip: pane.clip } : null
     }
     const selected = []
+    const selections = [], selectedKeys = []
     const ranges = layout.getSelections?.()
     if (Array.isArray(ranges)) for (const value of ranges.slice(0, 32)) {
       const range = this.range(value)
       if (!range) continue
+      const key = [range.rowFrom, range.rowTo, range.colFrom, range.colTo].join(':')
+      if (!selections.includes(key)) selections.push(key)
       for (const pane of panes) {
         const visible = this.range({ rowFrom: Math.max(range.rowFrom, pane.have.rowFrom),
           rowTo: Math.min(range.rowTo, pane.have.rowTo), colFrom: Math.max(range.colFrom, pane.have.colFrom),
           colTo: Math.min(range.colTo, pane.have.colTo) })
         const rect = visible && metric(visible, pane)
-        if (rect) selected.push(rect)
+        if (rect) { selected.push(rect); selectedKeys.push(key) }
       }
     }
     let hovered
@@ -85,6 +88,7 @@ class WpsSdkGeometry {
     const sheetId = sheet.getStId?.(), sheetName = sheet.getName?.()
     if (!['string', 'number'].includes(typeof sheetId)) return null
     return { gridId: 'et_grid', viewport, selected: selected.slice(0, 128), hovered,
+      selections, selectedKeys: selectedKeys.slice(0, 128),
       layoutKey: JSON.stringify(panes.map(pane => [pane.screen, pane.logical, pane.have,
         coordination.getColPos(pane.have.colTo), coordination.getRowPos(pane.have.rowTo)])),
       sheetId: String(sheetId).slice(0, 256), sheetName: typeof sheetName === 'string' ? sheetName.slice(0, 200) : '' }

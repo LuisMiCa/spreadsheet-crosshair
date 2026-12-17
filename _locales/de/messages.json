@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "Markierungen für die ausgewählten Zellen."
   },
+  "hide_while_dragging": {
+    "message": "Hilfslinien beim Ziehen einer Auswahl ausblenden"
+  },
+  "hide_while_dragging_hint": {
+    "message": "Die Hilfslinien für die Auswahl erscheinen wieder, sobald Sie die Maustaste loslassen."
+  },
+  "simplify_selections": {
+    "message": "Mehrfachauswahl vereinfachen"
+  },
+  "simplify_selections_hint": {
+    "message": "Wenn Zeilen- und Spaltenhilfslinien aktiviert sind, Hilfslinien nur für die aktive Auswahl anzeigen."
+  },
   "guides": {
     "message": "Markierungen"
   },

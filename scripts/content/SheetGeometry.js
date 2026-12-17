@@ -2,6 +2,47 @@
 /// <reference path="./types.js" />
 
 class SheetGeometry {
+  static validSelectionGroups(data) {
+    if (data.selections === undefined && data.selectedKeys === undefined && data.activeSelection === undefined) return true
+    if (!Array.isArray(data.selections) || data.selections.length > 32 ||
+      !data.selections.every(key => typeof key === 'string' && key.length > 0 && key.length <= 96) ||
+      !Array.isArray(data.selectedKeys) || data.selectedKeys.length !== data.selected.length) return false
+    const keys = new Set(data.selections)
+    return keys.size === data.selections.length && data.selectedKeys.every(key => keys.has(key)) &&
+      (data.activeSelection == null || keys.has(data.activeSelection))
+  }
+
+  static selectionGroups(data, relative) {
+    if (!data?.selections) return undefined
+    const groups = new Map(data.selections.map(key => [key, { key, rects: [], active: key === data.activeSelection }]))
+    data.selected.forEach((rect, index) => groups.get(data.selectedKeys[index]).rects.push(relative(rect)))
+    return [...groups.values()]
+  }
+
+  static joinSelectionFragments(groups) {
+    const touching = (a, b) => {
+      const x = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+      const y = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+      return x > 0 && y >= -0.5 || y > 0 && x >= -0.5
+    }
+    const result = []
+    for (const group of groups) {
+      const joined = { ...group, rects: [...group.rects], keys: [group.key] }
+      for (let index = result.length - 1; index >= 0; index--) {
+        const other = result[index]
+        if (!joined.rects.some(a => other.rects.some(b => touching(a, b)))) continue
+        joined.rects.push(...other.rects)
+        joined.keys.push(...other.keys)
+        joined.active ||= other.active
+        result.splice(index, 1)
+        index = result.length
+      }
+      joined.key = joined.keys.sort().join('/')
+      result.push(joined)
+    }
+    return result
+  }
+
   /** @type {{
    * rects: WeakMap<Element, DOMRect>,
    * clients: WeakMap<Element, DOMRect>,

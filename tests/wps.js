@@ -27,6 +27,28 @@
     equal(locator.getHighlightRectList(), [{ x: 120, y: 70, width: 120, height: 50, clip }],
       'Variable cell dimensions are read in native layout units, independently of canvas DPI')
     assert(visible('active').length === 2, 'The real application draws selected row and column guides')
+    const originalRange = ranges[0], originalRect = locator.getHighlightRectList()[0]
+    ranges.push({ rowFrom: 3, rowTo: 3, colFrom: 2, colTo: 2 })
+    await notify()
+    equal(app._selectedRects().map(rect => rect.x), [240], 'The newly added logical range receives the simplified guides')
+    ranges.reverse()
+    await notify()
+    equal(app._selectedRects().map(rect => rect.x), [240], 'Reordering native ranges does not move focus')
+    for (const mode of ['row', 'column']) {
+      app.options.selected.mode = mode
+      equal(app._selectedRects().length, 2, 'Single-axis guides continue to cover all ranges')
+    }
+    app.options.selected.mode = 'crosshair'
+    app.options.selected.simplifySelections = false
+    equal(app._selectedRects().length, 2, 'The checkbox can restore both axes for every range')
+    app.options.selected.simplifySelections = true
+    const origin = locator.getSheetContainer().getBoundingClientRect()
+    app.selectionPoint = { x: origin.x + originalRect.x + originalRect.width / 2,
+      y: origin.y + originalRect.y + originalRect.height / 2 }
+    app.update()
+    equal(app._selectedRects().map(rect => rect.x), [120], 'A pointer focus gesture selects an existing logical range')
+    ranges = [originalRange]
+    await notify()
     const paintedAboveGrid = guide => {
       const bounds = guide.getBoundingClientRect()
       guide.style.pointerEvents = 'auto'
@@ -90,6 +112,8 @@
     addPane(120, 50, 470, 240, { rowFrom: 1, rowTo: 8, colFrom: 1, colTo: 5 }, 80, 30)
     ranges = [{ rowFrom: 0, rowTo: 2, colFrom: 0, colTo: 1 }]; await notify()
     const frozen = locator.getHighlightRectList()
+    assert(locator.getSelectionGroups().length === 1 && locator.getSelectionGroups()[0].rects.length === 4,
+      'Frozen panes do not turn one logical range into multiple selections')
     assert(frozen.length === 4 && new Set(frozen.map(rect => JSON.stringify(rect.clip))).size === 4,
       'Selections spanning frozen panes use independent clipping rectangles')
     equal(hover(100, 95)[0].clip, { x: 40, y: 20, width: 80, height: 30 }, 'Frozen-corner hover uses the fixed pane')

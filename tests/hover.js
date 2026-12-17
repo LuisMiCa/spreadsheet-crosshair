@@ -130,6 +130,44 @@ const drawGrid = (scroll = 0, density = 1) => {
   await flush()
   activeOnly()
 
+  // Modifier presses and key repeats can interleave with pointer movement.
+  // They must not alternately clear and restore the hovered guides.
+  for (const [key, modifier] of [['Control', 'ctrlKey'], ['Shift', 'shiftKey'],
+    ['Alt', 'altKey'], ['Meta', 'metaKey'], ['AltGraph', 'altKey']]) {
+    pointer(320, 170)
+    await flush()
+    for (const repeat of [false, true, true]) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key, [modifier]: true, repeat }))
+      await flush()
+      withDomHover()
+      assert(app.hoverPoint?.x === 320, `${key} alone preserves hover through initial and repeated keydown events`)
+      pointer(321, 171, 'pointermove', { [modifier]: true })
+      await flush()
+      withDomHover()
+      pointer(320, 170, 'pointermove', { [modifier]: true })
+      await flush()
+    }
+    window.dispatchEvent(new KeyboardEvent('keyup', { key }))
+    await flush()
+    withDomHover()
+  }
+  for (const key of ['ArrowRight', 'c', 'Escape']) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true }))
+    await flush()
+    activeOnly()
+    pointer(320, 170, 'pointermove', { ctrlKey: true })
+    await flush()
+    withDomHover()
+  }
+  pointer(320, 170, 'pointerdown', { buttons: 1, ctrlKey: true })
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', ctrlKey: true, repeat: true }))
+  pointer(321, 171, 'pointermove', { buttons: 1, ctrlKey: true })
+  await flush()
+  activeOnly()
+  pointer(321, 171, 'pointerup', { ctrlKey: true })
+  await flush()
+  withDomHover()
+
   pointer(320, 170, 'pointerdown', { buttons: 1 })
   await flush()
   activeOnly()
@@ -139,6 +177,8 @@ const drawGrid = (scroll = 0, density = 1) => {
   pointer(320, 170, 'pointermove', { pointerType: 'touch' })
   await flush()
   activeOnly()
+
+  await runSelectionDragTests()
 
   selected.style.height = '23px'
   for (const density of [1, 2]) {
@@ -396,6 +436,8 @@ const drawGrid = (scroll = 0, density = 1) => {
   runExcelTileTests()
   runExcelKeyTests()
   runSettingsTests()
+  runMultipleSelectionTests()
+  await runMultipleSelectionInteractionTests()
   runGuideStyleTests()
   await runPanelPreviewTests()
   results.textContent = `PASS: ${assertions} assertions`

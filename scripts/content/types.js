@@ -12,6 +12,7 @@
 /**
  * @typedef {Object} ActiveCellLocator
  * @property {() => Array<HighlightRect>} getHighlightRectList
+ * @property {() => Array<{key: string, rects: Array<HighlightRect>, active?: boolean, stable?: boolean}>} [getSelectionGroups]
  * @property {() => HTMLElement | undefined | null} getSheetContainer
  * @property {(element: Element) => HighlightRect} [getClipRect]
  * @property {(canvas: HTMLCanvasElement, point: { x: number, y: number }, axes: { row?: boolean, column?: boolean }) => HighlightRect | undefined} [getHoverCanvasRect]

@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "चयनित सेल के लिए गाइड।"
   },
+  "hide_while_dragging": {
+    "message": "चयन खींचते समय गाइड छिपाएँ"
+  },
+  "hide_while_dragging_hint": {
+    "message": "माउस बटन छोड़ने पर चयन के गाइड फिर दिखाई देते हैं।"
+  },
+  "simplify_selections": {
+    "message": "एकाधिक चयन सरल बनाएँ"
+  },
+  "simplify_selections_hint": {
+    "message": "पंक्ति और स्तंभ दोनों के गाइड चालू होने पर, केवल सक्रिय चयन के लिए गाइड दिखाएँ।"
+  },
   "guides": {
     "message": "गाइड"
   },

@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "Repères des cellules sélectionnées."
   },
+  "hide_while_dragging": {
+    "message": "Masquer les guides pendant la sélection par glissement"
+  },
+  "hide_while_dragging_hint": {
+    "message": "Les guides de sélection réapparaissent lorsque vous relâchez le bouton de la souris."
+  },
+  "simplify_selections": {
+    "message": "Simplifier les sélections multiples"
+  },
+  "simplify_selections_hint": {
+    "message": "Lorsque les guides de ligne et de colonne sont activés, afficher les guides uniquement pour la sélection active."
+  },
   "guides": {
     "message": "Repères"
   },

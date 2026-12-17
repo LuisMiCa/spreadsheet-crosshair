@@ -24,6 +24,28 @@
     equal(locator.getHighlightRectList(), [{ x: 121, y: 71, width: 120, height: 50, clip }],
       'Selection uses native variable column widths and row heights, independent of bitmap DPI')
     assert(visible('active').length === 2, 'The actual application paints selected row and column guides')
+    const originalRange = ranges[0], originalRect = locator.getHighlightRectList()[0]
+    ranges.push({ startRow: 3, endRow: 3, startCol: 2, endCol: 2 })
+    await notify()
+    equal(app._selectedRects().map(rect => rect.x), [241], 'The newly added logical range receives the simplified guides')
+    ranges.reverse()
+    await notify()
+    equal(app._selectedRects().map(rect => rect.x), [241], 'Reordering native ranges does not move focus')
+    for (const mode of ['row', 'column']) {
+      app.options.selected.mode = mode
+      equal(app._selectedRects().length, 2, 'Single-axis guides continue to cover all ranges')
+    }
+    app.options.selected.mode = 'crosshair'
+    app.options.selected.simplifySelections = false
+    equal(app._selectedRects().length, 2, 'The checkbox can restore both axes for every range')
+    app.options.selected.simplifySelections = true
+    const origin = locator.getSheetContainer().getBoundingClientRect()
+    app.selectionPoint = { x: origin.x + originalRect.x + originalRect.width / 2,
+      y: origin.y + originalRect.y + originalRect.height / 2 }
+    app.update()
+    equal(app._selectedRects().map(rect => rect.x), [121], 'A pointer focus gesture selects an existing logical range')
+    ranges = [originalRange]
+    await notify()
     equal(hover(300, 200), [{ x: 241, y: 121, width: 60, height: 25, clip }], 'Hover finds a different cell without changing selection')
     equal(ranges[0], { startRow: 2, endRow: 2, startCol: 1, endCol: 1 }, 'Hover never writes the native selection')
     for (const point of [[50, 120], [100, 70], [635, 160], [200, 355]]) equal(hover(...point), [], 'Headers, scrollbar edge and outside points hide hover guides')
@@ -48,6 +70,8 @@
     ranges = [{ startRow: 0, endRow: 2, startCol: 0, endCol: 1 }]
     await notify('freeze')
     const frozen = locator.getHighlightRectList()
+    assert(locator.getSelectionGroups().length === 1 && locator.getSelectionGroups()[0].rects.length === 4,
+      'Frozen panes do not turn one logical range into multiple selections')
     assert(frozen.length === 4 && new Set(frozen.map(rect => JSON.stringify(rect.clip))).size === 4,
       'A selection crossing frozen rows and columns has four independently clipped regions')
     equal(hover(100, 95)[0].clip, { x: 41, y: 21, width: 80, height: 30 }, 'Frozen-corner hover uses its own pane')

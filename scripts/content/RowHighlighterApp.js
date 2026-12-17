@@ -28,6 +28,9 @@ class RowHighlighterApp {
     this.hoverPoint = null
     /** @type {{ x: number, y: number } | null} */
     this.lastHoverPoint = null
+    this.pointerButtons = 0
+    this.selectionDragging = false
+    this.resetSelectionFocus()
     /** @type {Set<Node>} */
     this.geometryDependencies = new Set()
   }
@@ -36,8 +39,49 @@ class RowHighlighterApp {
     this.options = CrosshairSettings.options(options)
   }
 
+  resetSelectionFocus() {
+    this.selectionKeys = new Set()
+    this.activeSelectionKey = null
+    this.selectionPoint = null
+  }
+
+  _selectedRects() {
+    const groups = this.locator.getSelectionGroups?.()
+    if (!groups) return this.locator.getHighlightRectList()
+    const keys = new Set(groups.map(group => group.key))
+    const added = groups.filter(group => !this.selectionKeys.has(group.key))
+    // Repainted DOM nodes are not evidence of a newly selected logical range.
+    const newRanges = added.filter(group => group.stable !== false)
+    const changed = keys.size !== this.selectionKeys.size || added.length > 0
+    const native = groups.filter(group => group.active)
+    const sheet = this.locator.getSheetContainer()
+    const origin = sheet && SheetGeometry.rect(sheet)
+    const point = origin && this.selectionPoint && {
+      x: this.selectionPoint.x - origin.x, y: this.selectionPoint.y - origin.y,
+    }
+    const focused = point ? groups.filter(group => group.rects.some(rect => {
+      const clip = rect.clip ?? rect
+      return point.x >= Math.max(rect.x, clip.x) && point.x < Math.min(rect.x + rect.width, clip.x + clip.width) &&
+        point.y >= Math.max(rect.y, clip.y) && point.y < Math.min(rect.y + rect.height, clip.y + clip.height)
+    })) : []
+    const active = focused.length === 1 ? focused[0]
+      : native.length === 1 ? native[0]
+      : newRanges.length === 1 ? newRanges[0]
+      : groups.length === 1 ? groups[0] : null
+    if (active) this.activeSelectionKey = active.key
+    else if (point || !keys.has(this.activeSelectionKey)) this.activeSelectionKey = null
+    if (focused.length === 1 || changed) this.selectionPoint = null
+    this.selectionKeys = keys
+    if (!this.options.selected.simplifySelections || this.options.selected.mode !== 'crosshair' || groups.length < 2) {
+      return groups.flatMap(group => group.rects)
+    }
+    // Ambiguous focus must not leave a previous, inactive range highlighted.
+    return groups.find(group => group.key === this.activeSelectionKey)?.rects ?? []
+  }
+
   get isHoverEnabled() {
-    return !this.options.guidesHidden && this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
+    return this.pointerButtons === 0 && !this.options.guidesHidden &&
+      this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
   }
 
   update() {
@@ -52,8 +96,9 @@ class RowHighlighterApp {
     const viewport = sheet
       ? this.locator.getViewport?.() ?? SheetGeometry.viewport(sheet)
       : { x: 0, y: 0, width: 0, height: 0 }
-    const activeRects = !this.options.guidesHidden && this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
-      ? this.locator.getHighlightRectList() : []
+    const activeRects = !(this.selectionDragging && this.options.selected.hideWhileDragging) &&
+      !this.options.guidesHidden && this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
+      ? this._selectedRects() : []
     const hoverRects =
       this.isHoverEnabled && this.hoverPoint
         ? this.hoverLocator.getHighlightRectList(this.hoverPoint, {

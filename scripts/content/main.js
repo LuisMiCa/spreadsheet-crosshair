@@ -10,7 +10,9 @@ appContainer.id = 'rh-app-container'
 document.body.appendChild(appContainer)
 const locator = SheetContext.createLocator()
 const app = new RowHighlighterApp(appContainer, locator)
-const scheduler = new HighlightScheduler(app, location.hostname === 'docs.google.com')
+const isGoogleSheets = location.hostname === 'docs.google.com'
+const isExcel = typeof ExcelActiveCellLocator !== 'undefined' && locator instanceof ExcelActiveCellLocator
+const scheduler = new HighlightScheduler(app, isGoogleSheets, isGoogleSheets || isExcel)
 // @ts-ignore Extension API available in both supported browsers.
 const storage = chrome.storage
 let settingsState = CrosshairSettings.defaults()
@@ -24,6 +26,9 @@ let pointerPoint = null
 let settingsPanel = null
 let frameIdentity = null
 let pageActive = true
+/** @type {{ id: number | null, x: number, y: number } | null} */
+let selectionPointer = null
+const finishSelectionDrag = () => { selectionPointer = null; app.selectionDragging = false }
 const identifyFrame = () => {
   if (!frameIdentity) {
     frameIdentity = chrome.runtime.sendMessage({ type: 'frame:identify' }).then(response => {
@@ -56,6 +61,8 @@ const refreshContext = (force = false) => {
   if (force || contextKey !== key) {
     const changed = contextKey !== key
     if (sheetContext?.bookKey !== next?.bookKey || sheetContext?.tabKey !== next?.tabKey) {
+      finishSelectionDrag()
+      app.resetSelectionFocus()
       app.hoverPoint = null
       app.lastHoverPoint = null
       previewingHover = false
@@ -83,21 +90,73 @@ startupObserver.observe(document.body, { childList: true, subtree: true })
 const startupTimeout = window.setTimeout(() => startupObserver.disconnect(), 20000)
 
 const clearHover = () => { app.hoverPoint = null; updateHighlight() }
-/** @param {PointerEvent} event */
+/** @param {MouseEvent} event */
+const startsInGrid = event => {
+  const sheet = locator.getSheetContainer()
+  // Mouse capture can retarget an event outside the grid. Hit-test its actual
+  // coordinates, while still excluding controls and overlays over the cells.
+  const target = document.elementFromPoint(event.clientX, event.clientY)
+  const scrollbar = target?.closest('[class*="scrollbar" i]')
+  if (!sheet || !(target instanceof Element) || !sheet.contains(target) ||
+    target.closest('input, textarea, select, button, [contenteditable="true"], ' +
+      '[role="dialog"], [role="menu"], [role="scrollbar"], ' +
+      '[role="rowheader"], [role="columnheader"], .row-headers-background, ' +
+      '.column-headers-background, .ewr-rowhdrcontainer, .ewr-colhdrcontainer')) return false
+  // A native-scrollbar layout wrapper can contain the entire cell grid.
+  if (scrollbar && !scrollbar.contains(sheet) && !scrollbar.querySelector('canvas, [role="gridcell"], td')) return false
+  const origin = SheetGeometry.rect(sheet)
+  const viewport = locator.getViewport?.() ?? SheetGeometry.viewport(sheet)
+  return event.clientX >= origin.x + viewport.x && event.clientX < origin.x + viewport.x + viewport.width &&
+    event.clientY >= origin.y + viewport.y && event.clientY < origin.y + viewport.y + viewport.height
+}
+/** @param {PointerEvent | MouseEvent} event */
 const updateHover = (event) => {
-  if (settingsPanel?.contains(event)) return
+  const pointerType = 'pointerType' in event ? event.pointerType : 'mouse'
+  const pointerId = 'pointerId' in event ? event.pointerId : null
+  const down = event.type === 'pointerdown' || event.type === 'mousedown'
+  const move = event.type === 'pointermove' || event.type === 'mousemove'
+  const panelEvent = settingsPanel?.contains(event)
+  const previousButtons = app.pointerButtons
+  const previousDragging = app.selectionDragging
+  if (pointerType !== 'touch') app.pointerButtons = event.buttons
+  if (!(event.buttons & 1)) finishSelectionDrag()
+  else if (down && event.button === 0 && (pointerId !== null || selectionPointer?.id == null)) {
+    const gridStart = !panelEvent && pointerType !== 'touch' && startsInGrid(event)
+    selectionPointer = gridStart
+      ? { id: pointerId, x: event.clientX, y: event.clientY } : null
+    if (gridStart) app.selectionPoint = { x: event.clientX, y: event.clientY }
+  } else if (move && selectionPointer && (pointerId === null || selectionPointer.id === null || selectionPointer.id === pointerId) &&
+    Math.hypot(event.clientX - selectionPointer.x, event.clientY - selectionPointer.y) >= 4) {
+    app.selectionDragging = true
+  }
+  const interactionChanged = previousButtons !== app.pointerButtons || previousDragging !== app.selectionDragging
+  if (panelEvent) {
+    if (interactionChanged) updateHighlight()
+    return
+  }
   pointerInDocument = true
   previewingHover = false
   const previous = app.hoverPoint
-  pointerPoint = event.pointerType !== 'touch' && event.buttons === 0
+  pointerPoint = pointerType !== 'touch' && event.buttons === 0
     ? { x: event.clientX, y: event.clientY } : null
   app.hoverPoint = pointerPoint
-  if (app.isHoverEnabled &&
+  if (interactionChanged || app.selectionDragging || app.isHoverEnabled &&
     (previous?.x !== app.hoverPoint?.x || previous?.y !== app.hoverPoint?.y)) updateHighlight()
 }
 window.addEventListener('pointermove', updateHover, { capture: true, passive: true })
 window.addEventListener('pointerdown', updateHover, true)
 window.addEventListener('pointerup', updateHover, true)
+// Excel can continue a captured range drag through compatibility mouse events.
+// Both streams share the same state and renders coalesce into one frame.
+if (isExcel) {
+  for (const type of ['mousedown', 'mousemove', 'mouseup']) {
+    window.addEventListener(type, event => {
+      // Do not turn touch-generated compatibility events into mouse hover.
+      if (/** @type {any} */ (event).sourceCapabilities?.firesTouchEvents) return
+      updateHover(/** @type {MouseEvent} */ (event))
+    }, { capture: true, passive: true })
+  }
+}
 const leaveDocument = () => {
   pointerInDocument = false
   pointerPoint = null
@@ -105,15 +164,31 @@ const leaveDocument = () => {
   updateHighlight()
 }
 window.addEventListener('pointerout', event => { if (!event.relatedTarget) leaveDocument() })
-window.addEventListener('pointercancel', clearHover)
-window.addEventListener('blur', leaveDocument)
+window.addEventListener('pointercancel', () => {
+  previewingHover = false
+  app.pointerButtons = 0
+  finishSelectionDrag()
+  clearHover()
+})
+window.addEventListener('blur', () => {
+  previewingHover = false
+  app.pointerButtons = 0
+  finishSelectionDrag()
+  leaveDocument()
+})
 window.addEventListener('focus', () => { previewingHover = false })
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { previewingHover = false; app.hoverPoint = null; scheduler.stop() }
+  if (document.hidden) {
+    previewingHover = false; app.hoverPoint = null; app.pointerButtons = 0
+    finishSelectionDrag()
+    scheduler.stop()
+  }
   else updateHighlight()
 })
 window.addEventListener('pagehide', () => {
   pageActive = false
+  app.pointerButtons = 0
+  finishSelectionDrag()
   settingsPanel?.destroy()
   settingsPanel = null
   scheduler.stop()
@@ -123,7 +198,17 @@ window.addEventListener('pagehide', () => {
 })
 window.addEventListener('pageshow', () => { pageActive = true; updateHighlight() })
 window.addEventListener('click', updateHighlight)
-window.addEventListener('keydown', clearHover)
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') finishSelectionDrag()
+  if (['Tab', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
+    app.activeSelectionKey = null
+    app.selectionPoint = null
+  }
+  // Modifier-only key presses can repeat between pointer moves. Preserve hover
+  // so holding Ctrl for multiple selections does not alternate hiding/showing it.
+  if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(event.key)) updateHighlight()
+  else clearHover()
+})
 window.addEventListener('keyup', updateHighlight)
 window.addEventListener('hashchange', updateHighlight)
 window.addEventListener('popstate', updateHighlight)

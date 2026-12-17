@@ -39,6 +39,37 @@
     }
     const activeRow = visible('active').find(element => element.dataset.axis === 'row')
     equal([parseFloat(activeRow.style.top), parseFloat(activeRow.style.height)], [70, 40], 'The selected guide aligns with its cell')
+    const originalRange = view.model.selectionRange.ranges[0]
+    view.model.selectionRange.ranges = [originalRange, { c1: 2, r1: 3, c2: 2, r2: 3 }]
+    view.model.selectionRange.activeCellId = 0
+    await notify('asc_onSelectionChanged')
+    equal(app._selectedRects().map(rect => rect.x), [90], 'Native active-range identity takes priority over a newly added range')
+    view.model.selectionRange.activeCellId = 1
+    await notify('asc_onSelectionChanged')
+    equal(app._selectedRects().map(rect => rect.x), [170], 'Native focus can move between existing separate ranges')
+    for (const mode of ['row', 'column']) {
+      app.options.selected.mode = mode
+      equal(app._selectedRects().length, 2, 'Single-axis selection guides retain every native range')
+    }
+    app.options.selected.mode = 'crosshair'
+    app.options.selected.simplifySelections = false
+    equal(app._selectedRects().length, 2, 'Disabling simplification restores all native ranges')
+    app.options.selected.simplifySelections = true
+    view.model.selectionRange.ranges[0] = { c1: 1000, r1: 1000, c2: 1000, r2: 1000 }
+    view.model.selectionRange.activeCellId = 0
+    await notify('asc_onSelectionChanged')
+    equal(app._selectedRects(), [], 'An offscreen active range does not select a different visible range')
+    view.model.selectionRange.ranges = Array.from({ length: 32 }, (_, index) =>
+      ({ c1: 10 + index, r1: 10, c2: 10 + index, r2: 10 })).concat({ c1: 2, r1: 3, c2: 2, r2: 3 })
+    view.model.selectionRange.activeCellId = 32
+    await notify('asc_onSelectionChanged')
+    equal(app._selectedRects().map(rect => rect.x), [170], 'The bounded geometry payload still includes the actual active range beyond the first 32 selections')
+    view.model.selectionRange.ranges = [originalRange]
+    delete view.model.selectionRange.activeCellId
+    Asc.editor.asc_getActiveCell = () => { throw new Error('Active focus temporarily unavailable') }
+    await notify('asc_onSelectionChanged')
+    assert(locator.getHighlightRectList().length === 1, 'An unavailable optional focus getter does not break ordinary selection geometry')
+    delete Asc.editor.asc_getActiveCell
 
     let hovered = hover(260, 185)[0]
     equal(cell(hovered), { x: 170, y: 110, width: 100, height: 20,
@@ -82,6 +113,8 @@
     ])
     await notify('asc_onDocumentPlaceChanged')
     const frozenRects = locator.getHighlightRectList()
+    assert(locator.getSelectionGroups().length === 1 && locator.getSelectionGroups()[0].rects.length === 4,
+      'Frozen-pane pieces retain one logical selection identity')
     equal(frozenRects.length, 4, 'A selection crossing frozen panes is split into four visible pieces')
     equal(frozenRects.map(rect => [rect.x, rect.y, rect.width, rect.height]),
       [[30, 20, 60, 20], [30, 40, 60, 40], [90, 20, 100, 20], [90, 40, 100, 40]],
@@ -187,6 +220,9 @@
     }
     Asc.Range = PackedRange
     Asc.editor = packedApi
+    packedApi.asc_getActiveCell = () => new PackedRange(1, 2, 1, 2)
+    equal(OnlyOfficeSdkGeometry.activeCell(packedApi), { c1: 1, r1: 2, c2: 1, r2: 2 },
+      'The exported active-cell getter resolves compiled range field names')
     const packedAdapter = OnlyOfficeSdkGeometry.read(packedApi)
     equal(packedAdapter.view.getVisibleRange(), { c1: 0, r1: 0, c2: 5, r2: 8 }, 'Compiled range fields are resolved without fixed aliases')
     equal(packedAdapter.view.model.selectionRange.ranges, [{ c1: 1, r1: 2, c2: 1, r2: 2 }],

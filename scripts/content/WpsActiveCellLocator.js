@@ -24,7 +24,7 @@ class WpsActiveCellLocator {
         const data = JSON.parse(event.detail)
         if (data.id !== id || data.gridId !== 'et_grid' || !validRect(data.viewport) ||
           !Array.isArray(data.selected) || data.selected.length > 128 ||
-          !data.selected.every(rect => validRect(rect) && validRect(rect.clip)) ||
+          !data.selected.every(rect => validRect(rect) && validRect(rect.clip)) || !SheetGeometry.validSelectionGroups(data) ||
           (data.hovered && (!validRect(data.hovered) || !validRect(data.hovered.clip))) ||
           typeof data.sheetId !== 'string' || !data.sheetId || data.sheetId.length > 256 ||
           typeof data.sheetName !== 'string' || data.sheetName.length > 200) return
@@ -55,6 +55,7 @@ class WpsActiveCellLocator {
   }
   getViewport() { return this._relative(this._read()?.viewport) ?? { x: 0, y: 0, width: 0, height: 0 } }
   getHighlightRectList() { return (this._read()?.selected ?? []).map(rect => this._relative(rect)) }
+  getSelectionGroups() { return SheetGeometry.selectionGroups(this._read(), rect => this._relative(rect)) }
   getHoverRect(point) { return this._relative(this._read(point)?.hovered) }
   getSheetContainerStyle() {
     const grid = this.getSheetContainer()

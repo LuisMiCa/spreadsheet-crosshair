@@ -5,8 +5,9 @@ class HighlightScheduler {
   /**
    * @param {RowHighlighterApp} app
    * @param {boolean} [trackSheetPaints] Follow Sheets' delayed selection paints.
+   * @param {boolean} [observeSelectionChanges] Follow DOM selection paints, including Excel's mouse drags.
    */
-  constructor(app, trackSheetPaints = false) {
+  constructor(app, trackSheetPaints = false, observeSelectionChanges = trackSheetPaints) {
     this.app = app
     this.trackSheetPaints = trackSheetPaints
     /** @type {number | null} */
@@ -16,7 +17,7 @@ class HighlightScheduler {
     this.generation = 0
     /** @type {HTMLElement | null | undefined} */
     this.sheet = null
-    this.observer = trackSheetPaints
+    this.observer = observeSelectionChanges
       ? new MutationObserver((records) => this._sheetChanged(records))
       : null
   }
@@ -96,7 +97,7 @@ class HighlightScheduler {
       ))
     )
     if (!relevant) return
-    // Mutation observers run after Sheets updates the selection DOM and before
+    // Mutation observers run after the editor updates the selection DOM and before
     // that frame is painted. Waiting for another RAF adds a visible frame of lag.
     this._observeSheet()
     this._render()

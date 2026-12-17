@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "選択したセルのガイドです。"
   },
+  "hide_while_dragging": {
+    "message": "ドラッグで範囲を選択中はガイドを非表示"
+  },
+  "hide_while_dragging_hint": {
+    "message": "マウスボタンを離すと、選択範囲のガイドが再表示されます。"
+  },
+  "simplify_selections": {
+    "message": "複数選択の表示を簡略化"
+  },
+  "simplify_selections_hint": {
+    "message": "行と列の両方のガイドが有効な場合、アクティブな選択範囲のガイドのみを表示します。"
+  },
   "guides": {
     "message": "ガイド"
   },

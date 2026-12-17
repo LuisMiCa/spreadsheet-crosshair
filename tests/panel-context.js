@@ -10,7 +10,7 @@ function installPanelContextMock(seed) {
   const harness = window.panelHarness = {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
     holdContexts: false, contexts: [], contextReads: 0, holdWrites: false, saves: [],
-    shortcutReads: 0, shortcutOpens: 0, shortcuts: [
+    previews: [], shortcutReads: 0, shortcutOpens: 0, shortcuts: [
       { name: '_execute_action', shortcut: 'Alt+Shift+S' },
       { name: 'showHideGuides', shortcut: 'Alt+Shift+H' },
       { name: 'showHideSelected', shortcut: '' }, { name: 'showHideHovered', shortcut: '' },
@@ -34,7 +34,7 @@ function installPanelContextMock(seed) {
           return { ok: true, commands: structuredClone(harness.shortcuts) }
         }
         if (message.type === 'shortcuts:open') { harness.shortcutOpens++; return { ok: true } }
-        if (message.type === 'preview:hover') return { ok: true }
+        if (message.type === 'preview:hover') { harness.previews.push(message.active); return { ok: true } }
         if (message.type === 'context:get') {
           if (message.tabId !== 10 || message.frameId !== ownerFrameId) throw new Error('Context request left its owning workbook frame')
           if (seed.popup && !harness.initialSize) {
@@ -109,12 +109,12 @@ function installPanelContextMock(seed) {
     const initial = CrosshairSettings.defaults()
     CrosshairSettings.override(initial, 'book', first, true)
     CrosshairSettings.update(initial, 'book', first, 'selected', {
-      mode: 'column', style: 'lines', columnPosition: 'right', rowPosition: 'both', color: '#ec0e2f', opacity: 0.4,
+      mode: 'column', style: 'lines', columnPosition: 'right', rowPosition: 'both', color: '#ec0e2f', opacity: 0.4, hideWhileDragging: false, simplifySelections: false,
     })
     CrosshairSettings.update(initial, 'book', first, 'hovered', { mode: 'row', color: '#0eec24' })
     CrosshairSettings.override(initial, 'tab', first, true)
     CrosshairSettings.update(initial, 'tab', first, 'selected', {
-      mode: 'crosshair', style: 'lines', rowPosition: 'above', columnPosition: 'left', color: '#5c0eec', opacity: 0.6,
+      mode: 'crosshair', style: 'lines', rowPosition: 'above', columnPosition: 'left', color: '#5c0eec', opacity: 0.6, hideWhileDragging: true, simplifySelections: true,
     })
     CrosshairSettings.update(initial, 'tab', first, 'hovered', { mode: 'column', color: '#0eeccb' })
     CrosshairSettings.override(initial, 'tab', disabled, false)
@@ -158,6 +158,12 @@ function installPanelContextMock(seed) {
       for (const mode of ['selected', 'hovered']) {
         const card = doc.querySelector(`[data-mode="${mode}"]`)
         const profile = options[mode]
+        const dragControl = card.querySelector('[data-field="hideWhileDragging"]')
+        assert(mode === 'selected' ? dragControl?.checked === profile.hideWhileDragging : !dragControl,
+          `${label}: drag suppression follows the Selected scope and has no Hovered control`)
+        const multipleControl = card.querySelector('[data-field="simplifySelections"]')
+        assert(mode === 'selected' ? multipleControl?.checked === profile.simplifySelections : !multipleControl,
+          `${label}: simplification follows the Selected scope and has no Hovered control`)
         assert(card.disabled === (scope !== applied), `${label}: ${mode} can only be edited in the active scope`)
         assert(card.querySelector('.guide-diagram').dataset.mode === profile.mode &&
           card.querySelector('[data-guides-enabled]').getAttribute('aria-checked') === String(profile.mode !== 'none'),
@@ -1017,6 +1023,50 @@ function installPanelContextMock(seed) {
     promoted.host.destroy()
     assert(promoted.host.statePort === null, 'Destroying a promoted panel closes its state channel')
     promoted.ownerFrame.remove()
+    const dragPanel = await createPanel(second, CrosshairSettings.defaults())
+    dragPanel.doc.getElementById('guide-tab-selected').click()
+    const dragControl = dragPanel.doc.getElementById('selected-hideWhileDragging')
+    assert(dragControl?.checked && dragControl.labels[0].textContent.includes('Hide guides while dragging a selection') &&
+      dragPanel.doc.getElementById(dragControl.getAttribute('aria-describedby'))?.textContent.includes('release the mouse button'),
+      'Selected offers a default-enabled, labeled drag checkbox with an accessible explanation')
+    assert(!dragPanel.doc.querySelector('[data-mode="hovered"] [data-field="hideWhileDragging"]'),
+      'Hovered has no setting for its mandatory button suppression')
+    dragControl.click()
+    await until(() => dragPanel.harness.state.global.selected.hideWhileDragging === false, 'saving drag preference')
+    assert(dragPanel.harness.writes.some(message => message.type === 'settings:update' &&
+      message.mode === 'selected' && message.patch.hideWhileDragging === false),
+      'The drag checkbox persists a Selected setting through the normal save path')
+    const multipleControl = dragPanel.doc.getElementById('selected-simplifySelections')
+    assert(multipleControl.checked && multipleControl.labels[0].textContent.includes('Simplify multiple selections') &&
+      dragPanel.doc.getElementById(multipleControl.getAttribute('aria-describedby'))?.textContent.includes('active selection'),
+      'Simplification has a default-enabled checkbox and accessible explanation')
+    const lastSlider = dragPanel.doc.querySelector('[data-mode="selected"] .pattern-spacing-field')
+    assert(lastSlider.compareDocumentPosition(multipleControl) & Node.DOCUMENT_POSITION_FOLLOWING,
+      'The secondary multiple-selection setting follows all sliders in document and keyboard order')
+    assert(!dragPanel.doc.querySelector('[data-mode="hovered"] [data-field="simplifySelections"]'),
+      'Hovered has no multiple-selection setting')
+    multipleControl.click()
+    await until(() => dragPanel.harness.state.global.selected.simplifySelections === false, 'saving simplification preference')
+    const reloadedDragPanel = await createPanel(second, dragPanel.harness.state)
+    assert(!reloadedDragPanel.doc.getElementById('selected-hideWhileDragging').checked,
+      'Reopening settings preserves the disabled drag preference')
+    assert(!reloadedDragPanel.doc.getElementById('selected-simplifySelections').checked,
+      'Reopening settings preserves the disabled simplification preference')
+    reloadedDragPanel.frame.remove()
+    const heldInput = dragPanel.doc.getElementById('selected-color')
+    heldInput.dispatchEvent(new dragPanel.win.PointerEvent('pointerdown', { bubbles: true, buttons: 1, pointerType: 'mouse' }))
+    heldInput.value = '#0e65eb'
+    heldInput.dispatchEvent(new dragPanel.win.Event('input', { bubbles: true }))
+    await tick()
+    assert(dragPanel.harness.previews.at(-1) === false, 'Editing settings cannot enable a Hovered preview while a mouse button is held')
+    heldInput.dispatchEvent(new dragPanel.win.PointerEvent('pointerup', { bubbles: true, buttons: 0, pointerType: 'mouse' }))
+    assert(dragPanel.harness.previews.at(-1) === true, 'Settings preview resumes on button release')
+    dragPanel.doc.getElementById('reset-all').click()
+    await until(() => dragPanel.doc.getElementById('selected-hideWhileDragging').checked, 'resetting drag preference')
+    assert(dragPanel.harness.state.global.selected.hideWhileDragging, 'Reset restores the enabled drag preference')
+    assert(dragPanel.harness.state.global.selected.simplifySelections && multipleControl.checked,
+      'Reset restores the enabled simplification preference')
+    dragPanel.frame.remove()
     const hiddenState = CrosshairSettings.defaults()
     hiddenState.global.guidesHidden = true
     hiddenState.global.hovered.mode = 'none'

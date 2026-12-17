@@ -87,16 +87,19 @@
         return validRect(result) ? result : null
       }
       const selected = []
+      const selections = [], selectedKeys = []
       const ranges = interacter.getActiveRanges()
       if (Array.isArray(ranges)) for (const range of ranges.slice(0, 32)) {
         if (!validRange(range)) continue
+        const key = [range.startRow, range.endRow, range.startCol, range.endCol].join(':')
+        if (!selections.includes(key)) selections.push(key)
         for (const pane of panes) {
           const visible = { startRow: Math.max(range.startRow, pane.have.startRow),
             endRow: Math.min(range.endRow, pane.have.endRow),
             startCol: Math.max(range.startCol, pane.have.startCol), endCol: Math.min(range.endCol, pane.have.endCol) }
           if (!validRange(visible)) continue
           const cell = metric(visible, pane)
-          if (cell) selected.push(cell)
+          if (cell) { selected.push(cell); selectedKeys.push(key) }
         }
       }
       let hovered
@@ -123,6 +126,7 @@
       const documentId = view.getResourceID?.(id)
       document.dispatchEvent(new CustomEvent(prefix + 'geometry-response', { detail: JSON.stringify({
         id: request.id, gridId: id.slice(0, 128), viewport, selected: selected.slice(0, 128), hovered,
+        selections, selectedKeys: selectedKeys.slice(0, 128),
         sheetId: String(sheetId).slice(0, 256), sheetName: typeof sheetName === 'string' ? sheetName.slice(0, 200) : '',
         documentId: typeof documentId === 'string' ? documentId.slice(0, 256) : '',
       }) }))

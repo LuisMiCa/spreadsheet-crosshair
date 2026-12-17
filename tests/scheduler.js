@@ -48,13 +48,13 @@ async function runSchedulerTests() {
   await Promise.resolve()
   assert(state.updates === stopped, 'Stopped work cannot restart itself')
 
-  const excel = new HighlightScheduler(state, false)
+  const excel = new HighlightScheduler(state, false, true)
   excel.scroll()
   await flush()
   const excelUpdates = state.updates
   selection.style.top = '100px'
   await Promise.resolve()
-  assert(state.updates === excelUpdates, 'Excel retains its event-based updates')
+  assert(state.updates === excelUpdates + 1, 'Excel follows selection paints that arrive after the pointer event')
   assert(frameCallbacks.length === 0, 'Excel scrolling does not poll')
   excel.stop()
   root.remove()

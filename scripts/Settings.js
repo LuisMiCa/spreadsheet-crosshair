@@ -22,6 +22,8 @@ class CrosshairSettings {
           rowPosition: 'below', columnPosition: 'right',
           color: '#8080ff', opacity: 0.3, thickness: 1, contrastOutline: false,
           patternSpacing: 12,
+          hideWhileDragging: true,
+          simplifySelections: true,
         },
         hovered: {
           mode: 'crosshair', lastMode: 'crosshair', style: 'patterned-lines', colorMode: 'custom',
@@ -65,6 +67,14 @@ class CrosshairSettings {
       thickness: Math.round(number(input.thickness, fallback.thickness, 1, 10)),
       patternSpacing: Math.round(number(input.patternSpacing, fallback.patternSpacing, 6, 32)),
       contrastOutline: typeof input.contrastOutline === 'boolean' ? input.contrastOutline : fallback.contrastOutline,
+      ...(typeof fallback.hideWhileDragging === 'boolean' ? {
+        hideWhileDragging: typeof input.hideWhileDragging === 'boolean'
+          ? input.hideWhileDragging : fallback.hideWhileDragging,
+      } : {}),
+      ...(typeof fallback.simplifySelections === 'boolean' ? {
+        simplifySelections: typeof input.simplifySelections === 'boolean'
+          ? input.simplifySelections : fallback.simplifySelections,
+      } : {}),
     }
   }
 

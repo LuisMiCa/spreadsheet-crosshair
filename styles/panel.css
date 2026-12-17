@@ -103,6 +103,9 @@ select, .color-input { width: 100%; padding: 7px 10px; border: 1px solid #dce3ed
 .hue-slider::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -5px; border: 2px solid #fff; border-radius: 50%; background: var(--hue-color); box-shadow: 0 0 0 1px #627087; appearance: none; }
 .hue-slider::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; background: var(--hue-color); box-shadow: 0 0 0 1px #627087; }
 .field-hint { color: #8590a0; font-size: 10px; margin: 5px 0 0; line-height: 1.5; }
+.selection-drag-field, .multiple-selection-field { margin-top: 13px; }
+.selection-drag-option { display: flex; align-items: flex-start; gap: 8px; color: #46566e; font-size: 12px; cursor: pointer; }
+.selection-drag-option input { flex-shrink: 0; margin: 3px 0 0; }
 .blend-hint { padding: 8px 9px; background: #f4f6fa; border-radius: 5px; }
 .slider-field output { font-weight: 500; color: #6b778a; font-variant-numeric: tabular-nums; }
 input[type='range'] { display: block; width: 100%; height: 18px; margin: 0; padding: 0; }

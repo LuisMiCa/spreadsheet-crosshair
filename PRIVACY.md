@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 15 December 2026
+Last updated: 17 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -41,6 +41,10 @@ It does not transmit data to the maintainer or other third parties.
   row and column line positions, colours, opacity, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
   global or overridden for a workbook or worksheet.
+  The Selected guide preferences to hide guides during a mouse-drag selection
+  and simplify multiple selections are also saved locally and can follow the
+  same scopes. Temporary selection geometry and focus are used to identify the
+  active range; this interaction state is not saved or sent away.
 - **Document and worksheet identifiers:** custom settings identify a workbook
   using its Google Sheets document ID or Excel's `WOPISrc` value (falling back to the Excel
   frame's query string). These identifiers can contain document URLs or query

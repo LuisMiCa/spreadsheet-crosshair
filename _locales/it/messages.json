@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "Guide per le celle selezionate."
   },
+  "hide_while_dragging": {
+    "message": "Nascondi le guide mentre trascini una selezione"
+  },
+  "hide_while_dragging_hint": {
+    "message": "Le guide di selezione riappaiono quando rilasci il pulsante del mouse."
+  },
+  "simplify_selections": {
+    "message": "Semplifica le selezioni multiple"
+  },
+  "simplify_selections_hint": {
+    "message": "Quando le guide di riga e colonna sono attive, mostra le guide solo per la selezione attiva."
+  },
   "guides": {
     "message": "Guide"
   },

@@ -36,6 +36,15 @@ are planned.
   effect strength.
 - Independent line thickness and optional contrast outlines for coloured lines.
 - Global defaults with optional workbook and worksheet overrides.
+- Selected guides hide during mouse-drag range selection by default and return
+  on release. Turn off **Hide guides while dragging a selection** under Selected
+  to keep them visible. Hovered guides always stay hidden while a mouse button
+  is held.
+- **Simplify multiple selections**, enabled by default under Selected, limits
+  Row + Column guides to the active range when separate ranges are selected.
+  The option applies only when both axes are enabled. Pane fragments of one range
+  remain together. When an editor has no active-range marker, the
+  focused or newly added range is used; ambiguous focus waits for a clear selection.
 - Keyboard shortcuts show/hide all guides, show/hide either guide independently,
   and cycle Selected or Hovered through row, column, both, and none.
 - Improved clipping around frozen panes, headers, and scrollbars, with rendering
@@ -412,7 +421,9 @@ Version 1.0.0 keeps settings from compatible development builds. Settings from
 incompatible older formats reset to defaults; no migration is performed.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
-grid, dragging, or using the keyboard clears only the hover guides. While editing
+grid or using navigation and typing keys clears the hover guides. Holding a
+modifier key alone (Ctrl, Shift, Alt, or Meta) keeps hover tracking active;
+holding a mouse button always hides Hovered guides. While editing
 the panel, Hovered can stay on the last hovered cell so colour, opacity,
 and style changes can be judged without moving the pointer back into the grid.
 Returning to the grid resumes normal hover tracking.
@@ -610,6 +621,8 @@ canvas layers and headers, split render tiles, transparent grid lines, variable
 cell sizes, zoom,
 scrollbar exclusion, frozen panes, delayed selection paints, scroll settling,
 scheduling, and Excel document IDs when Firefox blocks query-string iterators.
+Selection-drag checks cover both toggle values, Excel's captured mouse and pointer
+events, late selection paints, and release outside the grid.
 They also cover scope inheritance, settings format validation, independent guide
 styles, thickness, opacity, blend layers, filter updates, and live panel hover previews.
 Frozen-pane selection checks include Excel's repeated overlays for the active

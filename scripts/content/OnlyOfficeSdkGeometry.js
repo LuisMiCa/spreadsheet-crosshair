@@ -16,6 +16,18 @@ class OnlyOfficeSdkGeometry {
   }
   static escape(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
 
+  static activeCell(api) {
+    try {
+      const range = api.asc_getActiveCell?.()
+      if (!range) return null
+      if ([range.c1, range.r1, range.c2, range.r2].every(Number.isInteger)) return range
+      const Range = /** @type {any} */ (window).Asc?.Range
+      if (typeof Range !== 'function') return null
+      const fields = this.fields(Range)
+      return { c1: range[fields[0]], r1: range[fields[1]], c2: range[fields[2]], r2: range[fields[3]] }
+    } catch { return null }
+  }
+
   static workbook(api) {
     if (Array.isArray(api.wb?.wsViews)) return { workbook: api.wb, worksheet: () => api.wb.wsViews[api.wb.wsActive] }
     if (typeof api.asc_getActiveCellCoord !== 'function') return null

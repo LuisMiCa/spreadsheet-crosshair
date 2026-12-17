@@ -54,6 +54,7 @@ let rendering = false
 let workbookList = null
 let openColorInput = null
 let lastError = null
+let previewButtons = 0
 
 const closeColorPicker = () => { if (openColorInput) Coloris.close() }
 const clearGuidePreviews = () => { for (const card of cards.values()) card.selector.clearPreview() }
@@ -122,7 +123,7 @@ const showError = (error) => {
 const previewHover = (active) => {
   if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId) || !context?.bookKey) return
   // Preview is temporary and never changes the saved pointer or settings.
-  send({ type: 'preview:hover', ...owner, context, active: active && visible }).catch(() => {})
+  send({ type: 'preview:hover', ...owner, context, active: active && visible && previewButtons === 0 }).catch(() => {})
 }
 
 const render = (force = false) => {
@@ -167,8 +168,9 @@ const render = (force = false) => {
       for (const radio of card.element.querySelectorAll('[data-field="colorMode"]')) {
         radio.checked = radio.value === profile.colorMode
       }
-      for (const field of ['opacity', 'thickness', 'patternSpacing']) {
+      for (const field of ['opacity', 'thickness', 'patternSpacing', 'hideWhileDragging', 'simplifySelections']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
+        if (!input) continue
         if (force || document.activeElement !== input || pendingWrites === 0) {
           if (input.type === 'checkbox') input.checked = profile[field]
           else input.value = field === 'opacity' ? Math.round(opacity * 100) : profile[field]
@@ -286,6 +288,18 @@ for (const mode of ['hovered', 'selected']) {
   legend.dataset.i18n = `guide_${mode}`
   legend.className = 'visually-hidden'
   element.querySelector('.mode-hint').dataset.i18n = `guide_${mode}_hint`
+  if (mode === 'hovered') {
+    element.querySelector('.selection-drag-field').remove()
+    element.querySelector('.multiple-selection-field').remove()
+  }
+  else {
+    const hint = element.querySelector('[data-drag-hint]')
+    hint.id = 'selected-selection-drag-hint'
+    element.querySelector('[data-field="hideWhileDragging"]').setAttribute('aria-describedby', hint.id)
+    const multipleHint = element.querySelector('[data-multiple-hint]')
+    multipleHint.id = 'selected-multiple-selection-hint'
+    element.querySelector('[data-field="simplifySelections"]').setAttribute('aria-describedby', multipleHint.id)
+  }
   ExtensionI18n.apply(element)
   for (const input of element.querySelectorAll('[data-field]')) {
     const field = input.dataset.field
@@ -469,9 +483,19 @@ extension.storage.onChanged.addListener((changes, area) => {
   }
 })
 window.addEventListener('focus', () => { void refreshContext(); previewHover(true) })
-window.addEventListener('blur', () => { previewHover(false); clearGuidePreviews() })
+window.addEventListener('blur', () => { previewButtons = 0; previewHover(false); clearGuidePreviews() })
 window.addEventListener('pagehide', () => previewHover(false))
-document.body.addEventListener('pointerenter', () => previewHover(true))
+const updatePreviewPointer = event => {
+  previewButtons = event.type === 'pointercancel' ? 0 : event.buttons ?? 0
+  previewHover(event.type !== 'pointercancel')
+}
+window.addEventListener('pointerdown', updatePreviewPointer, true)
+window.addEventListener('pointerup', updatePreviewPointer, true)
+window.addEventListener('pointermove', event => {
+  if (previewButtons !== event.buttons) updatePreviewPointer(event)
+}, { capture: true, passive: true })
+window.addEventListener('pointercancel', updatePreviewPointer, true)
+document.body.addEventListener('pointerenter', updatePreviewPointer)
 document.body.addEventListener('pointerleave', () => { if (!document.hasFocus()) previewHover(false) })
 
 // Only panel layout, interface labels, and refresh signals cross the page boundary. Settings stay

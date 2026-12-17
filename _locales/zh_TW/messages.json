@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "已選取儲存格的輔助線。"
   },
+  "hide_while_dragging": {
+    "message": "拖曳選取範圍時隱藏輔助線"
+  },
+  "hide_while_dragging_hint": {
+    "message": "放開滑鼠按鈕後，選取範圍的輔助線會重新顯示。"
+  },
+  "simplify_selections": {
+    "message": "簡化多重選取"
+  },
+  "simplify_selections_hint": {
+    "message": "同時啟用列與欄輔助線時，僅顯示作用中選取範圍的輔助線。"
+  },
   "guides": {
     "message": "輔助線"
   },

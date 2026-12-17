@@ -10,6 +10,26 @@ class SheetsActiveCellLocator {
   _selectionClass = 'selection'
   /** @readonly */
   _sheetContainerId = 'waffle-grid-container'
+  _selectionIds = new WeakMap()
+  _selectionNodes = new WeakMap()
+  _nextSelectionId = 0
+
+  getSelectionGroups() {
+    const rects = this.getHighlightRectList()
+    const focus = this._getSingleHighlightRectList()
+    const groups = rects.map(rect => {
+      const element = this._selectionNodes.get(rect)
+      if (!element) return { key: 'active-cell', rects: [rect], active: true }
+      if (!this._selectionIds.has(element)) this._selectionIds.set(element, `s${++this._nextSelectionId}`)
+      const active = focus.some(cell => {
+        const x = cell.x + cell.width / 2, y = cell.y + cell.height / 2
+        return x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height
+      })
+      return { key: this._selectionIds.get(element), rects: [rect], active, stable: false }
+    })
+    // Adjacent fragments form one continuous selection, including across panes.
+    return SheetGeometry.joinSelectionFragments(groups)
+  }
 
   getHighlightRectList() {
     const activeSelectionList = Array.from(
@@ -39,13 +59,15 @@ class SheetsActiveCellLocator {
     /** @type {Array<HighlightRect>} */
     const activeSelectionRectList = activeSelectionList.map((element) => {
       const { x, y, width, height } = SheetGeometry.rect(element)
-      return {
+      const rect = {
         x: Math.ceil(x - sheetRect.x),
         y: Math.ceil(y - sheetRect.y),
         width: Math.ceil(width),
         height: Math.ceil(height),
         clip: SheetGeometry.clipRect(element, this.getSheetContainer()),
       }
+      this._selectionNodes.set(rect, element)
+      return rect
     })
 
     const rowOrColumnRectList = activeSelectionRectList.filter(

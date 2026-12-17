@@ -104,11 +104,25 @@
       })
       const viewport = css(left, top, canvas.width - left, canvas.height - top)
       const selected = []
+      const selectedKeys = [], selections = []
       const selection = ws.model?.selectionRange
       const ranges = selection?.ranges
+      const rangeKey = range => [range.c1, range.r1, range.c2, range.r2].join(':')
+      const activeCell = OnlyOfficeSdkGeometry.activeCell(api)
+      const nativeActive = Number.isInteger(selection?.activeCellId) ? ranges?.[selection.activeCellId] : null
+      const focusedRanges = rangeValid(activeCell) && Array.isArray(ranges) ? ranges.filter(range =>
+        rangeValid(range) && range.c1 <= activeCell.c1 && range.c2 >= activeCell.c2 &&
+        range.r1 <= activeCell.r1 && range.r2 >= activeCell.r2) : []
+      const activeRange = rangeValid(nativeActive) ? nativeActive : focusedRanges.length === 1 ? focusedRanges[0] : null
       if (Array.isArray(ranges)) {
-        for (const range of ranges.slice(0, 32)) {
+        const bounded = ranges.slice(0, 32)
+        if (activeRange && !bounded.some(range => rangeValid(range) && rangeKey(range) === rangeKey(activeRange))) {
+          bounded.splice(31, 1, activeRange)
+        }
+        for (const range of bounded) {
           if (!rangeValid(range)) continue
+          const key = rangeKey(range)
+          if (!selections.includes(key)) selections.push(key)
           for (const column of columns) for (const row of rows) {
             const c1 = Math.max(range.c1, column.first), c2 = Math.min(range.c2, column.last)
             const r1 = Math.max(range.r1, row.first), r2 = Math.min(range.r2, row.last)
@@ -119,6 +133,7 @@
             const rect = css(first.left, first.top, last.left + last.width - first.left, last.top + last.height - first.top)
             if (rect.width <= 0 || rect.height <= 0) continue
             selected.push({ ...rect, clip: css(column.start, row.start, column.end - column.start, row.end - row.start) })
+            selectedKeys.push(key)
           }
         }
       }
@@ -146,7 +161,8 @@
       const documentId = cryptpad ? '' : api.DocInfo?.get_Id?.()
       const documentTitle = cryptpad ? '' : api.asc_getDocumentName?.() ?? api.DocInfo?.get_Title?.()
       document.dispatchEvent(new CustomEvent(responseType, { detail: JSON.stringify({
-        id: request.id, viewport, selected, hovered,
+        id: request.id, viewport, selected, hovered, selections, selectedKeys,
+        activeSelection: activeRange && selections.includes(rangeKey(activeRange)) ? rangeKey(activeRange) : null,
         sheetId: String(sheetId ?? worksheetIndex).slice(0, 256),
         sheetName: typeof sheetName === 'string' ? sheetName.slice(0, 200) : '',
         documentId: typeof documentId === 'string' ? documentId.slice(0, 512) : '',

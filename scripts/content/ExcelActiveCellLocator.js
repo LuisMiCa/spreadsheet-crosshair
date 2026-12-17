@@ -24,6 +24,33 @@ class ExcelActiveCellLocator {
   _paneSelector = '.ewr-panePosition-base, .ewr-panePosition-hPane, ' +
     '.ewr-panePosition-vPane, .ewr-panePosition-fixedPane'
   _geometryRequestId = 0
+  _selectionIds = new WeakMap()
+  _nextSelectionId = 0
+
+  getSelectionGroups() {
+    const sheet = this.getSheetContainer()
+    const origin = this._getSheetContainerRect()
+    if (!sheet || !origin) return []
+    const singles = [...new Set(this._singleSelectionClassList.flatMap(name =>
+      [...sheet.getElementsByClassName(name)]))].filter(element => !element.classList.contains(this._hiddenClass))
+    // The single-selection overlays already identify the active range in each pane.
+    if (singles.length) return [{ key: 'native-active', rects: this.getHighlightRectList(), active: true }]
+    const elements = [...new Set(this._multipleSelectionClassList.flatMap(name =>
+      [...sheet.getElementsByClassName(name)]))].filter(element => !element.classList.contains(this._hiddenClass))
+    const groups = new Map()
+    for (const element of elements) {
+      const active = this._multipleSelectionClassList.slice(0, 2).some(name => element.classList.contains(name))
+      if (!this._selectionIds.has(element)) this._selectionIds.set(element, `e${++this._nextSelectionId}`)
+      const logicalId = element.id.match(/^(selectionHighlight\d+)-\d+-\d+$/)?.[1]
+      const key = active ? 'native-active' : logicalId ?? this._selectionIds.get(element)
+      if (!groups.has(key)) groups.set(key, { key, rects: [], active, stable: active || !!logicalId })
+      const bounds = SheetGeometry.rect(element)
+      if (bounds.width > origin.width || bounds.height > origin.height) continue
+      groups.get(key).rects.push({ x: bounds.x - origin.x, y: bounds.y - origin.y,
+        width: bounds.width, height: bounds.height, clip: this.getClipRect(element) })
+    }
+    return [...groups.values()]
+  }
 
   /**
    * @param {HTMLCanvasElement} canvas

@@ -3,6 +3,41 @@ function runSettingsTests() {
   const second = { bookKey: 'book-a', tabKey: 'sheet-2' }
   const other = { bookKey: 'book-b', tabKey: 'sheet-1' }
   const state = CrosshairSettings.defaults()
+  assert(state.global.selected.simplifySelections === true && !Object.hasOwn(state.global.hovered, 'simplifySelections'),
+    'Only Selected offers multiple-selection simplification, enabled by default')
+  const selectionSettings = structuredClone(state)
+  delete selectionSettings.global.selected.simplifySelections
+  selectionSettings.global.selected.opacity = 0.65
+  const selectionUpgrade = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: selectionSettings })
+  assert(selectionUpgrade.global.selected.simplifySelections && selectionUpgrade.global.selected.opacity === 0.65,
+    'Older settings gain simplification without resetting saved appearances')
+  assert(state.global.selected.hideWhileDragging === true && !Object.hasOwn(state.global.hovered, 'hideWhileDragging'),
+    'Drag suppression is enabled by default for Selected and is not configurable for Hovered')
+  const older = structuredClone(state)
+  older.global.selected.color = '#ec0e2f'
+  delete older.global.selected.hideWhileDragging
+  const dragUpgrade = CrosshairSettings.fromStorage({ [CrosshairSettings.key]: older })
+  assert(dragUpgrade.global.selected.hideWhileDragging === true && dragUpgrade.global.selected.color === '#ec0e2f',
+    'Existing settings gain the enabled drag default without losing saved preferences')
+  const dragScopes = CrosshairSettings.defaults()
+  CrosshairSettings.update(dragScopes, 'global', null, 'selected', { hideWhileDragging: false })
+  CrosshairSettings.update(dragScopes, 'global', null, 'selected', { simplifySelections: false })
+  CrosshairSettings.activate(dragScopes, 'book', context)
+  assert(!CrosshairSettings.resolve(dragScopes, context).options.selected.hideWhileDragging,
+    'Workbook settings inherit the parent drag preference')
+  assert(!CrosshairSettings.resolve(dragScopes, context).options.selected.simplifySelections,
+    'Workbook settings inherit the parent multiple-selection preference')
+  CrosshairSettings.activate(dragScopes, 'tab', context)
+  CrosshairSettings.update(dragScopes, 'tab', context, 'selected', { hideWhileDragging: true })
+  CrosshairSettings.update(dragScopes, 'tab', context, 'selected', { simplifySelections: true })
+  assert(CrosshairSettings.resolve(dragScopes, context).options.selected.simplifySelections &&
+    !CrosshairSettings.resolve(dragScopes, second).options.selected.simplifySelections,
+    'Worksheet simplification can differ from its workbook')
+  assert(CrosshairSettings.resolve(dragScopes, context).options.selected.hideWhileDragging &&
+    !CrosshairSettings.resolve(dragScopes, second).options.selected.hideWhileDragging,
+    'The worksheet drag preference is independent of its parent')
+  CrosshairSettings.update(dragScopes, 'global', null, 'hovered', { hideWhileDragging: false })
+  assert(!Object.hasOwn(dragScopes.global.hovered, 'hideWhileDragging'), 'Saved data cannot add a Hovered drag toggle')
   assert(CrosshairSettings.resolve(state, context).scope === 'global', 'New worksheets inherit Global')
   CrosshairSettings.override(state, 'book', context, true)
   CrosshairSettings.update(state, 'book', context, 'selected', { color: '#ec0e2f', mode: 'column' })

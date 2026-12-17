@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "选中单元格的辅助线。"
   },
+  "hide_while_dragging": {
+    "message": "拖动选择区域时隐藏辅助线"
+  },
+  "hide_while_dragging_hint": {
+    "message": "松开鼠标按钮后，选择区域的辅助线会重新显示。"
+  },
+  "simplify_selections": {
+    "message": "简化多区域选择"
+  },
+  "simplify_selections_hint": {
+    "message": "同时启用行和列辅助线时，仅为活动选区显示辅助线。"
+  },
   "guides": {
     "message": "辅助线"
   },

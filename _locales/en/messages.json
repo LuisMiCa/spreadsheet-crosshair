@@ -122,6 +122,18 @@
   "guide_selected_hint": {
     "message": "Guides for the selected cells."
   },
+  "hide_while_dragging": {
+    "message": "Hide guides while dragging a selection"
+  },
+  "hide_while_dragging_hint": {
+    "message": "Selected guides reappear when you release the mouse button."
+  },
+  "simplify_selections": {
+    "message": "Simplify multiple selections"
+  },
+  "simplify_selections_hint": {
+    "message": "When both row and column guides are enabled, show guides only for the active selection."
+  },
   "guides": {
     "message": "Guides"
   },

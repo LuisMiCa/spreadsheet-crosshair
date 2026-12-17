@@ -106,7 +106,7 @@
       settings[CrosshairSettings.key] = CrosshairSettings.defaults()
       // Geometry fixtures use fixed profiles independently of product defaults.
       Object.assign(settings[CrosshairSettings.key].global.selected, {
-        mode: 'crosshair', style: 'highlight', colorMode: 'custom', color: '#0e65eb', opacity: 0.1,
+        mode: 'crosshair', style: 'highlight', colorMode: 'custom', color: '#0e65eb', opacity: 0.1, simplifySelections: false,
       })
       Object.assign(settings[CrosshairSettings.key].global.hovered, {
         mode: 'none', style: 'lines', colorMode: 'custom', columnPosition: 'right', color: '#0e65eb', opacity: 0.5,
@@ -134,6 +134,8 @@
     <script src="./settings.js"></script>
     <script src="./guide-styles.js"></script>
     <script src="./panel-preview.js"></script>
+    <script src="./selection-drag.js"></script>
+    <script src="./multiple-selection.js"></script>
     <script src="./hover.js"></script>
   </body>
 </html>
