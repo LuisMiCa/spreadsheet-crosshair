@@ -3,6 +3,27 @@ await ExtensionI18n.ready
 ExtensionI18n.apply(document)
 ExtensionI18n.mountSwitcher(document.getElementById('language-switcher'))
 const extension = globalThis.browser ?? chrome
+const refreshButton = document.getElementById('refresh-tab')
+const refreshError = document.getElementById('refresh-tab-error')
+let ownerTabId = null
+let refreshing = false
+
+refreshButton.addEventListener('click', async () => {
+  if (refreshing || !Number.isInteger(ownerTabId)) return
+  refreshing = true
+  refreshButton.disabled = true
+  refreshError.hidden = true
+  try {
+    // Keep the popup's original tab, including its private-window context,
+    // even if another tab or window becomes active while the request runs.
+    await extension.tabs.reload(ownerTabId)
+    window.close()
+  } catch {
+    refreshing = false
+    refreshButton.disabled = false
+    refreshError.hidden = false
+  }
+})
 document.getElementById('version').textContent = `v${extension.runtime.getManifest().version}`
 document.getElementById('about-link').addEventListener('click', async event => {
   if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -30,6 +51,8 @@ fitPopup()
 // In that case, finish the original click by opening its settings directly.
 extension.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
   if (Number.isInteger(tab?.id)) {
+    ownerTabId = tab.id
+    refreshButton.disabled = false
     try {
       const response = await extension.runtime.sendMessage({ type: 'panel:open', tabId: tab.id })
       if (response?.opened) { window.close(); return }

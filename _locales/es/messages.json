@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "¿Ya estás en una hoja de cálculo? Espera a que termine de cargar o recarga la pestaña tras actualizar la extensión."
   },
+  "refresh_current_tab": {
+    "message": "Recargar la pestaña actual"
+  },
+  "refresh_tab_error": {
+    "message": "No se pudo recargar esta pestaña. Intenta recargarla desde el navegador."
+  },
   "about_title": {
     "message": "Acerca de Spreadsheet Crosshair"
   },

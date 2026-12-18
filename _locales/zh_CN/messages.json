@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "已经打开电子表格？请等待加载完成，或在更新扩展后重新加载标签页。"
   },
+  "refresh_current_tab": {
+    "message": "刷新当前标签页"
+  },
+  "refresh_tab_error": {
+    "message": "无法刷新此标签页。请尝试通过浏览器刷新。"
+  },
   "about_title": {
     "message": "关于 Spreadsheet Crosshair"
   },

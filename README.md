@@ -324,7 +324,8 @@ you closed stays closed. On other pages, the toolbar icon opens a short explanat
 with **Google Sheets**, **Excel**, **ONLYOFFICE**, **CryptPad**, and **Zoho Sheet** links. These open the service in a
 new tab. The icon is outlined until a supported workbook is ready, then becomes
 coloured and opens the settings panel directly. If a spreadsheet is still loading,
-wait for it to finish; after updating the extension, reload its tab.
+wait for it to finish; after updating the extension, reload its tab. Use
+**Refresh current tab** below the helper's hint to reload it directly.
 
 | Scope | Effect |
 | --- | --- |

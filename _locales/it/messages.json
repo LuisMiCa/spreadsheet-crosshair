@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Sei già in un foglio di calcolo? Attendi che finisca il caricamento oppure ricarica la scheda dopo aver aggiornato l'estensione."
   },
+  "refresh_current_tab": {
+    "message": "Ricarica la scheda corrente"
+  },
+  "refresh_tab_error": {
+    "message": "Impossibile ricaricare questa scheda. Prova a ricaricarla dal browser."
+  },
   "about_title": {
     "message": "Informazioni su Spreadsheet Crosshair"
   },

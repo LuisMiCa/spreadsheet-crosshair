@@ -220,6 +220,9 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       assert(about.doc.documentElement.lang === locale.replace('_', '-') && start.doc.documentElement.lang === locale.replace('_', '-'),
         `${locale}: the choice updates other open pages`)
       const catalog = await (await fetch(`../_locales/${locale}/messages.json`)).json()
+      assert(start.doc.getElementById('refresh-tab').textContent === catalog.refresh_current_tab.message &&
+        start.doc.getElementById('refresh-tab-error').textContent === catalog.refresh_tab_error.message,
+        `${locale}: the idle helper refresh action and failure message are translated`)
       assert(about.doc.querySelector('.summary').textContent === catalog.about_summary.message &&
         about.doc.querySelector('[data-i18n="about_supported_services"]').textContent === catalog.about_supported_services.message &&
         about.doc.querySelector('#privacy-heading').textContent === catalog.privacy.message &&

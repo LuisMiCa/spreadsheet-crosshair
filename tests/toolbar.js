@@ -366,6 +366,8 @@
       document.body.appendChild(frame)
       await loaded
       await until(() => !!frame.contentDocument.querySelector('[data-workbook-view="services"]'))
+      assert(frame.contentDocument.getElementById('refresh-tab').disabled,
+        'The helper disables refresh when it cannot identify its owning tab')
       frame.contentDocument.querySelector('[data-workbook-view="services"]').click()
       for (const width of [1, 25, 202, 340]) {
         frame.style.width = `${width}px`

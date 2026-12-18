@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
   },
+  "refresh_current_tab": {
+    "message": "Refresh current tab"
+  },
+  "refresh_tab_error": {
+    "message": "Could not refresh this tab. Try refreshing it from your browser."
+  },
   "about_title": {
     "message": "About Spreadsheet Crosshair"
   },

@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Já está em uma planilha? Aguarde o carregamento terminar ou recarregue a aba após atualizar a extensão."
   },
+  "refresh_current_tab": {
+    "message": "Recarregar a guia atual"
+  },
+  "refresh_tab_error": {
+    "message": "Não foi possível recarregar esta guia. Tente recarregá-la pelo navegador."
+  },
   "about_title": {
     "message": "Sobre o Spreadsheet Crosshair"
   },

@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "すでにスプレッドシートを開いていますか？読み込み完了を待つか、拡張機能の更新後にタブを再読み込みしてください。"
   },
+  "refresh_current_tab": {
+    "message": "現在のタブを再読み込み"
+  },
+  "refresh_tab_error": {
+    "message": "このタブを再読み込みできませんでした。ブラウザから再読み込みしてください。"
+  },
   "about_title": {
     "message": "Spreadsheet Crosshair について"
   },

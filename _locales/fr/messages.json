@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Vous êtes déjà dans une feuille de calcul ? Attendez la fin du chargement ou rechargez l'onglet après la mise à jour de l'extension."
   },
+  "refresh_current_tab": {
+    "message": "Actualiser l'onglet actuel"
+  },
+  "refresh_tab_error": {
+    "message": "Impossible d'actualiser cet onglet. Essayez de l'actualiser depuis le navigateur."
+  },
   "about_title": {
     "message": "À propos de Spreadsheet Crosshair"
   },

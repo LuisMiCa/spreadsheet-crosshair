@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "已經開啟試算表了嗎？請等待載入完成，或在更新擴充套件後重新載入分頁。"
   },
+  "refresh_current_tab": {
+    "message": "重新整理目前的分頁"
+  },
+  "refresh_tab_error": {
+    "message": "無法重新整理此分頁。請嘗試透過瀏覽器重新整理。"
+  },
   "about_title": {
     "message": "關於 Spreadsheet Crosshair"
   },

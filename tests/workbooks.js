@@ -31,7 +31,8 @@ function installWorkbookPageMock(ownerId, embedded) {
   const sharepoint = 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default'
   const createHarness = () => {
     const h = { tabs: new Map(), ready: new Set(), data: { crosshairSettings: { sentinel: true } },
-      created: [], focused: [], updates: [], reads: [], contextKeys: new Map(), contextGate: null, createGate: null, rejectOpen: false, rejectCreate: false }
+      created: [], focused: [], updates: [], reads: [], contextKeys: new Map(), contextGate: null, createGate: null, rejectOpen: false, rejectCreate: false,
+      reloadRequests: [], reloaded: [], reloadGate: null, rejectReload: false }
     h.add = (id, url, extra = {}) => {
       const tab = { id, url, title: `Workbook ${id}`, windowId: 1, active: false, incognito: false,
         lastAccessed: id, ...extra }
@@ -43,6 +44,12 @@ function installWorkbookPageMock(ownerId, embedded) {
         onActivated: event(), onUpdated: event(), onCreated: event(), onRemoved: event(),
         async get(id) { if (!h.tabs.has(id)) throw new Error('Tab closed'); return structuredClone(h.tabs.get(id)) },
         async query() { return structuredClone([...h.tabs.values()]) },
+        async reload(id) {
+          h.reloadRequests.push(id)
+          if (h.reloadGate) await h.reloadGate
+          if (h.rejectReload || !h.tabs.has(id)) throw new Error('Tab reload failed')
+          h.reloaded.push(id)
+        },
         async update(id, change) {
           if (h.rejectOpen) throw new Error('Browser could not switch tabs.')
           const tab = h.tabs.get(id)
@@ -746,6 +753,30 @@ function installWorkbookPageMock(ownerId, embedded) {
     await until(() => panel.doc.getElementById('workbooks-view').hidden, 'opening from panel returns its view to settings')
     const popup = await makePage('start', 0)
     await until(() => popup.doc.querySelector('.workbook-open .workbook-row'), 'popup shared list')
+    const refreshTab = popup.doc.getElementById('refresh-tab')
+    assert(!refreshTab.disabled && !h.reloadRequests.length && refreshTab.previousElementSibling.dataset.i18n === 'start_hint',
+      'The refresh button follows the idle hint and never reloads automatically')
+    const reloadData = JSON.stringify(h.data)
+    h.rejectReload = true
+    refreshTab.click()
+    await until(() => !popup.doc.getElementById('refresh-tab-error').hidden && !refreshTab.disabled, 'reload failure feedback')
+    assert(!popup.win.closedByList && !h.reloaded.length && popup.doc.getElementById('refresh-tab-error').getAttribute('role') === 'alert',
+      'A failed reload leaves the popup open with accessible feedback and an enabled retry')
+    h.rejectReload = false
+    let finishReload
+    h.reloadGate = new Promise(resolve => { finishReload = resolve })
+    const reloadAttempts = h.reloadRequests.length
+    popup.win.browser.tabs.query = async () => [h.tabs.get(4)]
+    refreshTab.click(); refreshTab.click()
+    await tick()
+    assert(refreshTab.disabled && h.reloadRequests.length === reloadAttempts + 1 && !popup.win.closedByList,
+      'Double clicks issue one reload and the popup waits for the browser to accept it')
+    finishReload(); h.reloadGate = null
+    await until(() => popup.win.closedByList, 'popup closes after reload')
+    equal(h.reloaded, [0], 'Refresh targets the popup owner even if the active tab changes')
+    assert(popup.doc.getElementById('refresh-tab-error').hidden && JSON.stringify(h.data) === reloadData,
+      'A successful retry clears the error and preserves local settings and recents')
+    popup.win.closedByList = false
     await until(() => [...popup.doc.querySelectorAll('.workbook-icon img')].every(image => image.complete && image.naturalWidth > 0), 'bundled service icons')
     assert(popup.doc.querySelector('.workbook-sheets img').src.endsWith('/sheets.svg') &&
       popup.doc.querySelector('.workbook-excel img').src.endsWith('/excel.svg'), 'Sheets and Excel use distinct recognizable local service symbols')
@@ -792,12 +823,26 @@ function installWorkbookPageMock(ownerId, embedded) {
       'The real embedded panel preserves its private window without access to the tabs API')
     const privatePopup = await makePage('start', 4)
     await until(() => privatePopup.doc.querySelector('.workbook-private')?.hidden === false, 'private toolbar popup library')
+    privatePopup.doc.getElementById('refresh-tab').click()
+    await until(() => privatePopup.win.closedByList, 'private popup closes after reload')
+    assert(h.reloaded.at(-1) === 4 && h.tabs.get(4).incognito, 'Refresh reloads the owning private tab without crossing into a regular window')
+    privatePopup.win.closedByList = false
     privatePopup.doc.querySelector('[data-workbook-view="services"]').click()
     const beforePrivatePopup = h.created.length
     privatePopup.doc.querySelector('.service-icon.sheets').closest('a').click()
     await until(() => h.created.length === beforePrivatePopup + 1 && privatePopup.win.closedByList, 'private popup service launch')
     equal(h.created.at(-1), { url: 'https://docs.google.com/spreadsheets/', windowId: 4, active: true },
       'The real toolbar popup opens a service in its private window and closes after success')
+    h.add(990, 'https://example.org/')
+    const closedPopup = await makePage('start', 990)
+    await until(() => !closedPopup.doc.getElementById('refresh-tab').disabled, 'closed-owner popup ready')
+    h.tabs.delete(990)
+    closedPopup.win.browser.tabs.query = async () => [h.tabs.get(0)]
+    const reloadsBeforeClose = h.reloaded.length
+    closedPopup.doc.getElementById('refresh-tab').click()
+    await until(() => !closedPopup.doc.getElementById('refresh-tab-error').hidden, 'closed owner reload error')
+    assert(h.reloaded.length === reloadsBeforeClose && !closedPopup.win.closedByList,
+      'A closed owner fails visibly rather than reloading a different tab')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

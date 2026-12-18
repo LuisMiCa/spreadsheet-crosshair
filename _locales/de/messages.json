@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Bereits in einer Tabelle? Warten Sie, bis sie fertig geladen ist, oder laden Sie den Tab nach dem Aktualisieren der Erweiterung neu."
   },
+  "refresh_current_tab": {
+    "message": "Aktuellen Tab neu laden"
+  },
+  "refresh_tab_error": {
+    "message": "Dieser Tab konnte nicht neu geladen werden. Versuchen Sie, ihn über den Browser neu zu laden."
+  },
   "about_title": {
     "message": "Über Spreadsheet Crosshair"
   },

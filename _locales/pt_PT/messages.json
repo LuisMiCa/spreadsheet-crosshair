@@ -581,6 +581,12 @@
   "start_hint": {
     "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
   },
+  "refresh_current_tab": {
+    "message": "Atualizar o separador atual"
+  },
+  "refresh_tab_error": {
+    "message": "Não foi possível atualizar este separador. Tente atualizá-lo pelo navegador."
+  },
   "about_title": {
     "message": "Acerca do Spreadsheet Crosshair"
   },
