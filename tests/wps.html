@@ -25,6 +25,7 @@
       window.cancelAnimationFrame = () => {}
       Object.assign((window.chrome ??= {}), {
         runtime: {
+          id: 'fixture-extension',
           async sendMessage(message) { return message.type === 'frame:identify'
             ? { ok: true, tabId: 10, frameId: 0 } : { ok: true } },
           onMessage: { addListener(listener) { runtimeListeners.push(listener) } },
@@ -94,6 +95,7 @@
         Object.assign(profile, { mode: 'crosshair', style: 'highlight', colorMode: 'custom', opacity: 0.3 })
       }
     </script>
+    <script src="../scripts/content/ExtensionContext.js"></script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/WpsSdkGeometry.js"></script>
     <script src="../scripts/content/WpsGeometryBridge.js"></script>

@@ -651,6 +651,9 @@ Selection-drag checks cover both toggle values, Excel's captured mouse and point
 events, late selection paints, and release outside the grid.
 They also cover scope inheritance, settings format validation, independent guide
 styles, thickness, opacity, blend layers, filter updates, and live panel hover previews.
+Content-script lifecycle checks cover extension reloads, synchronous and rejected
+API calls, delayed callbacks, cleanup of guides and panels, and recovery from
+temporary service-worker connection failures.
 Frozen-pane selection checks include Excel's repeated overlays for the active
 cell in the top, left, corner, and scrolling panes, before and after scrolling.
 Line-position checks cover every row/column combination for selected and hovered

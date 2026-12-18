@@ -92,6 +92,7 @@
           },
         },
         runtime: {
+          id: 'fixture-extension',
           async sendMessage(message) {
             if (message.type === 'sheet:availability') return { ok: true }
             if (message.type === 'frame:identify') return { ok: true, tabId: 10, frameId: 0 }
@@ -112,6 +113,7 @@
         mode: 'none', style: 'lines', colorMode: 'custom', columnPosition: 'right', color: '#0e65eb', opacity: 0.5,
       })
     </script>
+    <script src="../scripts/content/ExtensionContext.js"></script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/ExcelGeometryBridge.js"></script>
     <script src="../scripts/content/SheetsActiveCellLocator.js"></script>

@@ -6,10 +6,12 @@ class HighlightScheduler {
    * @param {RowHighlighterApp} app
    * @param {boolean} [trackSheetPaints] Follow Sheets' delayed selection paints.
    * @param {boolean} [observeSelectionChanges] Follow DOM selection paints, including Excel's mouse drags.
+   * @param {() => boolean} [isAvailable] Stop work when the owning extension context expires.
    */
-  constructor(app, trackSheetPaints = false, observeSelectionChanges = trackSheetPaints) {
+  constructor(app, trackSheetPaints = false, observeSelectionChanges = trackSheetPaints, isAvailable = () => true) {
     this.app = app
     this.trackSheetPaints = trackSheetPaints
+    this.isAvailable = isAvailable
     /** @type {number | null} */
     this.frame = null
     this.scrollUntil = 0
@@ -23,6 +25,7 @@ class HighlightScheduler {
   }
 
   request() {
+    if (!this.isAvailable()) return
     this.needsRender = true
     this._queue()
   }
@@ -33,7 +36,7 @@ class HighlightScheduler {
     this.frame = window.requestAnimationFrame((time) => {
       if (generation !== this.generation) return
       this.frame = null
-      if (document.hidden) return
+      if (!this.isAvailable() || document.hidden) return
       this._observeSheet()
       // During a thumb drag, selection mutations render immediately below.
       // Avoid measuring the old DOM again before Sheets applies its paint.
@@ -49,6 +52,7 @@ class HighlightScheduler {
   }
 
   scroll() {
+    if (!this.isAvailable()) return
     if (this.trackSheetPaints) {
       this.scrollUntil = performance.now() + 80
       this._queue()
@@ -88,7 +92,7 @@ class HighlightScheduler {
 
   /** @param {Array<MutationRecord>} records */
   _sheetChanged(records) {
-    if (document.hidden) return
+    if (!this.isAvailable() || document.hidden) return
     const relevant = records.some(({ type, target }) =>
       type === 'childList' || this.app.geometryDependencies.has(target) ||
       (target instanceof Element && target.matches(

@@ -26,6 +26,7 @@
       let docspaceKey = documentKey('1234')
       Object.assign((window.chrome ??= {}), {
         runtime: {
+          id: 'fixture-extension',
           async sendMessage(message) {
             if (message.type === `${fixtureProvider}:document`) return { bookKey: docspaceKey, bookName: 'Budget.xlsx' }
             if (message.type === 'sheet:availability') return { ok: true }
@@ -82,6 +83,7 @@
         Object.assign(profile, { mode: 'crosshair', style: 'highlight', colorMode: 'overlay', opacity: 0.3 })
       }
     </script>
+    <script src="../scripts/content/ExtensionContext.js"></script>
     <script src="../scripts/content/SheetGeometry.js"></script>
     <script src="../scripts/content/OnlyOfficeSdkGeometry.js"></script>
     <script src="../scripts/content/OnlyOfficeGeometryBridge.js"></script>

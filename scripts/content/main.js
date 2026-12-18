@@ -12,9 +12,7 @@ const locator = SheetContext.createLocator()
 const app = new RowHighlighterApp(appContainer, locator)
 const isGoogleSheets = location.hostname === 'docs.google.com'
 const isExcel = typeof ExcelActiveCellLocator !== 'undefined' && locator instanceof ExcelActiveCellLocator
-const scheduler = new HighlightScheduler(app, isGoogleSheets, isGoogleSheets || isExcel)
-// @ts-ignore Extension API available in both supported browsers.
-const storage = chrome.storage
+const scheduler = new HighlightScheduler(app, isGoogleSheets, isGoogleSheets || isExcel, () => extensionContext.available)
 let settingsState = CrosshairSettings.defaults()
 let sheetContext = null
 let contextKey = ''
@@ -31,7 +29,7 @@ let selectionPointer = null
 const finishSelectionDrag = () => { selectionPointer = null; app.selectionDragging = false }
 const identifyFrame = () => {
   if (!frameIdentity) {
-    frameIdentity = chrome.runtime.sendMessage({ type: 'frame:identify' }).then(response => {
+    frameIdentity = extensionContext.sendMessage({ type: 'frame:identify' }).then(response => {
       if (!response?.ok || !Number.isInteger(response.tabId) || !Number.isInteger(response.frameId)) {
         throw new Error('Could not identify the spreadsheet frame')
       }
@@ -43,6 +41,7 @@ const identifyFrame = () => {
 
 const tabObserver = new MutationObserver(() => updateHighlight())
 const watchTabs = () => {
+  if (!extensionContext.available || !pageActive) return
   const root = SheetContext.tabRoot(locator)
   if (!root || root === observedTabs) return
   observedTabs = root
@@ -56,6 +55,7 @@ const watchTabs = () => {
 }
 
 const refreshContext = (force = false) => {
+  if (!extensionContext.available || !pageActive) return
   const next = SheetContext.read(locator)
   const key = JSON.stringify(next)
   if (force || contextKey !== key) {
@@ -77,14 +77,17 @@ const refreshContext = (force = false) => {
     if (changed) {
       // Only a readiness signal leaves the frame; no URL or document content.
       // @ts-ignore Extension API.
-      chrome.runtime.sendMessage({ type: 'sheet:availability' }).catch(() => {})
+      extensionContext.sendMessage({ type: 'sheet:availability' }).catch(() => {})
     }
   }
   watchTabs()
 }
 
-const updateHighlight = () => { refreshContext(); scheduler.request() }
-if (locator.changeEvent) document.addEventListener(locator.changeEvent, updateHighlight)
+const updateHighlight = () => {
+  refreshContext()
+  if (extensionContext.active && pageActive) scheduler.request()
+}
+if (locator.changeEvent) extensionContext.listen(document, locator.changeEvent, updateHighlight)
 const startupObserver = new MutationObserver(updateHighlight)
 startupObserver.observe(document.body, { childList: true, subtree: true })
 const startupTimeout = window.setTimeout(() => startupObserver.disconnect(), 20000)
@@ -150,14 +153,14 @@ const updateHover = (event) => {
   if (interactionChanged || app.selectionDragging || app.isHoverEnabled &&
     (previous?.x !== app.hoverPoint?.x || previous?.y !== app.hoverPoint?.y)) updateHighlight()
 }
-window.addEventListener('pointermove', updateHover, { capture: true, passive: true })
-window.addEventListener('pointerdown', updateHover, true)
-window.addEventListener('pointerup', updateHover, true)
+extensionContext.listen(window, 'pointermove', updateHover, { capture: true, passive: true })
+extensionContext.listen(window, 'pointerdown', updateHover, true)
+extensionContext.listen(window, 'pointerup', updateHover, true)
 // Excel can continue a captured range drag through compatibility mouse events.
 // Both streams share the same state and renders coalesce into one frame.
 if (isExcel) {
   for (const type of ['mousedown', 'mousemove', 'mouseup']) {
-    window.addEventListener(type, event => {
+    extensionContext.listen(window, type, event => {
       // Do not turn touch-generated compatibility events into mouse hover.
       if (/** @type {any} */ (event).sourceCapabilities?.firesTouchEvents) return
       updateHover(/** @type {MouseEvent} */ (event))
@@ -170,21 +173,21 @@ const leaveDocument = () => {
   app.hoverPoint = previewingHover ? app.lastHoverPoint : null
   updateHighlight()
 }
-window.addEventListener('pointerout', event => { if (!event.relatedTarget) leaveDocument() })
-window.addEventListener('pointercancel', () => {
+extensionContext.listen(window, 'pointerout', event => { if (!event.relatedTarget) leaveDocument() })
+extensionContext.listen(window, 'pointercancel', () => {
   previewingHover = false
   app.pointerButtons = 0
   finishSelectionDrag()
   clearHover()
 })
-window.addEventListener('blur', () => {
+extensionContext.listen(window, 'blur', () => {
   previewingHover = false
   app.pointerButtons = 0
   finishSelectionDrag()
   leaveDocument()
 })
-window.addEventListener('focus', () => { previewingHover = false })
-document.addEventListener('visibilitychange', () => {
+extensionContext.listen(window, 'focus', () => { previewingHover = false })
+extensionContext.listen(document, 'visibilitychange', () => {
   if (document.hidden) {
     previewingHover = false; app.hoverPoint = null; app.pointerButtons = 0
     finishSelectionDrag()
@@ -192,7 +195,7 @@ document.addEventListener('visibilitychange', () => {
   }
   else updateHighlight()
 })
-window.addEventListener('pagehide', () => {
+extensionContext.listen(window, 'pagehide', () => {
   pageActive = false
   app.pointerButtons = 0
   finishSelectionDrag()
@@ -203,9 +206,9 @@ window.addEventListener('pagehide', () => {
   observedTabs = null
   startupObserver.disconnect()
 })
-window.addEventListener('pageshow', () => { pageActive = true; updateHighlight() })
-window.addEventListener('click', updateHighlight)
-window.addEventListener('keydown', event => {
+extensionContext.listen(window, 'pageshow', () => { pageActive = true; updateHighlight(); loadSettings() })
+extensionContext.listen(window, 'click', updateHighlight)
+extensionContext.listen(window, 'keydown', event => {
   if (event.key === 'Escape') finishSelectionDrag()
   if (['Tab', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
     app.activeSelectionKey = null
@@ -216,28 +219,28 @@ window.addEventListener('keydown', event => {
   if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(event.key)) updateHighlight()
   else clearHover()
 })
-window.addEventListener('keyup', updateHighlight)
-window.addEventListener('hashchange', updateHighlight)
-window.addEventListener('popstate', updateHighlight)
-window.addEventListener('resize', updateHighlight)
-window.addEventListener('scroll', () => { refreshContext(); scheduler.scroll() }, { capture: true, passive: true })
+extensionContext.listen(window, 'keyup', updateHighlight)
+extensionContext.listen(window, 'hashchange', updateHighlight)
+extensionContext.listen(window, 'popstate', updateHighlight)
+extensionContext.listen(window, 'resize', updateHighlight)
+extensionContext.listen(window, 'scroll', () => { refreshContext(); scheduler.scroll() }, { capture: true, passive: true })
 
 const loadSettings = () => {
   const request = ++settingsRequest
-  storage.local.get(CrosshairSettings.key, items => {
-    if (request !== settingsRequest) return
+  extensionContext.readStorage(CrosshairSettings.key, items => {
+    if (request !== settingsRequest || !extensionContext.available || !pageActive) return
     settingsState = CrosshairSettings.fromStorage(items)
     refreshContext(true)
-    scheduler.request()
-  })
+    if (extensionContext.active) scheduler.request()
+  }).catch(() => {})
 }
-storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes[CrosshairSettings.key]) loadSettings() })
-loadSettings()
+extensionContext.watch(() => chrome.storage.onChanged, (changes, area) => { if (area === 'local' && changes[CrosshairSettings.key]) loadSettings() })
 
 // Only the matching workbook frame owns a settings panel. Outer Excel frames
 // do not create a second panel or supply another workbook's context.
 // @ts-ignore Extension API.
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+extensionContext.watch(() => chrome.runtime.onMessage, (message, _sender, sendResponse) => {
+  sendResponse = extensionContext.guard(sendResponse)
   // A toolbar refresh can reach an old Excel frame during navigation. Its
   // window can no longer be measured after pagehide (notably in Firefox).
   if (!pageActive) { sendResponse(null); return }
@@ -256,6 +259,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       hostWindow: locator.getPanelWindow?.(),
       identify: identifyFrame,
       preview(active) {
+        if (!extensionContext.available) return
         pointerInDocument = false
         previewingHover = active && !document.hidden
         app.hoverPoint = previewingHover ? app.lastHoverPoint : null
@@ -305,3 +309,27 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     () => sendResponse(null))
   return true
 })
+
+extensionContext.onDispose(() => {
+  pageActive = false
+  settingsRequest++
+  frameIdentity = null
+  sheetContext = null
+  previewingHover = false
+  pointerInDocument = false
+  pointerPoint = null
+  app.pointerButtons = 0
+  app.hoverPoint = app.lastHoverPoint = null
+  finishSelectionDrag()
+  scheduler.stop()
+  tabObserver.disconnect()
+  startupObserver.disconnect()
+  clearTimeout(startupTimeout)
+  observedTabs = null
+  appContainer.remove()
+  app.layers.clear()
+  app.filters.clear()
+  app.geometryDependencies.clear()
+})
+extensionContext.onDispose(() => { settingsPanel?.destroy(); settingsPanel = null })
+loadSettings()

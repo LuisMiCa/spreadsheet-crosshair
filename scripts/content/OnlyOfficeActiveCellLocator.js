@@ -16,7 +16,7 @@ class OnlyOfficeActiveCellLocator {
 
   constructor(provider = 'onlyoffice') {
     this.provider = provider
-    document.addEventListener('spreadsheet-crosshair:onlyoffice-document-changed', () => this._loadMetadata())
+    extensionContext.listen(document, 'spreadsheet-crosshair:onlyoffice-document-changed', () => this._loadMetadata())
     this._loadMetadata()
   }
 
@@ -28,15 +28,17 @@ class OnlyOfficeActiveCellLocator {
     const request = ++this._metadataRequest
     this._metadataReady = false
     this._metadata = null
-    // @ts-ignore Extension API.
-    chrome.runtime.sendMessage({ type: `${this.provider}:document` }).then(metadata => {
-      if (request !== this._metadataRequest) return
-      if (typeof metadata?.bookKey === 'string' && metadata.bookKey.startsWith(`${this.provider}:`)) this._metadata = metadata
-    }).catch(() => {}).finally(() => {
-      if (request !== this._metadataRequest) return
+    const finished = () => {
+      if (request !== this._metadataRequest || !extensionContext.active) return
       this._metadataReady = true
       document.dispatchEvent(new Event(OnlyOfficeActiveCellLocator.changeType))
-    })
+    }
+    // @ts-ignore Extension API.
+    extensionContext.sendMessage({ type: `${this.provider}:document` }).then(metadata => {
+      if (request !== this._metadataRequest || !extensionContext.active) return
+      if (typeof metadata?.bookKey === 'string' && metadata.bookKey.startsWith(`${this.provider}:`)) this._metadata = metadata
+      finished()
+    }, finished)
   }
 
   _read(point) {
