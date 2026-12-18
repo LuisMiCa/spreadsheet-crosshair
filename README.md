@@ -39,8 +39,8 @@ are planned.
 - Global defaults with optional workbook and worksheet overrides.
 - Selected guides hide during mouse-drag range selection by default and return
   on release. Turn off **Hide guides while dragging a selection** under Selected
-  to keep them visible. Hovered guides always stay hidden while a mouse button
-  is held.
+  to keep them visible. Hovered guides stay hidden while a mouse button is held
+  over the spreadsheet; settings controls keep the live hover preview visible.
 - **Simplify multiple selections**, enabled by default under Selected, limits
   Row + Column guides to the active range when separate ranges are selected.
   The option applies only when both axes are enabled. Pane fragments of one range
@@ -439,9 +439,11 @@ incompatible older formats reset to defaults; no migration is performed.
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid or using navigation and typing keys clears the hover guides. Holding a
 modifier key alone (Ctrl, Shift, Alt, or Meta) keeps hover tracking active;
-holding a mouse button always hides Hovered guides. While editing
+holding a mouse button over the spreadsheet hides Hovered guides. While editing
 the panel, Hovered can stay on the last hovered cell so colour, opacity,
 and style changes can be judged without moving the pointer back into the grid.
+Clicks, slider adjustments and dragging or resizing the settings window keep
+this preview visible while the mouse button is held.
 Returning to the grid resumes normal hover tracking.
 
 **Keyboard shortcuts** near the bottom of settings shows the current browser

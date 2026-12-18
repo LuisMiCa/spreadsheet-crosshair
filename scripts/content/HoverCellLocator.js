@@ -17,7 +17,13 @@ class HoverCellLocator {
    */
   getHighlightRectList(point, axes = {}) {
     const sheet = this.locator.getSheetContainer()
-    const target = document.elementFromPoint(point.x, point.y)
+    let target = document.elementFromPoint(point.x, point.y)
+    // Settings can cover the saved hover point, and their drag shield spans
+    // the viewport. Look past our own host to keep previews tied to the grid.
+    if (target?.id === 'spreadsheet-crosshair-panel') {
+      const panel = target
+      target = document.elementsFromPoint(point.x, point.y).find(element => element !== panel) ?? null
+    }
 
     if (!sheet || !target || !sheet.contains(target)) {
       return []

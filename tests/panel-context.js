@@ -1129,13 +1129,38 @@ function installPanelContextMock(seed) {
       'Reopening settings preserves the disabled simplification preference')
     reloadedDragPanel.frame.remove()
     const heldInput = dragPanel.doc.getElementById('selected-color')
+    dragPanel.win.dispatchEvent(new dragPanel.win.Event('focus'))
+    await tick()
+    const previewStart = dragPanel.harness.previews.length
     heldInput.dispatchEvent(new dragPanel.win.PointerEvent('pointerdown', { bubbles: true, buttons: 1, pointerType: 'mouse' }))
+    assert(dragPanel.harness.previews.at(-1) === true, 'Pressing a settings control keeps the Hovered preview active')
     heldInput.value = '#0e65eb'
     heldInput.dispatchEvent(new dragPanel.win.Event('input', { bubbles: true }))
     await tick()
-    assert(dragPanel.harness.previews.at(-1) === false, 'Editing settings cannot enable a Hovered preview while a mouse button is held')
+    assert(dragPanel.harness.previews.at(-1) === true, 'Editing settings previews the change while a mouse button is held')
     heldInput.dispatchEvent(new dragPanel.win.PointerEvent('pointerup', { bubbles: true, buttons: 0, pointerType: 'mouse' }))
-    assert(dragPanel.harness.previews.at(-1) === true, 'Settings preview resumes on button release')
+    assert(dragPanel.harness.previews.slice(previewStart).every(active => active),
+      'Clicking and releasing a settings control never sends a preview-off message')
+    const nativePreview = await createPanel(second, CrosshairSettings.defaults(), { popup: true })
+    nativePreview.win.dispatchEvent(new nativePreview.win.Event('focus'))
+    await tick()
+    const nativePreviewStart = nativePreview.harness.previews.length
+    const slider = nativePreview.doc.getElementById('hovered-opacity')
+    for (const [type, buttons] of [['pointerdown', 1], ['pointermove', 1], ['pointerup', 0]]) {
+      slider.dispatchEvent(new nativePreview.win.PointerEvent(type, { bubbles: true, buttons, pointerType: 'mouse' }))
+      if (buttons) {
+        slider.value = 50
+        slider.dispatchEvent(new nativePreview.win.Event('input', { bubbles: true }))
+      }
+      await tick()
+      assert(nativePreview.harness.previews.at(-1) === true, 'Native settings popups keep the preview while adjusting a slider')
+    }
+    assert(nativePreview.harness.previews.length > nativePreviewStart &&
+      nativePreview.harness.previews.slice(nativePreviewStart).every(active => active),
+      'A native-popup slider gesture has no preview-off interval')
+    nativePreview.win.dispatchEvent(new nativePreview.win.Event('blur'))
+    assert(nativePreview.harness.previews.at(-1) === false, 'Leaving the native popup still ends its temporary preview')
+    nativePreview.frame.remove()
     dragPanel.doc.getElementById('reset-all').click()
     await until(() => dragPanel.doc.getElementById('selected-hideWhileDragging').checked, 'resetting drag preference')
     assert(dragPanel.harness.state.global.selected.hideWhileDragging, 'Reset restores the enabled drag preference')

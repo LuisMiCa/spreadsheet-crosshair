@@ -58,7 +58,6 @@ let rendering = false
 let workbookList = null
 let openColorInput = null
 let lastError = null
-let previewButtons = 0
 const popupViewKey = popupMode && Number.isInteger(owner.tabId) ? `crosshairPopupView:${owner.tabId}` : null
 let restoredPopupContext = null
 let popupViewRevision = 0
@@ -179,7 +178,7 @@ const showError = (error) => {
 const previewHover = (active) => {
   if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId) || !context?.bookKey) return
   // Preview is temporary and never changes the saved pointer or settings.
-  send({ type: 'preview:hover', ...owner, context, active: active && visible && previewButtons === 0 }).catch(() => {})
+  send({ type: 'preview:hover', ...owner, context, active: active && visible }).catch(() => {})
 }
 
 const render = (force = false) => {
@@ -542,19 +541,12 @@ extension.storage.onChanged.addListener((changes, area) => {
   }
 })
 window.addEventListener('focus', () => { void refreshContext(); previewHover(true) })
-window.addEventListener('blur', () => { previewButtons = 0; previewHover(false); clearGuidePreviews() })
+window.addEventListener('blur', () => { previewHover(false); clearGuidePreviews() })
 window.addEventListener('pagehide', () => previewHover(false))
-const updatePreviewPointer = event => {
-  previewButtons = event.type === 'pointercancel' ? 0 : event.buttons ?? 0
-  previewHover(event.type !== 'pointercancel')
-}
-window.addEventListener('pointerdown', updatePreviewPointer, true)
-window.addEventListener('pointerup', updatePreviewPointer, true)
-window.addEventListener('pointermove', event => {
-  if (previewButtons !== event.buttons) updatePreviewPointer(event)
-}, { capture: true, passive: true })
-window.addEventListener('pointercancel', updatePreviewPointer, true)
-document.body.addEventListener('pointerenter', updatePreviewPointer)
+// Holding a settings control must keep its live preview visible. Mouse-button
+// suppression applies to the spreadsheet, not these extension-owned controls.
+window.addEventListener('pointerdown', () => previewHover(true), true)
+document.body.addEventListener('pointerenter', () => previewHover(true))
 document.body.addEventListener('pointerleave', () => { if (!document.hasFocus()) previewHover(false) })
 
 // Only panel layout, interface labels, and refresh signals cross the page boundary. Settings stay

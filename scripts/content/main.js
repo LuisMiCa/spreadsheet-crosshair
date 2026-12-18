@@ -116,12 +116,23 @@ const updateHover = (event) => {
   const down = event.type === 'pointerdown' || event.type === 'mousedown'
   const move = event.type === 'pointermove' || event.type === 'mousemove'
   const panelEvent = settingsPanel?.contains(event)
+  if (panelEvent) {
+    // Settings gestures preview the last hovered cell; they are not sheet
+    // selections. Still accept a release here if a drag began in the grid.
+    if (event.buttons === 0) {
+      const changed = app.pointerButtons !== 0 || app.selectionDragging
+      app.pointerButtons = 0
+      finishSelectionDrag()
+      if (changed) updateHighlight()
+    }
+    return
+  }
   const previousButtons = app.pointerButtons
   const previousDragging = app.selectionDragging
   if (pointerType !== 'touch') app.pointerButtons = event.buttons
   if (!(event.buttons & 1)) finishSelectionDrag()
   else if (down && event.button === 0 && (pointerId !== null || selectionPointer?.id == null)) {
-    const gridStart = !panelEvent && pointerType !== 'touch' && startsInGrid(event)
+    const gridStart = pointerType !== 'touch' && startsInGrid(event)
     selectionPointer = gridStart
       ? { id: pointerId, x: event.clientX, y: event.clientY } : null
     if (gridStart) app.selectionPoint = { x: event.clientX, y: event.clientY }
@@ -130,10 +141,6 @@ const updateHover = (event) => {
     app.selectionDragging = true
   }
   const interactionChanged = previousButtons !== app.pointerButtons || previousDragging !== app.selectionDragging
-  if (panelEvent) {
-    if (interactionChanged) updateHighlight()
-    return
-  }
   pointerInDocument = true
   previewingHover = false
   const previous = app.hoverPoint

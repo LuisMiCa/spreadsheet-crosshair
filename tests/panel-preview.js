@@ -21,6 +21,53 @@ async function runPanelPreviewTests() {
   const hovered = visibleBands().filter(e => e.dataset.source === 'hover')
   assert(hovered.length > 0 && hovered.every(e => e.style.backgroundColor === 'rgb(236, 14, 47)'),
     'Panel colour changes update the stationary hover preview')
+  const previousPanel = settingsPanel
+  const panel = new FloatingPanel({
+    url: new URL('panel-host-frame.html', location.href).href,
+    identify: async () => ({ tabId: 10, frameId: 0 }),
+    preview: active => message(active),
+  })
+  try {
+    panel.create({ tabId: 10, frameId: 0 })
+    panel.frame.srcdoc = '<!doctype html><body>Settings host fixture</body>'
+    panel.isOpen = true
+    panel.handle.hidden = false
+    panel.layout()
+    settingsPanel = panel
+    panel.host.dispatchEvent(new PointerEvent('pointerenter'))
+    for (const style of ['lines', 'highlight']) {
+      updateTestSettings(state => { state.global.hovered.style = style })
+      for (const target of [panel.handle, panel.resizeHandle]) {
+        for (const [buttons, button] of [[1, 0], [2, 2], [4, 1]]) {
+          for (const [type, held] of [['pointerdown', buttons], ['pointermove', buttons], ['pointerup', 0]]) {
+            target.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true,
+              clientX: 700, clientY: 100, buttons: held, button, pointerType: 'mouse' }))
+            target.dispatchEvent(new MouseEvent(type.replace('pointer', 'mouse'), { bubbles: true, composed: true,
+              clientX: 700, clientY: 100, buttons: held, button }))
+            await flush()
+            assert(visibleBands().some(e => e.dataset.source === 'hover') && !app.selectionDragging,
+              `${style} ${type} (${held}): settings host gestures preserve the preview without selecting cells`)
+          }
+        }
+      }
+    }
+    pointer(150, 150, 'pointerdown', { buttons: 1 })
+    pointer(240, 210, 'pointermove', { buttons: 1 })
+    await flush()
+    assert(!visibleBands().some(e => e.dataset.source === 'hover') && app.selectionDragging,
+      'Returning to the grid still suppresses hover and tracks a real selection drag')
+    panel.resizeHandle.dispatchEvent(new PointerEvent('pointerup', {
+      bubbles: true, composed: true, buttons: 0, pointerType: 'mouse',
+    }))
+    await flush()
+    assert(!app.selectionDragging && app.pointerButtons === 0,
+      'A grid drag released over settings still clears the held-button state')
+  } finally {
+    panel.destroy()
+    settingsPanel = previousPanel
+    pointer(15, 15)
+    await flush()
+  }
   message(false)
   await flush()
   assert(visibleBands().every(e => e.dataset.source !== 'hover'), 'Ending panel editing clears the temporary preview')
