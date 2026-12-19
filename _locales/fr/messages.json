@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "Feuilles de calcul WPS en ligne"
   },
-  "start_hint": {
-    "message": "Vous êtes déjà dans une feuille de calcul ? Attendez la fin du chargement ou rechargez l'onglet après la mise à jour de l'extension."
+  "start_reload_title": {
+    "message": "Actualisez cette feuille de calcul"
+  },
+  "start_reload_description": {
+    "message": "Spreadsheet Crosshair a été mis à jour ou rechargé alors que cet onglet était ouvert."
+  },
+  "start_install_description": {
+    "message": "Spreadsheet Crosshair a été installé alors que cet onglet était ouvert."
+  },
+  "start_reload_hint": {
+    "message": "Vos paramètres enregistrés seront conservés."
+  },
+  "start_loading_title": {
+    "message": "La feuille de calcul n'est pas encore prête"
+  },
+  "start_loading_description": {
+    "message": "Attendez la fin du chargement de la feuille de calcul, puis cliquez à nouveau sur le bouton de l'extension dans la barre d'outils pour ouvrir les paramètres."
   },
   "refresh_current_tab": {
     "message": "Actualiser l'onglet actuel"

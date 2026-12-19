@@ -26,7 +26,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       async sendMessage(message) {
         if (message.type === 'preview:hover') return { ok: true }
         if (message.type === 'context:get') return { ok: true, context: shared.context }
-        if (message.type === 'panel:open') return { ok: true, opened: false }
+        if (message.type === 'panel:open') return { ok: true, opened: false, idleState: 'update' }
         if (message.type === 'workbooks:list') return { ok: true, open: shared.open, ...shared.data.crosshairWorkbooks, privateWindow: false }
         if (message.type === 'settings:update') {
           window.parent.CrosshairSettingsForTest.update(shared.data.crosshairSettings, message.scope, message.context, message.mode, message.patch)
@@ -144,8 +144,9 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       'Escape closes the language menu without closing the settings panel')
     const about = await create('about')
     const start = await create('start')
+    const portugueseCatalog = await (await fetch('../_locales/pt_PT/messages.json')).json()
     assert(about.doc.documentElement.lang === 'pt-PT' && start.doc.documentElement.lang === 'pt-PT' &&
-      about.doc.querySelector('h2').textContent === 'Privacidade e segurança' && start.doc.querySelector('h1').textContent === 'Disponível apenas em folhas de cálculo',
+      about.doc.querySelector('h2').textContent === 'Privacidade e segurança' && start.doc.querySelector('h1').textContent === portugueseCatalog.start_reload_title.message,
       'New About and toolbar pages restore the saved Portuguese preference')
     const aboutLink = start.doc.getElementById('about-link')
     shared.deferAbout = true
@@ -223,6 +224,18 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       assert(start.doc.getElementById('refresh-tab').textContent === catalog.refresh_current_tab.message &&
         start.doc.getElementById('refresh-tab-error').textContent === catalog.refresh_tab_error.message,
         `${locale}: the idle helper refresh action and failure message are translated`)
+      assert(start.doc.querySelector('h1').textContent === catalog.start_reload_title.message &&
+        start.doc.querySelector('.description').textContent === catalog.start_reload_description.message &&
+        start.doc.querySelector('.hint').textContent === catalog.start_reload_hint.message,
+        `${locale}: an open reload notice follows live language changes`)
+      const idleCard = start.doc.getElementById('idle-status').getBoundingClientRect()
+      const refreshAction = start.doc.getElementById('refresh-tab').getBoundingClientRect()
+      assert(start.doc.body.scrollWidth <= 340 && refreshAction.height >= 48 &&
+        refreshAction.left >= idleCard.left && refreshAction.right <= idleCard.right &&
+        [...start.doc.querySelectorAll('.status-heading, .description, .hint')].every(element => {
+          const bounds = element.getBoundingClientRect()
+          return bounds.left >= idleCard.left && bounds.right <= idleCard.right && element.scrollWidth <= Math.ceil(bounds.width)
+        }), `${locale}: the status card and translated refresh action fit the native popup width`)
       assert(about.doc.querySelector('.summary').textContent === catalog.about_summary.message &&
         about.doc.querySelector('[data-i18n="about_supported_services"]').textContent === catalog.about_supported_services.message &&
         about.doc.querySelector('#privacy-heading').textContent === catalog.privacy.message &&

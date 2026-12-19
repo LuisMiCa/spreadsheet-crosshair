@@ -321,11 +321,16 @@ inside the window when resized.
 Each panel belongs to its own browser tab and workbook frame. Switching to
 another tab naturally hides it; returning shows it if it was left open. A panel
 you closed stays closed. On other pages, the toolbar icon opens a short explanation
-with **Google Sheets**, **Excel**, **ONLYOFFICE**, **CryptPad**, and **Zoho Sheet** links. These open the service in a
+with **Google Sheets**, **Excel**, **ONLYOFFICE**, **CryptPad**, **Zoho Sheet**, and **WPS Sheets** links. These open the service in a
 new tab. The icon is outlined until a supported workbook is ready, then becomes
 coloured and opens the settings panel directly. If a spreadsheet is still loading,
-wait for it to finish; after updating the extension, reload its tab. Use
-**Refresh current tab** below the helper's hint to reload it directly.
+wait for it to finish, then click the toolbar button again to open settings.
+After installation, an update or an extension reload, the helper identifies
+supported tabs that were already open and explains when they need refreshing.
+One status card above Recent / Open contains the explanation and, when needed,
+the **Refresh current tab** button. Loading and unsupported pages do not show
+that action or a separate bottom hint. These notices use only
+temporary session tab IDs; saved guide settings and workbook history are kept.
 
 | Scope | Effect |
 | --- | --- |

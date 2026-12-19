@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS-Onlinetabellen"
   },
-  "start_hint": {
-    "message": "Bereits in einer Tabelle? Warten Sie, bis sie fertig geladen ist, oder laden Sie den Tab nach dem Aktualisieren der Erweiterung neu."
+  "start_reload_title": {
+    "message": "Diese Tabelle neu laden"
+  },
+  "start_reload_description": {
+    "message": "Spreadsheet Crosshair wurde aktualisiert oder neu geladen, während dieser Tab geöffnet war."
+  },
+  "start_install_description": {
+    "message": "Spreadsheet Crosshair wurde installiert, während dieser Tab geöffnet war."
+  },
+  "start_reload_hint": {
+    "message": "Ihre gespeicherten Einstellungen bleiben erhalten."
+  },
+  "start_loading_title": {
+    "message": "Tabelle noch nicht bereit"
+  },
+  "start_loading_description": {
+    "message": "Warten Sie, bis die Tabelle vollständig geladen ist. Klicken Sie dann erneut auf die Erweiterungsschaltfläche in der Symbolleiste, um die Einstellungen zu öffnen."
   },
   "refresh_current_tab": {
     "message": "Aktuellen Tab neu laden"

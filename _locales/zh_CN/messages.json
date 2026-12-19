@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS 在线电子表格"
   },
-  "start_hint": {
-    "message": "已经打开电子表格？请等待加载完成，或在更新扩展后重新加载标签页。"
+  "start_reload_title": {
+    "message": "刷新此电子表格"
+  },
+  "start_reload_description": {
+    "message": "此标签页打开期间，Spreadsheet Crosshair 已更新或重新加载。"
+  },
+  "start_install_description": {
+    "message": "此标签页打开期间，Spreadsheet Crosshair 已安装。"
+  },
+  "start_reload_hint": {
+    "message": "已保存的设置将保留。"
+  },
+  "start_loading_title": {
+    "message": "电子表格尚未准备就绪"
+  },
+  "start_loading_description": {
+    "message": "等待电子表格加载完成，然后再次点击工具栏中的扩展程序按钮以打开设置。"
   },
   "refresh_current_tab": {
     "message": "刷新当前标签页"

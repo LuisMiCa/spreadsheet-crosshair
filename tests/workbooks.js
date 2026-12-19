@@ -691,7 +691,7 @@ function installWorkbookPageMock(ownerId, embedded) {
       if (message.type.startsWith('workbooks:')) return h.request(message)
       if (message.type === 'settings:get') return { ok: true, state: settings }
       if (message.type === 'context:get') return { ok: true, context: current }
-      if (message.type === 'panel:open') return { ok: true, opened: false }
+      if (message.type === 'panel:open') return { ok: true, opened: false, idleState: h.idleState ?? 'default' }
       if (message.type === 'preview:hover') return { ok: true }
       throw new Error(`Unexpected UI message: ${message.type}`)
     }
@@ -706,6 +706,45 @@ function installWorkbookPageMock(ownerId, embedded) {
       if (host) await host.ready
       return { frame, doc: frame.contentDocument, win: frame.contentWindow, host }
     }
+    const idleCatalog = await (await fetch('../_locales/en/messages.json')).json()
+    for (const state of ['update', 'install', 'loading', 'default']) {
+      h.idleState = state
+      const idle = await makePage('start', 0)
+      const titleKey = ['update', 'install'].includes(state) ? 'start_reload_title' : state === 'loading' ? 'start_loading_title' : 'start_title'
+      const descriptionKey = state === 'update' ? 'start_reload_description' : state === 'install' ? 'start_install_description' : state === 'loading' ? 'start_loading_description' : 'start_description'
+      const reconnect = ['update', 'install'].includes(state)
+      await until(() => idle.doc.querySelector('h1')?.dataset.i18n === titleKey && idle.doc.querySelector('.workbook-tabs'), `idle ${state} message`)
+      assert(idle.doc.querySelector('h1').textContent === idleCatalog[titleKey].message &&
+        idle.doc.querySelector('.description').textContent === idleCatalog[descriptionKey].message &&
+        idle.doc.querySelector('.hint').textContent === (reconnect ? idleCatalog.start_reload_hint.message : ''),
+        `The real idle popup explains ${state} without changing workbook navigation`)
+      const card = idle.doc.getElementById('idle-status')
+      const button = idle.doc.getElementById('refresh-tab')
+      assert(card.nextElementSibling.id === 'workbooks' && card.contains(button) &&
+        card.contains(idle.doc.querySelector('.hint')) && card.contains(idle.doc.getElementById('refresh-tab-error')) &&
+        card.getAttribute('aria-labelledby') === idle.doc.querySelector('h1').id,
+        `All ${state} information and feedback stays in one named card above the workbook tabs`)
+      assert(button.hidden === !reconnect && button.disabled === !reconnect && !idle.win.closedByList && !h.reloadRequests.length &&
+        idle.doc.querySelector('.hint').hidden === !reconnect,
+        `The ${state} state only offers refresh when a reconnection is needed`)
+      assert((idle.win.getComputedStyle(idle.doc.querySelector('[data-status-icon="attention"]')).display !== 'none') === reconnect &&
+        (idle.win.getComputedStyle(idle.doc.querySelector('[data-status-icon="info"]')).display !== 'none') === !reconnect,
+        `The ${state} card shows an appropriate decorative state icon`)
+      if (reconnect) {
+        const description = idle.doc.querySelector('.description').getBoundingClientRect()
+        const action = button.getBoundingClientRect()
+        const range = idle.doc.createRange()
+        range.selectNodeContents(button)
+        assert(action.left >= description.right + 8 && range.getClientRects().length === 2,
+          'Refresh sits to the right of the description with an English label on two lines')
+      } else {
+        button.dispatchEvent(new idle.win.Event('click'))
+        await tick()
+        assert(!h.reloadRequests.length, 'Loading and unsupported states cannot invoke the hidden refresh action')
+      }
+      idle.frame.remove()
+    }
+    h.idleState = 'default'
     const panel = await makePage('panel', 1)
     assert(!panel.win.browser.tabs, 'Embedded-panel fixture uses Firefox\'s restricted API surface')
     await until(() => panel.doc.querySelector('[data-activate-scope=global]')?.checked, 'panel scope ready')
@@ -751,11 +790,14 @@ function installWorkbookPageMock(ownerId, embedded) {
     panel.doc.getElementById('workbooks-show').click()
     panel.doc.querySelector('.workbook-open-button').click()
     await until(() => panel.doc.getElementById('workbooks-view').hidden, 'opening from panel returns its view to settings')
+    h.idleState = 'update'
     const popup = await makePage('start', 0)
     await until(() => popup.doc.querySelector('.workbook-open .workbook-row'), 'popup shared list')
+    h.idleState = 'default'
     const refreshTab = popup.doc.getElementById('refresh-tab')
-    assert(!refreshTab.disabled && !h.reloadRequests.length && refreshTab.previousElementSibling.dataset.i18n === 'start_hint',
-      'The refresh button follows the idle hint and never reloads automatically')
+    assert(!refreshTab.hidden && !refreshTab.disabled && !h.reloadRequests.length &&
+      refreshTab.previousElementSibling.classList.contains('description'),
+      'The refresh action accompanies the status description and never reloads automatically')
     const reloadData = JSON.stringify(h.data)
     h.rejectReload = true
     refreshTab.click()
@@ -821,8 +863,10 @@ function installWorkbookPageMock(ownerId, embedded) {
       'private embedded panel service launch')
     equal(h.created.at(-1), { url: 'https://excel.cloud.microsoft/', windowId: 4, active: true },
       'The real embedded panel preserves its private window without access to the tabs API')
+    h.idleState = 'update'
     const privatePopup = await makePage('start', 4)
     await until(() => privatePopup.doc.querySelector('.workbook-private')?.hidden === false, 'private toolbar popup library')
+    h.idleState = 'default'
     privatePopup.doc.getElementById('refresh-tab').click()
     await until(() => privatePopup.win.closedByList, 'private popup closes after reload')
     assert(h.reloaded.at(-1) === 4 && h.tabs.get(4).incognito, 'Refresh reloads the owning private tab without crossing into a regular window')
@@ -834,8 +878,10 @@ function installWorkbookPageMock(ownerId, embedded) {
     equal(h.created.at(-1), { url: 'https://docs.google.com/spreadsheets/', windowId: 4, active: true },
       'The real toolbar popup opens a service in its private window and closes after success')
     h.add(990, 'https://example.org/')
+    h.idleState = 'update'
     const closedPopup = await makePage('start', 990)
     await until(() => !closedPopup.doc.getElementById('refresh-tab').disabled, 'closed-owner popup ready')
+    h.idleState = 'default'
     h.tabs.delete(990)
     closedPopup.win.browser.tabs.query = async () => [h.tabs.get(0)]
     const reloadsBeforeClose = h.reloaded.length

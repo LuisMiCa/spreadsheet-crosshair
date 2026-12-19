@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "Folhas de cálculo WPS online"
   },
-  "start_hint": {
-    "message": "Já está numa folha de cálculo? Aguarde até terminar o carregamento ou recarregue o separador após atualizar a extensão."
+  "start_reload_title": {
+    "message": "Atualize esta folha de cálculo"
+  },
+  "start_reload_description": {
+    "message": "O Spreadsheet Crosshair foi atualizado ou recarregado enquanto este separador estava aberto."
+  },
+  "start_install_description": {
+    "message": "O Spreadsheet Crosshair foi instalado enquanto este separador estava aberto."
+  },
+  "start_reload_hint": {
+    "message": "As suas definições guardadas serão mantidas."
+  },
+  "start_loading_title": {
+    "message": "A folha de cálculo ainda não está pronta"
+  },
+  "start_loading_description": {
+    "message": "Aguarde que a folha de cálculo termine de carregar e volte a clicar no botão da extensão na barra de ferramentas para abrir as definições."
   },
   "refresh_current_tab": {
     "message": "Atualizar o separador atual"

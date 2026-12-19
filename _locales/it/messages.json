@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "Fogli di calcolo WPS online"
   },
-  "start_hint": {
-    "message": "Sei già in un foglio di calcolo? Attendi che finisca il caricamento oppure ricarica la scheda dopo aver aggiornato l'estensione."
+  "start_reload_title": {
+    "message": "Ricarica questo foglio di calcolo"
+  },
+  "start_reload_description": {
+    "message": "Spreadsheet Crosshair è stato aggiornato o ricaricato mentre questa scheda era aperta."
+  },
+  "start_install_description": {
+    "message": "Spreadsheet Crosshair è stato installato mentre questa scheda era aperta."
+  },
+  "start_reload_hint": {
+    "message": "Le impostazioni salvate verranno mantenute."
+  },
+  "start_loading_title": {
+    "message": "Il foglio di calcolo non è ancora pronto"
+  },
+  "start_loading_description": {
+    "message": "Attendi che il foglio di calcolo finisca di caricarsi, poi fai di nuovo clic sul pulsante dell'estensione nella barra degli strumenti per aprire le impostazioni."
   },
   "refresh_current_tab": {
     "message": "Ricarica la scheda corrente"

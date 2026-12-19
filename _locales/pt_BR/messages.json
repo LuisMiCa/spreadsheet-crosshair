@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "Planilhas WPS online"
   },
-  "start_hint": {
-    "message": "Já está em uma planilha? Aguarde o carregamento terminar ou recarregue a aba após atualizar a extensão."
+  "start_reload_title": {
+    "message": "Recarregue esta planilha"
+  },
+  "start_reload_description": {
+    "message": "O Spreadsheet Crosshair foi atualizado ou recarregado enquanto esta guia estava aberta."
+  },
+  "start_install_description": {
+    "message": "O Spreadsheet Crosshair foi instalado enquanto esta guia estava aberta."
+  },
+  "start_reload_hint": {
+    "message": "Suas configurações salvas serão mantidas."
+  },
+  "start_loading_title": {
+    "message": "A planilha ainda não está pronta"
+  },
+  "start_loading_description": {
+    "message": "Aguarde a planilha terminar de carregar e clique novamente no botão da extensão na barra de ferramentas para abrir as configurações."
   },
   "refresh_current_tab": {
     "message": "Recarregar a guia atual"

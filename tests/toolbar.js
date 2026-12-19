@@ -10,6 +10,7 @@
   }
   const event = () => ({ listeners: [], addListener(listener) { this.listeners.push(listener) },
     emit(...args) { return Promise.all(this.listeners.map(listener => listener(...args))) } })
+  const manifest = await (await fetch('../manifest.json')).json()
   const workbook = { bookKey: 'book-a', bookName: 'Book A', tabKey: 'sheet-1', tabName: 'Alpha', frameId: 7 }
   const harness = {
     tabs: new Map([[1, null], [2, workbook]]), active: 1, states: new Map(), storage: {},
@@ -72,8 +73,11 @@
         throw new Error('Unexpected content message')
       },
     },
-    runtime: { onMessage: event(), getURL: path => new URL(`../${path}`, location.href).href },
+    runtime: { onMessage: event(), onInstalled: event(), getManifest: () => manifest,
+      getURL: path => new URL(`../${path}`, location.href).href },
     storage: { session: {
+      async get(key) { return { [key]: structuredClone(harness.session[key]) } },
+      async set(items) { Object.assign(harness.session, structuredClone(items)) },
       async remove(key) { delete harness.session[key] },
     }, local: {
       async get() { return structuredClone(harness.storage) },
@@ -366,8 +370,8 @@
       document.body.appendChild(frame)
       await loaded
       await until(() => !!frame.contentDocument.querySelector('[data-workbook-view="services"]'))
-      assert(frame.contentDocument.getElementById('refresh-tab').disabled,
-        'The helper disables refresh when it cannot identify its owning tab')
+      assert(frame.contentDocument.getElementById('refresh-tab').hidden && frame.contentDocument.getElementById('refresh-tab').disabled,
+        'The helper hides and disables refresh when it cannot identify its owning tab')
       frame.contentDocument.querySelector('[data-workbook-view="services"]').click()
       for (const width of [1, 25, 202, 340]) {
         frame.style.width = `${width}px`
@@ -492,6 +496,67 @@
     const closedService = await request({ type: 'workbooks:service', provider: 'sheets', tabId: 90 }, privateSender)
     assert(!closedService.ok && harness.createdTabs.length === serviceCount + 2,
       'A closed private owner reports an error instead of opening a regular tab')
+
+    // Update/reload notices use only existing permissions and session tab IDs.
+    const beforeNotices = JSON.stringify(harness.storage)
+    const sheetsURL = 'https://docs.google.com/spreadsheets/d/reload-test/edit'
+    for (const [id, details] of [
+      [70, { url: sheetsURL }], [71, { url: sheetsURL, incognito: true, windowId: 7 }],
+      [72, { url: sheetsURL, status: 'loading' }], [73, { url: 'https://example.org/' }],
+      [74, { url: sheetsURL }], [76, { url: sheetsURL }],
+    ]) { harness.tabs.set(id, id === 74 ? workbook : null); harness.tabDetails.set(id, details) }
+    await toolbar.refresh(74)
+    await request({ type: 'sheet:availability' }, { tab: { id: 76 }, frameId: 0 })
+    assert((await request({ type: 'panel:open', tabId: 70 })).idleState === 'loading',
+      'A supported but unready page does not claim that the extension was updated')
+    for (const url of [sheetsURL, 'https://excel.cloud.microsoft/open/onedrive/?docId=example',
+      'https://docspace-example.onlyoffice.com/doceditor?fileId=1234',
+      'https://cryptpad.fr/sheet/', 'https://sheet.zoho.eu/sheet/open/example',
+      'https://workdrive.zohoexternal.eu/external/example', 'https://eu.wps.com/l/example']) {
+      assert(ToolbarAction.matchesURL(url, manifest), 'Idle messages recognize registered service routes')
+    }
+    for (const url of ['https://docs.google.com/spreadsheets/', 'https://docs.google.com.evil.example/spreadsheets/d/example/edit',
+      'https://evilonlyoffice.com/doceditor', 'http://docs.google.com/spreadsheets/d/example/edit',
+      'https://name:secret@docs.google.com/spreadsheets/d/example/edit', 'chrome://extensions/', 'not a URL']) {
+      assert(!ToolbarAction.matchesURL(url, manifest), 'Ordinary pages and lookalike URLs retain the normal idle message')
+    }
+    await api.runtime.onInstalled.emit({ reason: 'chrome_update' })
+    await toolbar.noticeWrites
+    assert(!harness.session[ToolbarAction.reloadKey(70)], 'A browser update event is not presented as an extension update')
+    await api.runtime.onInstalled.emit({ reason: 'update', previousVersion: '1.1.0' })
+    await toolbar.noticeWrites
+    assert((await request({ type: 'panel:open', tabId: 70 })).idleState === 'update',
+      'A same-version extension reload explains why an already-open workbook needs refreshing')
+    assert((await request({ type: 'panel:open', tabId: 71 })).idleState === 'update',
+      'An already-open private workbook receives its own reload notice')
+    assert((await request({ type: 'panel:open', tabId: 72 })).idleState === 'loading' &&
+      (await request({ type: 'panel:open', tabId: 73 })).idleState === 'default',
+      'Loading and unsupported pages do not receive the reload-required message')
+    assert(!harness.session[ToolbarAction.reloadKey(74)] && !harness.session[ToolbarAction.reloadKey(76)],
+      'Fresh ready and not-yet-ready content scripts are excluded even if they connect before the install event')
+    harness.tabs.set(75, null); harness.tabDetails.set(75, { url: sheetsURL })
+    const resumedWorker = new ToolbarAction(api, async () => null)
+    assert(await resumedWorker.idleState(70) === 'update' && await resumedWorker.idleState(75) === 'loading',
+      'Session notices survive worker suspension and do not mark tabs opened after the update')
+    const noticeEntries = Object.entries(harness.session).filter(([key]) => key.startsWith('crosshairReloadNotice:'))
+    assert(noticeEntries.length > 0 && noticeEntries.every(([key, value]) => /^crosshairReloadNotice:\d+$/.test(key) && value === 'update'),
+      'Only tab IDs and a lifecycle reason are stored, without URLs, titles or private workbook data')
+    await request({ type: 'sheet:availability' }, { tab: { id: 70 }, frameId: 0 })
+    await toolbar.noticeWrites
+    assert(!harness.session[ToolbarAction.reloadKey(70)] && await resumedWorker.idleState(70) === 'loading' &&
+      harness.session[ToolbarAction.reloadKey(71)] === 'update',
+      'New page-side code clears only its owning notice, even before its grid becomes ready')
+    await api.tabs.onRemoved.emit(71); await toolbar.noticeWrites; harness.tabs.delete(71)
+    assert(!harness.session[ToolbarAction.reloadKey(71)], 'Closing a tab removes its session notice')
+    harness.tabs.set(77, null); harness.tabDetails.set(77, { url: sheetsURL })
+    await api.runtime.onInstalled.emit({ reason: 'install' }); await toolbar.noticeWrites
+    assert((await request({ type: 'panel:open', tabId: 77 })).idleState === 'install',
+      'An existing tab after first installation gets an installation notice rather than an update claim')
+    const memoryOnly = new ToolbarAction({ ...api, storage: { ...api.storage, session: undefined } }, async () => null)
+    await memoryOnly.noteExtensionChange({ reason: 'update' })
+    assert(await memoryOnly.idleState(77) === 'update', 'Browsers without session storage retain notices for the current background lifetime')
+    assert(JSON.stringify(harness.storage) === beforeNotices,
+      'Lifecycle notices preserve guide settings, language and recent-workbook preferences')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

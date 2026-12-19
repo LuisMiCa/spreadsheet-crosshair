@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS のオンラインスプレッドシート"
   },
-  "start_hint": {
-    "message": "すでにスプレッドシートを開いていますか？読み込み完了を待つか、拡張機能の更新後にタブを再読み込みしてください。"
+  "start_reload_title": {
+    "message": "このスプレッドシートを再読み込み"
+  },
+  "start_reload_description": {
+    "message": "このタブが開いている間に、Spreadsheet Crosshair が更新または再読み込みされました。"
+  },
+  "start_install_description": {
+    "message": "このタブが開いている間に、Spreadsheet Crosshair がインストールされました。"
+  },
+  "start_reload_hint": {
+    "message": "保存済みの設定は保持されます。"
+  },
+  "start_loading_title": {
+    "message": "スプレッドシートはまだ準備できていません"
+  },
+  "start_loading_description": {
+    "message": "スプレッドシートの読み込みが完了するまで待ってから、ツールバーの拡張機能ボタンをもう一度クリックして設定を開いてください。"
   },
   "refresh_current_tab": {
     "message": "現在のタブを再読み込み"

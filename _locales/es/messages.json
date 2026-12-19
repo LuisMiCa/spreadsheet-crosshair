@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "Hojas de cálculo en línea de WPS"
   },
-  "start_hint": {
-    "message": "¿Ya estás en una hoja de cálculo? Espera a que termine de cargar o recarga la pestaña tras actualizar la extensión."
+  "start_reload_title": {
+    "message": "Recarga esta hoja de cálculo"
+  },
+  "start_reload_description": {
+    "message": "Spreadsheet Crosshair se actualizó o se recargó mientras esta pestaña estaba abierta."
+  },
+  "start_install_description": {
+    "message": "Spreadsheet Crosshair se instaló mientras esta pestaña estaba abierta."
+  },
+  "start_reload_hint": {
+    "message": "Se conservará tu configuración guardada."
+  },
+  "start_loading_title": {
+    "message": "La hoja de cálculo aún no está lista"
+  },
+  "start_loading_description": {
+    "message": "Espera a que la hoja de cálculo termine de cargar y vuelve a hacer clic en el botón de la extensión en la barra de herramientas para abrir la configuración."
   },
   "refresh_current_tab": {
     "message": "Recargar la pestaña actual"

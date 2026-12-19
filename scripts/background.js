@@ -32,6 +32,7 @@ const getContext = async (tabId, frameId) => {
 const toolbar = new ToolbarAction(extension, getContext)
 const workbooks = new WorkbookLibrary(extension, getContext, serialize)
 const refreshToolbar = tabId => toolbar.refresh(tabId).catch(() => {})
+extension.runtime.onInstalled.addListener(details => { void toolbar.noteExtensionChange(details).catch(() => {}) })
 ExtensionI18n.onChange(() => {
   extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
 })
@@ -118,14 +119,22 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
   if (message?.type === 'sheet:availability') {
-    if (Number.isInteger(sender.tab?.id)) { void refreshToolbar(sender.tab.id); void rememberWorkbook(sender.tab.id) }
+    if (Number.isInteger(sender.tab?.id)) {
+      void toolbar.connected(sender.tab.id).catch(() => {})
+      void refreshToolbar(sender.tab.id)
+      void rememberWorkbook(sender.tab.id)
+    }
     sendResponse({ ok: true })
     return
   }
   if (message?.type === 'panel:open') {
-    togglePanel({ id: message.tabId }).then(opened => {
+    togglePanel({ id: message.tabId }).then(async opened => {
       if (opened) void refreshToolbar(message.tabId)
-      sendResponse({ ok: true, opened })
+      let idleState = 'default'
+      if (!opened) {
+        try { idleState = await toolbar.idleState(message.tabId) } catch { /* The tab may have closed. */ }
+      }
+      sendResponse({ ok: true, opened, idleState })
     },
       () => sendResponse({ ok: true, opened: false }))
     return true

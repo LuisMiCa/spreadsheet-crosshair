@@ -7,9 +7,37 @@ const refreshButton = document.getElementById('refresh-tab')
 const refreshError = document.getElementById('refresh-tab-error')
 let ownerTabId = null
 let refreshing = false
+const showIdleState = state => {
+  const reconnect = state === 'install' || state === 'update'
+  const loading = state === 'loading'
+  const messages = [
+    ['h1', reconnect ? 'start_reload_title' : loading ? 'start_loading_title' : 'start_title'],
+    ['.description', state === 'install' ? 'start_install_description' : reconnect ? 'start_reload_description' : loading ? 'start_loading_description' : 'start_description'],
+  ]
+  for (const [selector, key] of messages) {
+    const element = document.querySelector(selector)
+    element.dataset.i18n = key
+    element.textContent = ExtensionI18n.t(key)
+  }
+  document.getElementById('idle-status').dataset.state = reconnect ? state : loading ? 'loading' : 'default'
+  document.querySelector('[data-status-icon="info"]').toggleAttribute('hidden', reconnect)
+  document.querySelector('[data-status-icon="attention"]').toggleAttribute('hidden', !reconnect)
+  const hint = document.querySelector('.hint')
+  hint.hidden = !reconnect
+  if (reconnect) {
+    hint.dataset.i18n = 'start_reload_hint'
+    hint.textContent = ExtensionI18n.t('start_reload_hint')
+  } else {
+    delete hint.dataset.i18n
+    hint.textContent = ''
+    refreshError.hidden = true
+  }
+  refreshButton.hidden = !reconnect
+  refreshButton.disabled = !reconnect || refreshing || !Number.isInteger(ownerTabId)
+}
 
 refreshButton.addEventListener('click', async () => {
-  if (refreshing || !Number.isInteger(ownerTabId)) return
+  if (refreshButton.hidden || refreshing || !Number.isInteger(ownerTabId)) return
   refreshing = true
   refreshButton.disabled = true
   refreshError.hidden = true
@@ -52,10 +80,10 @@ fitPopup()
 extension.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
   if (Number.isInteger(tab?.id)) {
     ownerTabId = tab.id
-    refreshButton.disabled = false
     try {
       const response = await extension.runtime.sendMessage({ type: 'panel:open', tabId: tab.id })
       if (response?.opened) { window.close(); return }
+      showIdleState(response?.idleState)
     } catch { /* The list can still help if the workbook is not ready. */ }
   }
   new WorkbookList(document.getElementById('workbooks'), { tabId: tab?.id, onOpen: () => window.close() }).show()

@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS 線上試算表"
   },
-  "start_hint": {
-    "message": "已經開啟試算表了嗎？請等待載入完成，或在更新擴充套件後重新載入分頁。"
+  "start_reload_title": {
+    "message": "重新整理此試算表"
+  },
+  "start_reload_description": {
+    "message": "此分頁開啟期間，Spreadsheet Crosshair 已更新或重新載入。"
+  },
+  "start_install_description": {
+    "message": "此分頁開啟期間，Spreadsheet Crosshair 已安裝。"
+  },
+  "start_reload_hint": {
+    "message": "已儲存的設定將會保留。"
+  },
+  "start_loading_title": {
+    "message": "試算表尚未準備就緒"
+  },
+  "start_loading_description": {
+    "message": "等待試算表載入完成，然後再次點擊工具列中的擴充功能按鈕以開啟設定。"
   },
   "refresh_current_tab": {
     "message": "重新整理目前的分頁"

@@ -6,6 +6,21 @@ class ToolbarAction {
   static settingsPopup(tabId, context) {
     return `pages/panel.html#tabId=${tabId}&frameId=${context.frameId}&popup=1`
   }
+  static reloadKey(tabId) { return `crosshairReloadNotice:${tabId}` }
+
+  static matchesURL(value, manifest) {
+    let url
+    try { url = new URL(value) } catch { return false }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    return manifest.content_scripts?.some(script => script.matches?.some(pattern => {
+      const match = /^https:\/\/([^/]+)(\/.*)$/.exec(pattern)
+      if (!match) return false
+      const host = match[1]
+      if (host.startsWith('*.') ? url.hostname !== host.slice(2) && !url.hostname.endsWith(host.slice(1)) : url.hostname !== host) return false
+      const path = match[2].split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')
+      return new RegExp(`^${path}$`).test(url.pathname + url.search)
+    })) ?? false
+  }
 
   constructor(extension, readContext) {
     this.extension = extension
@@ -13,6 +28,53 @@ class ToolbarAction {
     this.revisions = new Map()
     this.pending = new Map()
     this.applied = new Map()
+    this.reloadNotices = new Map()
+    this.connectedTabs = new Set()
+    this.noticeWrites = Promise.resolve()
+  }
+
+  writeNotice(work) {
+    const result = this.noticeWrites.then(work)
+    this.noticeWrites = result.catch(() => {})
+    return result
+  }
+
+  noteExtensionChange({ reason }) {
+    if (!['install', 'update'].includes(reason)) return Promise.resolve()
+    return this.writeNotice(async () => {
+      const tabs = await this.extension.tabs.query({})
+      const entries = {}
+      for (const tab of tabs) {
+        if (!Number.isInteger(tab.id) || this.connectedTabs.has(tab.id)) continue
+        this.reloadNotices.set(tab.id, reason)
+        entries[ToolbarAction.reloadKey(tab.id)] = reason
+      }
+      // Session-only tab IDs survive worker suspension. No workbook URLs,
+      // titles or private browsing history are added to persistent storage.
+      if (Object.keys(entries).length) await this.extension.storage.session?.set(entries)
+    })
+  }
+
+  connected(tabId) {
+    if (!Number.isInteger(tabId) || this.connectedTabs.has(tabId)) return Promise.resolve()
+    this.connectedTabs.add(tabId)
+    return this.writeNotice(async () => {
+      this.reloadNotices.delete(tabId)
+      await this.extension.storage.session?.remove(ToolbarAction.reloadKey(tabId))
+    })
+  }
+
+  async idleState(tabId) {
+    await this.noticeWrites
+    const tab = await this.extension.tabs.get(tabId)
+    if (!ToolbarAction.matchesURL(tab.url, this.extension.runtime.getManifest())) return 'default'
+    if (tab.status === 'loading') return 'loading'
+    const key = ToolbarAction.reloadKey(tabId)
+    let reason = this.reloadNotices.get(tabId)
+    if (!reason && !this.connectedTabs.has(tabId)) {
+      try { reason = (await this.extension.storage.session?.get(key))?.[key] } catch { /* Use the normal loading message. */ }
+    }
+    return ['install', 'update'].includes(reason) ? reason : 'loading'
   }
 
   async refresh(tabId) {
@@ -20,6 +82,7 @@ class ToolbarAction {
     const revision = Symbol()
     this.revisions.set(tabId, revision)
     const context = await this.readContext(tabId)
+    if (Number.isInteger(context?.frameId)) void this.connected(tabId).catch(() => {})
     return this.apply(tabId, Number.isInteger(context?.frameId), revision, context)
   }
 
@@ -63,5 +126,10 @@ class ToolbarAction {
     this.revisions.delete(tabId)
     this.pending.delete(tabId)
     this.applied.delete(tabId)
+    this.connectedTabs.delete(tabId)
+    void this.writeNotice(async () => {
+      this.reloadNotices.delete(tabId)
+      await this.extension.storage.session?.remove(ToolbarAction.reloadKey(tabId))
+    }).catch(() => {})
   }
 }

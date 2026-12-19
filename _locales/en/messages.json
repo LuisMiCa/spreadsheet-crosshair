@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS online spreadsheets"
   },
-  "start_hint": {
-    "message": "Already in a spreadsheet? Wait for it to finish loading, or reload the tab after updating the extension."
+  "start_reload_title": {
+    "message": "Refresh this spreadsheet"
+  },
+  "start_reload_description": {
+    "message": "Spreadsheet Crosshair was updated or reloaded while this tab was open."
+  },
+  "start_install_description": {
+    "message": "Spreadsheet Crosshair was installed while this tab was open."
+  },
+  "start_reload_hint": {
+    "message": "Your saved settings will be kept."
+  },
+  "start_loading_title": {
+    "message": "Spreadsheet not ready yet"
+  },
+  "start_loading_description": {
+    "message": "Wait for the spreadsheet to finish loading, then click the toolbar button again to open settings."
   },
   "refresh_current_tab": {
     "message": "Refresh current tab"

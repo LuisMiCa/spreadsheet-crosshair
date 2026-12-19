@@ -578,8 +578,23 @@
   "wps_description": {
     "message": "WPS की ऑनलाइन स्प्रेडशीट"
   },
-  "start_hint": {
-    "message": "पहले से स्प्रेडशीट में हैं? उसके लोड होने तक प्रतीक्षा करें या एक्सटेंशन अपडेट करने के बाद टैब फिर लोड करें।"
+  "start_reload_title": {
+    "message": "इस स्प्रेडशीट को रीफ़्रेश करें"
+  },
+  "start_reload_description": {
+    "message": "इस टैब के खुले रहने के दौरान Spreadsheet Crosshair को अपडेट या फिर से लोड किया गया था।"
+  },
+  "start_install_description": {
+    "message": "इस टैब के खुले रहने के दौरान Spreadsheet Crosshair इंस्टॉल किया गया था।"
+  },
+  "start_reload_hint": {
+    "message": "आपकी सेव की गई सेटिंग बनी रहेंगी।"
+  },
+  "start_loading_title": {
+    "message": "स्प्रेडशीट अभी तैयार नहीं है"
+  },
+  "start_loading_description": {
+    "message": "स्प्रेडशीट के लोड होने तक प्रतीक्षा करें। फिर सेटिंग खोलने के लिए टूलबार में एक्सटेंशन बटन पर दोबारा क्लिक करें।"
   },
   "refresh_current_tab": {
     "message": "मौजूदा टैब रीफ़्रेश करें"
