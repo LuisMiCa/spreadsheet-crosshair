@@ -1,0 +1,40 @@
+{
+  "captured_on": "2026-12-19",
+  "extension_version": "1.1.0",
+  "browser": "Chrome/159.0.8154.59",
+  "package": "spreadsheet-crosshair-1.1.0-chrome.zip",
+  "package_sha256": "15b1e54d90ab500cc267e83d703394ffd633a15dfb3341d337ae5ad371126f0b",
+  "logical_dimensions": [
+    360,
+    760
+  ],
+  "device_scale_factor": 2,
+  "native_browser_captures": true,
+  "context": "Public Zoho workbook; no workbook data appears in the captures.",
+  "images": {
+    "hovered-guides.png": {
+      "width": 720,
+      "height": 1520,
+      "bytes": 111915,
+      "sha256": "98d5b492be736d811819fefeaaf90c7cd319291c025a79fe6b47467e3e094cfe"
+    },
+    "selected-guides.png": {
+      "width": 720,
+      "height": 1520,
+      "bytes": 118784,
+      "sha256": "017669f5ab7e0b5c3a2d918254c3b0db60d1c51aa9ba9392aa156093b2dd5af0"
+    },
+    "keyboard-shortcuts.png": {
+      "width": 720,
+      "height": 1520,
+      "bytes": 138609,
+      "sha256": "f4a0e5ed332fda5e393e7957f2ffaea1cfbfda478c087a72d4c9dd5d0b5a2452"
+    },
+    "services.png": {
+      "width": 720,
+      "height": 1520,
+      "bytes": 85936,
+      "sha256": "e551960170ea53278ecdd6b403b6a62f29d09a4689c70d45e9f5ec69fa8c7915"
+    }
+  }
+}

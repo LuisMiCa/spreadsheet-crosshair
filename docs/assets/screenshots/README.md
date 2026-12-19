@@ -1,25 +1,41 @@
 # Product screenshots
 
-These images show Spreadsheet Crosshair 1.0.0. The workbook example and the
-individual control screenshots have different capture and editing histories.
+## Current controls: version 1.1.0
 
-The interface is frozen for 1.1.0. These captures predate the new Selected options
-and sticky guide tabs; refresh the product screenshots before submitting 1.1.0
-to the stores. Keep the existing images labeled as 1.0.0 until they are replaced.
+`hovered-guides.png`, `selected-guides.png`, `keyboard-shortcuts.png` and
+`services.png` were captured on 19 December 2026 from the packaged Chrome 1.1.0
+extension in isolated browser profiles. These are unmodified browser screenshots
+of the actual extension pages, in English. A public Zoho workbook supplied a live
+workbook and worksheet context so all scope controls were available.
 
-- google-sheets.png is an edited version of a screenshot supplied by the
-  maintainer on 16 December 2026. It shows the extension in Chrome on a Google
-  Sheets workbook containing fictitious order data. AI-assisted image editing
-  obscured the spreadsheet document ID in the address bar and added a mouse
-  pointer inside K11, above and to the right of the hovered guide intersection,
-  matching the Below row / Left of column settings. The edited export is
-  1705 x 923 pixels.
-- hovered-guides.png, selected-guides.png, keyboard-shortcuts.png and services.png
-  were captured on 15 December 2026 from the actual packaged extension in a
-  temporary Firefox profile. These are unmodified native browser screenshots
-  showing the extension's settings and service controls in their toolbar layout.
-  Workbook and Worksheet scopes require an active spreadsheet context, so those
-  scope controls can be disabled in these captures.
+Each settings window measured 360 × 760 CSS pixels. Captures used a device scale
+factor of 2, producing 720 × 1520 PNGs for clear enlargement and sharp display.
+
+- `hovered-guides.png`: the Hovered tab at the top, with the scope controls,
+  guide selector, patterned line style and opacity.
+- `selected-guides.png`: the Selected tab scrolled to appearance and behaviour
+  controls. Both row and column highlights are enabled; Hide guides while dragging
+  a selection and Simplify multiple selections are checked. The sticky scope and
+  guide tabs remain visible.
+- `keyboard-shortcuts.png`: the expanded Keyboard shortcuts section with all six
+  actions and Manage shortcuts. Assignments are unset in the fresh profile.
+- `services.png`: Recent / Open within settings, with the Services tab showing all
+  six supported services.
+
+The source package, browser version, capture dimensions and image checksums are
+recorded in `capture-manifest.json`. The local capture script is
+`.DEV/capture_website_controls_110.py`. These images replace the four 1.0.0
+Firefox control screenshots previously used on the homepage.
+
+## Legacy workbook image: version 1.0.0
+
+`google-sheets.png` is an edited version of a screenshot supplied by the
+maintainer on 16 December 2026. It shows version 1.0.0 in Chrome on a Google
+Sheets workbook containing fictitious order data. AI-assisted image editing
+obscured the spreadsheet document ID in the address bar and added a mouse
+pointer inside K11, above and to the right of the hovered guide intersection,
+matching the Below row / Left of column settings. The edited export is
+1705 × 923 pixels. This legacy file is no longer the homepage hero image.
 
 Keep screenshots paired with the extension version used to capture them.
 Capture fresh images from the real extension when its interface changes.

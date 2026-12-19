@@ -1,0 +1,14 @@
+Built-in image_gen edit, 19 December 2026.
+Edit target: the maintainer's Google Sheets screenshot attached in chat.
+
+Edit the supplied screenshot into the website video's custom poster. Use case: compositing. Asset type: a real screenshot with a feature-list overlay, NOT a redesigned interface. The supplied screenshot is the edit target. Preserve all retained screenshot content exactly: spreadsheet cells, all numbers and text, guide lines and highlights, settings panel, controls, icons, Google Sheets chrome and sheet tabs. Do not invent, redraw, correct, relabel or rearrange any of the interface. CROP ONLY the surrounding desktop border plus the browser tab strip and URL/address bar at the top. Keep the Google Sheets title/menu/toolbar and all spreadsheet and extension settings content below the address bar. The source is about 1294 by 900: the desired crop is approximately x=7, y=94, width=1280, height=800. Final output should be 1280 by 800, aspect ratio 8:5, with no tab strip or address URL showing. On the LEFT of the cropped image, add one flat rectangular dark navy translucent backing (#172334 at about 84% opacity), approximately x=30 to x=700, y=195 to y=570. Use white Segoe UI Semibold or a very close sans-serif, around 32 pixels, generous readable line spacing, left alignment and about 20px internal padding. This must match the video captions: white semibold text on a dark translucent flat box, with no colourful icons, no gradient, no ornamental styling. Fit this exact six-line feature list, preserving wording and spelling:
+• Selected & Hovered guides
+• Row and column highlights
+• Custom colours and opacity
+• Line styles, thickness and spacing
+• Global, workbook & worksheet scopes
+• Keyboard shortcuts
+Use smaller type only if required to keep every line inside the backing. Keep the complete list within the left table area; do not extend the backing past x=705, cover the main guide intersection around x=727, or obscure the right-hand settings panel around x=927 onwards. Leave all parts of the screenshot outside the crop and new text overlay unchanged. No other additions, no watermark, no frame, no extra title.
+
+The editor returned a 1586 × 992 PNG. The website scales it into the video's
+1280 × 800 player area; the MP4 remains unchanged.

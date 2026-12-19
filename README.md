@@ -730,12 +730,13 @@ releases.
 
 ## Project website
 
-The GitHub Pages site lives in `docs/`, with a landing page, real extension
-screenshots, GitHub installation instructions and a public privacy-policy page. Edit
+The GitHub Pages site lives in `docs/`, with a landing page, an extension demo video,
+real screenshots, GitHub installation instructions and a public privacy-policy page. Edit
 `docs/index.html`, `docs/assets/site.css` and `docs/assets/site.js` for the main
 page. Its design follows the TreeX4GD website, with light/dark themes and a
 responsive section menu. Fonts are self-hosted under `docs/assets/fonts/` with
-their licences. Screenshot provenance is in `docs/assets/screenshots/README.md`.
+their licences. Screenshot provenance is in `docs/assets/screenshots/README.md`;
+the approved demo and its capture details are in `docs/assets/videos/README.md`.
 The policy page is generated from `PRIVACY.md`; its surrounding layout is
 in `tools/site/privacy.html`.
 
