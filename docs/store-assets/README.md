@@ -9,14 +9,21 @@ Publisher: **LuMiCa Tools**. Product: **Spreadsheet Crosshair**.
 
 ## Release preparation: 1.1.0
 
-The interface is frozen for this release. The store icon below is ready; fresh
-screenshots and promotional exports still need to be prepared before submission.
-Capture the actual 1.1.0 interface, showing the sticky Hovered/Selected tabs and
-the new Selected options. The website's existing captures show 1.0.0 and should
-not be submitted as current 1.1.0 screenshots.
+The interface is frozen for this release. The store icon and five current Chrome
+screenshots are ready for review. The [screenshots and crop notes](chrome/screenshots/README.md)
+record the five maintainer-provided captures selected on 19 December 2026, their
+recommended listing order, and their exact 1280 × 800 pixel crops. They show the
+actual 1.1.0 extension with a live Google Sheets workbook, patterned Hovered
+guides, Selected customization, sticky controls, the new selection options and
+service launchers. Optional promotional tiles remain to be prepared if desired.
+The website's controls and demonstration video also show 1.1.0. Its images have
+their own dimensions and provenance; use the store-sized screenshots here for
+the listing.
 
-After the final assets are ready, rebuild both browser packages from the intended
-release commit and record their hashes. A version bump and local commits do not
+Website and store assets are excluded from extension ZIPs, so these changes do
+not require a version bump or new packages. Use the validated 1.1.0 packages and
+record the hashes of the exact files uploaded. If runtime files change, rebuild
+both browser packages and repeat the affected checks. Local commits do not
 publish a GitHub release or submit either package to a browser store.
 
 ## Chrome Web Store
