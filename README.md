@@ -15,9 +15,9 @@ Maintained by **Luis Carvalho**. This is an independent fork of
 by [matsu7089](https://addons.mozilla.org/ja/firefox/user/16565021/).
 See [NOTICE](NOTICE) for attribution and a description of the changes.
 
-**Version 1.0.0** is the first stable release of this fork. Distribution starts
-with GitHub; Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons listings
-are planned.
+**Version 1.1.0** is being prepared for release, following this fork's first stable
+release, 1.0.0. Distribution starts with GitHub; Chrome Web Store, Firefox Add-ons
+and Microsoft Edge Add-ons listings are planned.
 
 ## Features
 
@@ -439,8 +439,9 @@ an SVG backdrop filter over a clipped union of the guide bands. It needs testing
 in live spreadsheets, especially in Firefox: Firefox's screenshot APIs omit
 backdrop filters, so automated snapshots cannot establish the effect's visibility.
 
-Version 1.0.0 keeps settings from compatible development builds. Settings from
-incompatible older formats reset to defaults; no migration is performed.
+Version 1.1.0 keeps existing compatible guide settings. The new Selected options
+default to enabled without resetting saved appearances. Settings from incompatible
+older formats reset to defaults; no migration is performed.
 
 Selected-cell guides remain visible while the mouse moves. Moving outside the
 grid or using navigation and typing keys clears the hover guides. Holding a

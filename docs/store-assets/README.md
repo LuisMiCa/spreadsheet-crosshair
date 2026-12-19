@@ -7,6 +7,18 @@ packager's runtime-file list.
 
 Publisher: **LuMiCa Tools**. Product: **Spreadsheet Crosshair**.
 
+## Release preparation: 1.1.0
+
+The interface is frozen for this release. The store icon below is ready; fresh
+screenshots and promotional exports still need to be prepared before submission.
+Capture the actual 1.1.0 interface, showing the sticky Hovered/Selected tabs and
+the new Selected options. The website's existing captures show 1.0.0 and should
+not be submitted as current 1.1.0 screenshots.
+
+After the final assets are ready, rebuild both browser packages from the intended
+release commit and record their hashes. A version bump and local commits do not
+publish a GitHub release or submit either package to a browser store.
+
 ## Chrome Web Store
 
 | File | Purpose | Specification |

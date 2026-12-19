@@ -3,6 +3,10 @@
 These images show Spreadsheet Crosshair 1.0.0. The workbook example and the
 individual control screenshots have different capture and editing histories.
 
+The interface is frozen for 1.1.0. These captures predate the new Selected options
+and sticky guide tabs; refresh the product screenshots before submitting 1.1.0
+to the stores. Keep the existing images labeled as 1.0.0 until they are replaced.
+
 - google-sheets.png is an edited version of a screenshot supplied by the
   maintainer on 16 December 2026. It shows the extension in Chrome on a Google
   Sheets workbook containing fictitious order data. AI-assisted image editing
