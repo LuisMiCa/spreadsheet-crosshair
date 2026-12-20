@@ -54,6 +54,8 @@ let initialized = false
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
+let settingsRevision = 0
+let settingsChangedDuringSave = false
 let rendering = false
 let workbookList = null
 let openColorInput = null
@@ -70,11 +72,15 @@ const rememberPopupView = (userAction = false) => {
   if (userAction === true) popupUserActed = true
   if (!popupViewKey || !extension.storage.session || !context?.bookKey ||
     document.getElementById('settings-view').hidden || popupRestorePending && !popupUserActed) return
+  const scroller = document.getElementById('panel-scroll')
+  // Firefox can reset scrollTop after a popup's frame loses its layout during
+  // teardown. Keep the last visible view instead of saving that artificial zero.
+  if (!scroller || scroller.clientHeight <= 0) return
   popupViewRevision++
   // Only transient UI state goes into browser-session memory, never local/sync.
   void extension.storage.session.set({ [popupViewKey]: {
     context: popupContextKey(), guide, scope,
-    scrollTop: document.getElementById('panel-scroll').scrollTop,
+    scrollTop: scroller.scrollTop,
   } }).catch(() => {})
 }
 const restorePopupView = async () => {
@@ -318,7 +324,22 @@ const persist = async (message, apply) => {
     }
   } finally {
     pendingWrites--
-    if (pendingWrites === 0) document.getElementById('save-status').textContent = t('saved')
+    if (pendingWrites === 0) {
+      if (settingsChangedDuringSave) {
+        settingsChangedDuringSave = false
+        const revision = settingsRevision
+        const writes = writeRequest
+        try {
+          const response = await send({ type: 'settings:get' })
+          // An external change or a new edit can arrive while this read waits.
+          if (pendingWrites === 0 && writes === writeRequest && revision === settingsRevision) {
+            state = CrosshairSettings.normalize(response.state)
+            render()
+          }
+        } catch (error) { showError(error) }
+      }
+      if (pendingWrites === 0) document.getElementById('save-status').textContent = t('saved')
+    }
     rememberPopupView(true)
   }
 }
@@ -535,10 +556,11 @@ const refreshContext = async () => {
 }
 
 extension.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[CrosshairSettings.key] && pendingWrites === 0) {
-    state = CrosshairSettings.normalize(changes[CrosshairSettings.key].newValue)
-    render()
-  }
+  if (area !== 'local' || !changes[CrosshairSettings.key]) return
+  settingsRevision++
+  if (pendingWrites > 0) { settingsChangedDuringSave = true; return }
+  state = CrosshairSettings.normalize(changes[CrosshairSettings.key].newValue)
+  render()
 })
 window.addEventListener('focus', () => { void refreshContext(); previewHover(true) })
 window.addEventListener('blur', () => { previewHover(false); clearGuidePreviews() })

@@ -10,6 +10,7 @@ function installPanelContextMock(seed) {
   const harness = window.panelHarness = {
     state: seed.state, context: seed.context, tabId: 10, writes: [],
     holdContexts: false, contexts: [], contextReads: 0, holdWrites: false, saves: [],
+    holdSettingsReads: false, settingsReads: [],
     previews: [], shortcutReads: 0, shortcutOpens: 0, shortcuts: [
       { name: '_execute_action', shortcut: 'Alt+Shift+S' },
       { name: 'showHideGuides', shortcut: 'Alt+Shift+H' },
@@ -17,8 +18,9 @@ function installPanelContextMock(seed) {
       { name: 'cycleSelected', shortcut: '' }, { name: 'cycleHovered', shortcut: '' },
     ],
   }
-  if (seed.popupScreen) {
-    harness.popupScreen = seed.popupScreen
+  if (seed.popup) {
+    // Generic popup checks need a stable screen; dedicated cases supply clips.
+    harness.popupScreen = seed.popupScreen ?? { availTop: 0, height: 1200, top: 100 }
     Object.defineProperty(window, 'mozInnerScreenY', { configurable: true, get: () => harness.popupScreen.top })
     Object.defineProperty(window.screen, 'availTop', { configurable: true, get: () => harness.popupScreen.availTop })
     Object.defineProperty(window.screen, 'availHeight', { configurable: true, get: () => harness.popupScreen.height })
@@ -59,6 +61,9 @@ function installPanelContextMock(seed) {
           } else if (message.type === 'settings:reset') harness.state = CrosshairSettings.defaults()
         }
         const response = { ok: true, state: structuredClone(harness.state) }
+        if (harness.holdSettingsReads && message.type === 'settings:get') {
+          await new Promise(resolve => harness.settingsReads.push(resolve))
+        }
         if (harness.holdWrites && message.type !== 'settings:get') {
           await new Promise(resolve => harness.saves.push(resolve))
         }
@@ -105,6 +110,10 @@ function installPanelContextMock(seed) {
     assertions++
   }
   const tick = () => new Promise(resolve => setTimeout(resolve, 20))
+  // ResizeObserver and scroll callbacks are delivered with rendering, which
+  // may take longer than a fixed 20 ms while other browser checks are running.
+  const layoutTick = () => new Promise(resolve => requestAnimationFrame(() =>
+    requestAnimationFrame(() => setTimeout(resolve, 0))))
   const until = async (predicate, message) => {
     for (let attempt = 0; attempt < 250; attempt++) {
       if (predicate()) return
@@ -378,6 +387,61 @@ function installPanelContextMock(seed) {
       harness.writes[0].context.tabKey === disabled.tabKey, 'A pending edit retains its original scope and worksheet')
 
     harness.holdWrites = false
+    const concurrent = await createPanel(first, CrosshairSettings.defaults())
+    const concurrentField = name => concurrent.doc.querySelector(`[data-mode="selected"] [data-field="${name}"]`)
+    concurrent.doc.getElementById('guide-tab-selected').click()
+    concurrent.harness.holdWrites = true
+    concurrentField('opacity').value = '40'
+    concurrentField('opacity').dispatchEvent(new concurrent.win.Event('input', { bubbles: true }))
+    await until(() => concurrent.harness.saves.length === 1, 'delayed save before another panel changes settings')
+    CrosshairSettings.update(concurrent.harness.state, 'global', first, 'selected', { hideWhileDragging: false })
+    concurrent.harness.storageChanged()
+    concurrent.harness.holdWrites = false
+    concurrent.harness.saves.shift()()
+    await until(() => !concurrentField('hideWhileDragging').checked, 'reconciling another panel change after a save')
+    assert(concurrentField('opacity').value === '40' && !concurrentField('hideWhileDragging').checked,
+      'Completing a delayed save preserves both the local edit and another panel\'s settings change')
+
+    concurrent.harness.holdWrites = true
+    concurrent.harness.holdSettingsReads = true
+    concurrentField('opacity').value = '50'
+    concurrentField('opacity').dispatchEvent(new concurrent.win.Event('input', { bubbles: true }))
+    await until(() => concurrent.harness.saves.length === 1, 'second save awaiting a storage change')
+    CrosshairSettings.update(concurrent.harness.state, 'global', first, 'selected', { hideWhileDragging: true })
+    concurrent.harness.storageChanged()
+    concurrent.harness.holdWrites = false
+    concurrent.harness.saves.shift()()
+    await until(() => concurrent.harness.settingsReads.length === 1, 'delayed reconciliation read')
+    CrosshairSettings.update(concurrent.harness.state, 'global', first, 'selected', { simplifySelections: false })
+    concurrent.harness.storageChanged()
+    concurrent.harness.holdSettingsReads = false
+    concurrent.harness.settingsReads.shift()()
+    await tick()
+    assert(concurrentField('hideWhileDragging').checked && !concurrentField('simplifySelections').checked,
+      'A delayed reconciliation response cannot undo a newer storage notification')
+
+    concurrent.harness.holdWrites = true
+    concurrent.harness.holdSettingsReads = true
+    concurrentField('opacity').value = '60'
+    concurrentField('opacity').dispatchEvent(new concurrent.win.Event('input', { bubbles: true }))
+    await until(() => concurrent.harness.saves.length === 1, 'save before editing during reconciliation')
+    concurrent.harness.storageChanged()
+    concurrent.harness.saves.shift()()
+    await until(() => concurrent.harness.settingsReads.length === 1, 'reconciliation read before a new local edit')
+    concurrentField('opacity').value = '70'
+    concurrentField('opacity').dispatchEvent(new concurrent.win.Event('input', { bubbles: true }))
+    await until(() => concurrent.harness.saves.length === 1, 'new local save while reconciliation waits')
+    concurrent.harness.holdSettingsReads = false
+    concurrent.harness.settingsReads.shift()()
+    await tick()
+    assert(concurrentField('opacity').value === '70', 'An older reconciliation read cannot replace a newer local edit')
+    concurrent.harness.holdWrites = false
+    concurrent.harness.saves.shift()()
+    await tick()
+    assert(concurrent.harness.state.global.selected.opacity === 0.7 && concurrentField('opacity').value === '70',
+      'The newer edit remains saved after reconciliation and both responses finish')
+    concurrent.frame.remove()
+
     const profileFor = mode => CrosshairSettings.editor(harness.state, selectedScope(), harness.context)[mode]
     const target = (mode, name) => doc.querySelector(`[data-mode="${mode}"] [data-guide-target="${name}"]`)
     const activate = async (mode, name) => { target(mode, name).click(); await tick() }
@@ -990,6 +1054,12 @@ function installPanelContextMock(seed) {
     assert(rememberedScroll > 100 && popupMemory.items['crosshairPopupView:10']?.scrollTop === rememberedScroll,
       'A popup saves its current guide, viewed scope and scroll position in session memory while it is open')
     const rememberedPopupView = structuredClone(popupMemory.items['crosshairPopupView:10'])
+    originalPopup.frame.style.display = 'none'
+    assert(originalPopup.doc.getElementById('panel-scroll').clientHeight === 0,
+      'A popup that has lost its frame layout has no visible scrollport')
+    originalPopup.win.dispatchEvent(new originalPopup.win.Event('pagehide'))
+    assert(popupMemory.items['crosshairPopupView:10'].scrollTop === rememberedScroll,
+      'Popup teardown cannot replace the last visible scroll position with a layout-reset zero')
     originalPopup.frame.remove()
     const reopenedPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
     await until(() => reopenedPopup.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true' &&
@@ -998,6 +1068,14 @@ function installPanelContextMock(seed) {
     assert(reopenedPopup.doc.getElementById('scope-book').getAttribute('aria-pressed') === 'true' &&
       reopenedPopup.doc.querySelector('[data-activate-scope=global]').checked && reopenedPopup.harness.writes.length === 0,
       'Restoring the viewed scope never changes the applied scope or writes guide settings')
+    reopenedPopup.doc.getElementById('panel-scroll').scrollTop = 0
+    await until(() => popupMemory.items['crosshairPopupView:10'].scrollTop === 0,
+      'remembering an intentional scroll to the top of a visible popup')
+    assert(popupMemory.items['crosshairPopupView:10'].scrollTop === 0,
+      'A visible popup still remembers an intentional zero scroll position')
+    reopenedPopup.doc.getElementById('panel-scroll').scrollTop = rememberedScroll
+    await until(() => popupMemory.items['crosshairPopupView:10'].scrollTop === rememberedScroll,
+      'restoring the scrolled view before opening Recent / Open')
     reopenedPopup.doc.getElementById('workbooks-show').click()
     await tick()
     assert(popupMemory.items['crosshairPopupView:10'].scrollTop === rememberedScroll,
@@ -1229,32 +1307,32 @@ function installPanelContextMock(seed) {
     for (const width of [340, 260]) {
       stacked.frame.style.width = `${width}px`
       stacked.doc.getElementById('guide-tab-selected').click()
-      await tick()
+      await layoutTick()
       scroll.scrollTop = 0
-      await tick()
+      await layoutTick()
       const fadeOpacity = () => Number(stacked.win.getComputedStyle(tabs, '::after').opacity)
       assert(fadeOpacity() === 0, 'Unscrolled guide content keeps its card corners and has no top fade')
       const pinStart = tabs.getBoundingClientRect().top - scroll.getBoundingClientRect().top -
         parseFloat(stacked.win.getComputedStyle(tabs).top)
       scroll.scrollTop = pinStart
-      await tick()
+      await layoutTick()
       assert(fadeOpacity() === 0, 'Pinning the guide tabs alone does not fade unscrolled card content')
       scroll.scrollTop += 14
-      await tick()
+      await layoutTick()
       assert(fadeOpacity() === 1, 'The fade appears when card content passes underneath the pinned tabs')
       scroll.scrollTop = 0
-      await tick()
+      await layoutTick()
       assert(fadeOpacity() === 0, 'Returning to the start of the card removes the top fade')
       const color = stacked.doc.getElementById('selected-color')
       color.scrollIntoView({ block: 'start' })
-      await tick()
+      await layoutTick()
       checkStack(`${width}px scrolled colour settings`)
       assert(color.getBoundingClientRect().top >= tabs.getBoundingClientRect().bottom + 21,
         'Scrolling a colour field into view leaves it below the sticky tabs and fade')
       const previousScroll = scroll.scrollTop
       stacked.stateHost.post({ open: true, visible: false })
       stacked.stateHost.post({ open: true, visible: true })
-      await tick()
+      await layoutTick()
       checkStack(`${width}px returning to a scrolled panel`)
       assert(scroll.scrollTop === previousScroll &&
         stacked.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
@@ -1274,7 +1352,7 @@ function installPanelContextMock(seed) {
         'The pinned Hovered tab can switch the edited guide from a scrolled position')
       stacked.doc.getElementById('keyboard-shortcuts').open = true
       scroll.scrollTop = scroll.scrollHeight
-      await tick()
+      await layoutTick()
       checkStack(`${width}px bottom of settings`)
       stacked.doc.getElementById('keyboard-shortcuts').open = false
     }

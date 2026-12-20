@@ -57,6 +57,8 @@ function installLocalizationMock(browserLanguage, rootUrl) {
   let assertions = 0
   const assert = (condition, message) => { if (!condition) throw new Error(message); assertions++ }
   const tick = () => new Promise(resolve => setTimeout(resolve, 20))
+  const layoutTick = () => new Promise(resolve => requestAnimationFrame(() =>
+    requestAnimationFrame(() => setTimeout(resolve, 0))))
   const until = async (predicate, message) => {
     for (let attempt = 0; attempt < 250; attempt++) { if (predicate()) return; await tick() }
     throw new Error(`Timed out: ${message}`)
@@ -253,7 +255,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
       for (const width of [260, 340]) {
         panel.frame.style.width = `${width}px`
         panel.frame.style.height = '420px'
-        await tick()
+        await layoutTick()
         const footer = panel.doc.querySelector('footer')
         assert(panel.doc.body.scrollWidth <= width && footer.getBoundingClientRect().height <= 60 &&
           [...footer.querySelectorAll('button, a')].every(control => {
@@ -263,7 +265,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
           }), `${locale}: the ${width}px layout fits and the thin footer controls remain usable`)
         const scroller = panel.doc.getElementById('panel-scroll')
         scroller.scrollTop = scroller.scrollHeight
-        await tick()
+        await layoutTick()
         const scopeBounds = panel.doc.querySelector('.scopes').getBoundingClientRect()
         const tabsBounds = panel.doc.getElementById('guide-tabs').getBoundingClientRect()
         const activeTab = panel.doc.querySelector('#guide-tabs [aria-selected="true"]')
@@ -273,7 +275,7 @@ function installLocalizationMock(browserLanguage, rootUrl) {
           panel.doc.elementFromPoint(activeBounds.x + activeBounds.width / 2, activeBounds.y + activeBounds.height / 2) === activeTab,
           `${locale}: the ${width}px sticky headers fit translated labels without overlap or lost guide controls`)
         about.frame.style.width = `${width}px`
-        await tick()
+        await layoutTick()
         const languageButton = about.doc.querySelector('.language-toggle').getBoundingClientRect()
         assert(about.doc.documentElement.scrollWidth <= width && languageButton.left >= 0 && languageButton.right <= width,
           `${locale}: the ${width}px About page and language control fit without horizontal overflow`)
