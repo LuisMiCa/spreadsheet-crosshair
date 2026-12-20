@@ -834,7 +834,7 @@ function installWorkbookPageMock(ownerId, embedded) {
       popup.doc.querySelector('.workbook-onlyoffice').closest('.workbook-row').textContent.includes('ONLYOFFICE'),
       'ONLYOFFICE workbooks have their own bundled symbol and service label')
     equal(popup.doc.querySelector('.service-icon.onlyoffice').closest('a').href,
-      'https://docspace-osgjh8.onlyoffice.com/dashboard', 'The ONLYOFFICE service launcher opens the configured DocSpace dashboard')
+      'https://www.onlyoffice.com/signup', 'The ONLYOFFICE service launcher opens the public account page rather than a fixed tenant')
     assert(popup.doc.querySelector('.workbook-cryptpad img').src.endsWith('/cryptpad.png'), 'CryptPad workbooks use their bundled spreadsheet favicon')
     equal(popup.doc.querySelector('.service-icon.cryptpad').closest('a').href, 'https://cryptpad.fr/drive/',
       'The CryptPad launcher opens CryptDrive')

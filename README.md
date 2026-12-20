@@ -179,8 +179,8 @@ ONLYOFFICE and Nextcloud installations need separate host registration and are
 not included. Right-to-left worksheets and print preview hide the
 guides because they use different coordinate systems. An unrecognized editor
 version also leaves guides hidden. The adapter has automated fixture coverage.
-The ONLYOFFICE service launcher opens the configured DocSpace dashboard at
-`https://docspace-osgjh8.onlyoffice.com/dashboard`.
+The ONLYOFFICE service launcher opens the [public account page](https://www.onlyoffice.com/signup),
+where users can sign in to their own accounts or create one.
 
 ## CryptPad
 

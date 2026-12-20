@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 17 December 2026
+Last updated: 20 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -166,7 +166,7 @@ There is no developer-operated server holding a copy.
 Only these matching pages have spreadsheet layout inspected. No browsing-history permission is requested.
 The toolbar checks whether a supported workbook is ready in a tab to choose its
 icon and click behaviour. Other pages show an explanatory popup; its service
-links open Google Sheets, Excel, the configured ONLYOFFICE DocSpace dashboard,
+links open Google Sheets, Excel, the public ONLYOFFICE account page,
 CryptDrive, Zoho Sheet, or WPS Cloud only when you choose them. Service buttons
 open a tab in the requesting window, preserving private/incognito browsing.
 The shared **Recent / Open**
