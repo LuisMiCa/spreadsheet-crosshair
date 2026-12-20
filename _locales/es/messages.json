@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Guías de selección y al pasar el puntero para Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet y WPS Sheets."
+    "message": "Guías personalizables de filas y columnas para celdas seleccionadas y bajo el puntero en hojas de cálculo en línea."
   },
   "showHideGuidesDescription": {
     "message": "Mostrar/ocultar todas las guías"

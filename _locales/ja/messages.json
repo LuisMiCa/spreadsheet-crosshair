@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "ガイドをホバー・選択時に表示。Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet、WPS Sheetsに対応。"
+    "message": "オンラインのスプレッドシートで、選択したセルやマウスポインターを重ねたセルの行と列に、カスタマイズ可能なガイドを表示します。"
   },
   "showHideGuidesDescription": {
     "message": "すべてのガイドを表示／非表示"

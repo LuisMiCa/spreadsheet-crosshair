@@ -15,9 +15,10 @@ Maintained by **Luis Carvalho**. This is an independent fork of
 by [matsu7089](https://addons.mozilla.org/ja/firefox/user/16565021/).
 See [NOTICE](NOTICE) for attribution and a description of the changes.
 
-**Version 1.1.0** is being prepared for release, following this fork's first stable
-release, 1.0.0. Distribution starts with GitHub; Chrome Web Store, Firefox Add-ons
-and Microsoft Edge Add-ons listings are planned.
+**Version 1.1.1** is being prepared for release with revised package summaries and
+store description text. Its functionality, controls and permissions match 1.1.0.
+Distribution starts with GitHub; Chrome Web Store, Firefox Add-ons and Microsoft
+Edge Add-ons listings are planned.
 
 ## Features
 

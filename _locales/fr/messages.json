@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Repères de survol et de sélection pour Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet et WPS Sheets."
+    "message": "Repères de lignes et colonnes personnalisables pour les cellules sélectionnées et survolées dans les tableurs en ligne."
   },
   "showHideGuidesDescription": {
     "message": "Afficher/masquer tous les repères"

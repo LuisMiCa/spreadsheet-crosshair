@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "Hover and selection guides for Google Sheets, Excel Online, ONLYOFFICE, CryptPad, Zoho Sheet and WPS Sheets."
+    "message": "Customizable row and column guides for selected and hovered cells in online spreadsheets."
   },
   "showHideGuidesDescription": {
     "message": "Show/hide all guides"

@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "为 Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet 和 WPS Sheets 提供悬停及选中单元格辅助线。"
+    "message": "在在线电子表格中，为选中和鼠标悬停的单元格显示可自定义的行列辅助线。"
   },
   "showHideGuidesDescription": {
     "message": "显示/隐藏所有辅助线"

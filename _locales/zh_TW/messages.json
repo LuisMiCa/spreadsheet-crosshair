@@ -1,6 +1,6 @@
 {
   "extensionDescription": {
-    "message": "為 Google Sheets、Excel Online、ONLYOFFICE、CryptPad、Zoho Sheet 及 WPS Sheets 提供游標停留與選取儲存格的輔助線。"
+    "message": "在網路試算表中，為選取及滑鼠游標停留的儲存格顯示可自訂的列與欄輔助線。"
   },
   "showHideGuidesDescription": {
     "message": "顯示／隱藏所有輔助線"
