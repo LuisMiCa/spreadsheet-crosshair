@@ -12,6 +12,10 @@ class ToolbarAction {
     let url
     try { url = new URL(value) } catch { return false }
     if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    // OneDrive and SharePoint document pages can wrap a registered Excel frame.
+    // Recognise the document link for idle messages; a live grid still controls
+    // readiness, and explicit non-spreadsheet filenames remain excluded.
+    if (WorkbookLinks.parse(url.href, true)?.provider === 'excel') return true
     return manifest.content_scripts?.some(script => script.matches?.some(pattern => {
       const match = /^https:\/\/([^/]+)(\/.*)$/.exec(pattern)
       if (!match) return false

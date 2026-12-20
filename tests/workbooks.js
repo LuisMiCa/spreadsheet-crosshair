@@ -28,6 +28,7 @@ function installWorkbookPageMock(ownerId, embedded) {
   const cloud = 'https://excel.cloud.microsoft/open/onedrive/?docId=0123456789ABCDEF%21s0123456789abcdef0123456789abcdef&driveId=0123456789ABCDEF'
   const onedrive = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default&mobileredirect=true'
   const resourceLink = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/doc.aspx?resid=01234567-89ab-cdef-0123-456789abcdef&cid=0123456789abcdef'
+  const resourceLink2 = resourceLink.replace('/doc.aspx', '/doc2.aspx')
   const sharepoint = 'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=%7B01234567-89AB-CDEF-0123-456789ABCDEF%7D&file=Budget.xlsx&action=default'
   const createHarness = () => {
     const h = { tabs: new Map(), ready: new Set(), data: { crosshairSettings: { sentinel: true } },
@@ -331,6 +332,13 @@ function installWorkbookPageMock(ownerId, embedded) {
       'OneDrive resid/cid links identify the same workbook as sourcedoc and cloud links')
     equal(WorkbookLinks.parse(resourceLink, true).url, resourceLink,
       'OneDrive resid and cid are preserved in the working reopening URL')
+    equal(WorkbookLinks.parse(resourceLink2, true)?.key, WorkbookLinks.parse(resourceLink, true).key,
+      'OneDrive doc2 and Doc routes identify the same workbook')
+    equal(WorkbookLinks.parse(`${resourceLink2}&access_token=secret&sessionid=temporary#activeCell=C7`, true)?.url, resourceLink2,
+      'OneDrive doc2 reopening links preserve document parameters without transient editor data')
+    assert(!WorkbookLinks.parse(resourceLink2) && WorkbookLinks.parse(`${resourceLink2}&file=Budget.xlsx`) &&
+      !WorkbookLinks.parse(`${resourceLink2}&file=Letter.docx`, true),
+      'OneDrive doc2 links still require a confirmed spreadsheet or an explicit workbook filename')
     const legacy = 'https://onedrive.live.com/edit.aspx?resid=0123456789ABCDEF%21123&authkey=%21shared-access'
     const numericCloud = 'https://excel.cloud.microsoft/open/onedrive/?docId=0123456789ABCDEF%21123&driveId=0123456789ABCDEF'
     const legacyLink = WorkbookLinks.parse(legacy, true)

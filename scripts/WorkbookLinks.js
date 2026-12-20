@@ -82,7 +82,7 @@ class WorkbookLinks {
       const drive = item[1].toLowerCase()
       key = `excel:onedrive:${drive}:${file ?? `${drive}!${item[2]}`}`
       clean = build(['resid', 'authkey', 'cid', 'file', 'filename', 'em'])
-    } else if (host === 'onedrive.live.com' && /\/_layouts\/15\/Doc\.aspx$/i.test(url.pathname)) {
+    } else if (host === 'onedrive.live.com' && /\/_layouts\/15\/Doc2?\.aspx$/i.test(url.pathname)) {
       const drive = url.pathname.match(/^\/personal\/([\da-f]+)\//i)?.[1]
       const file = guid(parameter('sourcedoc')) ?? guid(parameter('resid'))
       if (!drive || !file || (parameter('file') ? !spreadsheetFile(parameter('file')) : !confirmed)) return null

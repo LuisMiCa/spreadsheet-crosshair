@@ -500,16 +500,26 @@
     // Update/reload notices use only existing permissions and session tab IDs.
     const beforeNotices = JSON.stringify(harness.storage)
     const sheetsURL = 'https://docs.google.com/spreadsheets/d/reload-test/edit'
+    const oneDriveURL = 'https://onedrive.live.com/personal/0123456789abcdef/_layouts/15/doc2.aspx?resid=01234567-89ab-cdef-0123-456789abcdef&cid=0123456789abcdef'
     for (const [id, details] of [
       [70, { url: sheetsURL }], [71, { url: sheetsURL, incognito: true, windowId: 7 }],
       [72, { url: sheetsURL, status: 'loading' }], [73, { url: 'https://example.org/' }],
       [74, { url: sheetsURL }], [76, { url: sheetsURL }],
+      [78, { url: oneDriveURL, status: 'loading' }],
     ]) { harness.tabs.set(id, id === 74 ? workbook : null); harness.tabDetails.set(id, details) }
     await toolbar.refresh(74)
     await request({ type: 'sheet:availability' }, { tab: { id: 76 }, frameId: 0 })
     assert((await request({ type: 'panel:open', tabId: 70 })).idleState === 'loading',
       'A supported but unready page does not claim that the extension was updated')
+    await api.tabs.onUpdated.emit(78, { status: 'loading' }, { url: oneDriveURL })
+    assert((await request({ type: 'panel:open', tabId: 78 })).idleState === 'loading',
+      'Reloading a OneDrive doc2 wrapper shows the loading message before its Excel frame is ready')
+    harness.tabDetails.set(78, { url: oneDriveURL, status: 'complete' })
+    assert((await request({ type: 'panel:open', tabId: 78 })).idleState === 'loading',
+      'A loaded OneDrive wrapper still waits for its embedded spreadsheet to become ready')
     for (const url of [sheetsURL, 'https://excel.cloud.microsoft/open/onedrive/?docId=example',
+      oneDriveURL, oneDriveURL.replace('/doc2.aspx', '/Doc.aspx'),
+      'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=01234567-89ab-cdef-0123-456789abcdef&file=Budget.xlsx',
       'https://docspace-example.onlyoffice.com/doceditor?fileId=1234',
       'https://cryptpad.fr/sheet/', 'https://sheet.zoho.eu/sheet/open/example',
       'https://workdrive.zohoexternal.eu/external/example', 'https://eu.wps.com/l/example']) {
@@ -517,6 +527,9 @@
     }
     for (const url of ['https://docs.google.com/spreadsheets/', 'https://docs.google.com.evil.example/spreadsheets/d/example/edit',
       'https://evilonlyoffice.com/doceditor', 'http://docs.google.com/spreadsheets/d/example/edit',
+      'https://onedrive.live.com/', oneDriveURL.replace('onedrive.live.com', 'onedrive.live.com.evil.example'),
+      oneDriveURL.replace('doc2.aspx', 'download.aspx'), `${oneDriveURL}&file=Letter.docx`,
+      oneDriveURL.replace('01234567-89ab-cdef-0123-456789abcdef', 'invalid'),
       'https://name:secret@docs.google.com/spreadsheets/d/example/edit', 'chrome://extensions/', 'not a URL']) {
       assert(!ToolbarAction.matchesURL(url, manifest), 'Ordinary pages and lookalike URLs retain the normal idle message')
     }
@@ -529,6 +542,15 @@
       'A same-version extension reload explains why an already-open workbook needs refreshing')
     assert((await request({ type: 'panel:open', tabId: 71 })).idleState === 'update',
       'An already-open private workbook receives its own reload notice')
+    assert((await request({ type: 'panel:open', tabId: 78 })).idleState === 'update',
+      'An existing OneDrive wrapper gets the refresh message after an extension update')
+    harness.tabs.set(78, { ...workbook, provider: 'excel' })
+    assert((await request({ type: 'panel:open', tabId: 78 })).opened,
+      'The ready Excel frame opens settings normally inside its OneDrive wrapper')
+    await toolbar.refresh(78)
+    harness.tabs.set(78, null); harness.tabDetails.set(78, { url: 'https://onedrive.live.com/' })
+    assert((await request({ type: 'panel:open', tabId: 78 })).idleState === 'default',
+      'Leaving the workbook for the OneDrive home page restores the unsupported-page message')
     assert((await request({ type: 'panel:open', tabId: 72 })).idleState === 'loading' &&
       (await request({ type: 'panel:open', tabId: 73 })).idleState === 'default',
       'Loading and unsupported pages do not receive the reload-required message')
