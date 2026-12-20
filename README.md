@@ -725,6 +725,8 @@ visible. This checks browser zoom separately from spreadsheet zoom.
 
 Packages appear in dist/. Each contains only runtime assets, privacy information,
 and licence notices. The Firefox build uses its own manifest and extension ID.
+Text files use UTF-8 with LF line endings inside the ZIP, so Windows and Linux
+checkouts produce identical packages. Binary assets are copied unchanged.
 See the installation instructions above for GitHub packages and signed Firefox
 releases.
 

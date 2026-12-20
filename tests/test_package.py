@@ -6,6 +6,7 @@ import json
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 from fnmatch import fnmatchcase
 from pathlib import Path
 from zipfile import ZipFile
@@ -271,6 +272,37 @@ class PackageTests(unittest.TestCase):
             first = hashlib.sha256(archive.read_bytes()).digest()
             package.build("chrome", output_dir=directory)
             self.assertEqual(hashlib.sha256(archive.read_bytes()).digest(), first)
+
+    def test_lf_and_crlf_checkouts_build_identical_browser_packages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            reference = package.build('chrome', output_dir=base / 'reference')
+            with ZipFile(reference) as archive:
+                names = set(archive.namelist()) | {'manifest.firefox.json'}
+            results = {}
+            tag = 'v' + json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))['version']
+            for ending in ('lf', 'crlf'):
+                checkout = base / ending
+                for name in names:
+                    source = ROOT / name
+                    target = checkout / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if source.suffix.lower() in {'.png', '.ico'}:
+                        target.write_bytes(source.read_bytes())
+                    else:
+                        text = source.read_text(encoding='utf-8')
+                        target.write_bytes(text.replace('\n', '\r\n' if ending == 'crlf' else '\n').encode('utf-8'))
+                with patch.object(package, 'ROOT', checkout):
+                    for browser in ('chrome', 'firefox'):
+                        archive_path = package.build(browser, tag=tag, output_dir=base / f'{ending}-output')
+                        with ZipFile(archive_path) as archive:
+                            self.assertEqual(archive.read('images/icon128.png'), (ROOT / 'images/icon128.png').read_bytes())
+                            self.assertNotIn(b'\r\n', archive.read('manifest.json'))
+                            self.assertNotIn(b'\r\n', archive.read('scripts/panel.js'))
+                        results[ending, browser] = archive_path.read_bytes()
+            for browser in ('chrome', 'firefox'):
+                with self.subTest(browser=browser):
+                    self.assertEqual(results['lf', browser], results['crlf', browser])
 
     def test_mismatched_release_tag_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

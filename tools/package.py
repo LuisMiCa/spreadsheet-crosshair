@@ -7,6 +7,14 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+TEXT_SUFFIXES = {'.json', '.js', '.css', '.html', '.svg', '.md', '.txt'}
+
+
+def runtime_bytes(path):
+    """Use UTF-8/LF for text so Windows and Linux checkouts ship identical ZIPs."""
+    if path.suffix.lower() in TEXT_SUFFIXES or path.name in {'LICENSE', 'NOTICE'}:
+        return path.read_text(encoding='utf-8').encode('utf-8')
+    return path.read_bytes()
 
 
 def validate_locale_text(messages, source):
@@ -50,12 +58,12 @@ def build(browser, tag=None, output_dir=None):
         files.extend(path.relative_to(ROOT).as_posix() for path in ROOT.glob(pattern)
                      if path.relative_to(ROOT).as_posix() != 'scripts/content/types.js')
 
-    payload = {"manifest.json": (ROOT / manifest_file).read_bytes()}
+    payload = {"manifest.json": runtime_bytes(ROOT / manifest_file)}
     for name in sorted(set(files)):
         source = ROOT / name
         if source.is_symlink():
             raise ValueError(f"Refusing to package a symbolic link: {name}")
-        data = source.read_bytes()
+        data = runtime_bytes(source)
         if name.startswith('_locales/') and name.endswith('/messages.json'):
             validate_locale_text(json.loads(data.decode('utf-8')), name)
         payload[name] = data
