@@ -189,8 +189,8 @@ frames hosted on `https://sandbox.cryptpad.info`. Allow these sites if the brows
 asks after updating the extension, then refresh the spreadsheet tab. The coloured
 toolbar icon opens the settings popup in the browser toolbar.
 The same guide appearances, keyboard commands, and workbook/worksheet scopes apply.
-The popup remembers its viewed scope, Hovered/Selected tab and scroll position
-when reopened for the same workbook and worksheet in the same browser tab.
+The popup reopens at the active scope. It remembers its Hovered/Selected tab and
+scroll position for the same workbook and worksheet in the same browser tab.
 This temporary interface state uses browser-session memory and clears when the
 tab closes or the browser restarts. A worksheet or applied-scope change starts
 with the current scope instead of restoring an unrelated view.
@@ -353,7 +353,8 @@ As you scroll, they stick below the scope buttons. A fade appears below the tabs
 only while card content is scrolled underneath them.
 The selected tab stays visible so you can identify which guide you are editing.
 Hovered appears first and opens by default. Switching these tabs preserves their
-settings and the chosen scope. Closing and reopening retains the tab you chose.
+settings and the chosen scope. Closing and reopening retains the tab you chose
+and returns to the active scope.
 
 | Control | Effect |
 | --- | --- |

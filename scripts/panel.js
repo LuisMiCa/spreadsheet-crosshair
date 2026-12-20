@@ -79,7 +79,7 @@ const rememberPopupView = (userAction = false) => {
   popupViewRevision++
   // Only transient UI state goes into browser-session memory, never local/sync.
   void extension.storage.session.set({ [popupViewKey]: {
-    context: popupContextKey(), guide, scope,
+    context: popupContextKey(), guide,
     scrollTop: scroller.scrollTop,
   } }).catch(() => {})
 }
@@ -92,7 +92,6 @@ const restorePopupView = async () => {
   try {
     const saved = (await extension.storage.session.get(popupViewKey))[popupViewKey]
     if (!saved || saved.context !== key || !['hovered', 'selected'].includes(saved.guide) ||
-      !['global', 'book', 'tab'].includes(saved.scope) || saved.scope === 'tab' && !context.tabKey ||
       !Number.isFinite(saved.scrollTop) || saved.scrollTop < 0) return
     await popupFitReady
     await new Promise(resolve => requestAnimationFrame(resolve))
@@ -100,7 +99,8 @@ const restorePopupView = async () => {
     if (revision !== popupViewRevision || key !== popupContextKey() ||
       !document.getElementById('workbooks-view').hidden) return
     guide = saved.guide
-    scope = saved.scope
+    // Reopening returns to the applied scope, just like the floating panel.
+    scope = CrosshairSettings.resolve(state, context).scope
     render(true)
     reportContentHeight()
     document.getElementById('panel-scroll').scrollTop = saved.scrollTop

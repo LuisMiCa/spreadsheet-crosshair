@@ -1052,7 +1052,7 @@ function installPanelContextMock(seed) {
     await tick()
     const rememberedScroll = originalPopup.doc.getElementById('panel-scroll').scrollTop
     assert(rememberedScroll > 100 && popupMemory.items['crosshairPopupView:10']?.scrollTop === rememberedScroll,
-      'A popup saves its current guide, viewed scope and scroll position in session memory while it is open')
+      'A popup saves its current guide and scroll position in session memory while it is open')
     const rememberedPopupView = structuredClone(popupMemory.items['crosshairPopupView:10'])
     originalPopup.frame.style.display = 'none'
     assert(originalPopup.doc.getElementById('panel-scroll').clientHeight === 0,
@@ -1061,13 +1061,16 @@ function installPanelContextMock(seed) {
     assert(popupMemory.items['crosshairPopupView:10'].scrollTop === rememberedScroll,
       'Popup teardown cannot replace the last visible scroll position with a layout-reset zero')
     originalPopup.frame.remove()
+    // Older versions saved the viewed scope too; it must not override the active scope.
+    popupMemory.items['crosshairPopupView:10'] = { ...rememberedPopupView, scope: 'book' }
     const reopenedPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
     await until(() => reopenedPopup.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true' &&
       Math.abs(reopenedPopup.doc.getElementById('panel-scroll').scrollTop - rememberedScroll) < 1,
       'restoring a recreated native popup after it fits its viewport')
-    assert(reopenedPopup.doc.getElementById('scope-book').getAttribute('aria-pressed') === 'true' &&
-      reopenedPopup.doc.querySelector('[data-activate-scope=global]').checked && reopenedPopup.harness.writes.length === 0,
-      'Restoring the viewed scope never changes the applied scope or writes guide settings')
+    assert(reopenedPopup.doc.getElementById('scope-global').getAttribute('aria-pressed') === 'true' &&
+      reopenedPopup.doc.querySelector('[data-activate-scope=global]').checked &&
+      !reopenedPopup.doc.querySelector('[data-mode=selected]').disabled && reopenedPopup.harness.writes.length === 0,
+      'Reopening returns to the active Global scope without writing settings, even with an older saved inactive scope')
     reopenedPopup.doc.getElementById('panel-scroll').scrollTop = 0
     await until(() => popupMemory.items['crosshairPopupView:10'].scrollTop === 0,
       'remembering an intentional scroll to the top of a visible popup')
@@ -1099,14 +1102,16 @@ function installPanelContextMock(seed) {
     const slowPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
     await until(() => popupMemory.reads.length === 1, 'delayed popup session read')
     slowPopup.doc.getElementById('guide-tab-hovered').click()
+    slowPopup.doc.getElementById('scope-tab').click()
     slowPopup.doc.getElementById('panel-scroll').scrollTop = 100
     await tick()
     popupMemory.reads.shift()()
     popupMemory.holdReads = false
     await new Promise(resolve => setTimeout(resolve, 220))
     assert(slowPopup.doc.getElementById('guide-tab-hovered').getAttribute('aria-selected') === 'true' &&
+      slowPopup.doc.getElementById('scope-tab').getAttribute('aria-pressed') === 'true' &&
       slowPopup.doc.getElementById('panel-scroll').scrollTop === 100,
-      'A delayed session read cannot override new guide or scroll choices')
+      'A delayed session read cannot override new guide, viewed scope or scroll choices in the open popup')
     slowPopup.frame.remove()
     popupMemory.fail = true
     const unavailablePopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
@@ -1116,6 +1121,44 @@ function installPanelContextMock(seed) {
       unavailablePopup.doc.getElementById('error').hidden,
       'Optional session memory failures do not block settings or display a false settings error')
     unavailablePopup.frame.remove()
+    popupMemory.fail = false
+    for (const activeScope of ['book', 'tab']) {
+      const popupState = CrosshairSettings.defaults()
+      CrosshairSettings.activate(popupState, activeScope, cryptpadContext)
+      const unchangedSettings = JSON.stringify(popupState)
+      popupMemory.items = {}
+      const beforeClose = await createPanel(cryptpadContext, popupState, popupOptions)
+      await until(() => beforeClose.doc.body.getBoundingClientRect().height === 420,
+        `fitting popup before viewing an inactive scope with ${activeScope} active`)
+      beforeClose.doc.getElementById('guide-tab-selected').click()
+      beforeClose.doc.getElementById(`scope-${activeScope === 'book' ? 'tab' : 'global'}`).click()
+      beforeClose.doc.getElementById('selected-opacity').scrollIntoView({ block: 'start' })
+      if (activeScope === 'book') {
+        const scroll = beforeClose.doc.getElementById('panel-scroll')
+        scroll.scrollTop = scroll.scrollHeight
+      }
+      const previousScroll = beforeClose.doc.getElementById('panel-scroll').scrollTop
+      await until(() => popupMemory.items['crosshairPopupView:10']?.scrollTop === previousScroll,
+        `remembering guide and scroll before reopening the active ${activeScope} scope`)
+      beforeClose.frame.remove()
+      const afterReopen = await createPanel(cryptpadContext, popupState, popupOptions)
+      const restoredScroll = afterReopen.doc.getElementById('panel-scroll')
+      await until(() => afterReopen.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true' &&
+        Math.abs(restoredScroll.scrollTop - Math.min(previousScroll,
+          restoredScroll.scrollHeight - restoredScroll.clientHeight)) < 1,
+        `restoring guide and scroll while returning to the active ${activeScope} scope`)
+      assert(afterReopen.doc.getElementById(`scope-${activeScope}`).getAttribute('aria-pressed') === 'true' &&
+        afterReopen.doc.querySelector(`[data-activate-scope=${activeScope}]`).checked &&
+        !afterReopen.doc.querySelector('[data-mode=selected]').disabled,
+        `Reopening displays the active ${activeScope} scope with its guide controls enabled`)
+      assert(beforeClose.harness.writes.length === 0 && afterReopen.harness.writes.length === 0 &&
+        JSON.stringify(afterReopen.harness.state) === unchangedSettings,
+        `Returning to the active ${activeScope} scope preserves all saved settings`)
+      if (activeScope === 'book') assert(restoredScroll.scrollTop < previousScroll &&
+        Math.abs(restoredScroll.scrollTop - (restoredScroll.scrollHeight - restoredScroll.clientHeight)) < 1,
+        'Restoring a bottom scroll clamps to the shorter active-scope card after the read-only notice disappears')
+      afterReopen.frame.remove()
+    }
     const clipped = await createPanel(cryptpadContext, CrosshairSettings.defaults(), {
       popup: true, frameHeight: 600, popupScreen: { availTop: 0, height: 550, top: 77 },
     })

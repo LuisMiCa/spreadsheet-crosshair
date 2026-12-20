@@ -37,8 +37,8 @@ It does not transmit data to the maintainer or other third parties.
   geometry snapshot while the page is visible. It does not retrieve cell values,
   make document-data requests, or change the selection, values, or formatting.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
-- **Temporary popup view:** native toolbar settings popups remember their viewed
-  scope, Hovered/Selected tab and scroll position in the browser's in-memory
+- **Temporary popup view:** native toolbar settings popups remember their
+  Hovered/Selected tab and scroll position in the browser's in-memory
   session storage. A browser tab ID, editor frame ID, document/worksheet identifiers
   and applied scope keep this view tied to the same workbook and worksheet.
   This state is not written to local or sync storage and is not transmitted.
