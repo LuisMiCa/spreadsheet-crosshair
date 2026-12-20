@@ -75,8 +75,10 @@ Simplified and Traditional Chinese, and Hindi are currently available.
 
 ## Website
 
-The GitHub Pages files are in `docs/`. Product images are direct captures of the
-actual extension; see `docs/assets/screenshots/README.md` for their provenance.
+The GitHub Pages files are in `docs/`. Control screenshots are direct captures of
+the actual extension; see `docs/assets/screenshots/README.md` for their provenance.
+The demonstration video and edited custom poster are documented separately in
+`docs/assets/videos/README.md`.
 The design follows the TreeX4GD website. Keep website resources local, retain
 the font licences, and preserve the relative links used by the GitHub project URL.
 
