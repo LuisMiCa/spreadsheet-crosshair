@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "此标签页打开期间，Spreadsheet Crosshair 已更新或重新加载。"
   },
+  "start_reconnect_description": {
+    "message": "此标签页打开期间，Spreadsheet Crosshair 被重新启用或重新启动。"
+  },
   "start_install_description": {
     "message": "此标签页打开期间，Spreadsheet Crosshair 已安装。"
   },

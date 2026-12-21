@@ -32,7 +32,7 @@ const getContext = async (tabId, frameId) => {
 const toolbar = new ToolbarAction(extension, getContext)
 const workbooks = new WorkbookLibrary(extension, getContext, serialize)
 const refreshToolbar = tabId => toolbar.refresh(tabId).catch(() => {})
-extension.runtime.onInstalled.addListener(details => { void toolbar.noteExtensionChange(details).catch(() => {}) })
+toolbar.watchLifecycle()
 ExtensionI18n.onChange(() => {
   extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
 })

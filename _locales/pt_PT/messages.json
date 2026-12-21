@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "O Spreadsheet Crosshair foi atualizado ou recarregado enquanto este separador estava aberto."
   },
+  "start_reconnect_description": {
+    "message": "O Spreadsheet Crosshair foi reativado ou reiniciado enquanto este separador estava aberto."
+  },
   "start_install_description": {
     "message": "O Spreadsheet Crosshair foi instalado enquanto este separador estava aberto."
   },

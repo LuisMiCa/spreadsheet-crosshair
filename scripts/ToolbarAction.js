@@ -43,13 +43,29 @@ class ToolbarAction {
     return result
   }
 
+  watchLifecycle(scope = globalThis) {
+    const note = details => this.noteExtensionChange(details).catch(() => {})
+    this.extension.runtime.onInstalled.addListener(details => { void note(details) })
+    if (typeof this.extension.runtime.onEnabled?.addListener === 'function') {
+      // Unlike onInstalled, this also fires when a store build is re-enabled.
+      this.extension.runtime.onEnabled.addListener(() => { void note({ reason: 'reconnect' }) })
+    } else if (typeof scope.importScripts === 'function' && typeof scope.addEventListener === 'function') {
+      // Older Chromium unregisters its worker when disabled. A new activation
+      // also catches re-enabling, without mistaking an ordinary worker wake for
+      // an extension restart. Firefox's background page does not use this hook.
+      scope.addEventListener('activate', event => { event.waitUntil(note({ reason: 'reconnect' })) })
+    }
+  }
+
   noteExtensionChange({ reason }) {
-    if (!['install', 'update'].includes(reason)) return Promise.resolve()
+    if (!['install', 'update', 'reconnect'].includes(reason)) return Promise.resolve()
     return this.writeNotice(async () => {
       const tabs = await this.extension.tabs.query({})
       const entries = {}
       for (const tab of tabs) {
         if (!Number.isInteger(tab.id) || this.connectedTabs.has(tab.id)) continue
+        // Worker activation follows onInstalled; retain its more specific notice.
+        if (reason === 'reconnect' && ['install', 'update'].includes(this.reloadNotices.get(tab.id))) continue
         this.reloadNotices.set(tab.id, reason)
         entries[ToolbarAction.reloadKey(tab.id)] = reason
       }
@@ -78,7 +94,7 @@ class ToolbarAction {
     if (!reason && !this.connectedTabs.has(tabId)) {
       try { reason = (await this.extension.storage.session?.get(key))?.[key] } catch { /* Use the normal loading message. */ }
     }
-    return ['install', 'update'].includes(reason) ? reason : 'loading'
+    return ['install', 'update', 'reconnect'].includes(reason) ? reason : 'loading'
   }
 
   async refresh(tabId) {

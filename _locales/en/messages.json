@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "Spreadsheet Crosshair was updated or reloaded while this tab was open."
   },
+  "start_reconnect_description": {
+    "message": "Spreadsheet Crosshair was re-enabled or restarted while this tab was open."
+  },
   "start_install_description": {
     "message": "Spreadsheet Crosshair was installed while this tab was open."
   },

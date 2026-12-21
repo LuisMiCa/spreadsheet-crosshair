@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "Spreadsheet Crosshair è stato aggiornato o ricaricato mentre questa scheda era aperta."
   },
+  "start_reconnect_description": {
+    "message": "Spreadsheet Crosshair è stato riattivato o riavviato mentre questa scheda era aperta."
+  },
   "start_install_description": {
     "message": "Spreadsheet Crosshair è stato installato mentre questa scheda era aperta."
   },

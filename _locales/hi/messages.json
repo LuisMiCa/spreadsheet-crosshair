@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "इस टैब के खुले रहने के दौरान Spreadsheet Crosshair को अपडेट या फिर से लोड किया गया था।"
   },
+  "start_reconnect_description": {
+    "message": "यह टैब खुला रहने के दौरान Spreadsheet Crosshair को फिर से चालू या पुनः प्रारंभ किया गया था।"
+  },
   "start_install_description": {
     "message": "इस टैब के खुले रहने के दौरान Spreadsheet Crosshair इंस्टॉल किया गया था।"
   },

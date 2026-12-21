@@ -8,7 +8,7 @@ header { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 
 #language-switcher { margin-left: auto; }
 main { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 18px 18px 0; }
 .status-card { padding: 12px; border: 1px solid #d5deeb; border-radius: 9px; background: #fff; }
-.status-card[data-state='update'], .status-card[data-state='install'] { border-color: #e6d2a7; background: #fffaf0; }
+.status-card[data-state='update'], .status-card[data-state='install'], .status-card[data-state='reconnect'] { border-color: #e6d2a7; background: #fffaf0; }
 .status-heading { display: flex; align-items: flex-start; gap: 8px; }
 .status-icon { flex-shrink: 0; color: #42669f; }
 .status-icon[data-status-icon='attention'] { color: #9a6715; }

@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "Spreadsheet Crosshair a été mis à jour ou rechargé alors que cet onglet était ouvert."
   },
+  "start_reconnect_description": {
+    "message": "Spreadsheet Crosshair a été réactivé ou redémarré alors que cet onglet était ouvert."
+  },
   "start_install_description": {
     "message": "Spreadsheet Crosshair a été installé alors que cet onglet était ouvert."
   },

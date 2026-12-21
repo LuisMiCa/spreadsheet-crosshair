@@ -8,11 +8,11 @@ const refreshError = document.getElementById('refresh-tab-error')
 let ownerTabId = null
 let refreshing = false
 const showIdleState = state => {
-  const reconnect = state === 'install' || state === 'update'
+  const reconnect = state === 'install' || state === 'update' || state === 'reconnect'
   const loading = state === 'loading'
   const messages = [
     ['h1', reconnect ? 'start_reload_title' : loading ? 'start_loading_title' : 'start_title'],
-    ['.description', state === 'install' ? 'start_install_description' : reconnect ? 'start_reload_description' : loading ? 'start_loading_description' : 'start_description'],
+    ['.description', state === 'install' ? 'start_install_description' : state === 'reconnect' ? 'start_reconnect_description' : reconnect ? 'start_reload_description' : loading ? 'start_loading_description' : 'start_description'],
   ]
   for (const [selector, key] of messages) {
     const element = document.querySelector(selector)

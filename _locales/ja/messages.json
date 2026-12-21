@@ -584,6 +584,9 @@
   "start_reload_description": {
     "message": "このタブが開いている間に、Spreadsheet Crosshair が更新または再読み込みされました。"
   },
+  "start_reconnect_description": {
+    "message": "このタブを開いている間に Spreadsheet Crosshair が再度有効にされたか、再起動されました。"
+  },
   "start_install_description": {
     "message": "このタブが開いている間に、Spreadsheet Crosshair がインストールされました。"
   },

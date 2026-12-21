@@ -73,7 +73,7 @@
         throw new Error('Unexpected content message')
       },
     },
-    runtime: { onMessage: event(), onInstalled: event(), getManifest: () => manifest,
+    runtime: { onMessage: event(), onInstalled: event(), onEnabled: event(), getManifest: () => manifest,
       getURL: path => new URL(`../${path}`, location.href).href },
     storage: { session: {
       async get(key) { return { [key]: structuredClone(harness.session[key]) } },
@@ -579,6 +579,115 @@
     assert(await memoryOnly.idleState(77) === 'update', 'Browsers without session storage retain notices for the current background lifetime')
     assert(JSON.stringify(harness.storage) === beforeNotices,
       'Lifecycle notices preserve guide settings, language and recent-workbook preferences')
+
+    // Disabling clears session storage and destroys the old background. A store
+    // build can then be enabled without receiving an onInstalled event.
+    harness.session = {}
+    toolbar.reloadNotices.clear()
+    toolbar.connectedTabs.clear()
+    for (const [id, details] of [
+      [91, { url: sheetsURL, status: 'complete' }],
+      [92, { url: oneDriveURL, status: 'complete', incognito: true, windowId: 7 }],
+      [93, { url: sheetsURL, status: 'loading' }],
+      [94, { url: 'https://example.org/', status: 'complete' }],
+      [95, { url: sheetsURL, status: 'complete' }],
+    ]) { harness.tabs.set(id, id === 95 ? workbook : null); harness.tabDetails.set(id, details) }
+    await toolbar.refresh(95)
+    await api.runtime.onEnabled.emit()
+    await toolbar.noticeWrites
+    assert((await request({ type: 'panel:open', tabId: 91 })).idleState === 'reconnect',
+      'Re-enabling a store build identifies an already-open spreadsheet without an install/update event')
+    assert((await request({ type: 'panel:open', tabId: 92 })).idleState === 'reconnect',
+      'Re-enabling gives an existing private OneDrive workbook its own reconnect notice')
+    assert((await request({ type: 'panel:open', tabId: 93 })).idleState === 'loading' &&
+      (await request({ type: 'panel:open', tabId: 94 })).idleState === 'default',
+      'Re-enabling still distinguishes an actual page load and an unsupported page')
+    assert(!harness.session[ToolbarAction.reloadKey(95)] && (await request({ type: 'panel:open', tabId: 95 })).opened,
+      'A content script that has already reconnected opens settings instead of requesting a refresh')
+    harness.tabs.set(96, null); harness.tabDetails.set(96, { url: sheetsURL, status: 'complete' })
+    const enabledWorker = new ToolbarAction(api, async () => null)
+    assert(await enabledWorker.idleState(91) === 'reconnect' && await enabledWorker.idleState(96) === 'loading',
+      'The reconnect notice survives a worker restart and excludes tabs opened after re-enabling')
+    await request({ type: 'sheet:availability' }, { tab: { id: 91 }, frameId: 0 })
+    await toolbar.noticeWrites
+    assert(!harness.session[ToolbarAction.reloadKey(91)] && await enabledWorker.idleState(91) === 'loading',
+      'A newly injected content script clears its old reconnect notice')
+    await api.tabs.onRemoved.emit(92)
+    await toolbar.noticeWrites
+    assert(!harness.session[ToolbarAction.reloadKey(92)], 'Closing the private workbook removes its reconnect notice')
+
+    // Browsers without runtime.onEnabled use activation only in an actual
+    // worker environment, and must preserve specific install/update messages.
+    const fallbackSession = {}
+    const fallbackAPI = { ...api, runtime: { ...api.runtime, onInstalled: event(), onEnabled: undefined },
+      storage: { ...api.storage, session: {
+        async get(key) { return { [key]: fallbackSession[key] } },
+        async set(items) { Object.assign(fallbackSession, items) },
+        async remove(key) { delete fallbackSession[key] },
+      } } }
+    const olderWorker = new ToolbarAction(fallbackAPI, async () => null)
+    const workerEvents = new Map()
+    olderWorker.watchLifecycle({ importScripts() {}, addEventListener(type, listener) { workerEvents.set(type, listener) } })
+    assert(typeof workerEvents.get('activate') === 'function' && await olderWorker.idleState(96) === 'loading',
+      'Registering an older worker does not invent a reconnect notice on ordinary startup or wake')
+    const activate = async () => {
+      let work
+      workerEvents.get('activate')({ waitUntil(promise) { work = promise } })
+      assert(work instanceof Promise, 'Activation keeps the worker alive until its notices are stored')
+      await work
+    }
+    await olderWorker.connected(95)
+    await activate()
+    assert(await olderWorker.idleState(96) === 'reconnect' && !fallbackSession[ToolbarAction.reloadKey(95)],
+      'An older worker activation marks existing tabs while excluding connected content scripts')
+    for (const reason of ['install', 'update']) {
+      await fallbackAPI.runtime.onInstalled.emit({ reason })
+      await olderWorker.noticeWrites
+      await activate()
+      assert(await olderWorker.idleState(96) === reason, `Activation preserves the specific ${reason} notice`)
+    }
+    const pageAPI = { ...fallbackAPI, runtime: { ...fallbackAPI.runtime, onInstalled: event() } }
+    const backgroundPage = new ToolbarAction(pageAPI, async () => null)
+    backgroundPage.watchLifecycle({})
+    assert(pageAPI.runtime.onInstalled.listeners.length === 1,
+      'A Firefox background page registers its install listener without requiring a Chromium-only event')
+
+    for (const state of ['reconnect', 'install', 'update', 'loading', 'default']) {
+      const frame = document.createElement('iframe')
+      frame.style.cssText = 'width:360px;height:600px;border:0;display:block'
+      const base = new URL('../pages/', location.href).href
+      const mock = `window.popupTabId=91;window.popupClosed=0;window.close=()=>window.popupClosed++;
+        window.browser={runtime:{getManifest:()=>({version:'test'}),sendMessage:async message=>
+        message.type==='panel:open'?{ok:true,opened:false,idleState:${JSON.stringify(state)}}:
+        {ok:true,open:[],recent:[],remember:true,privateWindow:false}},storage:{onChanged:{addListener(){}}},
+        tabs:{query:async()=>[{id:window.popupTabId}],reload:async id=>{window.reloadedTab=id}}}`
+      const loaded = new Promise(resolve => { frame.onload = resolve })
+      frame.srcdoc = markup.replace('<head>', `<head><base href="${base}"><script>${mock}<\/script>`)
+      document.body.appendChild(frame)
+      await loaded
+      await until(() => !!frame.contentDocument.querySelector('[data-workbook-view="services"]'))
+      const doc = frame.contentDocument
+      const reconnect = ['reconnect', 'install', 'update'].includes(state)
+      const refresh = doc.getElementById('refresh-tab')
+      assert(doc.getElementById('idle-status').dataset.state === state, `${state}: the popup displays its lifecycle state`)
+      assert(refresh.hidden === !reconnect && refresh.disabled === !reconnect,
+        `${state}: refresh is available only when this tab needs reconnecting`)
+      assert(doc.querySelector('.hint').hidden === !reconnect &&
+        doc.querySelector('[data-status-icon="attention"]').hasAttribute('hidden') === !reconnect,
+        `${state}: the saved-settings hint and attention icon agree with the refresh action`)
+      if (state === 'reconnect') {
+        assert(doc.querySelector('.description').dataset.i18n === 'start_reconnect_description' &&
+          doc.querySelector('.description').textContent === ExtensionI18n.t('start_reconnect_description'),
+          'The re-enable notice explains the restart instead of telling the user to wait for loading')
+        frame.contentWindow.popupTabId = 999
+        refresh.click()
+        await until(() => frame.contentWindow.popupClosed === 1)
+        assert(frame.contentWindow.reloadedTab === 91, 'The reconnect button reloads its original spreadsheet tab')
+      }
+      frame.remove()
+    }
+    assert(JSON.stringify(harness.storage) === beforeNotices,
+      'Re-enabling and reconnecting preserve all local settings and recent-workbook preferences')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {
