@@ -1211,10 +1211,40 @@ function installPanelContextMock(seed) {
     await tick()
     assert(promoted.harness.contextReads === ignoredReads && promotedScope() === 'global',
       'An inner frame cannot bypass the channel with an unverified window message')
+    promoted.doc.getElementById('guide-tab-selected').click()
+    const promotedScroll = promoted.doc.getElementById('panel-scroll')
+    promotedScroll.scrollTop = 240
+    await layoutTick()
+    const beforePromotedClose = promotedScroll.scrollTop
+    assert(beforePromotedClose > 100, 'The promoted panel close/reopen regression starts scrolled down')
     promoted.host.close()
     await tick()
     await promoted.host.open()
     await until(() => promotedScope() === 'tab', 'promoted panel reopens in the active scope')
+    await layoutTick()
+    assert(Math.abs(promotedScroll.scrollTop - beforePromotedClose) < 1 &&
+      promoted.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
+      `Closing and reopening the real floating host preserves scroll and guide while returning to its active scope (${beforePromotedClose} -> ${promotedScroll.scrollTop}; max ${promotedScroll.scrollHeight - promotedScroll.clientHeight})`)
+    promoted.doc.getElementById('scope-global').click()
+    promotedScroll.scrollTop = promotedScroll.scrollHeight
+    await layoutTick()
+    const bottomBeforeClose = promotedScroll.scrollTop
+    promoted.host.close()
+    await tick()
+    await promoted.host.open()
+    await until(() => promotedScope() === 'tab', 'bottom-scrolled panel returns to the active scope')
+    await layoutTick()
+    assert(Math.abs(promotedScroll.scrollTop - Math.min(bottomBeforeClose,
+      promotedScroll.scrollHeight - promotedScroll.clientHeight)) < 1,
+      'A reopened floating panel clamps its remembered position to the active scope content height')
+    promotedScroll.scrollTop = 0
+    await layoutTick()
+    promoted.host.close()
+    await tick()
+    await promoted.host.open()
+    await until(() => promotedScope() === 'tab', 'top-scrolled panel returns to the active scope')
+    await layoutTick()
+    assert(promotedScroll.scrollTop === 0, 'An intentional scroll to the top replaces the remembered floating-panel position')
     assert(promoted.harness.writes.length === 0, 'Following promoted-panel worksheet contexts never writes settings')
     promoted.host.destroy()
     assert(promoted.host.statePort === null, 'Destroying a promoted panel closes its state channel')
@@ -1380,6 +1410,13 @@ function installPanelContextMock(seed) {
       assert(scroll.scrollTop === previousScroll &&
         stacked.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
         'Returning to settings preserves the scroll position and identifies the Selected guide')
+      stacked.stateHost.post({ open: false, visible: false })
+      await layoutTick()
+      stacked.stateHost.post({ open: true, visible: true })
+      await layoutTick()
+      assert(scroll.scrollTop === previousScroll &&
+        stacked.doc.getElementById('guide-tab-selected').getAttribute('aria-selected') === 'true',
+        'An actual close/reopen preserves scroll and guide, as well as a temporarily hidden open panel')
       const hoveredColor = stacked.harness.state.global.hovered.color
       color.value = width === 340 ? '#123456' : '#654321'
       color.dispatchEvent(new stacked.win.Event('input', { bubbles: true }))

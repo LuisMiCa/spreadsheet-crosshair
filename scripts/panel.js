@@ -60,6 +60,14 @@ let rendering = false
 let workbookList = null
 let openColorInput = null
 let lastError = null
+let floatingScrollTop = 0
+const rememberFloatingScroll = () => {
+  if (popupMode || !panelOpen || !visible || document.getElementById('settings-view').hidden) return
+  const scroller = document.getElementById('panel-scroll')
+  // A hidden Firefox iframe may lose its layout and report an artificial zero.
+  // Keep the last visible position in this panel, without persisting it to disk.
+  if (scroller.clientHeight > 0) floatingScrollTop = scroller.scrollTop
+}
 const popupViewKey = popupMode && Number.isInteger(owner.tabId) ? `crosshairPopupView:${owner.tabId}` : null
 let restoredPopupContext = null
 let popupViewRevision = 0
@@ -154,7 +162,7 @@ const hueColor = hue => {
 }
 
 const showWorkbooks = (active, focus = true) => {
-  if (active) rememberPopupView(true)
+  if (active) { rememberFloatingScroll(); rememberPopupView(true) }
   closeColorPicker()
   clearGuidePreviews()
   document.getElementById('settings-view').hidden = active
@@ -542,6 +550,7 @@ const refreshContext = async () => {
       context?.tabKey !== nextContext?.tabKey
     if (changed) { closeColorPicker(); clearGuidePreviews() }
     context = nextContext
+    const reopenScroll = chooseActiveScope ? floatingScrollTop : null
     if (changed || chooseActiveScope) {
       scope = CrosshairSettings.resolve(state, context).scope
       chooseActiveScope = false
@@ -550,6 +559,13 @@ const refreshContext = async () => {
     // A previous worksheet's focused control may still have a save in flight.
     render(changed)
     reportContentHeight()
+    // Returning to the applied scope can remove its read-only notice or change
+    // the card height. Restore after layout so scroll anchoring cannot shift
+    // the last view; assigning scrollTop also clamps to shorter content.
+    if (reopenScroll !== null) {
+      document.getElementById('panel-scroll').scrollTop = reopenScroll
+      updateTabFade()
+    }
     if (document.hasFocus()) previewHover(true)
     await restorePopupView()
   } catch (error) { showError(error) }
@@ -575,6 +591,7 @@ document.body.addEventListener('pointerleave', () => { if (!document.hasFocus())
 // in extension messages and storage, isolated from the spreadsheet's scripts.
 const postHost = (action, detail = {}, transfer = []) => {
   if (popupMode) { if (action === 'close') window.close(); return }
+  if (action === 'close') rememberFloatingScroll()
   if (window.parent !== window) window.parent.postMessage({ type: 'spreadsheet-crosshair:panel', action, ...detail }, '*', transfer)
 }
 
@@ -595,6 +612,7 @@ const updateTabFade = () => {
 }
 panelScroll.addEventListener('scroll', updateTabFade, { passive: true })
 panelScroll.addEventListener('scroll', rememberPopupView, { passive: true })
+panelScroll.addEventListener('scroll', rememberFloatingScroll, { passive: true })
 const reportContentHeight = () => {
   // Stack below the visible scope buttons, whose height can change with width,
   // language or touch targets. Keep focused controls clear of both sticky rows.
@@ -627,10 +645,10 @@ new ResizeObserver(reportHeader).observe(dragHandle)
 const receiveHostState = data => {
   if (data?.type !== 'spreadsheet-crosshair:panel-state') return
   const reopening = data.open === true && !panelOpen
+  if (!data.open || !data.visible) rememberFloatingScroll()
   if (typeof data.open === 'boolean') panelOpen = data.open
   if (reopening) {
     chooseActiveScope = true
-    document.getElementById('panel-scroll').scrollTop = 0
   }
   visible = data.visible === true
   if (data.open === false && !document.getElementById('workbooks-view').hidden) {
