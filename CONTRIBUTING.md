@@ -33,7 +33,7 @@ python tools/package.py --browser firefox
 
 Firefox removes temporary add-ons when it restarts. To test across restarts,
 follow the [persistent installation instructions](README.md#firefox-persistent-installation-for-testing)
-for Developer Edition or Nightly. The [GitHub installation guide](README.md#install-from-github-before-the-store-release)
+for Developer Edition or Nightly. The [GitHub installation guide](README.md#install-from-github)
 also explains release packages and signed Firefox builds.
 
 Reload the extension and the spreadsheet tab after making changes. See README.md

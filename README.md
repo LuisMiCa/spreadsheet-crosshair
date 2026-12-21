@@ -1,6 +1,7 @@
 # Spreadsheet Crosshair
 
 [Website](https://luismica.github.io/spreadsheet-crosshair/) ·
+[Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) ·
 [Source code](https://github.com/LuisMiCa/spreadsheet-crosshair) ·
 [Report an issue](https://github.com/LuisMiCa/spreadsheet-crosshair/issues) ·
 [Email support](mailto:lumica.tools@gmail.com) ·
@@ -15,10 +16,11 @@ Maintained by **Luis Carvalho**. This is an independent fork of
 by [matsu7089](https://addons.mozilla.org/ja/firefox/user/16565021/).
 See [NOTICE](NOTICE) for attribution and a description of the changes.
 
-**Version 1.1.1** is being prepared for release with revised package summaries and
-store description text. Its functionality, controls and permissions match 1.1.0.
-Distribution starts with GitHub; Chrome Web Store, Firefox Add-ons and Microsoft
-Edge Add-ons listings are planned.
+**Version 1.1.1 is available in the
+[Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp)**,
+published on 21 December 2026. Browser packages are also available from GitHub
+Releases. A Firefox Add-ons listing is being prepared; a separate Microsoft Edge
+Add-ons listing is planned. Edge and Brave can already use the Chrome Web Store listing.
 
 ## Features
 
@@ -59,7 +61,32 @@ Supported desktop browsers are **Chrome**, **Microsoft Edge**, **Brave**, and
 **Firefox**. Brave has been manually tested alongside Chrome and Edge. Other
 Chromium-based desktop browsers have not been verified.
 
-## Install from GitHub before the store release
+## Install from the Chrome Web Store
+
+Open the [Spreadsheet Crosshair listing](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp)
+in Chrome, Microsoft Edge or Brave on desktop.
+
+1. Select the store's install button: **Add to Chrome**, **Get** or **Add to Brave**,
+   depending on the browser. Edge may ask you to allow extensions from other stores.
+2. Review the requested permissions and confirm installation.
+3. Open or reload a supported spreadsheet, then click the extension icon to open
+   its settings. You can pin the icon using the browser's Extensions menu.
+
+Store installations receive automatic updates. For browser-specific instructions,
+see [Microsoft Edge help](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge)
+and [Brave help](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave).
+
+### Enhanced Safe Browsing warning
+
+With Chrome's Enhanced protection enabled, you may see **"This extension is not
+trusted by Enhanced Safe Browsing"** during installation or on the extensions page.
+This trust status is separate from store approval. Google says new developers
+generally take a few months to become trusted. The warning alone is not a malware
+verdict. Review the extension's permissions and source when deciding whether to
+install it. See
+[Google's explanation](https://support.google.com/chrome/answer/2664769?hl=en#zippy=%2Cinstall-with-enhanced-protection).
+
+## Install from GitHub
 
 Open [GitHub Releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases)
 and expand **Assets** for the version you want to try. Download the package
@@ -735,7 +762,7 @@ releases.
 ## Project website
 
 The GitHub Pages site lives in `docs/`, with a landing page, an extension demo video,
-real screenshots, GitHub installation instructions and a public privacy-policy page. Edit
+real screenshots, store and GitHub installation instructions, and a public privacy-policy page. Edit
 `docs/index.html`, `docs/assets/site.css` and `docs/assets/site.js` for the main
 page. Its design follows the TreeX4GD website, with light/dark themes and a
 responsive section menu. Fonts are self-hosted under `docs/assets/fonts/` with

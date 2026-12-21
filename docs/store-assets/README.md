@@ -7,7 +7,22 @@ packager's runtime-file list.
 
 Publisher: **LuMiCa Tools**. Product: **Spreadsheet Crosshair**.
 
-## Release preparation: 1.1.1
+## Chrome publication: 1.1.1
+
+Version **1.1.1** was published in the
+[Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp)
+on **21 December 2026**, under **LuMiCa Tools**. The public listing's description
+matches `chrome/description-en.txt`; its five 1280 × 800 screenshots match the
+prepared images pixel-for-pixel.
+
+- Item ID: `gcggdojfkjjdfgmihpbhmgnfhheedljp`.
+- Source: tag `v1.1.1`, commit `63222ebbfc8082f28ed62d33ba184bfb882893a2`.
+- Uploaded Chrome ZIP SHA-256: `c677b255a01253c07d0e726b078ce2d4c8fab466b50362aca6dcac30d70ef59a`.
+
+Chrome's Enhanced Safe Browsing trust status is separate from store approval.
+The [installation guide](../../README.md#enhanced-safe-browsing-warning) explains
+the warning that users may see for a new publisher. Store approval does not grant
+that trust status immediately.
 
 Version 1.1.1 revises the short package summaries in all 11 languages and the
 English listing description to address the Chrome Web Store's Yellow Argon
@@ -28,10 +43,10 @@ the listing.
 
 Website and store assets are excluded from extension ZIPs. The localized short
 summaries are packaged in `_locales/*/messages.json`, so their revision requires
-new packages with an incremented version. Use the validated 1.1.1 packages for
-resubmission and record the hashes of the exact files uploaded. Retain the
-published 1.1.0 packages. Local commits do not publish a GitHub release or submit
-either package to a browser store.
+new packages with an incremented version. The validated 1.1.1 Chrome package was
+used for the approved listing. Keep published release files and tags unchanged,
+and record the hashes of future uploads. Local commits do not publish a GitHub
+release or submit either package to a browser store.
 
 ## Chrome Web Store
 
