@@ -1,6 +1,21 @@
 // Hosts the extension UI without changing the spreadsheet's layout. Settings
 // and keyboard events stay inside its extension-origin iframe.
 class FloatingPanel {
+  static removePrevious(hostWindow, url, owner, keep = null) {
+    if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId)) return
+    const expected = new URL(url)
+    for (const host of hostWindow.document.querySelectorAll('#spreadsheet-crosshair-panel')) {
+      if (host === keep) continue
+      const frame = host.shadowRoot?.querySelector('iframe')
+      if (!frame) continue
+      let previous
+      try { previous = new URL(frame.src) } catch { continue }
+      const identity = new URLSearchParams(previous.hash.slice(1))
+      if (previous.protocol === expected.protocol && previous.host === expected.host && previous.pathname === expected.pathname &&
+          identity.get('tabId') === String(owner.tabId) && identity.get('frameId') === String(owner.frameId)) host.remove()
+    }
+  }
+
   constructor({ url, identify, preview, hostWindow = window }) {
     this.window = hostWindow
     this.document = hostWindow.document
@@ -57,10 +72,11 @@ class FloatingPanel {
   create(owner) {
     if (!Number.isInteger(owner.tabId) || !Number.isInteger(owner.frameId)) throw new Error('Could not identify this spreadsheet frame')
     if (this.frame) return
+    FloatingPanel.removePrevious(this.window, this.url, owner)
     const document = this.document
     const host = this.host = document.createElement('div')
     host.id = 'spreadsheet-crosshair-panel'
-    host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;margin:0!important;border:0!important;zoom:1!important;'
+    host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:none!important;margin:0!important;border:0!important;zoom:1!important;'
     const root = host.attachShadow({ mode: 'open' })
     const style = document.createElement('style')
     style.textContent = `
@@ -141,7 +157,7 @@ class FloatingPanel {
   layout() {
     if (!this.host) return
     this.host.hidden = !this.isOpen || !this.available
-    this.host.style.setProperty('display', this.host.hidden ? 'none' : 'block', 'important')
+    this.host.style.setProperty('display', this.host.hidden ? 'none' : 'var(--spreadsheet-crosshair-panel-display, none)', 'important')
     const margin = 8
     const width = Math.min(340, Math.max(1, this.window.innerWidth - 2 * margin))
     const available = Math.max(1, this.window.innerHeight - 2 * margin)

@@ -266,6 +266,9 @@
         "https://global.wps.com/cms/docs/d/*",
         "https://global.wps.com/cms/docs/preview*"
       ],
+      "css": [
+        "styles/content-lifecycle.css"
+      ],
       "js": [
         "scripts/Settings.js",
         "scripts/content/ExtensionContext.js",

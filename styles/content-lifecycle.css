@@ -1,0 +1,10 @@
+/* Firefox removes manifest content styles on disable, even when it cannot run
+   the retired script's cleanup callbacks. Inline display declarations fall back
+   to none without these values. Keep guides unboxed for blending with cells. */
+#rh-app-container[data-spreadsheet-crosshair-owner] {
+  --spreadsheet-crosshair-guides-display: contents !important;
+}
+
+#spreadsheet-crosshair-panel {
+  --spreadsheet-crosshair-panel-display: block !important;
+}

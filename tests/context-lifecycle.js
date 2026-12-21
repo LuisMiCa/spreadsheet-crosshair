@@ -5,7 +5,7 @@ function installLifecycleMock(seed) {
     connected: seed !== 'missing-at-start', idThrows: false, mode: seed === 'metadata-at-start' ? 'sync-invalid' : '',
     failType: seed === 'metadata-at-start' ? 'onlyoffice:document' : '', messages: [], reads: 0,
     readMode: '', heldReads: [], heldMessages: [], errors: [], measurements: 0, metadataChanges: 0,
-    frames: new Map(), nextFrame: 0, tabKey: 'sheet-one',
+    frames: new Map(), nextFrame: 0, tabKey: 'sheet-one', selectedY: 50,
   }
   window.requestAnimationFrame = fn => { const id = ++h.nextFrame; h.frames.set(id, fn); return id }
   window.cancelAnimationFrame = id => h.frames.delete(id)
@@ -44,12 +44,32 @@ function installLifecycleMock(seed) {
     },
   }
   Object.assign((window.chrome ??= {}), h.api)
+  if (['legacy-orphans', 'legacy-empty-root', 'owned-orphans', 'promoted-orphans', 'foreign-ui'].includes(seed)) {
+    const root = h.previousRoot = document.createElement('div')
+    root.id = 'rh-app-container'
+    root.style.cssText = 'display:contents;pointer-events:none'
+    if (seed === 'owned-orphans' || seed === 'foreign-ui') {
+      root.setAttribute('data-spreadsheet-crosshair-owner', seed === 'foreign-ui' ? 'another-extension' : 'fixture-extension')
+    }
+    const layer = document.createElement('div')
+    layer.dataset.layer = 'active'
+    if (seed !== 'legacy-empty-root') root.append(layer)
+    document.body.append(root)
+    const hostDocument = seed === 'promoted-orphans' ? parent.document : document
+    const host = h.previousPanel = hostDocument.createElement('div')
+    host.id = 'spreadsheet-crosshair-panel'
+    const frame = hostDocument.createElement('iframe')
+    frame.src = h.api.runtime.getURL() + `#tabId=10&frameId=${seed === 'foreign-ui' ? 99 : 0}`
+    host.attachShadow({ mode: 'open' }).append(frame)
+    hostDocument.documentElement.append(host)
+  }
   window.ExcelActiveCellLocator = class {
     getSheetContainer() { h.measurements++; return document.getElementById('sheet') }
-    getHighlightRectList() { return [{ x: 100, y: 50, width: 80, height: 25 }] }
+    getHighlightRectList() { return [{ x: 100, y: h.selectedY, width: 80, height: 25 }] }
     getViewport() { return { x: 20, y: 20, width: 560, height: 220 } }
     getSheetContainerStyle() { return { left: '40px', top: '60px', width: '600px', height: '280px' } }
     getHoverRect() { return { x: 180, y: 100, width: 80, height: 25 } }
+    getPanelWindow() { return seed === 'promoted-orphans' ? parent : window }
   }
   window.SheetContext = {
     createLocator: () => new ExcelActiveCellLocator(),
@@ -72,7 +92,7 @@ function installLifecycleMock(seed) {
     const base = new URL('./', location.href).href
     const sources = ['Settings', 'content/ExtensionContext', 'content/SheetGeometry', 'content/HoverCellLocator',
       'content/RowHighlighterApp', 'content/HighlightScheduler', 'content/FloatingPanel', 'content/OnlyOfficeActiveCellLocator']
-    frame.srcdoc = `<!doctype html><head><base href="${base}"><style>#sheet{position:absolute;left:40px;top:60px;width:600px;height:280px}</style></head>
+    frame.srcdoc = `<!doctype html><head><base href="${base}"><link id="lifecycle-style" rel="stylesheet" href="../styles/content-lifecycle.css"><style>#sheet{position:absolute;left:40px;top:60px;width:600px;height:280px}</style></head>
       <body><div id="sheet"></div><div id="tabs"></div><script>(${installLifecycleMock})(${JSON.stringify(seed)})<\/script>
       ${sources.map(name => `<script src="../scripts/${name}.js"><\/script>`).join('')}
       <script>lifecycleHarness.settings=CrosshairSettings.defaults();if(${JSON.stringify(seed)}==='metadata-at-start')new OnlyOfficeActiveCellLocator();<\/script>
@@ -188,6 +208,57 @@ function installLifecycleMock(seed) {
       const page = await create(seed)
       await clean(page, seed)
     }
+    for (const seed of ['legacy-orphans', 'legacy-empty-root', 'owned-orphans', 'promoted-orphans']) {
+      const page = await create(seed)
+      await until(() => !page.h.previousPanel.isConnected)
+      assert(!page.h.previousRoot.isConnected, `${seed}: a fresh content script removes the frozen guide root`)
+      assert(page.doc.querySelectorAll('#rh-app-container').length === 1 &&
+        page.doc.getElementById('rh-app-container').getAttribute('data-spreadsheet-crosshair-owner') === 'fixture-extension',
+        `${seed}: the fresh guide root has an explicit extension owner`)
+      const active = page.run('appContainer').querySelector('[data-source="active"][data-axis="row"]')
+      assert(!!active, `${seed}: the fresh instance paints Selected guides`)
+      const previousTop = active.style.top
+      page.h.selectedY += 75
+      page.win.dispatchEvent(new page.win.Event('click'))
+      page.win.dispatchEvent(new page.win.Event('scroll'))
+      page.h.flush()
+      assert(active.style.top !== previousTop, `${seed}: guides follow a new selection instead of leaving a frozen copy`)
+      await new Promise(resolve => page.h.api.runtime.onMessage.emit({ type: 'panel:toggle' }, {}, resolve))
+      const panel = page.run('settingsPanel')
+      await until(() => panel.frame.contentDocument?.getElementById('close'))
+      assert(panel.isOpen && panel.host.ownerDocument === (seed === 'promoted-orphans' ? document : page.doc),
+        `${seed}: settings reopen in their correct document`)
+      assert(page.win.getComputedStyle(page.run('appContainer')).display === 'contents' && active.getClientRects().length > 0,
+        `${seed}: the browser-owned stylesheet enables unboxed guide rendering`)
+      const panelWindow = panel.host.ownerDocument.defaultView
+      assert(panelWindow.getComputedStyle(panel.host).display === 'block', `${seed}: settings are visible while the stylesheet is installed`)
+      const styles = [page.doc.getElementById('lifecycle-style')]
+      if (panelWindow !== page.win) styles.push(document.querySelector('link[href$="content-lifecycle.css"]'))
+      // Firefox removes these styles after killing the sandbox. No cleanup or
+      // synthetic invalidation callback runs during this part of the fixture.
+      styles.forEach(style => { style.disabled = true })
+      assert(page.win.getComputedStyle(page.run('appContainer')).display === 'none' && active.getClientRects().length === 0,
+        `${seed}: removing content styles hides even frozen guide elements`)
+      assert(panelWindow.getComputedStyle(panel.host).display === 'none' && panel.frame.getClientRects().length === 0,
+        `${seed}: removing content styles hides the settings iframe and its hit targets`)
+      assert(page.h.connected && page.run('extensionContext.active') && panel.host.isConnected,
+        `${seed}: hiding does not depend on executing an invalidation handler`)
+      styles.forEach(style => { style.disabled = false })
+      await until(() => page.win.getComputedStyle(page.run('appContainer')).display === 'contents' &&
+        panelWindow.getComputedStyle(panel.host).display === 'block')
+      assert(active.getClientRects().length > 0 && panelWindow.getComputedStyle(panel.host).display === 'block',
+        `${seed}: the visibility switch preserves rendering while enabled`)
+      panel.frame.contentDocument.getElementById('close').click()
+      await until(() => !panel.isOpen)
+      assert(panel.host.hidden, `${seed}: the fresh settings window closes normally`)
+      panel.destroy()
+    }
+    const foreign = await create('foreign-ui')
+    await tick()
+    assert(foreign.h.previousRoot.isConnected && foreign.h.previousPanel.isConnected,
+      'Startup preserves a guide root marked for another extension and a panel owned by another workbook frame')
+    assert(foreign.run('appContainer') !== foreign.h.previousRoot,
+      'Foreign UI cannot be mistaken for the new content-script instance')
     document.getElementById('results').textContent = `PASS: ${assertions} assertions`
     document.title = 'PASS'
   } catch (error) {

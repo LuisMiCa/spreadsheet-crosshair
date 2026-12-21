@@ -125,6 +125,33 @@
     await panel.toggle()
     panel.destroy()
     assert(!document.getElementById('spreadsheet-crosshair-panel'), 'Destroying a panel removes its host')
+    const remnants = document.createElement('div')
+    remnants.hidden = true
+    document.body.append(remnants)
+    const oldHost = (tabId, frameId, path = 'panel-host-frame.html') => {
+      const host = document.createElement('div')
+      host.id = 'spreadsheet-crosshair-panel'
+      const frame = document.createElement('iframe')
+      frame.src = new URL(path, location.href).href + `#tabId=${tabId}&frameId=${frameId}`
+      host.attachShadow({ mode: 'open' }).append(frame)
+      remnants.append(host)
+      return host
+    }
+    const stale = oldHost(10, 7), current = oldHost(10, 7)
+    const otherFrame = oldHost(10, 8), otherTab = oldHost(11, 7), otherPage = oldHost(10, 7, 'panel-host-owner.html')
+    const panelURL = new URL('panel-host-frame.html', location.href).href
+    FloatingPanel.removePrevious(window, panelURL, { tabId: 10, frameId: 7 }, current)
+    assert(!stale.isConnected && current.isConnected, 'Stale-panel cleanup retains the explicitly current host')
+    assert(otherFrame.isConnected && otherTab.isConnected && otherPage.isConnected,
+      'Cleanup requires matching extension page, browser tab and workbook frame identities')
+    FloatingPanel.removePrevious(window, panelURL, { tabId: 10, frameId: NaN })
+    assert(current.isConnected, 'An invalid owner identity cannot remove a panel')
+    const replacement = new FloatingPanel({ url: panelURL, identify: async () => ({ tabId: 10, frameId: 7 }), preview() {} })
+    await replacement.open()
+    assert(!current.isConnected && replacement.host.isConnected,
+      'Opening replacement settings retires an old matching host instead of stacking another window over it')
+    replacement.destroy()
+    remnants.remove()
     const toolbar = document.createElement('header')
     toolbar.textContent = 'Shared viewer toolbar'
     toolbar.style.cssText = 'position:fixed;inset:0 0 auto;height:70px;z-index:50;background:white'

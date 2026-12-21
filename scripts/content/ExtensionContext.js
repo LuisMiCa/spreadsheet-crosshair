@@ -27,6 +27,18 @@ class ExtensionContext {
     else cleanup()
   }
 
+  claimRoot(element, legacy = () => false) {
+    if (!this.available) return
+    const attribute = 'data-spreadsheet-crosshair-owner'
+    const owner = this.extension.runtime.id
+    for (const previous of element.ownerDocument.querySelectorAll(`#${CSS.escape(element.id)}`)) {
+      if (previous === element) continue
+      const previousOwner = previous.getAttribute(attribute)
+      if (previousOwner === owner || previousOwner === null && legacy(previous)) previous.remove()
+    }
+    element.setAttribute(attribute, owner)
+  }
+
   dispose() {
     if (!this.active) return
     this.active = false

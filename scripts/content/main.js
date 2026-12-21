@@ -7,9 +7,19 @@
 
 const appContainer = document.createElement('div')
 appContainer.id = 'rh-app-container'
+// Firefox retires the old script sandbox on disable, but leaves inserted DOM.
+// Recognise 1.1.1's untagged guide roots by their own layer structure, rather than
+// removing every element that happens to share the original project's root ID.
+extensionContext.claimRoot(appContainer, previous => previous.style.display === 'contents' &&
+  previous.style.pointerEvents === 'none' &&
+  (!previous.childNodes.length ||
+    !!previous.querySelector(':scope > div[data-layer="active"], :scope > div[data-layer="hover"]')))
 document.body.appendChild(appContainer)
 const locator = SheetContext.createLocator()
 const app = new RowHighlighterApp(appContainer, locator)
+// The browser-owned content stylesheet disappears on Firefox disable. Default
+// to hidden without it, including when the old script sandbox cannot clean up.
+appContainer.style.display = 'var(--spreadsheet-crosshair-guides-display, none)'
 const isGoogleSheets = location.hostname === 'docs.google.com'
 const isExcel = typeof ExcelActiveCellLocator !== 'undefined' && locator instanceof ExcelActiveCellLocator
 const scheduler = new HighlightScheduler(app, isGoogleSheets, isGoogleSheets || isExcel, () => extensionContext.available)
@@ -332,4 +342,13 @@ extensionContext.onDispose(() => {
   app.geometryDependencies.clear()
 })
 extensionContext.onDispose(() => { settingsPanel?.destroy(); settingsPanel = null })
+try {
+  const hostWindow = locator.getPanelWindow?.() ?? window
+  if (hostWindow.document.querySelector('#spreadsheet-crosshair-panel')) {
+    identifyFrame().then(owner => {
+      if (!extensionContext.available || !pageActive) return
+      FloatingPanel.removePrevious(hostWindow, chrome.runtime.getURL('pages/panel.html'), owner, settingsPanel?.host)
+    }).catch(() => {})
+  }
+} catch { /* A viewer may not expose an accessible outer panel document. */ }
 loadSettings()
