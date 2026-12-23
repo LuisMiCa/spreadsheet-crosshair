@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1 degrees"
   },
+  "selection_strength": {
+    "message": "Selected area strength"
+  },
+  "selection_strength_hint": {
+    "message": "0% leaves the selection clear. 100% matches the surrounding guide."
+  },
+  "hover_strength": {
+    "message": "Hovered area strength"
+  },
+  "hover_strength_hint": {
+    "message": "0% clears this guide from the hovered cell. 100% matches the surrounding guide."
+  },
   "opacity": {
     "message": "Opacity"
   },

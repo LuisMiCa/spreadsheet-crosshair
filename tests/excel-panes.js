@@ -61,11 +61,12 @@ async function runExcelPaneTests() {
       assert(rect.bottom <= bounds.top + root.clientHeight + 0.1,
         'Frozen Excel panes keep guides off the horizontal scrollbar')
     }
-    const row = visible.find(e => e.dataset.axis === 'row')
-    const column = visible.find(e => e.dataset.axis === 'column')
-    assert(visible.filter(e => e.dataset.axis === 'row').length === Number(rowHeight > 0),
+    const bands = visible.filter(e => e.dataset.source === 'active')
+    const row = bands.find(e => e.dataset.axis === 'row')
+    const column = bands.find(e => e.dataset.axis === 'column')
+    assert(bands.filter(e => e.dataset.axis === 'row').length === Number(rowHeight > 0),
       'Excel merges pane copies into one selected row band')
-    assert(visible.filter(e => e.dataset.axis === 'column').length === Number(columnWidth > 0),
+    assert(bands.filter(e => e.dataset.axis === 'column').length === Number(columnWidth > 0),
       'Excel merges pane copies into one selected column band')
     assert(!!row === (rowHeight > 0), 'Excel row visibility follows sticky panes')
     if (row) {

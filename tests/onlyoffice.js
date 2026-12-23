@@ -51,12 +51,14 @@
       { c1: 0, c2: 16383, r1: 2, r2: 2 }]) {
       view.model.selectionRange.ranges = [range]
       await notify('asc_onSelectionChanged')
-      equal(visible('active').length, 0, 'Whole ONLYOFFICE rows and columns do not paint selected guides')
+      equal(visible('active').length + visible('active-center').length, 0,
+        'Whole ONLYOFFICE rows and columns do not paint selected guides')
       equal(hover(260, 185).length, 1, 'Whole-axis selection does not disable hovered cells')
     }
     view.model.selectionRange.ranges = [{ c1: 0, c2: 5, r1: 0, r2: 8 }]
     await notify('asc_onSelectionChanged')
-    equal(visible('active').length, 2, 'An ordinary range covering the ONLYOFFICE viewport remains highlighted')
+    assert(visible('active-center').length === 2 && visible('active').length === 0,
+      'An ordinary range covering the ONLYOFFICE viewport remains highlighted at the selected area strength')
     metrics = savedMetrics
     view.model.selectionRange.ranges = [originalRange, { c1: 2, r1: 3, c2: 2, r2: 3 }]
     view.model.selectionRange.activeCellId = 0

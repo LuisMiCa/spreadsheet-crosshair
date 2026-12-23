@@ -163,6 +163,11 @@
             <input data-field="opacity" type="range" min="0" max="100" step="1" />
             <div class="range-labels"><span data-i18n="invisible">Invisible</span><span data-i18n="opaque">Opaque</span></div>
           </div>
+          <div class="field slider-field area-strength-field" hidden>
+            <label data-label="areaStrength"><span data-area-strength-label data-i18n="selection_strength">Selected area strength</span> <output data-output="areaStrength">40%</output></label>
+            <input data-field="areaStrength" type="range" min="0" max="100" step="1" />
+            <p class="field-hint" data-area-strength-hint data-i18n="selection_strength_hint">0% leaves the selection clear. 100% matches the surrounding guide.</p>
+          </div>
           <div class="field slider-field thickness-field">
             <label data-label="thickness"><span data-i18n="line_thickness">Line thickness</span> <output data-output="thickness">1 px</output></label>
             <input data-field="thickness" type="range" min="1" max="10" step="1" />

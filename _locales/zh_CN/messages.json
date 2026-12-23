@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1度"
   },
+  "selection_strength": {
+    "message": "选区高亮强度"
+  },
+  "selection_strength_hint": {
+    "message": "0% 时不突出显示选区。100% 时与周围参考线的强度相同。"
+  },
+  "hover_strength": {
+    "message": "悬停单元格的高亮强度"
+  },
+  "hover_strength_hint": {
+    "message": "0% 时此参考线不会突出显示悬停的单元格。100% 时与周围参考线的强度相同。"
+  },
   "opacity": {
     "message": "不透明度"
   },

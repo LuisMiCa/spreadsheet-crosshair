@@ -229,13 +229,20 @@ class GuideSelector {
     }
     const path = selection.row && selection.column ? 'M100 0H200V70H300V140H200V210H100V140H0V70H100Z'
       : selection.row ? 'M0 70H300V140H0Z' : 'M100 0H200V210H100Z'
-    append('path', { d: path, 'data-fill': profile.mode,
-      fill: profile.style === 'patterned' ? `url(#${this.checkerId})` : profile.color,
+    const center = 'M100 70H200V140H100Z'
+    const strength = profile.areaStrength
+    const fill = profile.style === 'patterned' ? `url(#${this.checkerId})` : profile.color
+    const bordered = CrosshairSettings.borderedStyles.includes(profile.style)
+    if (bordered) group.removeAttribute('opacity')
+    const fillOpacity = bordered ? profile.opacity : 1
+    append('path', { d: strength < 1 ? `${path} ${center}` : path, 'fill-rule': 'evenodd',
+      'data-fill': profile.mode, fill, ...(bordered ? { opacity: fillOpacity } : {}),
     })
-    if (CrosshairSettings.borderedStyles.includes(profile.style)) {
+    if (strength > 0 && strength < 1) {
+      append('path', { d: center, fill, opacity: fillOpacity * strength })
+    }
+    if (bordered) {
       // Borders use their own opacity, as they do over the spreadsheet.
-      group.removeAttribute('opacity')
-      group.firstElementChild.setAttribute('opacity', profile.opacity)
       append('path', { d: path, fill: 'none', stroke: '#111', 'stroke-width': 3, 'vector-effect': 'non-scaling-stroke' })
       append('path', { d: path, fill: 'none', stroke: '#fff', 'stroke-width': 1.5,
         'stroke-dasharray': profile.style === 'patterned-borders' ? `${profile.patternSpacing / 2}` : 'none',

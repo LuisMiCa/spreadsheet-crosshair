@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1度"
   },
+  "selection_strength": {
+    "message": "選取範圍的醒目提示強度"
+  },
+  "selection_strength_hint": {
+    "message": "0% 時不在選取範圍內顯示醒目提示。100% 時與周圍輔助線的強度相同。"
+  },
+  "hover_strength": {
+    "message": "游標下方儲存格的醒目提示強度"
+  },
+  "hover_strength_hint": {
+    "message": "0% 時此輔助線不會醒目提示游標下方的儲存格。100% 時與周圍輔助線的強度相同。"
+  },
   "opacity": {
     "message": "不透明度"
   },

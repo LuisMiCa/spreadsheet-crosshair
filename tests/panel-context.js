@@ -1003,6 +1003,41 @@ function installPanelContextMock(seed) {
     assert(realProfile.color === '#ffffff' && realProfile.opacity === 0.9 && realProfile.patternSpacing === 32 &&
       fixed.harness.writes.length === 0,
       'Fixed selector styles do not overwrite or save the actual spreadsheet guide settings')
+    const strength = fixed.doc.getElementById('selected-areaStrength')
+    const strengthOutput = fixedCard.querySelector('[data-output="areaStrength"]')
+    assert(strength.value === '40' && strengthOutput.textContent === '40%' &&
+      strength.labels[0].textContent.includes('Selected area strength'),
+      'Selected highlights have a labelled strength slider that defaults to 40%')
+    strength.value = '25'
+    strength.dispatchEvent(new fixed.win.Event('input', { bubbles: true }))
+    await tick()
+    assert(CrosshairSettings.resolve(fixed.harness.state, first).options.selected.areaStrength === 0.25 &&
+      fixed.harness.state.global.selected.areaStrength === 0.4 && strengthOutput.textContent === '25%',
+      'The slider saves the percentage to the active worksheet scope')
+    assert(drawing.childElementCount === 2 && drawing.lastElementChild.getAttribute('opacity') === '0.25',
+      'The selector diagram dims its center as the slider changes')
+    await showFixed({ style: 'lines' })
+    assert(strength.closest('.area-strength-field').hidden, 'The strength slider is hidden for Selected lines')
+    await showFixed({ style: 'highlight' })
+    assert(!strength.closest('.area-strength-field').hidden && strength.value === '25',
+      'Switching back to highlights restores the saved selection strength')
+    fixed.doc.getElementById('guide-tab-hovered').click()
+    const hoverStrength = fixed.doc.getElementById('hovered-areaStrength')
+    const hoverField = hoverStrength.closest('.area-strength-field')
+    assert(hoverField.hidden && hoverStrength.labels[0].textContent.includes('Hovered area strength') &&
+      hoverStrength.getAttribute('aria-describedby') !== strength.getAttribute('aria-describedby'),
+      'The Hovered slider has its own accessible label and is hidden for lines')
+    fixed.doc.querySelector('[data-mode="hovered"] [data-guide-target="row-left"]').click()
+    await tick()
+    assert(!hoverField.hidden && hoverStrength.value === '40' && hoverField.querySelector('output').textContent === '40%',
+      'Hovered highlights display 40% center strength when enabled')
+    hoverStrength.value = '60'
+    hoverStrength.dispatchEvent(new fixed.win.Event('input', { bubbles: true }))
+    await tick()
+    const scoped = CrosshairSettings.resolve(fixed.harness.state, first).options
+    assert(scoped.hovered.areaStrength === 0.6 && scoped.selected.areaStrength === 0.25 &&
+      fixed.harness.state.global.hovered.areaStrength === 0.4 && hoverField.querySelector('output').textContent === '60%',
+      'The Hovered slider updates only the Hovered profile for the active worksheet')
     await showFixed({ mode: 'none' })
     assert(drawing.childElementCount === 0, 'Fixed selection styles still disappear when Guides is switched off')
     fixed.doc.getElementById('reset-all').click()

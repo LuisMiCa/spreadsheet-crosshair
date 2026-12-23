@@ -396,6 +396,7 @@ and returns to the active scope.
 | Colour mode | Overlay, Blend, or Balance buttons; hidden for black-and-white Checkered highlight and Patterned Lines. |
 | Colour / Tint hue | Choose the exact colour for Overlay, or the hue for Blend and Balance. |
 | Opacity / Effect strength | Adjust opacity for Overlay, Blend, and black-and-white patterns, or effect strength for Balance fills. All range from 0–100%; 0 hides the whole guide, including borders. |
+| Selected area strength / Hovered area strength | Adjust the highlight inside the selected cell or range or inside the hovered cell. Each guide defaults to 40% of its surrounding strength. At 0%, that guide leaves its centre clear. At 100%, the centre matches the surrounding guide. The spreadsheet's own selection indicator stays visible. |
 | Line thickness | 1–10 viewport pixels in whole-pixel steps, available for Solid Lines and Patterned Lines. |
 | Pattern spacing / Pattern size | 6–32 px in whole-pixel steps. Controls segment spacing for line/border patterns, or repeating tile size for Checkered highlight. Each checker tile contains four alternating squares. |
 | Reset settings | Restore guide defaults and remove workbook and worksheet overrides. Recent spreadsheets and the Remember preference are kept. |

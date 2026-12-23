@@ -11,6 +11,7 @@ const colors = [
   ['#ec930e', 'color_orange'], ['#9eec0e', 'color_lime'], ['#0eec24', 'color_green'], ['#0eeccb', 'color_teal'],
 ]
 const cards = new Map()
+const percentageFields = ['opacity', 'areaStrength']
 let state = CrosshairSettings.defaults()
 let context = null
 let scope = 'global'
@@ -237,12 +238,12 @@ const render = (force = false) => {
       for (const radio of card.element.querySelectorAll('[data-field="colorMode"]')) {
         radio.checked = radio.value === profile.colorMode
       }
-      for (const field of ['opacity', 'thickness', 'patternSpacing', 'hideWhileDragging', 'simplifySelections']) {
+      for (const field of [...percentageFields, 'thickness', 'patternSpacing', 'hideWhileDragging', 'simplifySelections']) {
         const input = card.element.querySelector(`[data-field="${field}"]`)
         if (!input) continue
         if (force || document.activeElement !== input || pendingWrites === 0) {
           if (input.type === 'checkbox') input.checked = profile[field]
-          else input.value = field === 'opacity' ? Math.round(opacity * 100) : profile[field]
+          else input.value = percentageFields.includes(field) ? Math.round(profile[field] * 100) : profile[field]
         }
       }
       const lines = CrosshairSettings.lineStyles.includes(profile.style)
@@ -287,6 +288,8 @@ const render = (force = false) => {
       card.element.querySelector('.thickness-field').hidden = !lines
       card.element.querySelector('.pattern-spacing-field').hidden = !['patterned', 'patterned-lines', 'patterned-borders'].includes(profile.style)
       card.element.querySelector('[data-output="opacity"]').textContent = `${Math.round(opacity * 100)}%`
+      card.element.querySelector('.area-strength-field').hidden = lines
+      card.element.querySelector('[data-output="areaStrength"]').textContent = `${Math.round(profile.areaStrength * 100)}%`
       card.element.querySelector('[data-opacity-label]').textContent = t(filtered ? 'effect_strength' : 'opacity')
       card.element.querySelector('.range-labels span:first-child').textContent = t(filtered ? 'no_effect' : 'invisible')
       card.element.querySelector('.range-labels span:last-child').textContent = {
@@ -363,7 +366,7 @@ const updateProfile = (mode, patch) => {
 }
 
 const updateField = (mode, field, value) => updateProfile(mode,
-  field === 'opacity' ? { opacity: Number(value) / 100 }
+  percentageFields.includes(field) ? { [field]: Number(value) / 100 }
     : { [field]: ['thickness', 'patternSpacing'].includes(field) ? Number(value) : value })
 
 for (const mode of ['hovered', 'selected']) {
@@ -373,7 +376,12 @@ for (const mode of ['hovered', 'selected']) {
   legend.dataset.i18n = `guide_${mode}`
   legend.className = 'visually-hidden'
   element.querySelector('.mode-hint').dataset.i18n = `guide_${mode}_hint`
+  const strengthHint = element.querySelector('[data-area-strength-hint]')
+  strengthHint.id = `${mode}-area-strength-hint`
+  element.querySelector('[data-field="areaStrength"]').setAttribute('aria-describedby', strengthHint.id)
   if (mode === 'hovered') {
+    element.querySelector('[data-area-strength-label]').dataset.i18n = 'hover_strength'
+    strengthHint.dataset.i18n = 'hover_strength_hint'
     element.querySelector('.selection-drag-field').remove()
     element.querySelector('.multiple-selection-field').remove()
   }

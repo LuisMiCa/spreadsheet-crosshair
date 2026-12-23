@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1 Grad"
   },
+  "selection_strength": {
+    "message": "Stärke im Auswahlbereich"
+  },
+  "selection_strength_hint": {
+    "message": "Bei 0 % bleibt die Auswahl ohne Hervorhebung. Bei 100 % ist sie so stark wie die umgebende Hilfslinie."
+  },
+  "hover_strength": {
+    "message": "Stärke in der Zelle unter dem Mauszeiger"
+  },
+  "hover_strength_hint": {
+    "message": "Bei 0 % hebt die Hilfslinie die Zelle unter dem Mauszeiger nicht hervor. Bei 100 % entspricht die Stärke der umgebenden Hilfslinie."
+  },
   "opacity": {
     "message": "Deckkraft"
   },

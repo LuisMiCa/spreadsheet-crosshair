@@ -59,7 +59,8 @@ function runExcelScrollbarTests() {
         renderer.hoverPoint = { x: rect.left + 5, y: rect.top + 5 }
         renderer.update()
         const visible = [...container.querySelectorAll('[data-source]')].filter(e => e.style.display !== 'none')
-        assert(visible.length === 4, 'Excel keeps both selected and hovered axes with inner scrollbars')
+        assert(visible.filter(e => e.dataset.source === 'active' || e.dataset.source === 'hover').length === 4,
+          'Excel keeps both selected and hovered axes with inner scrollbars')
         for (const element of visible) {
           const band = element.getBoundingClientRect()
           assert(band.left >= left - 0.1 && band.right <= right + 0.1,
@@ -79,7 +80,7 @@ function runExcelScrollbarTests() {
           renderer.hoverPoint = point
           renderer.update()
           assert([...container.querySelectorAll('[data-source]')].every(e =>
-            e.style.display === 'none' || e.dataset.source === 'active'),
+            e.style.display === 'none' || e.dataset.source === 'active' || e.dataset.source === 'active-center'),
           'Moving onto an Excel scrollbar clears hover guides')
         }
       }

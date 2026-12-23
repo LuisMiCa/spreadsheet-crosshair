@@ -52,12 +52,14 @@
       { rowFrom: 2, rowTo: 3, colFrom: 0, colTo: 16383 }]) {
       ranges = [whole]
       await notify()
-      equal(visible('active').length, 0, 'Whole WPS rows and columns do not paint selected guides')
+      equal(visible('active').length + visible('active-center').length, 0,
+        'Whole WPS rows and columns do not paint selected guides')
       equal(hover(300, 200).length, 1, 'Suppressing a whole-axis selection preserves hovered cells')
     }
     ranges = [{ rowFrom: 0, rowTo: 8, colFrom: 0, colTo: 5 }]
     await notify()
-    equal(visible('active').length, 2, 'An ordinary WPS range covering the viewport remains highlighted')
+    assert(visible('active-center').length === 2 && visible('active').length === 0,
+      'An ordinary WPS range covering the viewport remains highlighted at the selected area strength')
     ranges = [originalRange]
     await notify()
     ranges.push({ rowFrom: 3, rowTo: 3, colFrom: 2, colTo: 2 })

@@ -177,9 +177,9 @@ function runSettingsTests() {
   assert(normalized.global.selected.color === '#8080ff', 'Invalid colours restore a valid colour')
   assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 10, 'Opacity and thickness are clamped')
   const clampedStrength = CrosshairSettings.options({ selected: { areaStrength: -0.5 }, hovered: { areaStrength: 1.5 } })
-  assert(normalized.global.selected.areaStrength === 1 && normalized.global.hovered.areaStrength === 1 &&
+  assert(normalized.global.selected.areaStrength === 0.4 && normalized.global.hovered.areaStrength === 0.4 &&
     clampedStrength.selected.areaStrength === 0 && clampedStrength.hovered.areaStrength === 1,
-    'Area strength is clamped and defaults to full strength for both guides')
+    'Area strength is clamped and defaults to 40% for both guides')
   const savedStrength = CrosshairSettings.options({ selected: { areaStrength: 1 }, hovered: { areaStrength: 0 } })
   assert(savedStrength.selected.areaStrength === 1 && savedStrength.hovered.areaStrength === 0,
     'Explicit area strengths are preserved when settings are loaded')

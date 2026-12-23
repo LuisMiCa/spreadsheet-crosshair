@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1度"
   },
+  "selection_strength": {
+    "message": "選択範囲の強さ"
+  },
+  "selection_strength_hint": {
+    "message": "0% では選択範囲を強調しません。100% では周囲のガイドと同じ強さになります。"
+  },
+  "hover_strength": {
+    "message": "ポインター下のセルの強さ"
+  },
+  "hover_strength_hint": {
+    "message": "0% ではこのガイドによるセルの強調表示を消します。100% では周囲のガイドと同じ強さになります。"
+  },
   "opacity": {
     "message": "不透明度"
   },

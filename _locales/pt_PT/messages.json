@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1 graus"
   },
+  "selection_strength": {
+    "message": "Intensidade na seleção"
+  },
+  "selection_strength_hint": {
+    "message": "A 0%, a seleção fica sem realce. A 100%, tem a mesma intensidade que a guia à volta."
+  },
+  "hover_strength": {
+    "message": "Intensidade na célula apontada"
+  },
+  "hover_strength_hint": {
+    "message": "A 0%, esta guia deixa a célula apontada sem realce. A 100%, mantém a intensidade da guia à volta."
+  },
   "opacity": {
     "message": "Opacidade"
   },

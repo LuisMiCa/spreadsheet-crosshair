@@ -104,10 +104,12 @@ const drawGrid = (scroll = 0, density = 1) => {
   updateTestSettings(state => { state.global.hovered.mode = 'crosshair' })
   await flush()
   withDomHover()
+  const opacityBySource = { active: 0.1, 'active-center': 0.04, hover: 0.5 }
+  assert(visibleBands().some(element => element.dataset.source === 'active-center'),
+    'The selected cell uses a separate fill at the default area strength')
   visibleBands().forEach(element => {
-    assert(Number(element.parentElement.style.opacity) ===
-      (element.dataset.source === 'hover' ? 0.5 : 0.1),
-      'Thin hover guides stay visible alongside translucent selection fills')
+    assert(Math.abs(Number(element.parentElement.style.opacity) - opacityBySource[element.dataset.source]) < 0.000001,
+      'Thin hover guides and the reduced selected area retain their own opacity')
   })
   assert(selected.style.top === '', 'Hover does not move the selection')
   assert(

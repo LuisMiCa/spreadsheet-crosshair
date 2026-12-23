@@ -30,12 +30,14 @@
       { startRow: 0, endRow: 262143, startCol: 0, endCol: 2047 }]) {
       ranges = [whole]
       await notify()
-      equal(visible('active').length, 0, 'Whole Zoho rows, columns and sheets do not paint selected guides')
+      equal(visible('active').length + visible('active-center').length, 0,
+        'Whole Zoho rows, columns and sheets do not paint selected guides')
       equal(hover(300, 200).length, 1, 'Whole-axis selections preserve hovered cell guides')
     }
     ranges = [{ startRow: 0, endRow: 8, startCol: 0, endCol: 5 }]
     await notify()
-    equal(visible('active').length, 2, 'An ordinary Zoho range covering the viewport remains highlighted')
+    assert(visible('active-center').length === 2 && visible('active').length === 0,
+      'An ordinary Zoho range covering the viewport remains highlighted at the selected area strength')
     ranges = [originalRange]
     await notify()
     ranges.push({ startRow: 3, endRow: 3, startCol: 2, endCol: 2 })

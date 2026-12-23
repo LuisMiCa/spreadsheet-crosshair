@@ -296,6 +296,18 @@
   "hue_degrees": {
     "message": "$1 degrés"
   },
+  "selection_strength": {
+    "message": "Intensité dans la sélection"
+  },
+  "selection_strength_hint": {
+    "message": "À 0 %, la sélection reste sans surbrillance. À 100 %, son intensité est celle du repère autour."
+  },
+  "hover_strength": {
+    "message": "Intensité dans la cellule survolée"
+  },
+  "hover_strength_hint": {
+    "message": "À 0 %, ce repère ne colore pas la cellule survolée. À 100 %, son intensité est celle du repère autour."
+  },
   "opacity": {
     "message": "Opacité"
   },
