@@ -40,6 +40,24 @@
     const activeRow = visible('active').find(element => element.dataset.axis === 'row')
     equal([parseFloat(activeRow.style.top), parseFloat(activeRow.style.height)], [70, 40], 'The selected guide aligns with its cell')
     const originalRange = view.model.selectionRange.ranges[0]
+    const savedMetrics = metrics
+    metrics = new Map([...metrics, ['0:0', { left: 60, top: 40, width: 120, height: 60 }],
+      ['5:8', { left: 1000, top: 520, width: 200, height: 80 }],
+      ['1:0', { left: 180, top: 40, width: 160, height: 60 }],
+      ['1:8', { left: 180, top: 520, width: 160, height: 80 }],
+      ['0:2', { left: 60, top: 140, width: 120, height: 80 }],
+      ['5:2', { left: 1000, top: 140, width: 200, height: 80 }]])
+    for (const range of [{ c1: 1, c2: 1, r1: 0, r2: 1048575 },
+      { c1: 0, c2: 16383, r1: 2, r2: 2 }]) {
+      view.model.selectionRange.ranges = [range]
+      await notify('asc_onSelectionChanged')
+      equal(visible('active').length, 0, 'Whole ONLYOFFICE rows and columns do not paint selected guides')
+      equal(hover(260, 185).length, 1, 'Whole-axis selection does not disable hovered cells')
+    }
+    view.model.selectionRange.ranges = [{ c1: 0, c2: 5, r1: 0, r2: 8 }]
+    await notify('asc_onSelectionChanged')
+    equal(visible('active').length, 2, 'An ordinary range covering the ONLYOFFICE viewport remains highlighted')
+    metrics = savedMetrics
     view.model.selectionRange.ranges = [originalRange, { c1: 2, r1: 3, c2: 2, r2: 3 }]
     view.model.selectionRange.activeCellId = 0
     await notify('asc_onSelectionChanged')

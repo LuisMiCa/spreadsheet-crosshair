@@ -93,6 +93,7 @@
         if (!validRange(range)) continue
         const key = [range.startRow, range.endRow, range.startCol, range.endCol].join(':')
         if (!selections.includes(key)) selections.push(key)
+        if (range.isRow?.() === true || range.isCol?.() === true || range.isWhole?.() === true) continue
         for (const pane of panes) {
           const rowsVisible = range.startRow <= pane.have.endRow && pane.have.startRow <= range.endRow
           const columnsVisible = range.startCol <= pane.have.endCol && pane.have.startCol <= range.endCol

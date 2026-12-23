@@ -26,7 +26,52 @@ class ExcelActiveCellLocator {
   _geometryRequestId = 0
   _selectionIds = new WeakMap()
   _nextSelectionId = 0
+  _wholeAxisFrame = null
+  _wholeAxisFlags = new WeakMap()
+
+  _isWholeAxisSelection(element) {
+    if (!element.id) return false
+    const frame = SheetGeometry._frame
+    if (frame && frame !== this._wholeAxisFrame) {
+      this._wholeAxisFrame = frame
+      this._wholeAxisFlags = new WeakMap()
+    }
+    if (frame && this._wholeAxisFlags.has(element)) return this._wholeAxisFlags.get(element)
+    const id = ++this._geometryRequestId
+    let wholeAxis = false
+    const receive = event => {
+      try {
+        const detail = /** @type {CustomEvent} */ (event).detail
+        if (typeof detail !== 'string' || detail.length > 1024) return
+        const data = JSON.parse(detail)
+        if (data.id === id && data.selectionId === element.id && data.wholeAxis === true) wholeAxis = true
+      } catch { /* Ignore malformed page messages. */ }
+    }
+    document.addEventListener('spreadsheet-crosshair:excel-selection-response', receive)
+    try {
+      document.dispatchEvent(new CustomEvent('spreadsheet-crosshair:excel-selection-request', {
+        detail: JSON.stringify({ id, selectionId: element.id }),
+      }))
+    } finally { document.removeEventListener('spreadsheet-crosshair:excel-selection-response', receive) }
+    if (frame) this._wholeAxisFlags.set(element, wholeAxis)
+    return wholeAxis
+  }
+
+  _wholeAxisSelected() {
+    const sheet = this.getSheetContainer()
+    const selections = this._singleSelectionClassList.flatMap(name => [...(sheet?.getElementsByClassName(name) ?? [])])
+      .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    const panes = new Set()
+    return selections.some(element => {
+      const pane = element.closest(this._paneSelector) ?? sheet
+      if (panes.has(pane)) return false
+      panes.add(pane)
+      return this._isWholeAxisSelection(element)
+    })
+  }
+
   getSelectionGroups() {
+    if (this._wholeAxisSelected()) return []
     const sheet = this.getSheetContainer()
     const origin = this._getSheetContainerRect()
     if (!sheet || !origin) return []
@@ -43,6 +88,7 @@ class ExcelActiveCellLocator {
       const logicalId = element.id.match(/^(selectionHighlight\d+)-\d+-\d+$/)?.[1]
       const key = active ? 'native-active' : logicalId ?? this._selectionIds.get(element)
       if (!groups.has(key)) groups.set(key, { key, rects: [], active, stable: active || !!logicalId })
+      if (this._isWholeAxisSelection(element)) continue
       const bounds = SheetGeometry.rect(element)
       if (bounds.width > origin.width || bounds.height > origin.height) continue
       groups.get(key).rects.push({ x: bounds.x - origin.x, y: bounds.y - origin.y,
@@ -108,6 +154,7 @@ class ExcelActiveCellLocator {
   }
 
   getHighlightRectList() {
+    if (this._wholeAxisSelected()) return []
     const sheet = this.getSheetContainer()
     const sheetRect = this._getSheetContainerRect()
 
@@ -232,7 +279,7 @@ class ExcelActiveCellLocator {
         height,
         clip: this.getClipRect(element),
       }
-    })
+    }).filter((rect, index) => !this._isWholeAxisSelection(selectionList[index]))
   }
 
   /**

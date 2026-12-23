@@ -33,6 +33,7 @@ class SheetsActiveCellLocator {
   }
 
   getHighlightRectList() {
+    if (this._wholeAxisSelected()) return []
     this._captureOverlayOrigins()
     const activeSelectionList = Array.from(
       /** @type {HTMLCollectionOf<HTMLElement>} */ (
@@ -89,6 +90,7 @@ class SheetsActiveCellLocator {
 
   /** @returns {Array<HighlightRect>} */
   _getSingleHighlightRectList() {
+    if (this._wholeAxisSelected()) return []
     const sheetRect = this._getSheetContainerRect()
     const activeBorderList = document.getElementsByClassName(
       this._activeBorderClass
@@ -182,6 +184,13 @@ class SheetsActiveCellLocator {
   _getSheetContainerRect() {
     const sheet = this.getSheetContainer()
     return sheet ? SheetGeometry.rect(sheet) : undefined
+  }
+
+  _wholeAxisSelected() {
+    const box = /** @type {HTMLInputElement | null} */ (document.getElementById('t-name-box'))
+    const address = box?.value ?? ''
+    return /^\s*\$?[A-Z]+\s*:\s*\$?[A-Z]+\s*$/i.test(address) ||
+      /^\s*\$?\d+\s*:\s*\$?\d+\s*$/.test(address)
   }
 
   getViewport() {

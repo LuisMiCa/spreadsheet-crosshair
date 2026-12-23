@@ -48,6 +48,18 @@
     app.hoverPoint = null
     await notify()
     const originalRange = ranges[0], originalRect = locator.getHighlightRectList()[0]
+    for (const whole of [{ rowFrom: 0, rowTo: 1048575, colFrom: 1, colTo: 2 },
+      { rowFrom: 2, rowTo: 3, colFrom: 0, colTo: 16383 }]) {
+      ranges = [whole]
+      await notify()
+      equal(visible('active').length, 0, 'Whole WPS rows and columns do not paint selected guides')
+      equal(hover(300, 200).length, 1, 'Suppressing a whole-axis selection preserves hovered cells')
+    }
+    ranges = [{ rowFrom: 0, rowTo: 8, colFrom: 0, colTo: 5 }]
+    await notify()
+    equal(visible('active').length, 2, 'An ordinary WPS range covering the viewport remains highlighted')
+    ranges = [originalRange]
+    await notify()
     ranges.push({ rowFrom: 3, rowTo: 3, colFrom: 2, colTo: 2 })
     await notify()
     equal(app._selectedRects().map(rect => rect.x), [240], 'The newly added logical range receives the simplified guides')

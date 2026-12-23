@@ -73,6 +73,20 @@ function runMultipleSelectionTests() {
     expect(intervals('column'), [[100, 200]], 'Continuous fragments retain the complete column band')
     fragment.remove()
 
+    const address = document.createElement('input')
+    address.id = 't-name-box'
+    root.appendChild(address)
+    for (const value of ['D:D', '6:6', 'A:ZZ', '$2:$40']) {
+      address.value = value
+      paint()
+      expect(intervals('row'), [], 'Whole-axis Sheets selections suppress every row fragment')
+      expect(intervals('column'), [], 'Whole-axis Sheets selections suppress every column fragment')
+    }
+    address.value = 'D6:E7'
+    paint()
+    expect(intervals('column'), [[100, 80]], 'An ordinary cell range restores selected guides')
+    address.remove()
+
     const footer = document.createElement('div')
     footer.className = 'waffle-footer-container'
     Object.assign(footer.style, { position: 'absolute', left: '0px', top: '230px', width: '200px', height: '4000px' })

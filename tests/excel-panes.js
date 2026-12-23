@@ -206,6 +206,18 @@ async function runExcelPaneTests() {
   expect(70, 20, 120, 80)
   copies.forEach(({ active }) => active.classList.remove('ewa-hidden'))
   expect(30, 20, 40, 50)
+  const nativeRange = { top: 1, left: 2, bottom: 1048576, right: 2, maxRows: 1048576, maxColumns: 16384 }
+  for (const { active } of copies) active.SelectionTouchGrippiesBehavior_fwb = { view: { range: nativeRange } }
+  expect(0, 0, 0, 0)
+  copies.forEach(({ active }) => active.classList.add('ewa-hidden'))
+  expect(0, 0, 0, 0)
+  copies.forEach(({ active }) => active.classList.remove('ewa-hidden'))
+  Object.assign(nativeRange, { top: 2, bottom: 2, left: 1, right: 16384 })
+  expect(0, 0, 0, 0)
+  Object.assign(nativeRange, { top: 1, bottom: 90000, left: 2, right: 3 })
+  expect(30, 20, 40, 50)
+  assert(locator.getHighlightRectList().length > 0,
+    'Large ordinary Excel ranges retain their guides; full-axis detection uses logical bounds')
   container.remove()
   outer.remove()
 }

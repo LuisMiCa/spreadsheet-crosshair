@@ -62,6 +62,8 @@ class WpsSdkGeometry {
       if (!range) continue
       const key = [range.rowFrom, range.rowTo, range.colFrom, range.colTo].join(':')
       if (!selections.includes(key)) selections.push(key)
+      // Complete axes must not become ordinary viewport-sized selections.
+      if (range.colFrom === 0 && range.colTo === 16383 || range.rowFrom === 0 && range.rowTo === 1048575) continue
       for (const pane of panes) {
         const rowsVisible = range.rowFrom <= pane.have.rowTo && pane.have.rowFrom <= range.rowTo
         const columnsVisible = range.colFrom <= pane.have.colTo && pane.have.colFrom <= range.colTo

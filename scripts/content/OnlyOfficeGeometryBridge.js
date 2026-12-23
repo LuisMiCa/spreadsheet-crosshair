@@ -123,6 +123,8 @@
           if (!rangeValid(range)) continue
           const key = rangeKey(range)
           if (!selections.includes(key)) selections.push(key)
+          // Keep the logical key, but suppress complete axes before pane clipping.
+          if (range.c1 === 0 && range.c2 === 16383 || range.r1 === 0 && range.r2 === 1048575) continue
           for (const column of columns) for (const row of rows) {
             const columnsVisible = range.c1 <= column.last && column.first <= range.c2
             const rowsVisible = range.r1 <= row.last && row.first <= range.r2

@@ -25,6 +25,19 @@
       'Selection uses native variable column widths and row heights, independent of bitmap DPI')
     assert(visible('active').length === 2, 'The actual application paints selected row and column guides')
     const originalRange = ranges[0], originalRect = locator.getHighlightRectList()[0]
+    for (const whole of [{ startRow: 0, endRow: 262143, startCol: 1, endCol: 1 },
+      { startRow: 2, endRow: 2, startCol: 0, endCol: 2047 },
+      { startRow: 0, endRow: 262143, startCol: 0, endCol: 2047 }]) {
+      ranges = [whole]
+      await notify()
+      equal(visible('active').length, 0, 'Whole Zoho rows, columns and sheets do not paint selected guides')
+      equal(hover(300, 200).length, 1, 'Whole-axis selections preserve hovered cell guides')
+    }
+    ranges = [{ startRow: 0, endRow: 8, startCol: 0, endCol: 5 }]
+    await notify()
+    equal(visible('active').length, 2, 'An ordinary Zoho range covering the viewport remains highlighted')
+    ranges = [originalRange]
+    await notify()
     ranges.push({ startRow: 3, endRow: 3, startCol: 2, endCol: 2 })
     await notify()
     equal(app._selectedRects().map(rect => rect.x), [241], 'The newly added logical range receives the simplified guides')

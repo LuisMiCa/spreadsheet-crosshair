@@ -6,6 +6,37 @@
   const requestType = 'spreadsheet-crosshair:excel-geometry-request'
   const responseType = 'spreadsheet-crosshair:excel-geometry-response'
 
+  document.addEventListener('spreadsheet-crosshair:excel-selection-request', event => {
+    try {
+      const detail = /** @type {CustomEvent} */ (event).detail
+      if (typeof detail !== 'string' || detail.length > 1024) return
+      const request = JSON.parse(detail)
+      if (!Number.isSafeInteger(request.id) || typeof request.selectionId !== 'string' || request.selectionId.length > 256) return
+      const element = document.getElementById(request.selectionId)
+      if (!element?.closest('.ewa-grid-ltr') || !element.matches(
+        '[class*="ewr-cell-selection-highlight-all"], [class*="ewr-discontinuous-selection"]'
+      )) return
+      // The touch-selection view retains logical bounds even when its DOM
+      // rectangle is hidden or split across frozen panes. Read only indices.
+      const behavior = /** @type {any} */ (element).SelectionTouchGrippiesBehavior_fwb
+      const ranges = Object.values(behavior ?? {}).flatMap(value => {
+        const range = value && typeof value === 'object' ? value.range : null
+        if (!range) return []
+        const { top, left, bottom, right, maxRows, maxColumns } = range
+        if (![top, left, bottom, right, maxRows, maxColumns].every(Number.isInteger) ||
+          top < 1 || left < 1 || bottom < top || right < left || bottom > maxRows || right > maxColumns ||
+          maxRows > 1048576 || maxColumns > 16384) return []
+        return [{ top, left, bottom, right, maxRows, maxColumns }]
+      })
+      if (!ranges.length) return
+      document.dispatchEvent(new CustomEvent('spreadsheet-crosshair:excel-selection-response', {
+        detail: JSON.stringify({ id: request.id, selectionId: request.selectionId,
+          wholeAxis: ranges.some(range => range.top === 1 && range.bottom === range.maxRows ||
+            range.left === 1 && range.right === range.maxColumns) }),
+      }))
+    } catch { /* An unsupported selection view leaves normal geometry available. */ }
+  })
+
   /**
    * @param {number[]} offsets
    * @param {number[]} sizes
