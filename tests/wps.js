@@ -105,6 +105,23 @@
     zoom = 1.25; await notify()
     equal(locator.getHighlightRectList()[0], { x: 77.5, y: 70, width: 150, height: 62.5, clip }, 'Zoom preserves fractional native cell dimensions')
     zoom = 1
+    normalPane(0, 120)
+    panes[0].getGridVisibleAreaInfo = () => ({ rowFrom: 4, rowTo: 8, colFrom: 0, colTo: 5 })
+    await notify()
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'column',
+      'A selected row outside the rendered WPS range preserves its column guide')
+    normalPane(260, 0)
+    panes[0].getGridVisibleAreaInfo = () => ({ rowFrom: 0, rowTo: 8, colFrom: 3, colTo: 5 })
+    await notify()
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'row',
+      'A selected column outside the rendered WPS range preserves its row guide')
+    normalPane(260, 120)
+    panes[0].getGridVisibleAreaInfo = () => ({ rowFrom: 4, rowTo: 8, colFrom: 3, colTo: 5 })
+    await notify()
+    assert(visible('active').length === 0, 'Moving both selected WPS axes offscreen hides both guides')
+    normalPane()
+    await notify()
+    assert(visible('active').length === 2, 'Returning to a WPS selection restores both guide axes')
     panes.splice(0)
     addPane(40, 20, 80, 30, { rowFrom: 0, rowTo: 0, colFrom: 0, colTo: 0 })
     addPane(120, 20, 470, 30, { rowFrom: 0, rowTo: 0, colFrom: 1, colTo: 5 }, 80)

@@ -26,7 +26,6 @@ class ExcelActiveCellLocator {
   _geometryRequestId = 0
   _selectionIds = new WeakMap()
   _nextSelectionId = 0
-
   getSelectionGroups() {
     const sheet = this.getSheetContainer()
     const origin = this._getSheetContainerRect()
@@ -49,7 +48,9 @@ class ExcelActiveCellLocator {
       groups.get(key).rects.push({ x: bounds.x - origin.x, y: bounds.y - origin.y,
         width: bounds.width, height: bounds.height, clip: this.getClipRect(element) })
     }
-    return [...groups.values()]
+    if (groups.size) return [...groups.values()]
+    const rects = this._getHeaderHighlightRectList()
+    return rects.length ? [{ key: 'native-active', rects, active: true }] : []
   }
 
   /**
@@ -124,15 +125,38 @@ class ExcelActiveCellLocator {
       )
       .filter((element) => !element.classList.contains(this._hiddenClass))
 
-    const rectList = singleSelectionList.length
+    let rectList = singleSelectionList.length
       ? this._getSingleHighlightRectList(singleSelectionList)
       : this._getMultipleHighlightRectList()
+    if (!rectList.length) rectList = this._getHeaderHighlightRectList()
 
     // 行か列選択は除外して返す
     return rectList.filter(
       (rect) =>
         !(sheetRect.width < rect.width || sheetRect.height < rect.height)
     )
+  }
+
+  _getHeaderHighlightRectList() {
+    const sheet = this.getSheetContainer()
+    if (!sheet) return []
+    const origin = SheetGeometry.rect(sheet)
+    const rects = []
+    // Excel maintains the selected heading bounds even when it hides the
+    // distant cell overlay. Recover each axis independently from live layout.
+    for (const [axis, name] of [['column', 'cols'], ['row', 'rows']]) {
+      for (const element of sheet.querySelectorAll(
+        `.ewr-cell-selection-highlight-${name}-after-fluent, .ewr-cell-selection-highlight-${name}`
+      )) {
+        if (element.classList.contains(this._hiddenClass)) continue
+        const bounds = SheetGeometry.rect(element)
+        if (!(axis === 'row' ? bounds.height > 0 : bounds.width > 0)) continue
+        rects.push({ x: bounds.x - origin.x, y: bounds.y - origin.y,
+          width: axis === 'column' ? bounds.width : 0,
+          height: axis === 'row' ? bounds.height : 0, clip: this.getClipRect(element) })
+      }
+    }
+    return rects
   }
 
   /**
@@ -221,16 +245,17 @@ class ExcelActiveCellLocator {
     const sheet = this.getSheetContainer()
     const clip = SheetGeometry.clipRect(element, sheet)
     if (!sheet) return clip
-    const pane = element.closest(this._paneSelector)
+    const pane = element.closest(this._paneSelector + ', .ewr-panePosition-pnColHdr, ' +
+      '.ewr-panePosition-columnHeaders, .ewr-panePosition-pnRwHdr, .ewr-panePosition-rowHeaders')
     if (!pane || !sheet.contains(pane)) return clip
     const grid = pane.closest('.ewr-grdcontarea-grid') ?? sheet
     const origin = SheetGeometry.rect(sheet)
     const paneRect = SheetGeometry.rect(pane)
     const fixedRows = pane.matches(
-      '.ewr-panePosition-hPane, .ewr-panePosition-fixedPane'
+      '.ewr-panePosition-hPane, .ewr-panePosition-fixedPane, .ewr-panePosition-pnRwHdr'
     )
     const fixedColumns = pane.matches(
-      '.ewr-panePosition-vPane, .ewr-panePosition-fixedPane'
+      '.ewr-panePosition-vPane, .ewr-panePosition-fixedPane, .ewr-panePosition-pnColHdr'
     )
     let top = clip.y
     let left = clip.x

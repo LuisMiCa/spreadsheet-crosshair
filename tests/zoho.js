@@ -62,6 +62,23 @@
     await notify('scale')
     equal(locator.getHighlightRectList()[0], { x: 78.5, y: 71, width: 150, height: 62.5, clip }, 'Zoom scales positions, dimensions and scroll offsets')
     zoom = 1
+    normalPane(0, 120)
+    panes[0].grid.iHave.startRow = 3
+    await notify('scroll')
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'column',
+      'Scrolling the selected row out of view preserves its visible column guide')
+    normalPane(220, 0)
+    panes[0].grid.iHave.startCol = 2
+    await notify('scroll')
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'row',
+      'Scrolling the selected column out of view preserves its visible row guide')
+    normalPane(220, 120)
+    Object.assign(panes[0].grid.iHave, { startRow: 3, startCol: 2 })
+    await notify('scroll')
+    assert(visible('active').length === 0, 'Scrolling both selected axes out of view hides their guides')
+    normalPane()
+    await notify('scroll')
+    assert(visible('active').length === 2, 'Returning to the selection restores both guide axes')
     panes.splice(0).forEach(pane => pane.container.remove())
     addPane(40, 20, 80, 30, { startRow: 0, endRow: 0, startCol: 0, endCol: 0 })
     addPane(120, 20, 470, 30, { startRow: 0, endRow: 0, startCol: 1, endCol: 5 }, 80)

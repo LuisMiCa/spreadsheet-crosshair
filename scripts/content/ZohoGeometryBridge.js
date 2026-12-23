@@ -94,10 +94,18 @@
         const key = [range.startRow, range.endRow, range.startCol, range.endCol].join(':')
         if (!selections.includes(key)) selections.push(key)
         for (const pane of panes) {
-          const visible = { startRow: Math.max(range.startRow, pane.have.startRow),
-            endRow: Math.min(range.endRow, pane.have.endRow),
-            startCol: Math.max(range.startCol, pane.have.startCol), endCol: Math.min(range.endCol, pane.have.endCol) }
-          if (!validRange(visible)) continue
+          const rowsVisible = range.startRow <= pane.have.endRow && pane.have.startRow <= range.endRow
+          const columnsVisible = range.startCol <= pane.have.endCol && pane.have.startCol <= range.endCol
+          if (!rowsVisible && !columnsVisible) continue
+          // A column guide still spans the viewport after its selected row
+          // scrolls away, and vice versa. Keep the offscreen axis as geometry;
+          // the renderer independently clips each guide to its source pane.
+          const visible = {
+            startRow: rowsVisible ? Math.max(range.startRow, pane.have.startRow) : range.startRow,
+            endRow: rowsVisible ? Math.min(range.endRow, pane.have.endRow) : range.endRow,
+            startCol: columnsVisible ? Math.max(range.startCol, pane.have.startCol) : range.startCol,
+            endCol: columnsVisible ? Math.min(range.endCol, pane.have.endCol) : range.endCol,
+          }
           const cell = metric(visible, pane)
           if (cell) { selected.push(cell); selectedKeys.push(key) }
         }

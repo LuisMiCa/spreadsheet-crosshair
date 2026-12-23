@@ -169,6 +169,43 @@ async function runExcelPaneTests() {
         `Excel frozen selections retain ${rowPosition}/${columnPosition} lines without duplicate guides`)
     }
   }
+  // Excel hides its cell overlay outside the render window, while independent
+  // heading highlights continue to expose the selected row/column geometry.
+  outer.querySelectorAll('.ewr-cell-selection-highlight-all-after-fluent').forEach(element =>
+    element.classList.add('ewa-hidden'))
+  const columnHeading = document.createElement('div')
+  columnHeading.className = 'ewr-cell-selection-highlight-cols-after-fluent'
+  Object.assign(columnHeading.style, { position: 'absolute', left: '20px', top: '18px', width: '80px', height: '2px' })
+  panes.columnHeaders.appendChild(columnHeading)
+  const rowHeading = document.createElement('div')
+  rowHeading.className = 'ewr-cell-selection-highlight-rows-after-fluent'
+  Object.assign(rowHeading.style, { position: 'absolute', left: '28px', top: '10px', width: '2px', height: '20px' })
+  panes.rowHeaders.appendChild(rowHeading)
+  renderer.options.selected.style = 'highlight'
+  root.scrollTop = root.scrollLeft = 0
+  expect(70, 20, 120, 80)
+  root.scrollTop = 1500
+  rowHeading.classList.add('ewa-hidden')
+  rowHeading.style.display = 'none'
+  expect(0, 0, 120, 80)
+  root.scrollTop = 0
+  root.scrollLeft = 1500
+  rowHeading.classList.remove('ewa-hidden')
+  rowHeading.style.display = ''
+  columnHeading.classList.add('ewa-hidden')
+  columnHeading.style.display = 'none'
+  expect(70, 20, 0, 0)
+  rowHeading.classList.add('ewa-hidden')
+  rowHeading.style.display = 'none'
+  expect(0, 0, 0, 0)
+  root.scrollTop = root.scrollLeft = 0
+  for (const heading of [rowHeading, columnHeading]) {
+    heading.classList.remove('ewa-hidden')
+    heading.style.display = ''
+  }
+  expect(70, 20, 120, 80)
+  copies.forEach(({ active }) => active.classList.remove('ewa-hidden'))
+  expect(30, 20, 40, 50)
   container.remove()
   outer.remove()
 }

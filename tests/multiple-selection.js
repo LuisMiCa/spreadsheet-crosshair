@@ -73,6 +73,63 @@ function runMultipleSelectionTests() {
     expect(intervals('column'), [[100, 200]], 'Continuous fragments retain the complete column band')
     fragment.remove()
 
+    // Sheets stops laying out distant selections after enough scrolling.
+    // Its cell offsets remain, while the hidden scrolling origin stops moving.
+    const pane = document.createElement('div')
+    pane.className = 'grid4-inner-container'
+    Object.assign(pane.style, { position: 'absolute', left: '0px', top: '0px',
+      width: '600px', height: '300px', overflow: 'hidden' })
+    const overlay = document.createElement('div')
+    overlay.className = 'uberlay'
+    overlay.id = 'scrollable_right_test'
+    Object.assign(overlay.style, { position: 'absolute', left: '0px', top: '0px' })
+    const bars = ['x', 'y'].map(axis => {
+      const bar = document.createElement('div')
+      bar.className = `native-scrollbar-${axis}`
+      Object.assign(bar.style, { position: 'absolute', left: '-100px', top: '-100px',
+        width: '10px', height: '10px', overflow: 'scroll' })
+      const content = document.createElement('div')
+      Object.assign(content.style, { width: '10000px', height: '10000px' })
+      bar.appendChild(content)
+      root.appendChild(bar)
+      return bar
+    })
+    const scroll = (x, y) => { bars[0].scrollLeft = x; bars[1].scrollTop = y }
+    root.appendChild(pane)
+    pane.appendChild(overlay)
+    overlay.appendChild(first)
+    first.style.height = '20px'
+    paint()
+    overlay.style.display = 'none'
+    scroll(0, 1500)
+    paint()
+    expect(intervals('row'), [], 'A hidden distant Sheets range has no visible row')
+    expect(intervals('column'), [[100, 80]], 'A hidden distant Sheets range retains its column')
+    first.style.left = '160px'
+    paint()
+    expect(intervals('column'), [[160, 80]], 'Hidden range geometry follows current offsets rather than cached positions')
+    scroll(500, 0)
+    paint()
+    expect(intervals('row'), [[40, 20]], 'A horizontally distant Sheets range retains its row')
+    expect(intervals('column'), [], 'A horizontally distant range has no visible column')
+    first.style.display = 'none'
+    borders.forEach(border => overlay.appendChild(border))
+    focus(100, 40, 80, 20)
+    scroll(0, 1500)
+    paint()
+    expect(intervals('row'), [], 'A distant single cell has no visible row')
+    expect(intervals('column'), [[100, 80]], 'A hidden single-cell border retains its column')
+    assert(overlay.style.display === 'none', 'Reading hidden selection geometry does not unhide the sheet overlay')
+    scroll(0, 0)
+    overlay.style.display = ''
+    paint()
+    expect(intervals('row'), [[40, 20]], 'Returning to a single cell restores its row')
+    expect(intervals('column'), [[100, 80]], 'Returning to a single cell preserves its column')
+    root.append(first, ...borders)
+    first.style.display = ''
+    pane.remove()
+    bars.forEach(bar => bar.remove())
+
     // Canvas adapters identify logical ranges independently of their pane pieces.
     const clip = { x: 0, y: 0, width: 600, height: 300 }
     const a = { key: 'a', rects: [{ x: 100, y: 40, width: 80, height: 20, clip }] }

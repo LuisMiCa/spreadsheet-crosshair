@@ -124,14 +124,22 @@
           const key = rangeKey(range)
           if (!selections.includes(key)) selections.push(key)
           for (const column of columns) for (const row of rows) {
-            const c1 = Math.max(range.c1, column.first), c2 = Math.min(range.c2, column.last)
-            const r1 = Math.max(range.r1, row.first), r2 = Math.min(range.r2, row.last)
-            if (c1 > c2 || r1 > r2 || column.start >= column.end || row.start >= row.end) continue
+            const columnsVisible = range.c1 <= column.last && column.first <= range.c2
+            const rowsVisible = range.r1 <= row.last && row.first <= range.r2
+            if ((!columnsVisible && !rowsVisible) || column.start >= column.end || row.start >= row.end) continue
+            // Metrics reject offscreen cells. Use a rendered cell on the hidden
+            // axis, then zero that dimension so only the visible guide survives.
+            const c1 = columnsVisible ? Math.max(range.c1, column.first) : column.first
+            const c2 = columnsVisible ? Math.min(range.c2, column.last) : c1
+            const r1 = rowsVisible ? Math.max(range.r1, row.first) : row.first
+            const r2 = rowsVisible ? Math.min(range.r2, row.last) : r1
             const first = ws.getCellMetrics(c1, r1, false)
             const last = ws.getCellMetrics(c2, r2, false)
             if (!metricValid(first) || !metricValid(last)) continue
             const rect = css(first.left, first.top, last.left + last.width - first.left, last.top + last.height - first.top)
             if (rect.width <= 0 || rect.height <= 0) continue
+            if (!columnsVisible) rect.width = 0
+            if (!rowsVisible) rect.height = 0
             selected.push({ ...rect, clip: css(column.start, row.start, column.end - column.start, row.end - row.start) })
             selectedKeys.push(key)
           }

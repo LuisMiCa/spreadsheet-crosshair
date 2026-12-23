@@ -71,6 +71,27 @@
     assert(locator.getHighlightRectList().length === 1, 'An unavailable optional focus getter does not break ordinary selection geometry')
     delete Asc.editor.asc_getActiveCell
 
+    // Native cell metrics are available only inside the rendered panes.
+    // A visible column still needs a guide when its selected row is distant.
+    const selectionMetrics = metrics
+    view.visibleRange = { c1: 0, r1: 100, c2: 5, r2: 108 }
+    metrics = new Map([['1:100', { left: 180, top: 40, width: 160, height: 40 }]])
+    await notify('asc_onDocumentPlaceChanged')
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'column',
+      'A distant selected row preserves its visible column without offscreen cell metrics')
+    view.visibleRange = { c1: 100, r1: 0, c2: 105, r2: 8 }
+    metrics = new Map([['100:2', { left: 60, top: 140, width: 200, height: 80 }]])
+    await notify('asc_onDocumentPlaceChanged')
+    assert(visible('active').length === 1 && visible('active')[0].dataset.axis === 'row',
+      'A distant selected column preserves its visible row without offscreen cell metrics')
+    view.visibleRange = { c1: 100, r1: 100, c2: 105, r2: 108 }
+    await notify('asc_onDocumentPlaceChanged')
+    assert(visible('active').length === 0, 'Moving both selected axes offscreen hides both guides')
+    view.visibleRange = { c1: 0, r1: 0, c2: 5, r2: 8 }
+    metrics = selectionMetrics
+    await notify('asc_onDocumentPlaceChanged')
+    assert(visible('active').length === 2, 'Returning to an ONLYOFFICE selection restores both guide axes')
+
     let hovered = hover(260, 185)[0]
     equal(cell(hovered), { x: 170, y: 110, width: 100, height: 20,
       clip: { x: 30, y: 20, width: 570, height: 280 } }, 'Hover locates a different cell without changing selection')

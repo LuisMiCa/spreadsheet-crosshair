@@ -63,11 +63,23 @@ class WpsSdkGeometry {
       const key = [range.rowFrom, range.rowTo, range.colFrom, range.colTo].join(':')
       if (!selections.includes(key)) selections.push(key)
       for (const pane of panes) {
-        const visible = this.range({ rowFrom: Math.max(range.rowFrom, pane.have.rowFrom),
-          rowTo: Math.min(range.rowTo, pane.have.rowTo), colFrom: Math.max(range.colFrom, pane.have.colFrom),
-          colTo: Math.min(range.colTo, pane.have.colTo) })
+        const rowsVisible = range.rowFrom <= pane.have.rowTo && pane.have.rowFrom <= range.rowTo
+        const columnsVisible = range.colFrom <= pane.have.colTo && pane.have.colFrom <= range.colTo
+        if (!rowsVisible && !columnsVisible) continue
+        const visible = this.range({
+          rowFrom: rowsVisible ? Math.max(range.rowFrom, pane.have.rowFrom) : pane.have.rowFrom,
+          rowTo: rowsVisible ? Math.min(range.rowTo, pane.have.rowTo) : pane.have.rowFrom,
+          colFrom: columnsVisible ? Math.max(range.colFrom, pane.have.colFrom) : pane.have.colFrom,
+          colTo: columnsVisible ? Math.min(range.colTo, pane.have.colTo) : pane.have.colFrom,
+        })
         const rect = visible && metric(visible, pane)
-        if (rect) { selected.push(rect); selectedKeys.push(key) }
+        if (rect) {
+          // Keep the visible axis without inventing a guide for its offscreen partner.
+          if (!columnsVisible) rect.width = 0
+          if (!rowsVisible) rect.height = 0
+          selected.push(rect)
+          selectedKeys.push(key)
+        }
       }
     }
     let hovered
