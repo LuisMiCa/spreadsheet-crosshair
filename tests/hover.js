@@ -259,10 +259,21 @@ const drawGrid = (scroll = 0, density = 1) => {
   // Excel's CSS zoom is already present in the measured cell coordinates.
   sheet.style.zoom = '0.8'
   drawGrid(0, 2)
-  pointer(120, 272)
+  // Firefox 140 quantizes CSS zoom. Compare with the actual DOM and painted
+  // grid coordinates, rather than assuming that 0.8 is represented exactly.
+  const zoomedSheet = sheet.getBoundingClientRect()
+  const zoomedCell = selected.getBoundingClientRect()
+  const zoomedCanvas = canvas.getBoundingClientRect()
+  const zoomX = zoomedCanvas.width / 600, zoomY = zoomedCanvas.height / 300
+  pointer(zoomedCanvas.left + 150 * zoomX, zoomedCanvas.top + 280 * zoomY)
   await flush()
-  expectHighlights([[32, 16]], [[80, 64]], [[235, 1]], [[143, 1]])
-  assert(Math.abs(appContainer.querySelector('[data-layer=active]').getBoundingClientRect().width - 480) < 0.1,
+  expectHighlights(
+    [[zoomedCell.top - zoomedSheet.top, zoomedCell.height]],
+    [[zoomedCell.left - zoomedSheet.left, zoomedCell.width]],
+    [[zoomedCanvas.top - zoomedSheet.top + 295 * zoomY - 1, 1]],
+    [[zoomedCanvas.left - zoomedSheet.left + 180 * zoomX - 1, 1]]
+  )
+  assert(Math.abs(appContainer.querySelector('[data-layer=active]').getBoundingClientRect().width - zoomedSheet.width) < 0.02,
     'The overlay does not apply Excel zoom a second time')
   sheet.style.zoom = ''
   drawGrid()

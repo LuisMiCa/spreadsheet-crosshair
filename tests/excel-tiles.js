@@ -98,16 +98,17 @@ function runExcelTileTests() {
             width: `${widths[column]}px`, height: `${heights[row]}px`,
           })
           const bounds = root.getBoundingClientRect()
+          const selectedBounds = selection.getBoundingClientRect()
           renderer.hoverPoint = {
-            x: bounds.left + (left + dx) * zoom,
-            y: bounds.top + (top + dy) * zoom,
+            x: selectedBounds.left + dx * selectedBounds.width / widths[column],
+            y: selectedBounds.top + dy * selectedBounds.height / heights[row],
           }
           renderer.update()
           const bands = [...container.querySelectorAll('[data-source]')]
             .filter(e => e.style.display !== 'none')
           for (const [axis, start, size] of [
-            ['row', top * zoom, heights[row] * zoom],
-            ['column', left * zoom, widths[column] * zoom],
+            ['row', selectedBounds.top - bounds.top, selectedBounds.height],
+            ['column', selectedBounds.left - bounds.left, selectedBounds.width],
           ]) {
             const active = bands.find(e => e.dataset.source === 'active' && e.dataset.axis === axis)
             const hover = bands.find(e => e.dataset.source === 'hover' && e.dataset.axis === axis)

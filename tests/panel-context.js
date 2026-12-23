@@ -1049,7 +1049,10 @@ function installPanelContextMock(seed) {
     originalPopup.doc.getElementById('guide-tab-selected').click()
     originalPopup.doc.getElementById('scope-book').click()
     originalPopup.doc.getElementById('selected-opacity').scrollIntoView({ block: 'start' })
-    await tick()
+    await until(() => {
+      const scroll = originalPopup.doc.getElementById('panel-scroll').scrollTop
+      return scroll > 100 && popupMemory.items['crosshairPopupView:10']?.scrollTop === scroll
+    }, 'popup scroll event saves its visible position')
     const rememberedScroll = originalPopup.doc.getElementById('panel-scroll').scrollTop
     assert(rememberedScroll > 100 && popupMemory.items['crosshairPopupView:10']?.scrollTop === rememberedScroll,
       'A popup saves its current guide and scroll position in session memory while it is open')
