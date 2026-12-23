@@ -81,6 +81,10 @@ class RowHighlighterApp {
       this.options.hovered.mode !== 'none' && this.options.hovered.opacity > 0
   }
 
+  _areaStrength(profile) {
+    return CrosshairSettings.lineStyles.includes(profile.style) ? 1 : profile.areaStrength
+  }
+
   update() {
     SheetGeometry.measure((dependencies) => {
       this.geometryDependencies = dependencies
@@ -96,13 +100,17 @@ class RowHighlighterApp {
     const activeRects = !(this.selectionDragging && this.options.selected.hideWhileDragging) &&
       !this.options.guidesHidden && this.options.selected.mode !== 'none' && this.options.selected.opacity > 0
       ? this._selectedRects() : []
+    const hoverProfile = this.options.hovered
+    const hoverAxes = CrosshairSettings.axes(hoverProfile.mode)
+    // A reduced center needs both cell dimensions even for a single-axis guide.
+    const measuredAxes = this._areaStrength(hoverProfile) < 1 ? CrosshairSettings.axes('crosshair') : hoverAxes
     const hoverRects =
       this.isHoverEnabled && this.hoverPoint
-        ? this.hoverLocator.getHighlightRectList(this.hoverPoint, {
-            ...CrosshairSettings.axes(this.options.hovered.mode),
-          })
+        ? this.hoverLocator.getHighlightRectList(this.hoverPoint, measuredAxes)
         : []
-    if (hoverRects.length && this.hoverPoint) this.lastHoverPoint = { ...this.hoverPoint }
+    if (this.hoverPoint && hoverRects.some(rect =>
+      (hoverAxes.row && rect.height > 0) || (hoverAxes.column && rect.width > 0)
+    )) this.lastHoverPoint = { ...this.hoverPoint }
 
     const containerStyle = {
       pointerEvents: 'none',
@@ -114,79 +122,114 @@ class RowHighlighterApp {
     }
     const guides = [
       { source: 'active', rects: activeRects, profile: this.options.selected },
-      { source: 'hover', rects: hoverRects, profile: this.options.hovered },
+      { source: 'hover', rects: hoverRects, profile: hoverProfile },
     ]
     for (const { source, rects, profile } of guides) {
-      const patternedLines = profile.style === 'patterned-lines'
-      const checker = profile.style === 'patterned'
-      const neutral = patternedLines || checker
+      const tasks = this._getHighlightTasks(rects, viewport, source, profile)
       const pixel = Math.max(1, 1 / (window.devicePixelRatio || 1))
-      const spacing = profile.patternSpacing * pixel
-      const filtered = profile.colorMode === 'balance' && !neutral
-      if (!filtered) {
-        const layer = this.layers.get(source)
-        for (const element of layer?.balanceElements ?? []) {
-          if (element.style.display !== 'none') element.style.display = 'none'
-        }
-        if (layer) layer.balanceKey = ''
-      }
-      const color = neutral ? 'transparent' : profile.colorMode === 'balanced'
-        ? '#' + this._hueColor(profile.color, 0.7 + 0.3 * this._strengthBoost(profile.opacity))
-          .map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
-        : filtered ? 'transparent' : profile.color
-      const tasks = profile.opacity > 0
-        ? this._getHighlightTasks(rects, viewport, source, profile).map(task => ({ ...task, color,
-          pattern: patternedLines ? { horizontal: task.axis === 'row', reverse: false, spacing } : null,
-        })) : []
-      const path = tasks.map(({ rect: r }) => `M${r.x} ${r.y}h${r.width}v${r.height}h${-r.width}Z`).join(' ')
-      if (checker) {
-        // Paint one grid-anchored checker over the union, with no doubled
-        // opacity where the row and column intersect.
-        this._paint(source, tasks, {
-          ...containerStyle, opacity: String(profile.opacity), mixBlendMode: 'normal', backdropFilter: 'none',
-          clipPath: path ? `path("${path}")` : 'none',
-          backgroundImage: 'repeating-conic-gradient(#000 0% 25%, #fff 0% 50%)',
-          backgroundSize: `${spacing}px ${spacing}px`,
-        })
-      } else if (filtered) {
-        // Apply each channel shift to the union once, including intersections.
-        // Blend layers avoid Firefox's SVG backdrop sampling/clamping artifacts.
-        const shifts = this._balanceShifts(profile)
-        const rgb = channels => `rgb(${channels.map(value => value * 255).join(' ')})`
-        const positive = rgb(shifts.map(value => Math.max(0, value)))
-        const negative = rgb(shifts.map(value => Math.max(0, -value)))
-        const effectStyle = {
-          ...containerStyle, opacity: '1', mixBlendMode: 'plus-lighter',
-          clipPath: path ? `path("${path}")` : 'none',
-          backdropFilter: 'none', backgroundColor: positive,
-        }
-        this._paint(source, tasks, effectStyle)
-        this._paintBalance(source, tasks.length > 0, { ...effectStyle, backgroundColor: negative })
-      } else {
-        const outlines = tasks.length && profile.style === 'lines' && profile.contrastOutline
-          ? this._getHighlightTasks(rects, viewport, source, profile, pixel)
-            .map(task => ({ ...task, color: this._outlineColor(color), outline: true })) : []
-        // Draw every outline before every core, so crossing lines retain their
-        // chosen colour. Group opacity also keeps the core free of a white backing.
-        this._paint(source, [...outlines, ...tasks], {
-          ...containerStyle, opacity: String(profile.opacity),
-          mixBlendMode: profile.colorMode === 'balanced' && !neutral ? 'hard-light' : 'normal',
-          backdropFilter: 'none', clipPath: 'none',
-        })
-      }
-      const balanceOutline = filtered && profile.style === 'lines' && profile.contrastOutline
-      const edgeTasks = balanceOutline && tasks.length
+      const outlined = tasks.length > 0 && profile.style === 'lines' && profile.contrastOutline
+      const balanceOutline = outlined && profile.colorMode === 'balance'
+      const outlines = outlined && !balanceOutline
+        ? this._getHighlightTasks(rects, viewport, source, profile, pixel).map(task => ({ ...task, outline: true }))
+        : []
+      const edges = balanceOutline
         ? this._getBalanceOutlineTasks(rects, viewport, source, profile, tasks, pixel)
         : CrosshairSettings.borderedStyles.includes(profile.style)
-          ? this._getBorderTasks(tasks, profile.style === 'patterned-borders' ? spacing : 0) : []
-      if (edgeTasks.length || this.layers.has(`${source}-border`)) {
-        // Both styles use opaque black-and-white edges outside the effect layer.
-        // Balance rims exclude every filtered core, including crossing lines.
-        this._paint(`${source}-border`, edgeTasks, {
-          ...containerStyle, opacity: '1', mixBlendMode: 'normal', backdropFilter: 'none',
-          clipPath: !balanceOutline && path ? `path("${path}")` : 'none',
+          ? this._getBorderTasks(tasks, profile.style === 'patterned-borders' ? profile.patternSpacing * pixel : 0)
+          : []
+      const strength = this._areaStrength(profile)
+      const centers = strength < 1 ? this._getCenterRects(rects, viewport, source === 'hover') : []
+      // Remove only the visible cell or range rectangles. Bands keep their own
+      // independent clipping when the other axis scrolls out of view.
+      const outside = centers.length ? tasks.flatMap(task =>
+        centers.reduce((pieces, center) => pieces.flatMap(rect => this._subtractRect(rect, center)), [task.rect])
+      ) : null
+      this._paintGuide(source, [...outlines, ...tasks], edges, profile, containerStyle, outside)
+      const centerSource = `${source}-center`
+      const showCenter = centers.length > 0 && strength > 0
+      if (showCenter || this.layers.has(centerSource)) {
+        this._paintGuide(centerSource, showCenter ? tasks : [], showCenter ? edges : [],
+          profile, containerStyle, centers, strength)
+      }
+    }
+  }
+
+  _getCenterRects(rects, viewport, hovered) {
+    if (hovered && rects.length > 1) {
+      // Canvas geometry can return the hovered row and column from different
+      // tiles. Their overlap defines the cell within both clips.
+      const row = rects.find(rect => rect.height > 0)
+      const column = rects.find(rect => rect.width > 0)
+      const clip = row && column && this._intersectRects(row.clip ?? viewport, column.clip ?? viewport)
+      if (!clip) return []
+      rects = [{ x: column.x, y: row.y, width: column.width, height: row.height, clip }]
+    }
+    return rects.flatMap(rect => {
+      const visible = this._intersectRects(rect, viewport)
+      const center = visible && this._intersectRects(visible, rect.clip ?? viewport)
+      return center ? [center] : []
+    })
+  }
+
+  _paintGuide(source, tasks, edges, profile, containerStyle, clipRects, strength = 1) {
+    const patternedLines = profile.style === 'patterned-lines'
+    const checker = profile.style === 'patterned'
+    const neutral = patternedLines || checker
+    const spacing = profile.patternSpacing * Math.max(1, 1 / (window.devicePixelRatio || 1))
+    const filtered = profile.colorMode === 'balance' && !neutral
+    const color = neutral || filtered ? 'transparent' : profile.colorMode === 'balanced'
+      ? '#' + this._hueColor(profile.color, 0.7 + 0.3 * this._strengthBoost(profile.opacity))
+        .map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
+      : profile.color
+    const path = (clipRects ?? tasks.map(task => task.rect))
+      .map(r => `M${r.x} ${r.y}h${r.width}v${r.height}h${-r.width}Z`).join(' ')
+    const clipPath = path ? `path("${path}")` : 'none'
+    const style = {
+      ...containerStyle, opacity: String(profile.opacity * strength),
+      mixBlendMode: 'normal', backdropFilter: 'none', clipPath,
+    }
+    const paintTasks = clipRects?.length === 0 ? [] : tasks.map(task => ({
+      ...task, source, color: task.outline ? this._outlineColor(color) : color,
+      pattern: patternedLines ? { horizontal: task.axis === 'row', reverse: false, spacing } : null,
+    }))
+    if (filtered) {
+      // Blend layers shift the clipped union once, avoiding Firefox's SVG
+      // backdrop sampling artifacts. Scale the shifts inside the selection.
+      const shifts = this._balanceShifts(profile).map(value => value * strength)
+      const rgb = channels => `rgb(${channels.map(value => value * 255).join(' ')})`
+      const positive = rgb(shifts.map(value => Math.max(0, value)))
+      const negative = rgb(shifts.map(value => Math.max(0, -value)))
+      const effectStyle = { ...style, opacity: '1', mixBlendMode: 'plus-lighter', backgroundColor: positive }
+      this._paint(source, paintTasks, effectStyle)
+      this._paintBalance(source, paintTasks.length > 0, { ...effectStyle, backgroundColor: negative })
+    } else {
+      const layer = this.layers.get(source)
+      if (layer?.balanceKey) {
+        for (const element of layer.balanceElements) element.style.display = 'none'
+        layer.balanceKey = ''
+      }
+      if (checker) {
+        // Anchor one checker to the grid so intersections are painted once.
+        this._paint(source, paintTasks, {
+          ...style, backgroundImage: 'repeating-conic-gradient(#000 0% 25%, #fff 0% 50%)',
+          backgroundSize: `${spacing}px ${spacing}px`,
+        })
+      } else {
+        // Outlines precede the cores. Group opacity keeps the core free of a
+        // white backing and prevents doubled opacity at intersections.
+        this._paint(source, paintTasks, {
+          ...style, mixBlendMode: profile.colorMode === 'balanced' && !neutral ? 'hard-light' : 'normal',
+          clipPath: clipRects ? clipPath : 'none',
         })
       }
+    }
+    if (edges.length || this.layers.has(`${source}-border`)) {
+      // Clip the original edges along with the fill. The selection's cutout
+      // must not introduce new borders.
+      this._paint(`${source}-border`, paintTasks.length ? edges.map(edge => ({ ...edge, source })) : [], {
+        ...style, opacity: String(strength),
+        clipPath: CrosshairSettings.lineStyles.includes(profile.style) ? 'none' : clipPath,
+      })
     }
   }
 
@@ -247,22 +290,32 @@ class RowHighlighterApp {
   _getBalanceOutlineTasks(rectList, viewport, source, profile, cores, pixel) {
     // Subtract the entire core union so the opaque rim never paints over the
     // colour shifts. Build padded bands through the normal pane clipping path.
-    const subtract = (rect, cut) => {
-      const left = Math.max(rect.x, cut.x), top = Math.max(rect.y, cut.y)
-      const right = Math.min(rect.x + rect.width, cut.x + cut.width)
-      const bottom = Math.min(rect.y + rect.height, cut.y + cut.height)
-      if (right <= left || bottom <= top) return [rect]
-      return [
-        { x: rect.x, y: rect.y, width: rect.width, height: top - rect.y },
-        { x: rect.x, y: bottom, width: rect.width, height: rect.y + rect.height - bottom },
-        { x: rect.x, y: top, width: left - rect.x, height: bottom - top },
-        { x: right, y: top, width: rect.x + rect.width - right, height: bottom - top },
-      ].filter(piece => piece.width > 0 && piece.height > 0)
-    }
     return [{ padding: 2 * pixel, color: '#000000' }, { padding: pixel, color: '#ffffff' }]
       .flatMap(({ padding, color }) => this._getHighlightTasks(rectList, viewport, source, profile, padding)
-        .flatMap(task => cores.reduce((pieces, core) => pieces.flatMap(rect => subtract(rect, core.rect)), [task.rect])
+        .flatMap(task => cores.reduce((pieces, core) => pieces.flatMap(rect => this._subtractRect(rect, core.rect)), [task.rect])
           .map(rect => ({ ...task, rect, color, outline: true }))))
+  }
+
+  /** @param {HighlightRect} rect @param {HighlightRect} other */
+  _intersectRects(rect, other) {
+    const x = Math.max(rect.x, other.x), y = Math.max(rect.y, other.y)
+    const width = Math.min(rect.x + rect.width, other.x + other.width) - x
+    const height = Math.min(rect.y + rect.height, other.y + other.height) - y
+    return width > 0 && height > 0 ? { x, y, width, height } : null
+  }
+
+  /** @param {HighlightRect} rect @param {HighlightRect} cut */
+  _subtractRect(rect, cut) {
+    const overlap = this._intersectRects(rect, cut)
+    if (!overlap) return [rect]
+    const { x, y, width, height } = overlap
+    const right = x + width, bottom = y + height
+    return [
+      { x: rect.x, y: rect.y, width: rect.width, height: y - rect.y },
+      { x: rect.x, y: bottom, width: rect.width, height: rect.y + rect.height - bottom },
+      { x: rect.x, y, width: x - rect.x, height },
+      { x: right, y, width: rect.x + rect.width - right, height },
+    ].filter(piece => piece.width > 0 && piece.height > 0)
   }
 
   _getBorderTasks(tasks, spacing = 0) {
@@ -306,7 +359,11 @@ class RowHighlighterApp {
       element.dataset.layer = source
       const fill = source.endsWith('-border') ? this.layers.get(source.slice(0, -7)) : null
       if (fill) fill.element.after(element)
-      else this.appContainer.appendChild(element)
+      else {
+        const hover = this.layers.get('hover')
+        const before = source === 'active-center' ? hover?.balanceElements?.[0] ?? hover?.element : null
+        this.appContainer.insertBefore(element, before ?? null)
+      }
       layer = { element, elements: [], keys: [], styleKey: '' }
       this.layers.set(source, layer)
     }

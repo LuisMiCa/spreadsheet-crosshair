@@ -18,6 +18,8 @@ function runGuideStyleTests() {
     getSheetContainerStyle: () => ({ left: '40px', top: '60px', width: '600px', height: '300px', zIndex: '1' }),
   }
   const renderer = new RowHighlighterApp(container, locator)
+  // The style and zoom cases below use full-strength centers unless specified.
+  renderer.options.selected.areaStrength = renderer.options.hovered.areaStrength = 1
   const visible = source => [...container.querySelectorAll(`[data-source="${source}"]`)]
     .filter(element => element.style.display !== 'none')
   const intervals = (source, axis) => visible(source).filter(e => e.dataset.axis === axis).map(e => [
@@ -434,5 +436,105 @@ function runGuideStyleTests() {
       if (originalRatio) Object.defineProperty(window, 'devicePixelRatio', originalRatio)
       else delete window.devicePixelRatio
     }
+
+    const layer = name => container.querySelector(`[data-layer="${name}"]`)
+    const hits = (name, x, y) => {
+      const target = layer(name)
+      if (!target) return false
+      target.style.pointerEvents = 'auto'
+      const hit = document.elementsFromPoint(40 + x, 60 + y).includes(target)
+      target.style.pointerEvents = 'none'
+      return hit
+    }
+    const selection = { x: 100, y: 40, width: 80, height: 20 }
+    locator.getHighlightRectList = () => [selection]
+    Object.assign(renderer.options.selected, {
+      mode: 'crosshair', style: 'highlight', colorMode: 'custom', opacity: 0.8, areaStrength: 0,
+    })
+    for (const mode of ['row', 'column', 'crosshair']) {
+      renderer.options.selected.mode = mode
+      renderer.update()
+      assert(!hits('active', 120, 55) && !hits('active-center', 120, 55) &&
+        hits('active', 70, 55) === (mode !== 'column') && hits('active', 120, 80) === (mode !== 'row'),
+        `0% leaves the selected range clear in ${mode} mode while keeping its arms`)
+    }
+    Object.assign(renderer.options.selected, { areaStrength: 0.25, style: 'patterned' })
+    renderer.update()
+    assert(!hits('active', 120, 55) && hits('active-center', 120, 55) && !hits('active-center', 70, 55) &&
+      layer('active').style.opacity === '0.8' && layer('active-center').style.opacity === '0.2' &&
+      layer('active').style.backgroundImage === layer('active-center').style.backgroundImage &&
+      layer('active').style.backgroundPosition === layer('active-center').style.backgroundPosition,
+      'The selected area uses 25% of outside opacity on a shared checker grid')
+    Object.assign(renderer.options.selected, { style: 'bordered', colorMode: 'balance' })
+    Object.assign(renderer.options.hovered, { style: 'highlight', mode: 'crosshair', colorMode: 'balance', opacity: 0.5 })
+    renderer.update()
+    assert(stages('active-center').every(stage => stage.style.clipPath === layer('active-center').style.clipPath &&
+      stage.style.backdropFilter === 'none') &&
+      layer('active-center-border').style.opacity === '0.25' &&
+      layer('active-center-border').nextElementSibling === stages('hover')[0],
+      'All Balance operations share the center clip and its borders stay below Hovered')
+    Object.assign(renderer.options.selected, { areaStrength: 1 })
+    renderer.update()
+    assert(hits('active', 120, 55) && !hits('active-center', 120, 55) &&
+      stages('active-center').every(stage => stage.style.display === 'none') &&
+      layer('active-center-border').style.display === 'none',
+      '100% restores the original highlight union and hides the separate center layers')
+    Object.assign(renderer.options.selected, { style: 'highlight', colorMode: 'balanced', areaStrength: 0 })
+    renderer.options.hovered.mode = 'none'
+    locator.getHighlightRectList = () => [
+      { ...selection, clip: { x: 120, y: 50, width: 480, height: 250 } },
+      { x: 240, y: 90, width: 140, height: 45 },
+      { x: 240, y: 90, width: 140, height: 45 },
+    ]
+    renderer.update()
+    assert(!hits('active', 150, 55) && !hits('active', 260, 100) &&
+      hits('active', 110, 55) && hits('active', 150, 100) && hits('active', 260, 55),
+      'Multiple clipped selections clear only actual selected cells, including duplicate rectangles')
+    locator.getHighlightRectList = () => [{ ...selection, y: -40 }, { ...selection, x: -100 }]
+    renderer.update()
+    assert(hits('active', 150, 100) && hits('active', 260, 55),
+      'A reduced center preserves the visible axis when its selection scrolls offscreen')
+    locator.getHighlightRectList = () => [selection]
+    renderer.options.selected.style = 'lines'
+    renderer.options.selected.rowPosition = 'above'
+    renderer.update()
+    assert(layer('active').style.clipPath === 'none' && hits('active', 120, 40),
+      'Selected lines retain their full extent when the fill center is set to 0%')
+
+    Object.assign(renderer.options.selected, { mode: 'column', style: 'highlight', areaStrength: 0.25 })
+    Object.assign(renderer.options.hovered, {
+      style: 'highlight', colorMode: 'custom', opacity: 0.8, areaStrength: 0,
+    })
+    for (const mode of ['row', 'column', 'crosshair']) {
+      renderer.options.hovered.mode = mode
+      renderer.update()
+      assert(!hits('hover', 280, 100) && !hits('hover-center', 280, 100) &&
+        hits('hover', 220, 100) === (mode !== 'column') && hits('hover', 280, 150) === (mode !== 'row'),
+        `0% leaves the hovered cell clear in ${mode} mode while keeping its arms`)
+    }
+    renderer.options.hovered.areaStrength = 0.5
+    renderer.update()
+    assert(hits('hover-center', 280, 100) && !hits('hover-center', 220, 100) &&
+      layer('hover-center').style.opacity === '0.4' && layer('active-center').style.opacity === '0.2',
+      'The Hovered center uses its own strength independently of the Selected center')
+    renderer.hoverLocator.getHighlightRectList = () => [
+      { x: 0, y: 90, width: 0, height: 45, clip: { x: 0, y: 95, width: 600, height: 205 } },
+      { x: 260, y: 0, width: 140, height: 0, clip: { x: 270, y: 0, width: 330, height: 300 } },
+    ]
+    renderer.update()
+    assert(hits('hover-center', 280, 100) && !hits('hover-center', 265, 100) &&
+      !hits('hover-center', 280, 92) && hits('hover', 265, 100) && hits('hover', 280, 92),
+      'A hovered cell resolved from separate row and column tiles uses both pane clips')
+    renderer.options.hovered.mode = 'row'
+    const lastHover = renderer.lastHoverPoint
+    renderer.hoverPoint = { x: 350, y: 170 }
+    renderer.hoverLocator.getHighlightRectList = () => [{ x: 260, y: 0, width: 140, height: 0 }]
+    renderer.update()
+    assert(!hits('hover', 265, 100) && !hits('hover-center', 280, 100) && renderer.lastHoverPoint === lastHover,
+      'Geometry for only the disabled axis leaves the last visible hover preview point intact')
+    renderer.hoverPoint = null
+    renderer.update()
+    assert(!hits('hover-center', 280, 100) && hits('active-center', 120, 55),
+      'Moving outside the grid removes the Hovered center and preserves Selected')
   } finally { root.remove(); container.remove() }
 }

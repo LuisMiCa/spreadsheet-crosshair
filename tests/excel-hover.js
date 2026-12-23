@@ -175,7 +175,22 @@ async function runExcelHoverTests() {
   invalidModel.ColumnOffsets[1] = NaN
   expect(undefined, null)
 
+  const hoverProfile = { ...renderer.options.hovered }
+  Object.assign(renderer.options.hovered, { style: 'highlight', mode: 'row', areaStrength: 0 })
+  renderer.update()
+  const hoverLayer = container.querySelector('[data-layer="hover"]')
+  assert(hoverLayer.style.display === 'block' && hoverLayer.style.clipPath === 'none',
+    'Excel keeps the hovered row when the column geometry needed for its center is unavailable')
   layout(true)
+  renderer.update()
+  hoverLayer.style.pointerEvents = 'auto'
+  assert(hoverLayer.style.clipPath.startsWith('path(') &&
+    !document.elementsFromPoint(342, 162).includes(hoverLayer) &&
+    document.elementsFromPoint(140, 162).includes(hoverLayer) &&
+    !document.elementsFromPoint(342, 210).includes(hoverLayer),
+    'Excel measures both axes of a row-only hover highlight and clears just the hovered cell')
+  hoverLayer.style.pointerEvents = 'none'
+  renderer.options.hovered = hoverProfile
   attachModel(bodyBlock, [70, 0, 160, 140, 228], [20, 0, 60, 45, 60, 75, 38])
   expect(80, 230, [145, 25])
 

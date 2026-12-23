@@ -176,6 +176,15 @@ function runSettingsTests() {
   assert(normalized.global.selected.mode === 'row' && normalized.global.selected.style === 'highlight', 'Invalid guide enums restore defaults')
   assert(normalized.global.selected.color === '#8080ff', 'Invalid colours restore a valid colour')
   assert(normalized.global.selected.opacity === 0 && normalized.global.selected.thickness === 10, 'Opacity and thickness are clamped')
+  const clampedStrength = CrosshairSettings.options({ selected: { areaStrength: -0.5 }, hovered: { areaStrength: 1.5 } })
+  assert(normalized.global.selected.areaStrength === 1 && normalized.global.hovered.areaStrength === 1 &&
+    clampedStrength.selected.areaStrength === 0 && clampedStrength.hovered.areaStrength === 1,
+    'Area strength is clamped and defaults to full strength for both guides')
+  const savedStrength = CrosshairSettings.options({ selected: { areaStrength: 1 }, hovered: { areaStrength: 0 } })
+  assert(savedStrength.selected.areaStrength === 1 && savedStrength.hovered.areaStrength === 0,
+    'Explicit area strengths are preserved when settings are loaded')
+  assert(CrosshairSettings.options({ selected: { selectionStrength: 0.25 } }).selected.areaStrength === 0.25,
+    'A saved Selected strength from the first slider implementation is retained')
   assert(normalized.global.selected.contrastOutline === false &&
     CrosshairSettings.options({ hovered: { contrastOutline: 'false' } }).hovered.contrastOutline === false,
     'Contrast outlines default to off and require a boolean setting')
