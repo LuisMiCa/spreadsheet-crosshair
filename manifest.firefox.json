@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "homepage_url": "https://luismica.github.io/spreadsheet-crosshair/",
   "manifest_version": 3,
   "default_locale": "en",
@@ -409,6 +409,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "{62b8dbd7-d074-4e9d-811c-116690ab5ce9}",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]
       }
