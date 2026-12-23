@@ -184,6 +184,13 @@ class SheetsActiveCellLocator {
     return sheet ? SheetGeometry.rect(sheet) : undefined
   }
 
+  getViewport() {
+    const sheet = this.getSheetContainer()
+    return sheet ? SheetGeometry.excludeEdges(sheet, SheetGeometry.viewport(sheet), {
+      bottom: [...sheet.querySelectorAll('.waffle-footer-container')],
+    }) : { x: 0, y: 0, width: 0, height: 0 }
+  }
+
   getSheetContainer() {
     return document.getElementById(this._sheetContainerId)
   }

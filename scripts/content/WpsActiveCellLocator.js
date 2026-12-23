@@ -53,7 +53,14 @@ class WpsActiveCellLocator {
     return { ...rect, x: rect.x - origin.x, y: rect.y - origin.y,
       ...(rect.clip ? { clip: { ...rect.clip, x: rect.clip.x - origin.x, y: rect.clip.y - origin.y } } : {}) }
   }
-  getViewport() { return this._relative(this._read()?.viewport) ?? { x: 0, y: 0, width: 0, height: 0 } }
+  getViewport() {
+    const viewport = this._relative(this._read()?.viewport)
+    const grid = document.getElementById('et_grid')
+    return viewport && grid ? SheetGeometry.excludeEdges(grid, viewport, {
+      right: [document.getElementById('edit-scrollbar-y')],
+      bottom: [document.getElementById('edit-scrollbar-x')],
+    }) : { x: 0, y: 0, width: 0, height: 0 }
+  }
   getHighlightRectList() { return (this._read()?.selected ?? []).map(rect => this._relative(rect)) }
   getSelectionGroups() { return SheetGeometry.selectionGroups(this._read(), rect => this._relative(rect)) }
   getHoverRect(point) { return this._relative(this._read(point)?.hovered) }

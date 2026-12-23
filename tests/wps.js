@@ -27,6 +27,26 @@
     equal(locator.getHighlightRectList(), [{ x: 120, y: 70, width: 120, height: 50, clip }],
       'Variable cell dimensions are read in native layout units, independently of canvas DPI')
     assert(visible('active').length === 2, 'The real application draws selected row and column guides')
+    const verticalBar = document.getElementById('edit-scrollbar-y')
+    const horizontalBar = document.getElementById('edit-scrollbar-x')
+    verticalBar.style.cssText = 'left:570px;top:20px;right:auto;bottom:auto;width:30px;height:270px'
+    horizontalBar.style.cssText = 'left:40px;top:275px;right:auto;bottom:auto;width:530px;height:25px'
+    app.hoverPoint = { x: 300, y: 200 }
+    app.update()
+    equal(visible('hover').length, 2, 'The scrollbar clipping check includes visible hovered guides')
+    equal(locator.getViewport(), { x: 40, y: 20, width: 530, height: 255 },
+      'WPS excludes overlapping native scrollbar controls from the cell viewport')
+    assert([...visible('active'), ...visible('hover')].every(element => {
+      const bounds = element.getBoundingClientRect()
+      return bounds.right <= verticalBar.getBoundingClientRect().left &&
+        bounds.bottom <= horizontalBar.getBoundingClientRect().top
+    }), 'Both WPS guide types stop before the scrollbar controls')
+    equal(hover(620, 180), [], 'The vertical scrollbar cannot produce hovered guides')
+    equal(hover(300, 345), [], 'The horizontal scrollbar cannot produce hovered guides')
+    verticalBar.removeAttribute('style')
+    horizontalBar.removeAttribute('style')
+    app.hoverPoint = null
+    await notify()
     const originalRange = ranges[0], originalRect = locator.getHighlightRectList()[0]
     ranges.push({ rowFrom: 3, rowTo: 3, colFrom: 2, colTo: 2 })
     await notify()

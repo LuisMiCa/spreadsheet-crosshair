@@ -111,6 +111,32 @@ class SheetGeometry {
   }
 
   /**
+   * Trim known editor controls from an existing, sheet-relative viewport.
+   * @param {HTMLElement} sheet
+   * @param {HighlightRect} viewport
+   * @param {{ right?: Array<Element | null>, bottom?: Array<Element | null> }} controls
+   */
+  static excludeEdges(sheet, viewport, { right = [], bottom = [] }) {
+    const origin = this.rect(sheet)
+    let endX = viewport.x + viewport.width, endY = viewport.y + viewport.height
+    for (const element of right) {
+      if (!element) continue
+      const rect = this.rect(element), x = rect.left - origin.left
+      if (rect.width > 0 && rect.height > 0 && x < endX && rect.right - origin.left > viewport.x) {
+        endX = Math.max(viewport.x, x)
+      }
+    }
+    for (const element of bottom) {
+      if (!element) continue
+      const rect = this.rect(element), y = rect.top - origin.top
+      if (rect.width > 0 && rect.height > 0 && y < endY && rect.bottom - origin.top > viewport.y) {
+        endY = Math.max(viewport.y, y)
+      }
+    }
+    return { ...viewport, width: Math.max(0, endX - viewport.x), height: Math.max(0, endY - viewport.y) }
+  }
+
+  /**
    * Visible cell area, excluding native/custom scrollbars and header strips.
    * @param {HTMLElement} sheet
    * @returns {HighlightRect}

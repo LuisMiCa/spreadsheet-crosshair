@@ -73,6 +73,40 @@ function runMultipleSelectionTests() {
     expect(intervals('column'), [[100, 200]], 'Continuous fragments retain the complete column band')
     fragment.remove()
 
+    const footer = document.createElement('div')
+    footer.className = 'waffle-footer-container'
+    Object.assign(footer.style, { position: 'absolute', left: '0px', top: '230px', width: '200px', height: '4000px' })
+    root.appendChild(footer)
+    paint()
+    expect(locator.getViewport(), { x: 0, y: 0, width: 600, height: 230 },
+      'The Sheets footer ends the cell viewport even when narrower than the sheet')
+    const column = container.querySelector('[data-source="active"][data-axis="column"]')
+    assert(parseFloat(column.style.top) + parseFloat(column.style.height) === 230,
+      'The selected column stops before the Add more rows panel')
+    const hoverCell = document.createElement('div')
+    hoverCell.setAttribute('role', 'gridcell')
+    Object.assign(hoverCell.style, { position: 'absolute', left: '100px', top: '40px', width: '80px', height: '40px' })
+    root.appendChild(hoverCell)
+    Object.assign(renderer.options.hovered, { mode: 'crosshair', style: 'highlight', colorMode: 'custom' })
+    renderer.hoverPoint = { x: 180, y: 550 }
+    paint()
+    const hoverGuides = [...container.querySelectorAll('[data-source="hover"]')].filter(e => e.style.display !== 'none')
+    assert(hoverGuides.length === 2 && hoverGuides.every(e =>
+      parseFloat(e.style.top) + parseFloat(e.style.height) <= 230),
+    'Hovered Sheets guides also stop before the footer')
+    renderer.hoverPoint = null
+    renderer.options.hovered.mode = 'none'
+    hoverCell.remove()
+    expect(new HoverCellLocator(locator).getHighlightRectList({ x: 190, y: 740 }), [],
+      'Hover inside the Sheets footer cannot create guides')
+    footer.style.top = '-10px'
+    paint()
+    expect(intervals('column'), [], 'Scrolling the footer over the entire viewport hides guides')
+    footer.style.display = 'none'
+    paint()
+    expect(locator.getViewport().height, 300, 'A hidden footer does not trim the grid')
+    footer.remove()
+
     // Sheets stops laying out distant selections after enough scrolling.
     // Its cell offsets remain, while the hidden scrolling origin stops moving.
     const pane = document.createElement('div')
