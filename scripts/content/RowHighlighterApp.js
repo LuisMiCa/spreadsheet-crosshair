@@ -5,8 +5,6 @@
 /// <reference path="../Settings.js" />
 
 class RowHighlighterApp {
-  static nextId = 0
-
   /**
    * @param {HTMLElement} appContainer
    * @param {ActiveCellLocator} locator
@@ -17,12 +15,11 @@ class RowHighlighterApp {
     this.hoverLocator = new HoverCellLocator(locator)
 
     this.options = CrosshairSettings.defaults().global
-    /** @type {Map<string, { element: HTMLElement, elements: HTMLElement[], keys: string[], styleKey: string }>} */
+    /** @type {Map<string, { element: HTMLElement, elements: HTMLElement[], keys: string[], styleKey: string,
+     * balanceElements?: HTMLElement[], balanceKey?: string }>} */
     this.layers = new Map()
-    this.filters = new Map()
-    this.filterPrefix = `spreadsheet-crosshair-filter-${++RowHighlighterApp.nextId}`
     // Each guide layer blends with the sheet itself. A boxed parent would
-    // isolate blending and backdrop filters from the spreadsheet colours.
+    // isolate blending from the spreadsheet colours.
     Object.assign(appContainer.style, { display: 'contents', pointerEvents: 'none' })
     /** @type {{ x: number, y: number } | null} */
     this.hoverPoint = null
@@ -126,6 +123,13 @@ class RowHighlighterApp {
       const pixel = Math.max(1, 1 / (window.devicePixelRatio || 1))
       const spacing = profile.patternSpacing * pixel
       const filtered = profile.colorMode === 'balance' && !neutral
+      if (!filtered) {
+        const layer = this.layers.get(source)
+        for (const element of layer?.balanceElements ?? []) {
+          if (element.style.display !== 'none') element.style.display = 'none'
+        }
+        if (layer) layer.balanceKey = ''
+      }
       const color = neutral ? 'transparent' : profile.colorMode === 'balanced'
         ? '#' + this._hueColor(profile.color, 0.7 + 0.3 * this._strengthBoost(profile.opacity))
           .map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('')
@@ -145,14 +149,19 @@ class RowHighlighterApp {
           backgroundSize: `${spacing}px ${spacing}px`,
         })
       } else if (filtered) {
-        // Filter the union once. Filtering separate row/column bands would
-        // apply the effect twice where they cross.
-        const backdropFilter = tasks.length ? this._balanceFilter(source, profile) : 'none'
-        this._paint(source, tasks, {
-          ...containerStyle, opacity: '1', mixBlendMode: 'normal',
+        // Apply each channel shift to the union once, including intersections.
+        // Blend layers avoid Firefox's SVG backdrop sampling/clamping artifacts.
+        const shifts = this._balanceShifts(profile)
+        const rgb = channels => `rgb(${channels.map(value => value * 255).join(' ')})`
+        const positive = rgb(shifts.map(value => Math.max(0, value)))
+        const negative = rgb(shifts.map(value => Math.max(0, -value)))
+        const effectStyle = {
+          ...containerStyle, opacity: '1', mixBlendMode: 'plus-lighter',
           clipPath: path ? `path("${path}")` : 'none',
-          backdropFilter,
-        })
+          backdropFilter: 'none', backgroundColor: positive,
+        }
+        this._paint(source, tasks, effectStyle)
+        this._paintBalance(source, tasks.length > 0, { ...effectStyle, backgroundColor: negative })
       } else {
         const outlines = tasks.length && profile.style === 'lines' && profile.contrastOutline
           ? this._getHighlightTasks(rects, viewport, source, profile, pixel)
@@ -198,42 +207,32 @@ class RowHighlighterApp {
     return channels.map(channel => Math.round((channel + m) * 255) / 255)
   }
 
-  _balanceFilter(source, profile) {
-    let filter = this.filters.get(source)
-    if (!filter) {
-      const namespace = 'http://www.w3.org/2000/svg'
-      const svg = document.createElementNS(namespace, 'svg')
-      svg.setAttribute('width', '0')
-      svg.setAttribute('height', '0')
-      svg.setAttribute('aria-hidden', 'true')
-      Object.assign(svg.style, { position: 'absolute', width: '0px', height: '0px', pointerEvents: 'none' })
-      const definition = document.createElementNS(namespace, 'filter')
-      definition.id = `${this.filterPrefix}-${source}`
-      definition.setAttribute('color-interpolation-filters', 'sRGB')
-      for (const [name, value] of Object.entries({ x: '0%', y: '0%', width: '100%', height: '100%' })) {
-        definition.setAttribute(name, value)
-      }
-      const matrix = document.createElementNS(namespace, 'feColorMatrix')
-      definition.appendChild(matrix)
-      svg.appendChild(definition)
-      this.appContainer.appendChild(svg)
-      filter = { id: definition.id, matrix, key: '' }
-      this.filters.set(source, filter)
+  _balanceShifts(profile) {
+    const pure = this._hueColor(profile.color, 1)
+    const strength = 0.8 * (profile.opacity + this._strengthBoost(profile.opacity))
+    return pure.map(channel => (channel - 0.5) * strength)
+  }
+
+  _paintBalance(source, visible, style) {
+    const layer = this.layers.get(source)
+    if (!visible && !layer.balanceElements) return
+    if (!layer.balanceElements) {
+      layer.balanceElements = ['floor', 'subtract'].map(stage => {
+        const element = document.createElement('div')
+        element.dataset.balanceStage = `${source}-${stage}`
+        return element
+      })
+      layer.element.before(...layer.balanceElements)
     }
-    const key = `${profile.color}/${profile.opacity}`
-    if (filter.key !== key) {
-      const pure = this._hueColor(profile.color, 1)
-      // Centre shifts on mid-grey so white fills darken visibly instead of
-      // clipping most of a brightness-preserving shift back to white.
-      const strength = 0.8 * (profile.opacity + this._strengthBoost(profile.opacity))
-      const [r, g, b] = pure.map(channel => (channel - 0.5) * strength)
-      filter.matrix.setAttribute('values', `1 0 0 0 ${r} 0 1 0 0 ${g} 0 0 1 0 ${b} 0 0 0 1 0`)
-      filter.key = key
-    }
-    // Absolute document URLs also work when Excel supplies a different <base>.
-    const url = new URL(location.href)
-    url.hash = filter.id
-    return `url("${url.href}")`
+    // max(background, negative) followed by absolute difference subtracts
+    // without inverting dark pixels. The main layer adds the positive part:
+    // min(max(background - negative, 0) + positive, 1), exactly the old matrix.
+    const styles = ['lighten', 'difference'].map(mixBlendMode => ({ ...style,
+      mixBlendMode, display: visible ? 'block' : 'none' }))
+    const key = JSON.stringify(styles)
+    if (layer.balanceKey === key) return
+    layer.balanceElements.forEach((element, index) => Object.assign(element.style, styles[index]))
+    layer.balanceKey = key
   }
 
   _outlineColor(color) {
@@ -247,7 +246,7 @@ class RowHighlighterApp {
 
   _getBalanceOutlineTasks(rectList, viewport, source, profile, cores, pixel) {
     // Subtract the entire core union so the opaque rim never paints over the
-    // backdrop filter. Build padded bands through the normal pane clipping path.
+    // colour shifts. Build padded bands through the normal pane clipping path.
     const subtract = (rect, cut) => {
       const left = Math.max(rect.x, cut.x), top = Math.max(rect.y, cut.y)
       const right = Math.min(rect.x + rect.width, cut.x + cut.width)
@@ -312,6 +311,7 @@ class RowHighlighterApp {
       this.layers.set(source, layer)
     }
     const style = {
+      backgroundColor: 'transparent',
       backgroundImage: 'none', backgroundSize: 'auto', backgroundPosition: '0px 0px',
       ...containerStyle,
       display: tasks.length ? 'block' : 'none',

@@ -338,7 +338,6 @@ extensionContext.onDispose(() => {
   observedTabs = null
   appContainer.remove()
   app.layers.clear()
-  app.filters.clear()
   app.geometryDependencies.clear()
 })
 extensionContext.onDispose(() => { settingsPanel?.destroy(); settingsPanel = null })

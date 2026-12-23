@@ -104,44 +104,49 @@ function runGuideStyleTests() {
       'Blend lines support contrast outlines')
     Object.assign(renderer.options.hovered, { colorMode: 'balance', mode: 'crosshair', style: 'highlight', opacity: 0.5 })
     renderer.update()
-    const matrix = container.querySelector('feColorMatrix')
-    const firstValues = matrix.getAttribute('values')
-    const shifts = firstValues.split(/\s+/).map(Number)
-    assert(shifts[9] <= -0.15 && shifts[14] >= 0.15,
+    const stages = source => [...container.querySelectorAll(`[data-balance-stage^="${source}-"]`)]
+    const channels = element => element.style.backgroundColor.match(/[\d.]+/g).map(Number)
+    const negative = stages('hover')[0], subtract = stages('hover')[1]
+    const firstColour = negative.style.backgroundColor
+    assert(channels(negative)[1] >= 38 && channels(hoverLayer)[2] >= 38,
       'Balance at 50% visibly shifts both light and dark fills')
-    assert(Math.abs(shifts[9] + 0.2) < 1e-10 && Math.abs(shifts[14] - 0.2) < 1e-10,
+    assert(Math.abs(channels(negative)[1] - 51) < 0.001 && Math.abs(channels(hoverLayer)[2] - 51) < 0.001,
       'Balance preserves its existing channel shifts at 50% strength')
-    assert(hoverLayer.style.opacity === '1' && hoverLayer.style.backdropFilter.includes('#' + matrix.parentElement.id),
-      'Balance uses the guide strength in a local SVG backdrop filter')
-    assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2,
-      'One clipped filter covers the union of the row and column')
+    assert(negative.style.mixBlendMode === 'lighten' && subtract.style.mixBlendMode === 'difference' &&
+      hoverLayer.style.mixBlendMode === 'plus-lighter' && hoverLayer.style.opacity === '1' &&
+      negative.style.backgroundColor === subtract.style.backgroundColor && hoverLayer.style.backdropFilter === 'none',
+      'Balance clamps subtraction before adding positive channels, without a backdrop filter')
+    assert(hoverLayer.style.clipPath.startsWith('path(') && (hoverLayer.style.clipPath.match(/Z/g) || []).length === 2 &&
+      stages('hover').every(element => element.style.clipPath === hoverLayer.style.clipPath),
+      'Each colour operation covers the row/column union once')
     assert(visible('hover').length === 2 && visible('hover').every(e => e.parentElement === hoverLayer &&
-      e.style.backgroundColor === 'transparent' && !e.style.backdropFilter),
-      'Balance is applied on the parent once, including at the crosshair intersection')
+      e.style.backgroundColor === 'transparent' && !e.style.backdropFilter) &&
+      negative.nextElementSibling === subtract && subtract.nextElementSibling === hoverLayer,
+      'Balance stages share one guide extent and keep their compositing order')
     renderer.options.hovered.opacity = 1
     renderer.update()
-    const maximumShifts = matrix.getAttribute('values').split(/\s+/).map(Number)
-    assert(Math.abs(maximumShifts[9] + 0.8) < 1e-10 && Math.abs(maximumShifts[14] - 0.8) < 1e-10,
+    assert(Math.abs(channels(negative)[1] - 204) < 0.001 && Math.abs(channels(hoverLayer)[2] - 204) < 0.001,
       'Balance at 100% doubles its previous maximum channel shifts')
     renderer.options.hovered.opacity = 0.8
     renderer.update()
-    assert(matrix.getAttribute('values') !== firstValues && container.querySelectorAll('feColorMatrix').length === 1,
-      'Live strength edits update the existing filter without creating new definitions')
+    assert(negative.style.backgroundColor !== firstColour && stages('hover').length === 2 && !container.querySelector('filter'),
+      'Live strength edits reuse the Balance layers without SVG definitions')
     renderer.options.selected.colorMode = 'balance'
     renderer.update()
-    const definitions = [...container.querySelectorAll('filter')]
-    assert(definitions.length === 2 && definitions[0].id !== definitions[1].id,
-      'Selected and Hovered have independent colour-balance filters')
+    assert(stages('active').length === 2 && stages('hover').length === 2 && stages('active')[0] !== negative,
+      'Selected and Hovered have independent colour-balance layers')
     renderer.options.hovered.opacity = 0
     renderer.update()
-    assert(!renderer.isHoverEnabled && visible('hover').length === 0 && hoverLayer.style.display === 'none',
+    assert(!renderer.isHoverEnabled && visible('hover').length === 0 && hoverLayer.style.display === 'none' &&
+      stages('hover').every(e => e.style.display === 'none'),
       'Zero strength removes the Balance overlay')
     renderer.options.selected.colorMode = 'custom'
     renderer.options.hovered.colorMode = 'custom'
     renderer.options.hovered.opacity = 0.8
     renderer.update()
     assert(hoverLayer.style.backdropFilter === 'none' && hoverLayer.style.clipPath === 'none' &&
-      hoverLayer.style.mixBlendMode === 'normal', 'Returning to Overlay clears filter and blend styles')
+      hoverLayer.style.mixBlendMode === 'normal' && hoverLayer.style.backgroundColor === 'transparent' &&
+      stages('hover').every(e => e.style.display === 'none'), 'Returning to Overlay clears every Balance operation')
     const beforeHiding = CrosshairSettings.options(renderer.options)
     renderer.setOptions({ ...beforeHiding, guidesHidden: true })
     renderer.update()
@@ -162,7 +167,7 @@ function runGuideStyleTests() {
     assert(borderLayer.style.opacity === '1' && borderLayer.style.backdropFilter === 'none' &&
       borderLayer.style.mixBlendMode === 'normal', 'Highlight borders stay opaque and independent of fill effects')
     assert(container.querySelector('[data-layer="active"]').nextElementSibling === borderLayer &&
-      borderLayer.nextElementSibling === hoverLayer, 'Selected borders stay below the Hovered guide when created later')
+      borderLayer.nextElementSibling === (stages('hover')[0] ?? hoverLayer), 'Selected borders stay below the Hovered guide when created later')
     assert(borders().some(e => e.style.backgroundColor === 'rgb(0, 0, 0)') &&
       borders().some(e => e.style.backgroundColor === 'rgb(255, 255, 255)'), 'Highlight borders include both black and white')
     const covers = (element, x, y) => x >= parseFloat(element.style.left) && y >= parseFloat(element.style.top) &&
@@ -292,7 +297,7 @@ function runGuideStyleTests() {
                 rim(source).some(edge => edge.style.backgroundColor === 'rgb(255, 255, 255)'), `${label} draws both rim colours`)
               assert(clearCores(source), `${label} never paints an opaque edge over a filtered core`)
               assert(edgeLayer.style.opacity === '1' && edgeLayer.style.backdropFilter === 'none' &&
-                edgeLayer.style.mixBlendMode === 'normal' && coreLayer.style.backdropFilter.includes('url(') &&
+                edgeLayer.style.mixBlendMode === 'normal' && coreLayer.style.mixBlendMode === 'plus-lighter' && coreLayer.style.backdropFilter === 'none' &&
                 coreLayer.nextElementSibling === edgeLayer, `${label} keeps the rim separate from the filter`)
               assert(rim(source).every(edge => {
                 const rect = rectOf(edge)
@@ -348,7 +353,7 @@ function runGuideStyleTests() {
       assert(clearCores('active') && clearCores('hover'),
         'Multiple and repeated selections leave every filtered core clear in both guide sources')
       assert(container.querySelector('[data-layer="active"]').nextElementSibling === borderLayer &&
-        borderLayer.nextElementSibling === hoverLayer, 'Balance selected outlines stay below the Hovered guide')
+        borderLayer.nextElementSibling === (stages('hover')[0] ?? hoverLayer), 'Balance selected outlines stay below the Hovered guide')
       renderer.options.hovered.mode = 'none'
       for (const patch of [
         { contrastOutline: false }, { opacity: 0 }, { mode: 'none' }, { style: 'highlight' },
