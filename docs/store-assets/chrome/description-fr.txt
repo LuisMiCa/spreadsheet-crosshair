@@ -1,0 +1,29 @@
+Suivez les lignes des tableaux larges et les colonnes des tableaux longs sans perdre le fil. Lorsque vous sélectionnez une cellule, Spreadsheet Crosshair peut mettre en évidence sa ligne, sa colonne ou les deux. Un second repère peut aussi suivre votre pointeur sous forme de lignes ou de surlignage.
+
+COMPATIBILITÉ
+Utilisez Spreadsheet Crosshair avec Google Sheets™ et Microsoft Excel Online, ainsi qu’avec quatre autres tableurs en ligne. La dernière capture d’écran de la galerie ci-dessus présente les six. Pour connaître les formats de liens vers les classeurs pris en charge, consultez https://luismica.github.io/spreadsheet-crosshair/
+
+PERSONNALISEZ VOS REPÈRES
+- Dans le panneau de réglages déplaçable, choisissez pour chaque repère des lignes en bordure ou un surlignage de fond. « Sélection » suit votre sélection et « Survol » suit votre pointeur.
+- Réglez la couleur, l’opacité, l’épaisseur des lignes et la taille du motif.
+- Réduisez l’intensité du surlignage de fond dans la cellule ou la plage sélectionnée pour mieux lire son contenu. Vous pouvez régler séparément l’intensité dans la cellule survolée.
+- Choisissez si le repère « Sélection » reste visible lorsque vous faites glisser le pointeur pour sélectionner une plage.
+- Enregistrez vos préférences pour tous les classeurs, par classeur ou par feuille.
+- Définissez des raccourcis clavier pour afficher ou masquer chaque repère ou passer d’un mode à l’autre.
+- Passez à un classeur ouvert ou rouvrez jusqu’à 10 feuilles de calcul récemment utilisées.
+- Laissez Spreadsheet Crosshair choisir la langue selon les paramètres de votre navigateur ou choisissez l’une des 11 langues de l’interface.
+
+CONFIDENTIALITÉ
+Spreadsheet Crosshair superpose des repères visuels à la feuille de calcul sans modifier les valeurs ni la mise en forme. Les informations de mise en page sont traitées sur votre appareil. Les réglages et les informations sur les classeurs récents restent dans votre navigateur. Vous pouvez effacer la liste ou désactiver « Mémoriser les feuilles de calcul récentes ». L’extension n’envoie aucune donnée au développeur et ne contient ni publicité ni outil d’analyse.
+
+Consultez la politique de confidentialité sur https://luismica.github.io/spreadsheet-crosshair/privacy/
+
+ASSISTANCE
+Signalez un problème sur https://github.com/LuisMiCa/spreadsheet-crosshair/issues ou écrivez au développeur à l’adresse e-mail indiquée dans les détails ci-dessous.
+
+Logiciel libre et gratuit sous licence MIT.
+
+Une création de LuMiCa Tools. Luis Carvalho assure la maintenance du projet en toute indépendance, à partir de Sheets Row Highlighter de matsu7089.
+
+Google Sheets est une marque de Google LLC. L’utilisation de cette marque est soumise aux conditions de Google Permissions.
+Microsoft et Excel sont des marques du groupe de sociétés Microsoft.

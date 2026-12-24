@@ -1,0 +1,29 @@
+不論表格有多寬、資料有多少列，橫向查看同一列或縱向查看同一欄時，都能輕鬆掌握目前的位置。選取儲存格後，Spreadsheet Crosshair 可以醒目提示所在的列、欄或兩者。你也可以讓另一組輔助線或醒目提示色塊跟著滑鼠游標移動。
+
+相容性
+除了 Google Sheets™ 和 Microsoft Excel Online，Spreadsheet Crosshair 還支援另外四款線上試算表編輯器。上方圖庫的最後一張螢幕截圖列出全部六款編輯器。查看支援的活頁簿連結格式：https://luismica.github.io/spreadsheet-crosshair/
+
+個人化設定
+- 在可移動的設定面板中，為每組輔助線選擇沿著儲存格邊緣畫線，或以填色方式醒目提示。「選取」會跟著選取範圍移動，「游標」則會跟著滑鼠游標移動。
+- 調整顏色、不透明度、線條粗細和圖樣大小。
+- 降低所選儲存格或選取範圍內的填色強度，讓內容更容易閱讀。你可以另外調整游標下方儲存格的醒目提示強度。
+- 選擇拖曳滑鼠選取範圍時，是否持續顯示「選取」輔助線。
+- 儲存全域偏好設定，或為個別活頁簿或工作表儲存設定。
+- 設定鍵盤快速鍵，快速顯示或隱藏各組輔助線，或依序切換顯示模式。
+- 切換到已開啟的活頁簿，或從最近使用的清單中重新開啟最多 10 份試算表。
+- 讓 Spreadsheet Crosshair 根據瀏覽器設定自動選擇語言，或自行從 11 種介面語言中選擇。
+
+隱私權
+Spreadsheet Crosshair 將輔助線疊加在試算表上，不會變更儲存格的值或格式。版面配置資訊會在你的裝置上處理。設定和最近使用的活頁簿資訊會保存在瀏覽器中。你可以清除清單或關閉「記住最近使用的試算表」。這項擴充功能不會傳送任何資料給開發者，也不含廣告或使用情況分析工具。
+
+閱讀隱私權政策：https://luismica.github.io/spreadsheet-crosshair/privacy/
+
+支援
+如要回報問題，請前往 https://github.com/LuisMiCa/spreadsheet-crosshair/issues 或使用下方詳細資料中的電子郵件地址聯絡開發者。
+
+免費開放原始碼，採用 MIT 授權條款。
+
+由 LuMiCa Tools 推出，以 matsu7089 的 Sheets Row Highlighter 為基礎，由 Luis Carvalho 獨立維護。
+
+Google Sheets 是 Google LLC 的商標。使用此商標須遵守 Google Permissions 的相關規定。
+Microsoft 和 Excel 是 Microsoft 集團旗下公司的商標。

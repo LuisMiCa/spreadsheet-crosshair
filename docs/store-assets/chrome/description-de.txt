@@ -1,0 +1,29 @@
+Verfolgen Sie Zeilen in breiten Tabellen und Spalten in langen Tabellen, ohne den Überblick zu verlieren. Wenn Sie eine Zelle auswählen, kann Spreadsheet Crosshair die zugehörige Zeile, die Spalte oder beides hervorheben. Eine zweite Markierung kann Ihrem Mauszeiger als Linie oder farbige Fläche folgen.
+
+KOMPATIBILITÄT
+Nutzen Sie Spreadsheet Crosshair mit Google Sheets™ und Microsoft Excel Online sowie vier weiteren Online-Tabelleneditoren. Der letzte Screenshot in der Galerie oben zeigt alle sechs. Welche Links zu Arbeitsmappen unterstützt werden, erfahren Sie unter https://luismica.github.io/spreadsheet-crosshair/
+
+PERSÖNLICHE EINSTELLUNGEN
+- Wählen Sie im verschiebbaren Einstellungsfenster für jede Markierung Randlinien oder farbige Flächen. „Auswahl“ folgt Ihrer Auswahl, „Mauszeiger“ folgt Ihrem Mauszeiger.
+- Passen Sie Farbe, Deckkraft, Linienstärke und Mustergröße an.
+- Verringern Sie die Stärke der farbigen Fläche in der ausgewählten Zelle oder im ausgewählten Bereich, um den Inhalt besser lesen zu können. Die Stärke in der Zelle unter dem Mauszeiger lässt sich separat einstellen.
+- Legen Sie fest, ob die Markierung „Auswahl“ sichtbar bleibt, während Sie durch Ziehen einen Bereich auswählen.
+- Speichern Sie Einstellungen global, pro Datei oder pro Blatt.
+- Legen Sie Tastenkombinationen fest, um jede Markierung ein- und auszublenden oder zwischen ihren Modi zu wechseln.
+- Wechseln Sie zu einer geöffneten Arbeitsmappe oder öffnen Sie bis zu 10 zuletzt verwendete Tabellen erneut.
+- Lassen Sie Spreadsheet Crosshair die Sprache anhand Ihrer Browsereinstellungen auswählen oder wählen Sie selbst eine der 11 Oberflächensprachen.
+
+DATENSCHUTZ
+Spreadsheet Crosshair legt Markierungen über die Tabelle. Werte und Formatierungen bleiben erhalten. Die Verarbeitung der Layoutdaten erfolgt auf Ihrem Gerät. Einstellungen und Informationen zu zuletzt verwendeten Arbeitsmappen bleiben in Ihrem Browser. Sie können die Liste leeren oder „Zuletzt verwendete Tabellen merken“ deaktivieren. Die Erweiterung sendet keine Daten an den Entwickler und enthält weder Werbung noch Analysefunktionen.
+
+Die Datenschutzerklärung finden Sie unter https://luismica.github.io/spreadsheet-crosshair/privacy/
+
+SUPPORT
+Melden Sie ein Problem unter https://github.com/LuisMiCa/spreadsheet-crosshair/issues oder schreiben Sie dem Entwickler an die E-Mail-Adresse in den Details weiter unten.
+
+Kostenlos und quelloffen unter der MIT-Lizenz.
+
+Von LuMiCa Tools. Unabhängig gepflegt von Luis Carvalho, basierend auf Sheets Row Highlighter von matsu7089.
+
+Google Sheets ist eine Marke von Google LLC. Die Verwendung dieser Marke unterliegt den Vorgaben von Google Permissions.
+Microsoft und Excel sind Marken der Microsoft-Unternehmensgruppe.

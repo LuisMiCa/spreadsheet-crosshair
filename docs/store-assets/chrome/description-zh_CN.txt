@@ -1,0 +1,29 @@
+无论表格有多宽、数据有多少行，横向查看一行或纵向查看一列时都能轻松跟上。选中单元格后，Spreadsheet Crosshair 可以高亮显示它所在的行、列或两者。你还可以让另一组辅助线或高亮色块跟随鼠标指针移动。
+
+兼容性
+除了 Google Sheets™ 和 Microsoft Excel Online，Spreadsheet Crosshair 还支持另外四款在线电子表格编辑器。上方图库的最后一张截图展示了全部六款编辑器。查看支持的工作簿链接格式：https://luismica.github.io/spreadsheet-crosshair/
+
+个性化设置
+- 在可移动的设置面板中，为每组辅助线选择边缘线条或填充高亮。“选中”跟随选区，“悬停”跟随鼠标指针。
+- 调整颜色、不透明度、线条粗细和图案大小。
+- 降低选中单元格或选区内的填充高亮强度，让内容更清晰。你可以单独调整鼠标悬停单元格的高亮强度。
+- 选择拖动鼠标选取区域时是否保持显示“选中”辅助线。
+- 保存全局偏好设置，或为各个工作簿或工作表单独保存设置。
+- 设置键盘快捷键，快速显示或隐藏每组辅助线，或依次切换其显示模式。
+- 切换到已打开的工作簿，或从最近使用的列表中重新打开最多 10 个电子表格。
+- 让 Spreadsheet Crosshair 根据浏览器设置自动选择语言，或从 11 种界面语言中自行选择。
+
+隐私
+Spreadsheet Crosshair 在电子表格上叠加显示辅助线，不会更改单元格的值或格式。布局信息在你的设备上处理。设置和最近使用的工作簿信息保存在浏览器中。你可以清空列表或关闭“记住最近使用的电子表格”。此扩展程序不会向开发者发送任何数据，也不含广告或使用情况分析工具。
+
+阅读隐私政策：https://luismica.github.io/spreadsheet-crosshair/privacy/
+
+支持
+如需报告问题，请访问 https://github.com/LuisMiCa/spreadsheet-crosshair/issues 或使用下方详情中的电子邮件地址联系开发者。
+
+免费开源，采用 MIT 许可证。
+
+由 LuMiCa Tools 推出，基于 matsu7089 的 Sheets Row Highlighter，由 Luis Carvalho 独立维护。
+
+Google Sheets 是 Google LLC 的商标。使用此商标须遵守 Google Permissions 的相关规定。
+Microsoft 和 Excel 是 Microsoft 集团公司的商标。

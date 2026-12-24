@@ -1,0 +1,29 @@
+Sigue las filas de las tablas anchas y las columnas de las tablas largas sin perderte. Cuando seleccionas una celda, Spreadsheet Crosshair puede resaltar su fila, su columna o ambas. También puedes hacer que una segunda guía siga al puntero, ya sea con líneas o con un resaltado de color.
+
+COMPATIBILIDAD
+Usa Spreadsheet Crosshair con Google Sheets™ y Microsoft Excel Online, además de otros cuatro editores de hojas de cálculo en línea. La última captura de la galería de arriba muestra los seis. Consulta qué enlaces a libros son compatibles en https://luismica.github.io/spreadsheet-crosshair/
+
+PERSONALÍZALO
+- En el panel de ajustes que puedes mover, elige entre líneas en los bordes y resaltados de relleno para cada guía. «Selección» sigue tu selección y «Puntero» sigue el puntero.
+- Ajusta el color, la opacidad, el grosor de las líneas y el tamaño del patrón.
+- Reduce la intensidad del relleno dentro de la celda o el rango seleccionado para leer mejor su contenido. Puedes ajustar por separado la intensidad en la celda bajo el puntero.
+- Decide si la guía «Selección» permanece visible mientras arrastras para seleccionar un rango.
+- Guarda tus preferencias de forma global, por libro o por hoja.
+- Configura atajos de teclado para mostrar u ocultar cada guía o alternar entre sus modos.
+- Cambia a un libro abierto o vuelve a abrir hasta 10 hojas de cálculo que hayas usado recientemente.
+- Deja que Spreadsheet Crosshair elija el idioma según la configuración del navegador o elige uno de los 11 idiomas de la interfaz.
+
+PRIVACIDAD
+Spreadsheet Crosshair superpone guías visuales sin modificar los valores ni el formato de la hoja de cálculo. La información sobre la disposición de la hoja se procesa en tu dispositivo. Los ajustes y la información sobre los libros recientes se guardan en tu navegador. Puedes borrar la lista o desactivar «Recordar hojas de cálculo recientes». La extensión no envía datos al desarrollador ni incluye publicidad ni herramientas de análisis.
+
+Consulta la política de privacidad en https://luismica.github.io/spreadsheet-crosshair/privacy/
+
+AYUDA
+Informa de un problema en https://github.com/LuisMiCa/spreadsheet-crosshair/issues o escribe al desarrollador a la dirección de correo electrónico que figura en los detalles más abajo.
+
+Software gratuito y de código abierto con licencia MIT.
+
+De LuMiCa Tools. Luis Carvalho mantiene el proyecto de forma independiente, a partir de Sheets Row Highlighter de matsu7089.
+
+Google Sheets es una marca de Google LLC. El uso de esta marca está sujeto a las condiciones de Google Permissions.
+Microsoft y Excel son marcas del grupo de empresas Microsoft.

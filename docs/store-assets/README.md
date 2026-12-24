@@ -11,9 +11,9 @@ Publisher: **LuMiCa Tools**. Product: **Spreadsheet Crosshair**.
 
 Version **1.1.1** was published in the
 [Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp)
-on **21 December 2026**, under **LuMiCa Tools**. The public listing's description
-matches `chrome/description-en.txt`; its five 1280 × 800 screenshots match the
-prepared images pixel-for-pixel.
+on **21 December 2026**, under **LuMiCa Tools**. The listing's description and
+five 1280 × 800 screenshots matched the prepared assets in the
+[1.1.1 tag](https://github.com/LuisMiCa/spreadsheet-crosshair/tree/v1.1.1/docs/store-assets/chrome).
 
 - Item ID: `gcggdojfkjjdfgmihpbhmgnfhheedljp`.
 - Source: tag `v1.1.1`, commit `63222ebbfc8082f28ed62d33ba184bfb882893a2`.
@@ -30,17 +30,6 @@ keyword-spam rejection. It removes provider-name lists from those descriptions;
 compatibility details remain on the linked project website. The controls,
 functionality and permissions are unchanged from 1.1.0.
 
-The store icon and five current Chrome screenshots remain suitable for this
-release. The [screenshots and crop notes](chrome/screenshots/README.md)
-record the five maintainer-provided captures selected on 19 December 2026, their
-recommended listing order, and their exact 1280 × 800 pixel crops. They show the
-actual 1.1.0 extension with a live Google Sheets workbook, patterned Hovered
-guides, Selected customization, sticky controls, the new selection options and
-service launchers. Optional promotional tiles remain to be prepared if desired.
-The website's controls and demonstration video also show 1.1.0. Its images have
-their own dimensions and provenance; use the store-sized screenshots here for
-the listing.
-
 Website and store assets are excluded from extension ZIPs. The localized short
 summaries are packaged in `_locales/*/messages.json`, so their revision requires
 new packages with an incremented version. The validated 1.1.1 Chrome package was
@@ -48,13 +37,16 @@ used for the approved listing. Keep published release files and tags unchanged,
 and record the hashes of future uploads. Local commits do not publish a GitHub
 release or submit either package to a browser store.
 
-## Chrome Web Store
+## Chrome Web Store assets for 1.2.0
 
 | File | Purpose | Specification |
 | --- | --- | --- |
-| [chrome/description-en.txt](chrome/description-en.txt) | Paste into the default English listing's Description field | Detailed listing text; the short Summary from package comes from the locale catalog |
+| [chrome/description-en.txt](chrome/description-en.txt) and [localized descriptions](chrome/) | Paste each description into the matching Chrome Web Store language | One `description-<locale>.txt` per interface language. The short summary comes from the package’s locale catalog. |
 | [chrome/icon128.png](chrome/icon128.png) | Upload to the listing's Store icon field | 128 × 128 px RGBA PNG; centered 96 × 96 px artwork with 16 px transparent margins |
 | [chrome/icon128.svg](chrome/icon128.svg) | Editable source for the store icon | 128 × 128 px transparent canvas with the existing detailed icon artwork scaled uniformly |
+| [Chrome screenshots](chrome/screenshots/README.md) | Upload in numeric filename order | Five 1280 × 800 px RGB PNGs showing the 1.2.0 extension |
+| [chrome/small-promo-tile.png](chrome/small-promo-tile.png) | Upload to the Small promo tile field | 440 × 280 px RGB PNG |
+| [chrome/small-promo-tile.svg](chrome/small-promo-tile.svg) | Editable source for the Cobalt tile | Blue Selected highlight, clear center cell, and patterned Hovered guide |
 
 The icon retains the design, colours and outline from
 [`images/source/icon.svg`](../../images/source/icon.svg). Its original artwork

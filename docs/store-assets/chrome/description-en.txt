@@ -1,40 +1,29 @@
-Spreadsheet Crosshair adds customizable row and column guides for the selected cell and the cell you hover over, making it easier to follow a row or column across the spreadsheet and keep track of corresponding values in long tables.
-
-FEATURES
-
-- Independent Selected and Hovered guides: show a row, a column, both, or neither.
-- Six appearances: Solid Lines, Patterned Lines, Highlight, Highlight with solid borders, Highlight with patterned borders, and Checkered highlight.
-- Adjustable colours, opacity, effect strength, line thickness, and pattern spacing or size.
-- Global preferences with custom settings for individual workbooks and worksheets.
-- Selected guides can hide while dragging a selection, so the guides do not obscure the range you are selecting. This setting is enabled by default. Hovered guides stay hidden while a mouse button is held over the spreadsheet.
-- Simplify multiple selections shows row-and-column guides only for the active range when separate ranges are selected. This setting is enabled by default.
-- A movable, vertically resizable settings panel with scope buttons and Hovered/Selected tabs that stay visible while scrolling. Depending on the editor, settings open in a floating panel or the browser toolbar popup.
-- Configurable keyboard shortcuts to show or hide guides and change their directions.
-- Recent / Open navigation: switch to an open workbook or reopen up to 10 locally remembered spreadsheets. Remove entries, clear the list, or turn remembering off.
-- An interface available in 11 languages.
+Follow rows across wide tables and columns down tall ones without losing your place. When you select a cell, Spreadsheet Crosshair can highlight its row, its column, or both. Additionally, you can have a second guide or highlight following your pointer.
 
 COMPATIBILITY
+Use Spreadsheet Crosshair for Google Sheets™ and Microsoft Excel Online, plus four other online spreadsheet editors. The last screenshot in the gallery above shows all six. Check which workbook links are supported at https://luismica.github.io/spreadsheet-crosshair/
 
-Support is limited to the online spreadsheet editors and document routes listed on the project website. Self-hosted editor instances are not supported.
+MAKE IT YOURS
+- Choose edge lines or filled highlights for each guide in the movable settings panel. 'Selected' follows your selection. 'Hovered' follows your pointer.
+- Adjust colour, opacity, line thickness, and pattern size.
+- Lower the intensity of filled highlights inside the selected cell or range for a clearer view. You can adjust the intensity inside the hovered cell separately.
+- Choose whether the 'Selected' guide stays visible while you drag to select a range.
+- Save preferences globally, by workbook, or by worksheet.
+- Set keyboard shortcuts to quickly toggle or cycle each guide.
+- Switch to an open workbook or reopen up to 10 recently used spreadsheets.
+- Let Spreadsheet Crosshair pick a language based on your browser settings, or choose one of the 11 interface languages.
 
-Current supported services and limitations: https://luismica.github.io/spreadsheet-crosshair/
+PRIVACY
+Spreadsheet Crosshair draws visual overlays, leaving spreadsheet values and formatting intact. Layout information is processed on your device. Settings and recent workbook information stay in your browser, and you can clear the list or turn off 'Remember recent spreadsheets'. The extension sends no data to the developer and includes no advertising or analytics.
 
-LOCAL PROCESSING AND STORAGE
-
-Spreadsheet Crosshair draws visual overlays without changing spreadsheet values or formatting.
-
-Layout information is processed on your device. Preferences and recent workbook information are stored locally in your browser. The extension has no analytics or advertising and sends no spreadsheet content, document URLs, titles, preferences, or any other user data to the developer.
-
-Remembering recent spreadsheets is enabled by default and can be turned off. See the privacy policy for details about locally stored document identifiers, links, and deletion controls.
+Read the privacy policy at https://luismica.github.io/spreadsheet-crosshair/privacy/
 
 SUPPORT
-
-Report issues and suggest improvements at https://github.com/LuisMiCa/spreadsheet-crosshair/issues
-
-Email support: lumica.tools@gmail.com. You can use email without a GitHub account.
+Report an issue at https://github.com/LuisMiCa/spreadsheet-crosshair/issues or email the developer using the address in the details below.
 
 Free and open source under the MIT License.
 
 By LuMiCa Tools. Independently maintained by Luis Carvalho, based on Sheets Row Highlighter by matsu7089.
 
-Not affiliated with the spreadsheet service providers.
+Google Sheets is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
+Microsoft and Excel are trademarks of the Microsoft group of companies.
