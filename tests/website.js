@@ -16,9 +16,9 @@
     const otherStorage = () => JSON.stringify(Object.fromEntries(Object.entries(win.localStorage).filter(([key]) => key !== 'crosshair-site-theme')))
     const storageBefore = otherStorage()
     assert(!doc.querySelector('#demo-grid') && !doc.querySelector('#selected-mode') &&
-      doc.querySelectorAll('.screenshot-card').length === 4, 'Real product images replace the spreadsheet simulation')
+      doc.querySelectorAll('.screenshot-card').length === 6, 'Real product images replace the spreadsheet simulation')
     doc.getElementById('screenshots').scrollIntoView()
-    await until(() => [...doc.querySelectorAll('.image-link img')].every(image => image.complete && image.naturalWidth > 0))
+    await until(() => [...doc.querySelectorAll('.image-link img')].every(image => image.complete && image.naturalWidth === 720 && image.naturalHeight === 1520))
     assert([...doc.querySelectorAll('.image-link img')].every(image => image.src.includes('/assets/screenshots/') && image.alt.length > 20),
       'All real screenshots load and have descriptive alternative text')
     const photo = doc.querySelector('.screenshot-card .image-link')
@@ -45,10 +45,13 @@
     doc = frame.contentDocument; win = frame.contentWindow
     await doc.fonts.ready
     assert(doc.documentElement.dataset.theme === nextTheme, 'The saved theme is restored on reopening')
-    for (const width of [320, 375, 768, 1280]) {
+    for (const [width, columns] of [[320, 1], [375, 1], [768, 2], [1280, 3]]) {
       frame.style.width = width + 'px'
       await tick()
       assert(doc.documentElement.scrollWidth <= win.innerWidth, width + 'px: the website fits the viewport')
+      const grid = doc.querySelector('.screenshot-grid')
+      assert(win.getComputedStyle(grid).gridTemplateColumns.split(' ').length === columns,
+        width + 'px: screenshots use ' + columns + ' columns')
       const themeButton = doc.getElementById('theme-toggle').getBoundingClientRect()
       assert(themeButton.left >= 0 && themeButton.right <= win.innerWidth && themeButton.height >= 38,
         width + 'px: header controls remain visible and usable')

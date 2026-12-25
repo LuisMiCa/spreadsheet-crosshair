@@ -1,9 +1,8 @@
 {
-  "captured_on": "2026-12-19",
-  "extension_version": "1.1.0",
-  "browser": "Chrome/159.0.8154.59",
-  "package": "spreadsheet-crosshair-1.1.0-chrome.zip",
-  "package_sha256": "15b1e54d90ab500cc267e83d703394ffd633a15dfb3341d337ae5ad371126f0b",
+  "extension_version": "1.2.0",
+  "browser": "Chrome/159.0.8154.113",
+  "package": "spreadsheet-crosshair-1.2.0-chrome.zip",
+  "package_sha256": "fc5f7dbef2b79b52c562164c2fc66caa14c8c4298ddafa1edbffdbd36f29bd68",
   "logical_dimensions": [
     360,
     760
@@ -13,28 +12,46 @@
   "context": "Public Zoho workbook; no workbook data appears in the captures.",
   "images": {
     "hovered-guides.png": {
+      "captured_on": "2026-12-24",
       "width": 720,
       "height": 1520,
-      "bytes": 111915,
-      "sha256": "98d5b492be736d811819fefeaaf90c7cd319291c025a79fe6b47467e3e094cfe"
+      "bytes": 112073,
+      "sha256": "d9a2c5f869dc20607273ea7f0368256b8b24a6947928bac7ae69778cdc1dcf19"
     },
     "selected-guides.png": {
+      "captured_on": "2026-12-25",
       "width": 720,
       "height": 1520,
-      "bytes": 118784,
-      "sha256": "017669f5ab7e0b5c3a2d918254c3b0db60d1c51aa9ba9392aa156093b2dd5af0"
+      "bytes": 112219,
+      "sha256": "3b219e25b26d51a113e1392b7d5d9958dfec4273e571dd7569cc2e8feb7fb70e"
+    },
+    "selection-options.png": {
+      "captured_on": "2026-12-25",
+      "width": 720,
+      "height": 1520,
+      "bytes": 124849,
+      "sha256": "8d1ecf943f76a56736892e17de9cf42d815138af2a1603d283ff0928c43fd61e"
+    },
+    "colour-modes.png": {
+      "captured_on": "2026-12-25",
+      "width": 720,
+      "height": 1520,
+      "bytes": 114179,
+      "sha256": "3b599e24796759ec619997edbfb54a0eb78342b76ae516117fa7641065df7ecd"
     },
     "keyboard-shortcuts.png": {
+      "captured_on": "2026-12-24",
       "width": 720,
       "height": 1520,
-      "bytes": 138609,
-      "sha256": "f4a0e5ed332fda5e393e7957f2ffaea1cfbfda478c087a72d4c9dd5d0b5a2452"
+      "bytes": 138732,
+      "sha256": "c46ada940508b0ec4c977c138067af33ee920109738dd28addaa57f0481050f9"
     },
     "services.png": {
+      "captured_on": "2026-12-24",
       "width": 720,
       "height": 1520,
-      "bytes": 85936,
-      "sha256": "e551960170ea53278ecdd6b403b6a62f29d09a4689c70d45e9f5ec69fa8c7915"
+      "bytes": 86101,
+      "sha256": "7a8f23eeae22a3c79d6f5443441383fc3041cd70f634427a65519a7daf6d6b13"
     }
   }
 }

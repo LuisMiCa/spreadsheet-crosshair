@@ -1,32 +1,24 @@
 # Product screenshots
 
-## Current controls: version 1.1.0
+## Chrome 1.2.0
 
-`hovered-guides.png`, `selected-guides.png`, `keyboard-shortcuts.png` and
-`services.png` were captured on 19 December 2026 from the packaged Chrome 1.1.0
-extension in isolated browser profiles. These are unmodified browser screenshots
-of the actual extension pages, in English. A public Zoho workbook supplied a live
-workbook and worksheet context so all scope controls were available.
+These six unmodified screenshots show the packaged extension running in English
+in isolated Chrome profiles. A public Zoho workbook supplied the workbook and
+worksheet context. The images show only the extension panel.
 
-Each settings window measured 360 × 760 CSS pixels. Captures used a device scale
-factor of 2, producing 720 × 1520 PNGs for clear enlargement and sharp display.
+Each capture uses a 360 x 760 CSS pixel viewport at 2x scale (720 x 1520 PNG).
+The [capture manifest](capture-manifest.json) records capture dates, browser version,
+package checksum and individual image checksums.
 
-- `hovered-guides.png`: the Hovered tab at the top, with the scope controls,
-  guide selector, patterned line style and opacity.
-- `selected-guides.png`: the Selected tab scrolled to appearance and behaviour
-  controls. Both row and column highlights are enabled; Hide guides while dragging
-  a selection and Simplify multiple selections are checked. The sticky scope and
-  guide tabs remain visible.
-- `keyboard-shortcuts.png`: the expanded Keyboard shortcuts section with all six
-  actions and Manage shortcuts, beneath the pinned scope and guide tabs.
-  Assignments are unset in the fresh profile.
-- `services.png`: Recent / Open within settings, with the Services tab showing all
-  six supported services.
+| Image | Settings shown |
+| --- | --- |
+| [Hovered guides](hovered-guides.png) | Default patterned lines below the row and left of the column. |
+| [Keep the centre clear](selected-guides.png) | Selected area strength at 0% with an orange Overlay fill at 30% opacity. |
+| [Dragging and multiple selections](selection-options.png) | Both selection options enabled with patterned row and column lines. |
+| [Colour modes](colour-modes.png) | Outlined Hovered guides with Balance, a purple tint and 70% effect strength. |
+| [Keyboard shortcuts](keyboard-shortcuts.png) | All six actions and Manage shortcuts in a new profile. |
+| [Recent / Open](services.png) | The Services tab with all six supported editors. |
 
-The source package, browser version, capture dimensions and image checksums are
-recorded in `capture-manifest.json`. The local capture script is
-`.DEV/capture_website_controls_110.py`. These images replace the four 1.0.0
-Firefox control screenshots previously used on the homepage.
-
-Keep screenshots paired with the extension version used to capture them.
-Capture fresh images from the real extension when its interface changes.
+The local capture scripts are in `.DEV/website-controls-1.2.0/`. Recapture the
+controls from the packaged extension when its interface changes. The website's
+[demonstration video](../videos/README.md) has its own version and capture notes.
