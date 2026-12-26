@@ -1,0 +1,18 @@
+Keep your place in a wide spreadsheet. Select a cell to follow its row, then move the pointer to compare another figure without losing your selection. Spreadsheet Crosshair draws guides over the grid and leaves values and formatting alone.
+
+Choose your guides
+• Selected follows your selection. Hovered follows the pointer. Use either guide on its own or show both together.
+• Choose a row, a column or both. Click an edge in the settings diagram for lines or a cell for a filled highlight.
+• Keep figures easy to read with Selected area strength and Hovered area strength. Each starts at 40% of its surrounding highlight. At 0% the centre is clear. At 100% it matches the rest of that guide. Hovered starts with patterned lines, so choose a filled highlight to see its slider.
+• Adjust colour, opacity and line thickness. Hide the Selected guide while dragging or simplify multiple selections.
+• Apply settings to all spreadsheets, one workbook or one worksheet. Assign shortcuts in Firefox or use Recent / Open to return to a spreadsheet.
+
+Where it works
+Open Google Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, CryptPad on cryptpad.fr, Zoho Sheet or WPS Sheets in desktop Firefox 140 or later. Grant access to the editor and any matching embedded frames, then reload the sheet. Click the coloured toolbar icon for settings. CryptPad uses a toolbar popup.
+
+The extension is free. Services may require sign-in, a plan or permission to view a workbook. Support depends on the editor address and layout. WPS support covers eu.wps.com and global.wps.com. Self-hosted DocSpace, other CryptPad instances and custom Zoho domains are outside the supported routes. Some editors hide guides in print preview or right-to-left layouts.
+
+Privacy and permissions
+Site access lets the extension position guides. It uses tabs to recognise spreadsheet titles and addresses and switch to open workbooks. Storage keeps preferences and up to ten recent spreadsheets locally. Turn off Remember recent spreadsheets to clear the list and stop recording it. Allow private access to use temporary Global, Workbook and Worksheet settings. They follow you across private windows and disappear when you close the last one. Private sheets stay out of Recent. The extension sends no data to the developer and includes no adverts or analytics.
+
+Independently maintained by LuMiCa Tools, based on Sheets Row Highlighter. Service names belong to their respective owners.

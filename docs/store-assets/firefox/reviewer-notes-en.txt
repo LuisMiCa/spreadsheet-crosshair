@@ -1,0 +1,21 @@
+Spreadsheet Crosshair 1.2.1 is an independently maintained MIT-licensed fork of Sheets Row Highlighter 2.1.0 by matsu7089. New features include independent guides, six editor adapters, scoped settings and local workbook switching. See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+
+Firefox 140+ desktop. Spanning, optional private access. Built from commit b03b451 based on v1.2.0. Readable code. Matching source archive available.
+ZIP SHA-256 bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770
+Readable JS/CSS. Python 3.10+ standard library: python tools/package.py --browser firefox --tag v1.2.1
+Coloris 0.26.0, unchanged (MIT):
+https://github.com/mdbassit/Coloris/tree/v0.26.0/src
+https://github.com/mdbassit/Coloris/blob/v0.26.0/dist/coloris.js
+https://github.com/mdbassit/Coloris/blob/v0.26.0/dist/coloris.css
+
+Local web-ext: Android data consent starts at 142. This submission targets desktop only. WorkbookList.js:17 constructs fixed markup with an internal counter and bundled service constants. Workbook names use textContent. scripts/content/main.js is readable first-party code flagged only by a minification heuristic.
+
+Local settings and recents use storage. Tabs matches titles and URLs and switches tabs. MAIN bridges inspect geometry and limited worksheet metadata in matching frames. ONLYOFFICE inspects layout functions without executing their text. Local canvas strips can include visible content. No remote code, analytics or upload.
+
+Signed-out viewing test:
+[Insert a signed-out Zoho Sheet sample link in the private AMO form.]
+Reload after granting site access. Wait for the grid. Move away from C7 and compare patterned pointer lines with the selected row. Click the coloured icon. Selected adjusts the selection. In Hovered click the centre of the diagram to replace lines with a fill. Selected area strength and Hovered area strength start at 40%. Try each at 0% (clear centre) and 100% (same as surrounding fill). Check independence.
+
+On a test workbook select a range, scroll, apply a Worksheet override with its circle, switch sheets and reset. Try Recent / Open and disable Remember recent spreadsheets. Use the toolbar popup on cryptpad.fr. Other editors use floating settings. Spreadsheet service permissions apply.
+
+Private test: allow Run in Private Windows. Give the sample sheet different Workbook and Worksheet strengths. Reload and reopen in a second private window. Close the first, then the last. A new private session starts from regular Global without overrides. PrivateGuides.js uses memory-only storage.session with window IDs, a random salt and hashed scope keys. Window events and a membership check clear stale sessions. No private guide edits in local or sync, no private Recents or popup view.

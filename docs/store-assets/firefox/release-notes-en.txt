@@ -1,0 +1,7 @@
+Private windows now support Global, Workbook and Worksheet guides. Allow private access in Firefox to try them. Your private presets survive a reload and follow the workbook across private windows. Close the last private window to clear them. Regular overrides stay separate.
+
+You can adjust the fill inside the selection and the cell under your pointer separately. Selected area strength and Hovered area strength both start at 40%. Choose 0% for a clear centre or 100% to match the surrounding highlight. In Hovered, choose a filled highlight first to reveal the control.
+
+When part of a crosshair scrolls off screen, the visible guide stays in place. Guides keep clear of native scrollbars. This release also addresses text streaks in Balance mode on affected Firefox versions. Desktop Firefox 140 or later is required.
+
+The Excel homepage now opens the usual start page when you click the toolbar button.

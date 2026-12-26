@@ -1,0 +1,1 @@
+Highlight selected and hovered rows and columns.

@@ -1,0 +1,122 @@
+{
+  "checked": "2026-12-26",
+  "status": "hold for reviewer access",
+  "version": "1.2.1",
+  "head": "9733a8c951ad1d6a9204cb8f71e7fa55adeb739f",
+  "origin_main": "9733a8c951ad1d6a9204cb8f71e7fa55adeb739f",
+  "gecko": {
+    "id": "{62b8dbd7-d074-4e9d-811c-116690ab5ce9}",
+    "strict_min_version": "140.0",
+    "data_collection_permissions": {
+      "required": [
+        "none"
+      ]
+    }
+  },
+  "zip": {
+    "path": ".DEV/amo121-excel/packages/spreadsheet-crosshair-1.2.1-firefox.zip",
+    "sha256": "bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770",
+    "bytes": 272879
+  },
+  "runtime_files": 93,
+  "optional_source": {
+    "path": ".DEV/amo121-excel/spreadsheet-crosshair-1.2.1-source.zip",
+    "sha256": "5ebb0d1105aae0568b7f9d06d8197f1ecaf1f8c29b964a10b70a4674d333d8a5",
+    "bytes": 278583
+  },
+  "web_ext": "10.10.0",
+  "lint": {
+    "errors": 0,
+    "notices": 0,
+    "warnings": 2
+  },
+  "warnings": [
+    {
+      "code": "KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION",
+      "file": "manifest.json",
+      "line": null
+    },
+    {
+      "code": "UNSAFE_VAR_ASSIGNMENT",
+      "file": "scripts/WorkbookList.js",
+      "line": 17
+    }
+  ],
+  "firefox": {
+    "162.0.2": {
+      "groups": 12,
+      "assertions": 7198
+    },
+    "140.0": {
+      "groups": 5,
+      "assertions": 4583
+    },
+    "153.9.0": {
+      "groups": 5,
+      "assertions": 4583
+    }
+  },
+  "python_tests": 16,
+  "website_check": true,
+  "signed_out_zoho": "grid ready, context, settings and sliders",
+  "amo_upload": false,
+  "incognito": "spanning",
+  "baseline_120": {
+    "tag": "v1.2.0",
+    "commit": "92e5f5e81e127ef0af323880471790e4a1973651",
+    "sha256": "d128ef96c34354e3d01146caaf093126eeea222f7efc16a4efda756cc57c45ff",
+    "private_override_retained": true
+  },
+  "candidate": "Unsigned, reproduced from the committed tree and the extracted source ZIP",
+  "changed_entries": [
+    "PRIVACY.md",
+    "_locales/de/messages.json",
+    "_locales/en/messages.json",
+    "_locales/es/messages.json",
+    "_locales/fr/messages.json",
+    "_locales/hi/messages.json",
+    "_locales/it/messages.json",
+    "_locales/ja/messages.json",
+    "_locales/pt_BR/messages.json",
+    "_locales/pt_PT/messages.json",
+    "_locales/zh_CN/messages.json",
+    "_locales/zh_TW/messages.json",
+    "manifest.json",
+    "pages/panel.html",
+    "scripts/PrivateGuides.js",
+    "scripts/Settings.js",
+    "scripts/ToolbarAction.js",
+    "scripts/background.js",
+    "scripts/content/main.js",
+    "scripts/panel.js"
+  ],
+  "private_windows": {
+    "test": "Public Zoho viewer in private mode. Workbook and Worksheet edits, reload, second window, close first, close final, reopen clean, local storage equal.",
+    "versions": [
+      "140.0",
+      "153.9.0",
+      "162.0.2",
+      "Chrome 159.0.8154.113"
+    ],
+    "session_memory": "storage.session, private window membership checked at every access and on window events",
+    "firefox_current": "55% normal Global and 33% normal Workbook. 76% private Workbook and 67% private Worksheet, edited to 81% in the second private window. Next session used 55% with no book or tab override.",
+    "chrome": "56% private Workbook and 71% private Worksheet survived background worker replacement, reload and second private editor. After final close the next session had 40% and no overrides.",
+    "private_popup_session_key": "skipped",
+    "without_permission": "Firefox 162.0.2: no private injection or enumerated tabs"
+  },
+  "chrome": {
+    "zip": {
+      "path": ".DEV/amo121-excel/packages/spreadsheet-crosshair-1.2.1-chrome.zip",
+      "sha256": "080007b851919573669f83fd2a1f71e4483d316affdf1f54b23d13abc62c8a59",
+      "bytes": 272698
+    },
+    "version": "159.0.8154.113",
+    "groups": 12,
+    "assertions": 7198,
+    "incognito": "User-controlled, spanning by default",
+    "worker_restarted": true
+  },
+  "excel_homepage": "Signed-out Firefox 162.0.2 followed a homepage redirect and returned the default toolbar state. Firefox and Chrome fixtures covered the root, query, fragment, locale paths, loading editor and ready grid.",
+  "prior_evidence": "Private windows, Zoho captures and focused ESR checks used the preceding session build. Only scripts/ToolbarAction.js changed in the runtime ZIPs.",
+  "build_commit": "b03b451dd4a9a75310b3764cff8560eee1c23c26"
+}

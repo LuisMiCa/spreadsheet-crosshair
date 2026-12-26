@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-25",
+  "browser": "Firefox 162.0.2 Windows headless",
+  "version": "1.2.1",
+  "package_sha256": "51b76fe7a058bc37581d0111ebe52804c26826a22d5538c2bd7e9dde5c523edd",
+  "source": "Signed-out public Zoho Sheet viewer, original packaged panel, viewport only",
+  "screenshots": [
+    {
+      "file": "01-firefox-live-guides.png",
+      "width": 1280,
+      "height": 800,
+      "caption": "Follow the selected row and column in blue and the pointer with patterned lines.",
+      "sha256": "0437f4503199b9bf09e2e56e9171abc8008437fef3720b01ebe2b43f807df4fb"
+    },
+    {
+      "file": "02-firefox-selected-settings.png",
+      "width": 1280,
+      "height": 800,
+      "caption": "Keep the selection readable with Selected area strength at 40%.",
+      "sha256": "1923db85efc8127c40d50259582df324419c24ec347b936cc17ac33a884d16f1"
+    },
+    {
+      "file": "03-firefox-hovered-settings.png",
+      "width": 1280,
+      "height": 800,
+      "caption": "Set Hovered area strength independently for a filled crosshair.",
+      "sha256": "5477dfbc6b45b884d58aa22f67107375b60a98d58bc2bd07ff19c6055e07dc6c"
+    }
+  ],
+  "icons": {
+    "icon.svg": "fff889b7c636f0a9e754a77057b9f1efa434804814d2234dba1581a296e3942b",
+    "icon128.png": "4263aca9731db13aff5e3c06cdb4afd3336af98ea930e2807094df855ebf002f",
+    "icon32.png": "c76bc55be31fbb852cb24fc8686ad09a9b0a150bc8c9775838315701ccad41dd",
+    "icon64.png": "c8c0114320c3acedefb3462eb9f15c93299bed71e3aba75ca6cd0c04abb0a596"
+  }
+}

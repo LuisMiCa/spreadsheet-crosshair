@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Spreadsheet Crosshair: detailed</title>
+  <defs><clipPath id="inside"><rect x="8" y="8" width="112" height="112" rx="24"/></clipPath></defs>
+  <rect x="7" y="7" width="114" height="114" rx="25" fill="#EAF3FF"/>
+  <g clip-path="url(#inside)">
+    <path d="M40 8V120" stroke="#2580FA" stroke-width="26" stroke-linecap="butt"/>
+    <path d="M8 46H120" stroke="#2580FA" stroke-width="24" stroke-linecap="butt"/>
+    <g stroke-width="3.6" stroke-linecap="butt">
+      <path d="M85 8V120M8 79H120" stroke="#fff"/>
+      <g stroke="#000" stroke-dasharray="1 1">
+        <path d="M8 79H81" pathLength="9"/>
+        <path d="M89 79H120" pathLength="5"/>
+        <path d="M85 8V75" pathLength="9"/>
+        <path d="M85 83V120" pathLength="5"/>
+      </g>
+    </g>
+    <rect class="cell" x="28" y="34" width="24" height="24" rx="1" fill="#9DDDE3" stroke="#142F63" stroke-width="4"/>
+  </g>
+  <rect class="frame" x="7" y="7" width="114" height="114" rx="25" stroke="#0964F4" stroke-width="4.5"/>
+  <g transform="translate(88 85) rotate(-12) scale(0.64)"><path d="M0 0 29 20 17 23 24 38 17 41 10 26 0 34Z" fill="#142F63" stroke="white" stroke-width="4"/></g>
+</svg>
