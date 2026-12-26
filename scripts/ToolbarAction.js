@@ -12,6 +12,9 @@ class ToolbarAction {
     let url
     try { url = new URL(value) } catch { return false }
     if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    // Excel's site-wide injection match also covers the service launcher.
+    // The launcher can redirect to a localised homepage such as /en-us/.
+    if (url.hostname === 'excel.cloud.microsoft' && /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/?)?$/i.test(url.pathname)) return false
     // OneDrive and SharePoint document pages can wrap a registered Excel frame.
     // Recognise the document link for idle messages; a live grid still controls
     // readiness, and explicit non-spreadsheet filenames remain excluded.

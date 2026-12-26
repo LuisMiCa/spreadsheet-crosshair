@@ -599,6 +599,25 @@
     harness.tabDetails.set(78, { url: oneDriveURL, status: 'complete' })
     assert((await request({ type: 'panel:open', tabId: 78 })).idleState === 'loading',
       'A loaded OneDrive wrapper still waits for its embedded spreadsheet to become ready')
+    const excelHome = WorkbookServices.find(service => service.provider === 'excel').url
+    harness.tabs.set(79, null)
+    for (const url of [excelHome, excelHome + '?auth=2#recent', excelHome + 'en-us/',
+      excelHome + 'pt-pt?auth=2', excelHome + 'fr/', excelHome + 'zh-Hant/']) {
+      for (const status of ['loading', 'complete']) {
+        harness.tabDetails.set(79, { url, status })
+        assert((await request({ type: 'panel:open', tabId: 79 })).idleState === 'default',
+          'The Excel service launcher shows the ordinary start page throughout navigation')
+      }
+    }
+    const excelEditor = excelHome + 'x/_layouts/xlviewerinternal.aspx'
+    harness.tabDetails.set(79, { url: excelEditor, status: 'complete' })
+    assert((await request({ type: 'panel:open', tabId: 79 })).idleState === 'loading',
+      'An Excel editor on the same host still waits for the spreadsheet grid')
+    harness.tabs.set(79, { ...workbook, provider: 'excel' })
+    assert((await request({ type: 'panel:open', tabId: 79 })).opened,
+      'The ready Excel grid still opens settings after leaving the launcher')
+    harness.tabs.set(79, null)
+    harness.tabDetails.set(79, { url: excelHome + 'en-us/', status: 'complete' })
     for (const url of [sheetsURL, 'https://excel.cloud.microsoft/open/onedrive/?docId=example',
       oneDriveURL, oneDriveURL.replace('/doc2.aspx', '/Doc.aspx'),
       'https://example.sharepoint.com/sites/Team/_layouts/15/Doc.aspx?sourcedoc=01234567-89ab-cdef-0123-456789abcdef&file=Budget.xlsx',
@@ -620,6 +639,8 @@
     assert(!harness.session[ToolbarAction.reloadKey(70)], 'A browser update event is not presented as an extension update')
     await api.runtime.onInstalled.emit({ reason: 'update', previousVersion: '1.1.0' })
     await toolbar.noticeWrites
+    assert((await request({ type: 'panel:open', tabId: 79 })).idleState === 'default',
+      'A pending update notice never asks the user to reload the Excel homepage')
     assert((await request({ type: 'panel:open', tabId: 70 })).idleState === 'update',
       'A same-version extension reload explains why an already-open workbook needs refreshing')
     assert((await request({ type: 'panel:open', tabId: 71 })).idleState === 'update',
