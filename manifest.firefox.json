@@ -1,7 +1,7 @@
 {
   "name": "Spreadsheet Crosshair",
   "short_name": "Crosshair",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "homepage_url": "https://luismica.github.io/spreadsheet-crosshair/",
   "manifest_version": 3,
   "incognito": "spanning",
