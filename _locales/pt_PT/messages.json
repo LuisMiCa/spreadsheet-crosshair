@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Clique no nome para ver; selecione o círculo para ativar."
   },
+  "private_guides": {
+    "message": "As definições privadas são partilhadas até fechar a última janela privada."
+  },
   "scope_global_description": {
     "message": "Predefinições para todos os livros e folhas sem definições próprias."
   },

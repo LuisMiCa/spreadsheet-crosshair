@@ -52,6 +52,7 @@ let visible = true
 let panelOpen = false
 let chooseActiveScope = false
 let initialized = false
+let privateEditor = false
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
@@ -74,12 +75,12 @@ let restoredPopupContext = null
 let popupViewRevision = 0
 let popupRestorePending = false
 let popupUserActed = false
-const popupContextKey = () => context?.bookKey ? JSON.stringify([
+const popupContextKey = () => !privateEditor && context?.bookKey ? JSON.stringify([
   owner.frameId, context.bookKey, context.tabKey ?? null, CrosshairSettings.resolve(state, context).scope,
 ]) : null
 const rememberPopupView = (userAction = false) => {
   if (userAction === true) popupUserActed = true
-  if (!popupViewKey || !extension.storage.session || !context?.bookKey ||
+  if (privateEditor || !popupViewKey || !extension.storage.session || !context?.bookKey ||
     document.getElementById('settings-view').hidden || popupRestorePending && !popupUserActed) return
   const scroller = document.getElementById('panel-scroll')
   // Firefox can reset scrollTop after a popup's frame loses its layout during
@@ -178,7 +179,8 @@ const showWorkbooks = (active, focus = true) => {
 }
 
 const send = async (message) => {
-  const response = await extension.runtime.sendMessage(message)
+  const request = message.type.startsWith('settings:') ? { context, ...message, ...owner } : message
+  const response = await extension.runtime.sendMessage(request)
   if (!response?.ok) throw new Error(response?.error ?? t('connection_error'))
   return response
 }
@@ -217,6 +219,7 @@ const render = (force = false) => {
     }
     document.getElementById('editor').setAttribute('aria-labelledby', `scope-${scope}`)
     document.getElementById('scope-description').textContent = t(`scope_${scope}_description`)
+    document.getElementById('private-note').hidden = !privateEditor
     const note = document.getElementById('scope-note')
     const inactive = scope !== effective.scope
     const readOnly = inactive
@@ -552,7 +555,9 @@ const refreshContext = async () => {
   try {
     const response = Number.isInteger(owner.tabId) && Number.isInteger(owner.frameId)
       ? await send({ type: 'context:get', ...owner }) : { context: null }
+    const temporary = privateEditor && !pendingWrites ? await send({ type: 'settings:get', context: response.context }) : null
     if (request !== contextRequest) return
+    if (temporary && !pendingWrites) state = CrosshairSettings.normalize(temporary.state)
     const nextContext = response.context ?? null
     const changed = context?.bookKey !== nextContext?.bookKey ||
       context?.tabKey !== nextContext?.tabKey
@@ -580,6 +585,10 @@ const refreshContext = async () => {
 }
 
 extension.storage.onChanged.addListener((changes, area) => {
+  if (privateEditor) {
+    if (area === 'session' && changes[CrosshairSettings.privateKey] && !pendingWrites) void refreshContext()
+    return
+  }
   if (area !== 'local' || !changes[CrosshairSettings.key]) return
   settingsRevision++
   if (pendingWrites > 0) { settingsChangedDuringSave = true; return }
@@ -714,6 +723,7 @@ ExtensionI18n.onChange(() => {
 postHost('labels', { panelTitle: t('panel_title'), move: t('panel_move'), resize: t('panel_resize') })
 render()
 send({ type: 'settings:get' }).then(response => {
+  privateEditor = response.privateEditor === true
   state = CrosshairSettings.normalize(response.state)
   render()
   initialized = true

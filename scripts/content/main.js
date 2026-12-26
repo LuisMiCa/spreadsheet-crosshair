@@ -23,6 +23,8 @@ appContainer.style.display = 'var(--spreadsheet-crosshair-guides-display, none)'
 const isGoogleSheets = location.hostname === 'docs.google.com'
 const isExcel = typeof ExcelActiveCellLocator !== 'undefined' && locator instanceof ExcelActiveCellLocator
 const scheduler = new HighlightScheduler(app, isGoogleSheets, isGoogleSheets || isExcel, () => extensionContext.available)
+// @ts-ignore Browser-supplied private context in a content script.
+const privateEditor = chrome.extension?.inIncognitoContext === true
 let settingsState = CrosshairSettings.defaults()
 let sheetContext = null
 let contextKey = ''
@@ -77,7 +79,14 @@ const refreshContext = (force = false) => {
       app.lastHoverPoint = null
       previewingHover = false
     }
+    const previous = sheetContext
     sheetContext = next
+    if (privateEditor && (previous?.bookKey !== next?.bookKey || previous?.tabKey !== next?.tabKey)) {
+      // A private read only returns the two records for this specific editor.
+      settingsState.books = {}
+      settingsState.tabs = {}
+      if (next) loadSettings()
+    }
     settingsPanel?.setAvailable(!!next)
     contextKey = key
     app.setOptions(CrosshairSettings.resolve(settingsState, sheetContext).options)
@@ -237,14 +246,25 @@ extensionContext.listen(window, 'scroll', () => { refreshContext(); scheduler.sc
 
 const loadSettings = () => {
   const request = ++settingsRequest
-  extensionContext.readStorage(CrosshairSettings.key, items => {
+  const apply = state => {
     if (request !== settingsRequest || !extensionContext.available || !pageActive) return
-    settingsState = CrosshairSettings.fromStorage(items)
+    settingsState = state
     refreshContext(true)
     if (extensionContext.active) scheduler.request()
-  }).catch(() => {})
+  }
+  if (privateEditor) {
+    if (!sheetContext) return
+    const { bookKey, tabKey } = sheetContext
+    extensionContext.sendMessage({ type: 'settings:get', context: { bookKey, tabKey } }).then(result => {
+      if (result?.privateEditor) apply(result.state)
+    }).catch(() => {})
+    return
+  }
+  extensionContext.readStorage(CrosshairSettings.key, items => apply(CrosshairSettings.fromStorage(items))).catch(() => {})
 }
-extensionContext.watch(() => chrome.storage.onChanged, (changes, area) => { if (area === 'local' && changes[CrosshairSettings.key]) loadSettings() })
+extensionContext.watch(() => chrome.storage.onChanged, (changes, area) => {
+  if (area === 'local' && changes[CrosshairSettings.key]) loadSettings()
+})
 
 // Only the matching workbook frame owns a settings panel. Outer Excel frames
 // do not create a second panel or supply another workbook's context.
@@ -286,6 +306,14 @@ extensionContext.watch(() => chrome.runtime.onMessage, (message, _sender, sendRe
   }
   if (message.type === 'wps:document-changed') {
     if (typeof WpsActiveCellLocator !== 'undefined' && locator instanceof WpsActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
+    return
+  }
+  if (message.type === 'private:changed') {
+    if (!privateEditor) return
+    loadSettings()
+    if (pointerInDocument && pointerPoint) app.hoverPoint = pointerPoint
+    settingsPanel?.notify()
+    sendResponse({ ok: true })
     return
   }
   if (message.type === 'guides:shortcut') {

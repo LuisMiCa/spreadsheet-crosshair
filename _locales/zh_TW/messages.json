@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "點選名稱以檢視設定；選取旁邊的圓圈以啟用。"
   },
+  "private_guides": {
+    "message": "私密設定會在所有隱私視窗中共用，關閉最後一個隱私視窗後即清除。"
+  },
   "scope_global_description": {
     "message": "適用於沒有自訂設定的所有活頁簿與工作表的預設值。"
   },

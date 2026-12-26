@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 20 December 2026
+Last updated: 25 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -42,9 +42,10 @@ It does not transmit data to the maintainer or other third parties.
   session storage. A browser tab ID, editor frame ID, document/worksheet identifiers
   and applied scope keep this view tied to the same workbook and worksheet.
   This state is not written to local or sync storage and is not transmitted.
-  It is removed when the browser tab closes or the browser restarts.
+  It is removed when the tab closes or the browser restarts.
+  Private windows skip this feature.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
-  row and column line positions, colours, opacity, and line thickness are saved in
+  row and column line positions, colours, opacity, area strength for filled guides, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
   global or overridden for a workbook or worksheet.
   The Selected guide preferences to hide guides during a mouse-drag selection
@@ -73,8 +74,7 @@ It does not transmit data to the maintainer or other third parties.
   are saved locally with their name, document link, service, and last-used time.
   Opening the list does not record tabs. Temporary session parameters are removed
   from recognized document links; internal Excel editor and WOPI API links are
-  not saved as reopening links. Private windows show only private open workbooks,
-  with no recent list or recent-workbook recording.
+  not saved as reopening links.
   For an Excel editor, a known WOPI document identity can match an existing saved
   document link or construct a normal OneDrive/SharePoint document link. Access
   tokens are not copied into these links. Unresolved editor tabs can be shown
@@ -103,23 +103,38 @@ It does not transmit data to the maintainer or other third parties.
   read-only mode. Tracking fields, file-creation options, passwords, and API
   tokens are omitted. Generic WPS links require spreadsheet confirmation.
 
+- **Private windows:** when you allow access in Firefox or Chrome, guides start
+  from your regular Global settings and ignore saved Workbook and Worksheet
+  overrides. Global changes, workbook and worksheet overrides, resets and guide
+  shortcuts are shared only among private windows in this browser profile.
+  They survive reloading or reopening a sheet while a private window remains open.
+  The extension uses the browser's memory-only extension session area for these
+  guide settings, their last edit times, the open private window numbers and a
+  fresh random salt. It
+  matches books and sheets by salted digests rather than saving their names,
+  addresses or raw identifiers in this area. It removes this entry when the last
+  private window closes. Restarting the browser or reloading, updating or
+  disabling the extension can also clear the preferences. No private guide edits
+  are written to local or sync storage. Private tabs are excluded from Recent,
+  Open shows only private tabs there, and private popups skip view memory.
+
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets, Microsoft Excel Online, ONLYOFFICE, CryptPad, Zoho, and WPS have their own privacy policies for
 information handled by those services.
 
 ## Storage and deletion
 
-Preferences and saved document identifiers stay in the current browser profile
-until you press **Reset settings**, remove the extension, or
+Regular-window preferences and saved document identifiers stay in the current
+browser profile until you press **Reset settings**, remove the extension, or
 clear its extension storage. Disabling a workbook or worksheet override restores inherited
 settings and keeps the disabled custom entry. The first activation copies the
 current parent settings; re-enabling an existing entry restores its saved custom
 settings. There is no automatic time-based expiry. Settings from an incompatible
 older format reset to defaults when loaded.
-**Reset settings** restores guide defaults and removes saved workbook and
-worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
-The language selected with the flag button is also saved locally and kept when
-guide settings are reset. It is used only to choose the extension's interface language.
+In a regular window, **Reset settings** restores guide defaults and removes saved
+workbook and worksheet overrides. It leaves recent workbooks and the Remember preference unchanged.
+In either window type, the language selected with the flag button is saved locally
+and kept when guide settings are reset. It is used only to choose the extension's interface language.
 The **Recent / Open** view also offers individual **Remove** buttons, **Clear**, and
 **Remember recent spreadsheets**. Turning remembering off clears recents and
 stops recording them. These list controls do not remove guide settings. Removing
@@ -129,7 +144,7 @@ There is no developer-operated server holding a copy.
 ## Permissions
 
 - **storage:** saves preferences, document-specific settings, and recents locally,
-  and keeps temporary popup view state in browser-session memory.
+  and keeps private guide presets and regular popup views in browser-session memory.
 - **tabs:** reads tab URLs and titles to recognize open workbook tabs and focus
   them instead of opening duplicates. No browser-history API access is requested.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
@@ -174,7 +189,7 @@ list opens a saved document link only when you select it. Opening a link
 uses the service normally, including any sign-in it requires.
 
 The bundled settings page is available to Google Sheets, Excel, ONLYOFFICE, and
-the registered Zoho service origins so it can be embedded as a floating panel. CryptPad uses
+the registered Zoho and WPS service origins so it can be embedded as a floating panel. CryptPad uses
 the native toolbar popup instead. Only panel state and refresh signals pass
 between its controls and the spreadsheet page. Document identifiers and saved
 preferences remain in extension messaging and local storage.

@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Cliquez sur un nom pour voir ses paramètres ; sélectionnez son cercle pour les activer."
   },
+  "private_guides": {
+    "message": "Les réglages privés sont partagés jusqu’à la fermeture de la dernière fenêtre privée."
+  },
   "scope_global_description": {
     "message": "Valeurs par défaut pour les classeurs et feuilles sans paramètres personnalisés."
   },

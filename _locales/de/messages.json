@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Zum Ansehen auf einen Namen klicken; zum Aktivieren den zugehörigen Kreis auswählen."
   },
+  "private_guides": {
+    "message": "Private Einstellungen gelten, bis Sie das letzte private Fenster schließen."
+  },
   "scope_global_description": {
     "message": "Standardwerte für alle Arbeitsmappen und Blätter ohne eigene Einstellungen."
   },

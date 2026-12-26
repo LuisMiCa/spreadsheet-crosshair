@@ -1,6 +1,7 @@
 // Shared by the settings panel, background, and spreadsheet content scripts.
 class CrosshairSettings {
   static key = 'crosshairSettings'
+  static privateKey = 'crosshairPrivateGuides'
   static version = 3
   static limit = 250
   static modes = ['none', 'row', 'column', 'crosshair']

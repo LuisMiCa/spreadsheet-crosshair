@@ -1,4 +1,4 @@
-if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WpsLinks.js', 'WorkbookLinks.js', 'WorkbookServices.js', 'WorkbookLibrary.js')
+if (typeof importScripts === 'function') importScripts('I18n.js', 'Settings.js', 'PrivateGuides.js', 'ToolbarAction.js', 'ZohoLinks.js', 'WpsLinks.js', 'WorkbookLinks.js', 'WorkbookServices.js', 'WorkbookLibrary.js')
 
 const extension = globalThis.browser ?? chrome
 let writes = Promise.resolve()
@@ -66,6 +66,48 @@ extension.tabs.onRemoved.addListener(tabId => {
   extension.storage.session?.remove(`crosshairPopupView:${tabId}`).catch(() => {})
 })
 extension.tabs.query({}).then(tabs => Promise.all(tabs.map(tab => refreshToolbar(tab.id)))).catch(() => {})
+
+const privateGuides = new PrivateGuides(extension)
+// Use the same queue as settings changes. A delayed write cannot resurrect a
+// session after the last private window closes.
+const checkPrivateWindows = () => serialize(() => privateGuides.reconcile()).catch(() => {})
+extension.windows.onCreated.addListener(win => { if (win.incognito) return checkPrivateWindows() })
+extension.windows.onRemoved.addListener(checkPrivateWindows)
+void checkPrivateWindows()
+
+// Native toolbar popups can lack sender.tab. A stale owner must fail closed.
+const privateOwner = async (message, sender) => {
+  const claimed = sender.incognito || sender.tab?.incognito
+  const tab = Number.isInteger(message.tabId) ? await extension.tabs.get(message.tabId) : sender.tab
+  if (claimed && !tab?.incognito) throw new Error(ExtensionI18n.t('connection_error'))
+  return tab?.incognito ? tab : null
+}
+
+const changeSettings = (state, message, context) => {
+  if (message.type === 'settings:reset') return Object.assign(state, CrosshairSettings.defaults())
+  if (message.type === 'shortcut') return CrosshairSettings.shortcut(state, context, message.command)
+  if (message.type === 'settings:scope') return CrosshairSettings.activate(state, message.scope, context)
+  if (message.scope !== CrosshairSettings.resolve(state, context).scope) {
+    throw new Error(ExtensionI18n.t('scope_edit_blocked'))
+  }
+  if (message.type === 'settings:visibility') return CrosshairSettings.visibility(state, message.scope, context, message.hidden)
+  return CrosshairSettings.update(state, message.scope, context, message.mode, message.patch)
+}
+
+const temporarySettings = async (tab, message, context) => {
+  const edit = message.type !== 'settings:get'
+  const result = await privateGuides.settings(tab, context, edit
+    ? (state, target) => changeSettings(state, message, target) : null)
+  if (edit) {
+    // Background broadcasts do not reach all embedded Firefox panels. Send
+    // only an invalidation, never another private tab's settings or identity.
+    const tabs = await extension.tabs.query({})
+    for (const other of tabs) {
+      if (other.incognito) void extension.tabs.sendMessage(other.id, { type: 'private:changed' }).catch(() => {})
+    }
+  }
+  return result
+}
 
 const save = async (work) => {
   const state = await readSettings()
@@ -150,23 +192,13 @@ extension.runtime.onMessage.addListener((message, sender, sendResponse) => {
     ? getContext(message.tabId, message.frameId).then(context => ({ context }))
     : serialize(async () => {
         await ExtensionI18n.ready
-        if (message.type === 'settings:get') return { state: await readSettings() }
-        if (message.type === 'settings:reset') {
-          const state = CrosshairSettings.defaults()
-          await extension.storage.local.set({ [CrosshairSettings.key]: state })
-          return { state }
+        const owner = await privateOwner(message, sender)
+        if (owner) {
+          const context = message.context ?? await getContext(owner.id, message.frameId)
+          return temporarySettings(owner, message, context)
         }
-        return save(state => {
-          if (message.type === 'settings:scope') {
-            CrosshairSettings.activate(state, message.scope, message.context)
-          } else {
-            if (message.scope !== CrosshairSettings.resolve(state, message.context).scope) {
-              throw new Error(ExtensionI18n.t('scope_edit_blocked'))
-            }
-            if (message.type === 'settings:visibility') CrosshairSettings.visibility(state, message.scope, message.context, message.hidden)
-            else CrosshairSettings.update(state, message.scope, message.context, message.mode, message.patch)
-          }
-        })
+        if (message.type === 'settings:get') return { state: await readSettings() }
+        return save(state => changeSettings(state, message, message.context))
       })
   operation.then(result => sendResponse({ ok: true, ...result }),
     error => sendResponse({ ok: false, error: error.message }))
@@ -201,6 +233,10 @@ extension.commands.onCommand.addListener(async (command) => {
   const context = await getContext(tab?.id)
   if (!context) return
   try {
+    if (tab.incognito) {
+      await serialize(() => temporarySettings(tab, { type: 'shortcut', command }, context))
+      return
+    }
     await serialize(() => save(state => CrosshairSettings.shortcut(state, context, command)))
     if (Number.isInteger(context.frameId)) {
       await extension.tabs.sendMessage(tab.id, { type: 'guides:shortcut', context }, { frameId: context.frameId }).catch(() => {})

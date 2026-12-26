@@ -63,6 +63,15 @@ in place: the browser loads the files from that location. To update, extract the
 new package into the same folder, click **Reload** on the extensions page, and
 reload your spreadsheet tabs. GitHub installations currently update manually.
 
+### Private windows in Firefox and Chrome
+
+To use the guides in a private window, open **Add-ons and themes**, select
+**Spreadsheet Crosshair** and set **Run in Private Windows** to **Allow**.
+Reload any sheets already open there. In Chrome, open `chrome://extensions`,
+choose **Details** for Spreadsheet Crosshair and turn on **Allow in incognito**.
+[Private guide settings](settings.md#private-windows) last until the last private
+window in that browser profile closes.
+
 ### Firefox: temporary installation
 
 The current `-firefox.zip` release package is unsigned and can be loaded for

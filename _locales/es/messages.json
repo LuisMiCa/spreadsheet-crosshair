@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Haz clic en un nombre para ver sus ajustes; selecciona su círculo para activarlos."
   },
+  "private_guides": {
+    "message": "Los ajustes privados se comparten hasta que cierres la última ventana privada."
+  },
   "scope_global_description": {
     "message": "Valores predeterminados para todos los libros y hojas sin ajustes propios."
   },

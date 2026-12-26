@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Click a name to view; select its circle to activate."
   },
+  "private_guides": {
+    "message": "Private settings are shared until you close the last private window."
+  },
   "scope_global_description": {
     "message": "Defaults for every workbook and worksheet without custom settings."
   },

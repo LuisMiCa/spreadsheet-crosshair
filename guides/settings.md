@@ -306,7 +306,20 @@ recent spreadsheets** to clear it and stop recording. These controls leave guide
 settings intact. Visiting a workbook again can add it back while remembering is on.
 **Reset settings** leaves recents and the Remember preference unchanged. Manage
 recent spreadsheets from **Recent / Open**.
-Private windows show only their open workbooks and never add or show recents.
+
+### Private windows
+
+After you allow private access in Firefox or Chrome, the guides start with your
+regular **Global** settings. Private windows ignore normal Workbook and Worksheet
+overrides. Use the same three circles to set temporary preferences. **Global**
+covers private sheets, **Workbook** covers a single workbook, and **Worksheet**
+applies to a single sheet. Shortcuts and **Reset settings** stay private too.
+
+Reloading or reopening the same workbook restores its temporary preferences while any
+private window in that profile remains open. Closing the last private window
+clears them, even if a regular window stays open. Restarting the browser or
+reloading the extension also clears them. Recent is unavailable, Open lists
+only private tabs and the toolbar popup skips view memory.
 
 ## Workbook links and access
 

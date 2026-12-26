@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Clique no nome para ver; selecione o círculo para ativar."
   },
+  "private_guides": {
+    "message": "As definições privadas são partilhadas até fechar a última janela anónima."
+  },
   "scope_global_description": {
     "message": "Valores padrão para todas as pastas de trabalho e planilhas sem configurações próprias."
   },

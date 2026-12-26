@@ -60,7 +60,7 @@ function installPanelContextMock(seed) {
             CrosshairSettings.visibility(harness.state, message.scope, message.context, message.hidden)
           } else if (message.type === 'settings:reset') harness.state = CrosshairSettings.defaults()
         }
-        const response = { ok: true, state: structuredClone(harness.state) }
+        const response = { ok: true, state: structuredClone(harness.state), privateEditor: seed.privateEditor }
         if (harness.holdSettingsReads && message.type === 'settings:get') {
           await new Promise(resolve => harness.settingsReads.push(resolve))
         }
@@ -170,6 +170,18 @@ function installPanelContextMock(seed) {
       await tick()
       return { frame, doc: frame.contentDocument, win: frame.contentWindow, harness: frame.contentWindow.panelHarness, host, ownerFrame, stateHost }
     }
+    const privatePanel = await createPanel(second, CrosshairSettings.defaults(), { privateEditor: true })
+    assert(!privatePanel.doc.getElementById('scope-book').disabled && !privatePanel.doc.getElementById('scope-tab').disabled &&
+      !privatePanel.doc.querySelector('[data-activate-scope=book]').disabled && !privatePanel.doc.querySelector('[data-activate-scope=tab]').disabled,
+      'A private editor can choose both temporary scoped presets')
+    assert(!privatePanel.doc.getElementById('private-note').hidden &&
+      privatePanel.doc.getElementById('private-note').textContent.includes('last private window') &&
+      !privatePanel.doc.getElementById('scope-global').disabled, 'Private controls explain their session lifetime')
+    privatePanel.doc.getElementById('reset-all').click()
+    await until(() => privatePanel.harness.writes.length === 1, 'private editor reset')
+    assert(privatePanel.harness.writes[0].tabId === 10 && privatePanel.harness.writes[0].frameId === 0,
+      'Settings messages carry the original editor identity even on reset')
+    privatePanel.frame.remove()
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
     const selectedScope = () => doc.querySelector('[data-scope][aria-pressed="true"]')?.dataset.scope
@@ -1079,6 +1091,12 @@ function installPanelContextMock(seed) {
     popup.frame.remove()
     const popupMemory = window.popupSessionMemory = { items: {}, holdReads: false, reads: [], fail: false }
     const popupOptions = { popup: true, sessionMemory: true, frameHeight: 420 }
+    const privatePopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), { ...popupOptions, privateEditor: true })
+    privatePopup.doc.getElementById('guide-tab-selected').click()
+    privatePopup.doc.getElementById('selected-opacity').scrollIntoView({ block: 'start' })
+    await tick()
+    assert(!Object.keys(popupMemory.items).length, 'Private popup never stores a workbook or worksheet key in session memory')
+    privatePopup.frame.remove()
     const originalPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
     await until(() => originalPopup.doc.body.getBoundingClientRect().height === 420, 'initial remembered popup fit')
     originalPopup.doc.getElementById('guide-tab-selected').click()

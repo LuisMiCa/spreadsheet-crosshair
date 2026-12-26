@@ -18,7 +18,7 @@
     rejectPopup: false, createdTabs: [], panelFrames: [], actionCalls: 0, zohoRefreshes: [], wpsRefreshes: [],
     toolbarWrites: [], settingsWrites: 0, session: {},
     shortcutReads: 0, shortcutOpens: 0, tabDetails: new Map(),
-    guideShortcutFrames: [],
+    guideShortcutFrames: [], privateWindows: [],
   }
   const setAction = (field, details, value) => {
     harness.actionCalls++
@@ -46,15 +46,25 @@
       },
       async openPopup() { harness.popupOpens++; if (harness.rejectPopup) throw new Error('Popup unavailable') },
     },
+    windows: {
+      onCreated: event(), onRemoved: event(),
+      async getAll() {
+        return [{ id: 1, incognito: false }, ...harness.privateWindows.map(id => ({ id, incognito: true }))]
+      },
+    },
     tabs: {
       onActivated: event(), onUpdated: event(), onRemoved: event(),
-      async query(options) { return options.active ? [{ id: harness.active }] : [...harness.tabs.keys()].map(id => ({ id })) },
+      async query(options) { return options.active ? [{ id: harness.active, ...harness.tabDetails.get(harness.active) }] : [...harness.tabs.keys()].map(id => ({ id, ...harness.tabDetails.get(id) })) },
       async get(id) {
         if (!harness.tabs.has(id)) throw new Error('Tab closed')
         return { id, url: 'https://example.org/', windowId: 1, incognito: false, ...harness.tabDetails.get(id) }
       },
       async create(details) { harness.createdTabs.push(details) },
       async sendMessage(tabId, message, options) {
+        if (message.type === 'private:changed') {
+          if (!harness.tabDetails.get(tabId)?.incognito || Object.keys(message).length !== 1) throw new Error('Invalid private notification')
+          return { ok: true }
+        }
         if (message.type === 'guides:shortcut') { harness.guideShortcutFrames.push({ tabId, ...options }); return { ok: true } }
         if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
         if (message.type === 'zoho:document-changed') { harness.zohoRefreshes.push(tabId); return { ok: true } }
@@ -279,6 +289,78 @@
     const invalidScope = await request({ type: 'settings:scope', scope: 'tab', context: { bookKey: workbook.bookKey } })
     assert(invalidScope.ok === false && JSON.stringify(harness.storage) === beforeInvalid,
       'A scope activation without a worksheet cannot partially alter settings')
+    // Chrome omits incognito from the manifest and native popups may lack
+    // sender.tab. Resolve the real owner, not a preference in the message.
+    const privateOwner = { tabId: 2, frameId: workbook.frameId, context: workbook }
+    const beforePrivate = JSON.stringify(harness.storage)
+    const previousActive = harness.active
+    harness.active = 2
+    harness.tabDetails.set(2, { incognito: true, windowId: 20 })
+    harness.privateWindows = [20]
+    const temporary = (type, options = {}) => request({ ...privateOwner, type: 'settings:' + type, ...options })
+    const privateRead = await temporary('get')
+    assert(privateRead.privateEditor && !Object.keys(privateRead.state.books).length &&
+      !Object.keys(privateRead.state.tabs).length,
+      'Private access starts with ordinary Global and no regular overrides')
+    const privatePatch = (scope, areaStrength) => temporary('update', { scope, mode: 'selected', patch: { areaStrength } })
+    assert((await privatePatch('global', 0.42)).ok, 'Private Global is editable')
+    assert((await temporary('scope', { scope: 'book' })).ok && (await privatePatch('book', 0.26)).ok,
+      'Private Workbook can be activated and edited')
+    await temporary('scope', { scope: 'tab' })
+    await privatePatch('tab', 0.73)
+    const privateOptions = async (context = workbook) => {
+      const result = await temporary('get', { context })
+      assert(result.ok, 'A private editor can reopen its session settings')
+      return CrosshairSettings.resolve(result.state, context).options
+    }
+    const sibling = { ...workbook, tabKey: 'sibling-sheet' }
+    const unrelated = { ...workbook, bookKey: 'another-workbook' }
+    assert((await privateOptions()).selected.areaStrength === 0.73 &&
+      (await privateOptions(sibling)).selected.areaStrength === 0.26 &&
+      (await privateOptions(unrelated)).selected.areaStrength === 0.42,
+      'Worksheet, Workbook and Global are independent across private editors')
+    const memory = JSON.stringify(harness.session[CrosshairSettings.privateKey])
+    assert(!memory.includes(workbook.bookKey) && !memory.includes(workbook.tabKey) &&
+      !memory.includes(workbook.bookName) && !memory.includes(workbook.tabName),
+      'Session records contain no plaintext workbook or worksheet identifiers')
+    await api.commands.onCommand.emit('showHideGuides')
+    assert((await privateOptions()).guidesHidden && !(await privateOptions(sibling)).guidesHidden,
+      'The private shortcut changes just the applied worksheet scope')
+    await temporary('visibility', { scope: 'tab', hidden: false })
+    const disabled = await temporary('scope', { scope: 'book' })
+    assert(CrosshairSettings.resolve(disabled.state, workbook).scope === 'book',
+      'A private worksheet can inherit its workbook again')
+    await temporary('scope', { scope: 'tab' })
+    assert((await privateOptions()).selected.areaStrength === 0.73, 'Reactivation restores the temporary preset')
+    const inactivePrivate = await privatePatch('global', 0.1)
+    assert(!inactivePrivate.ok, 'Inactive scope edits fail in private windows')
+    harness.privateWindows.push(21)
+    await api.windows.onCreated.emit({ id: 21, incognito: true })
+    harness.privateWindows = [21]
+    harness.tabDetails.set(2, { incognito: true, windowId: 21 })
+    await api.windows.onRemoved.emit(20)
+    assert((await privateOptions()).selected.areaStrength === 0.73, 'A second private window keeps the same presets')
+    harness.privateWindows = []
+    await api.windows.onRemoved.emit(21)
+    assert(!harness.session[CrosshairSettings.privateKey], 'The final private window clears just the in-memory guide entry')
+    harness.privateWindows = [22]
+    harness.tabDetails.set(2, { incognito: true, windowId: 22 })
+    assert((await privateOptions()).selected.areaStrength === harness.storage[CrosshairSettings.key].global.selected.areaStrength,
+      'A later private session starts without old overrides')
+    await privatePatch('global', 0.63)
+    harness.privateWindows = [23]
+    harness.tabDetails.set(2, { incognito: true, windowId: 23 })
+    assert((await privateOptions()).selected.areaStrength !== 0.63, 'Non-overlapping windows discard stale data before a late close event')
+    await temporary('reset')
+    assert(!Object.keys((await temporary('get')).state.books).length, 'Private reset stays separate')
+    harness.privateWindows = []
+    await api.windows.onRemoved.emit(23)
+    harness.tabDetails.delete(2)
+    const stalePrivate = await request({ ...privateOwner, type: 'settings:reset' }, { tab: { incognito: true } })
+    const closedOwner = await request({ ...privateOwner, tabId: 9999, type: 'settings:reset' })
+    assert(!stalePrivate.ok && !closedOwner.ok && JSON.stringify(harness.storage) === beforePrivate,
+      'Ordinary preferences survive all private edits, closed owners and stale senders')
+    harness.active = previousActive
     const shortcutTab = harness.active
     harness.active = 2
     await request({ type: 'settings:update', scope: 'tab', context: workbook, mode: 'selected', patch: { mode: 'row' } })

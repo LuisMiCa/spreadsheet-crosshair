@@ -241,9 +241,11 @@ class PackageTests(unittest.TestCase):
                         }])
                         self.assertNotIn("pages/sidebar.html", names)
                         if browser == "chrome":
+                            self.assertNotIn("incognito", manifest)
                             self.assertIn("service_worker", manifest["background"])
                             self.assertNotIn("browser_specific_settings", manifest)
                         else:
+                            self.assertEqual(manifest["incognito"], "spanning")
                             self.assertIn("scripts", manifest["background"])
                             gecko = manifest['browser_specific_settings']['gecko']
                             self.assertEqual(gecko['id'], '{62b8dbd7-d074-4e9d-811c-116690ab5ce9}')

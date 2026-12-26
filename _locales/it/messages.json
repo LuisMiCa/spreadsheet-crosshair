@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "Fai clic su un nome per vedere le impostazioni; seleziona il cerchio per attivarle."
   },
+  "private_guides": {
+    "message": "Le impostazioni private sono condivise finché non chiudi l’ultima finestra privata."
+  },
   "scope_global_description": {
     "message": "Valori predefiniti per tutte le cartelle di lavoro e i fogli senza impostazioni personalizzate."
   },

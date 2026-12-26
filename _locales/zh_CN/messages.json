@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "点击名称查看设置；选择旁边的圆圈以启用。"
   },
+  "private_guides": {
+    "message": "私密设置在所有隐私窗口中共享，关闭最后一个隐私窗口后清除。"
+  },
   "scope_global_description": {
     "message": "适用于没有自定义设置的所有工作簿和工作表的默认值。"
   },

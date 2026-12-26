@@ -92,6 +92,9 @@
   "scope_help": {
     "message": "名前をクリックして設定を表示し、丸を選択して有効にします。"
   },
+  "private_guides": {
+    "message": "プライベート設定は最後のプライベートウィンドウを閉じるまで共有されます。"
+  },
   "scope_global_description": {
     "message": "個別設定のないすべてのブックとシートに適用する既定値です。"
   },
