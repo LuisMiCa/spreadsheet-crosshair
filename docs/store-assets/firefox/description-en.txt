@@ -1,18 +1,40 @@
-Keep your place in a wide spreadsheet. Select a cell to follow its row, then move the pointer to compare another figure without losing your selection. Spreadsheet Crosshair draws guides over the grid and leaves values and formatting alone.
+Follow rows across wide tables and columns down tall ones without losing your place. Select a cell to highlight its row, its column, or both. Move your pointer to compare another figure while the first stays highlighted.
 
-Choose your guides
-• Selected follows your selection. Hovered follows the pointer. Use either guide on its own or show both together.
-• Choose a row, a column or both. Click an edge in the settings diagram for lines or a cell for a filled highlight.
-• Keep figures easy to read with Selected area strength and Hovered area strength. Each starts at 40% of its surrounding highlight. At 0% the centre is clear. At 100% it matches the rest of that guide. Hovered starts with patterned lines, so choose a filled highlight to see its slider.
-• Adjust colour, opacity and line thickness. Hide the Selected guide while dragging or simplify multiple selections.
-• Apply settings to all spreadsheets, one workbook or one worksheet. Assign shortcuts in Firefox or use Recent / Open to return to a spreadsheet.
+**Compatibility**
 
-Where it works
-Open Google Sheets, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, CryptPad on cryptpad.fr, Zoho Sheet or WPS Sheets in desktop Firefox 140 or later. Grant access to the editor and any matching embedded frames, then reload the sheet. Click the coloured toolbar icon for settings. CryptPad uses a toolbar popup.
+Use Spreadsheet Crosshair in desktop Firefox 140 or later with Google Sheets™, Microsoft Excel Online, hosted ONLYOFFICE DocSpace, CryptPad on cryptpad.fr, Zoho Sheet and WPS Sheets on eu.wps.com or global.wps.com.
 
-The extension is free. Services may require sign-in, a plan or permission to view a workbook. Support depends on the editor address and layout. WPS support covers eu.wps.com and global.wps.com. Self-hosted DocSpace, other CryptPad instances and custom Zoho domains are outside the supported routes. Some editors hide guides in print preview or right-to-left layouts.
+Open a spreadsheet and click the Spreadsheet Crosshair icon in the Firefox toolbar to adjust the guides. If the guides don't appear, check that the extension has access to the site and reload the sheet. Some services require sign-in or permission to view a workbook. [Check which workbook links are supported](https://luismica.github.io/spreadsheet-crosshair/).
 
-Privacy and permissions
-Site access lets the extension position guides. It uses tabs to recognise spreadsheet titles and addresses and switch to open workbooks. Storage keeps preferences and up to ten recent spreadsheets locally. Turn off Remember recent spreadsheets to clear the list and stop recording it. Allow private access to use temporary Global, Workbook and Worksheet settings. They follow you across private windows and disappear when you close the last one. Private sheets stay out of Recent. The extension sends no data to the developer and includes no adverts or analytics.
+**Make it yours**
 
-Independently maintained by LuMiCa Tools, based on Sheets Row Highlighter. Service names belong to their respective owners.
+- Open the movable settings panel and choose edge lines or filled highlights for each guide. **Selected** follows your selection. **Hovered** follows your pointer. CryptPad uses a toolbar popup.
+- Adjust colour, opacity, line thickness and pattern size.
+- Keep figures easy to read with **Selected area strength** and **Hovered area strength**. Each starts at 40%. Choose a filled highlight in **Hovered** to see its slider.
+- Choose whether the **Selected** guide stays visible while you drag to select a range.
+- Save preferences globally, by workbook or by worksheet.
+- Set keyboard shortcuts in Firefox to toggle or cycle each guide.
+- Switch to an open workbook or reopen up to 10 recent spreadsheets.
+- Follow your browser's language settings or choose one of 11 interface languages.
+
+**Privacy**
+
+Spreadsheet Crosshair draws guides over the grid and leaves spreadsheet values and formatting intact. It processes layout information on your device. Settings and recent workbook details stay in your browser. You can clear the list or turn off **Remember recent spreadsheets**.
+
+If you allow the extension to run in private windows, temporary guide settings carry across those windows and clear when you close the last one. Private spreadsheets stay out of Recent.
+
+The extension sends no data to the developer and includes no advertising or analytics.
+
+[Read the privacy policy](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+
+**Support**
+
+[Report an issue on GitHub](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+Free and open source under the MIT License.
+
+Independently maintained by LuMiCa Tools, based on Sheets Row Highlighter by matsu7089.
+
+Google Sheets is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
+
+Microsoft and Excel are trademarks of the Microsoft group of companies.

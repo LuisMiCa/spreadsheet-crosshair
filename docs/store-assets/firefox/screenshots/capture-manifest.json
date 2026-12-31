@@ -1,30 +1,32 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-27",
   "browser": "Firefox 162.0.2 Windows headless",
   "version": "1.2.1",
-  "package_sha256": "51b76fe7a058bc37581d0111ebe52804c26826a22d5538c2bd7e9dde5c523edd",
-  "source": "Signed-out public Zoho Sheet viewer, original packaged panel, viewport only",
+  "package_sha256": "bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770",
+  "source": "ONLYOFFICE DocSpace, Test measurements worksheet, signed-out guest in an isolated profile. Live extension panel and grid, viewport only.",
   "screenshots": [
     {
       "file": "01-firefox-live-guides.png",
-      "width": 1280,
-      "height": 800,
-      "caption": "Follow the selected row and column in blue and the pointer with patterned lines.",
-      "sha256": "0437f4503199b9bf09e2e56e9171abc8008437fef3720b01ebe2b43f807df4fb"
+      "width": 1440,
+      "height": 900,
+      "caption": "Follow the blue selection across the measurements while patterned lines track the pointer.",
+      "sha256": "c3e4635e0e75dc31c017a4cd37efe78df9d24b7ba6bcf9943d425de4eec74cd7",
+      "pointer": "Windows arrow added at K20 after capture."
     },
     {
       "file": "02-firefox-selected-settings.png",
-      "width": 1280,
-      "height": 800,
-      "caption": "Keep the selection readable with Selected area strength at 40%.",
-      "sha256": "1923db85efc8127c40d50259582df324419c24ec347b936cc17ac33a884d16f1"
+      "width": 1440,
+      "height": 900,
+      "caption": "Read the test time for sample DEMO-T013 with Selected area strength at 40%.",
+      "sha256": "1d9d53234819ae2e7c3df3610d4e9617ff8c88b86d3d7c063beee6b0b9b06cad"
     },
     {
       "file": "03-firefox-hovered-settings.png",
-      "width": 1280,
-      "height": 800,
-      "caption": "Set Hovered area strength independently for a filled crosshair.",
-      "sha256": "5477dfbc6b45b884d58aa22f67107375b60a98d58bc2bd07ff19c6055e07dc6c"
+      "width": 1440,
+      "height": 900,
+      "caption": "Compare the tolerance in orange with the selected density in blue. Adjust Hovered area strength independently.",
+      "sha256": "a5c2e0c1c9d14bb35ed342d8bcb30879ee4bad0aa805d3f6309a3111b9fa68ff",
+      "pointer": "Windows arrow added at K20 after capture."
     }
   ],
   "icons": {

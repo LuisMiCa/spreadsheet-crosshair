@@ -1,6 +1,6 @@
 {
   "checked": "2026-12-26",
-  "status": "hold for reviewer access",
+  "status": "Signed-out guide tests passed on six services. The Firefox gallery uses synthetic ONLYOFFICE data.",
   "version": "1.2.1",
   "head": "9733a8c951ad1d6a9204cb8f71e7fa55adeb739f",
   "origin_main": "9733a8c951ad1d6a9204cb8f71e7fa55adeb739f",
@@ -59,7 +59,7 @@
   "python_tests": 16,
   "website_check": true,
   "signed_out_zoho": "grid ready, context, settings and sliders",
-  "amo_upload": false,
+  "amo_upload": true,
   "incognito": "spanning",
   "baseline_120": {
     "tag": "v1.2.0",
@@ -118,5 +118,45 @@
   },
   "excel_homepage": "Signed-out Firefox 162.0.2 followed a homepage redirect and returned the default toolbar state. Firefox and Chrome fixtures covered the root, query, fragment, locale paths, loading editor and ready grid.",
   "prior_evidence": "Private windows, Zoho captures and focused ESR checks used the preceding session build. Only scripts/ToolbarAction.js changed in the runtime ZIPs.",
-  "build_commit": "b03b451dd4a9a75310b3764cff8560eee1c23c26"
+  "build_commit": "b03b451dd4a9a75310b3764cff8560eee1c23c26",
+  "guest_tests": {
+    "date": "2026-12-27",
+    "firefox": "desktop, isolated signed-out profile",
+    "package_sha256": "bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770",
+    "range_selection": [
+      "Google Sheets",
+      "Excel Online",
+      "ONLYOFFICE",
+      "CryptPad",
+      "WPS",
+      "Zoho Sheet"
+    ],
+    "sheet_switch": [
+      "Google Sheets",
+      "Excel Online",
+      "ONLYOFFICE",
+      "WPS"
+    ],
+    "wps_recheck": "Fresh signed-out Firefox profile. The preview and live grid labels showed Lumica Tools. The panel opened on the live grid."
+  },
+  "firefox_gallery": {
+    "editor": "ONLYOFFICE DocSpace",
+    "sheet": "Test measurements",
+    "manifest": "screenshots/capture-manifest.json",
+    "date": "2026-12-27",
+    "package_sha256": "bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770"
+  },
+  "amo_listing": {
+    "verified": "2026-12-31",
+    "url": "https://addons.mozilla.org/addon/spreadsheet-crosshair/",
+    "author": "LuMiCa Tools",
+    "version": "1.2.1",
+    "status": "public",
+    "review": "Tentative approval reported by the maintainer.",
+    "previews": 3,
+    "signed_xpi_bytes": 301306,
+    "signed_xpi_sha256": "77a5c6d72fcc799b4a03e51df0131e5364b452a1d62e6b5e86fd855a117fc531",
+    "signed_install": "Firefox 162.0.2, Windows, fresh profile. Active permanent installation and panel version verified before and after restart.",
+    "comparison": "All runtime files matched the submitted ZIP byte for byte except manifest.json, which matched after JSON parsing. Five signing files added in META-INF."
+  }
 }

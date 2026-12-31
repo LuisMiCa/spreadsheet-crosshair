@@ -1,6 +1,6 @@
-# Firefox desktop 1.2.1 candidate · 26 December 2026
+# Firefox desktop 1.2.1 release verification ? 31 December 2026
 
-**Private-window blocker resolved.** Submission remains on hold for [reviewer access](testing-instructions.md). The Firefox ID, permissions and 140.0 desktop minimum match the published package.
+**Private-window blocker resolved.** [Signed-out access](testing-instructions.md) worked for all six grids on 27 December 2026. The maintainer confirmed that the ONLYOFFICE gallery uses synthetic measurements. The public Zoho viewer is a separate test resource. The Firefox ID, permissions and 140.0 desktop minimum match the published package.
 
 ## Private browsing
 
@@ -16,7 +16,7 @@
 
 ### Candidate browser evidence
 
-Clean profiles and the public Zoho sheet, signed out, on Windows. The same runtime code ran on Firefox 140.0, 153.9.0 ESR, 162.0.2 and Chrome 159.0.8154.113. Temporary access was granted only to isolated profiles. The packages tested on 140 and ESR and the first fixture pass preceded final wording changes to PRIVACY.md. The Firefox 162 and Chrome 159 two-window tests used the preceding private-session ZIPs. The Zoho captures and focused ESR results also predate the Excel fix. Only scripts/ToolbarAction.js changed in the two runtime archives.
+Clean profiles and the public Zoho sheet, signed out, on Windows. The same runtime code ran on Firefox 140.0, 153.9.0 ESR, 162.0.2 and Chrome 159.0.8154.113. Temporary access was granted only to isolated profiles. The packages tested on 140 and ESR and the first fixture pass preceded final wording changes to PRIVACY.md. The Firefox 162 and Chrome 159 two-window tests used the preceding private-session ZIPs. The earlier Zoho tests and focused ESR results also predate the Excel fix. Only scripts/ToolbarAction.js changed in the two runtime archives.
 
 | Scenario | Result |
 | --- | --- |
@@ -36,7 +36,7 @@ In 1.2.0 the panel dispatched settings:scope in scripts/panel.js. scripts/backgr
 
 The release packager reproduced both unsigned browser ZIPs byte for byte from commit b03b451dd4a9a75310b3764cff8560eee1c23c26. The unsigned Firefox ZIP ships 93 entries. Compared with 1.2.0, 20 items changed or were added. These include the manifest, policy, eleven language catalogues, panel markup and code, guide model, editor, background router, ToolbarAction.js and new PrivateGuides.js. The Firefox ID, permissions and minimum stay stable. The Chrome manifest keeps its default private access mode. The shared runtime now treats incognito guide changes as temporary.
 
-Unsigned desktop candidate .DEV/amo121-excel/packages/spreadsheet-crosshair-1.2.1-firefox.zip, 272,879 bytes, SHA-256 bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770. The [reviewer source](source-build.md) reproduced the Firefox and Chrome archives byte for byte. No upload, release, signing or tag operation occurred.
+Unsigned desktop candidate .DEV/amo121-excel/packages/spreadsheet-crosshair-1.2.1-firefox.zip, 272,879 bytes, SHA-256 bdc6a2286c2fa585e7626c3337c5221538adc0b5c73b5db5cbe5527c0534c770. The [reviewer source](source-build.md) reproduced the Firefox and Chrome archives byte for byte. This checksum identifies the unsigned upload.
 
 ## Published 1.2.0 baseline only
 
@@ -75,7 +75,7 @@ See the [editor guide](../../../guides/editors.md) for frozen panes, RTL, print,
 
 The distinct MIT fork credits the original maintainer in LICENSE and NOTICE. Changes include new adapters, separate guides, controls, localisation, scopes and workbook navigation. THIRD_PARTY_NOTICES.md retains provider attribution and bundled ONLYOFFICE and CryptPad terms. Unmodified Coloris 0.26.0 JS and CSS match official tagged dist bytes. Links to the tagged readable source and distribution are in [reviewer notes](reviewer-notes-en.txt). Confirm marketing permission for the public sample separately from its accessibility.
 
-web-ext 10.10.0 lint on the actual ZIP produced **0 errors, 2 warnings, 0 notices**. No checks suppressed. A local web-ext update-cache permission message is unrelated to validation. Unknown minified metadata lists readable scripts/content/main.js, byte-checked against the tag. Local validation cannot establish AMO acceptance.
+web-ext 10.10.0 lint on the actual ZIP produced **0 errors, 2 warnings, 0 notices**. No checks suppressed. A local web-ext update-cache permission message is unrelated to validation. Unknown minified metadata lists readable scripts/content/main.js, byte-checked against the tag. The AMO upload also passed with two warnings and no errors.
 
 1. **KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION** — Android 140 predates built-in data consent on Android 142. Desktop Firefox supports the declaration at 140. Limit this submission to desktop. Reconsider Android separately. [Mozilla baseline](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/)
 2. **UNSAFE_VAR_ASSIGNMENT** — scripts/WorkbookList.js:17 sets innerHTML from a bundled template using a numeric ID and static WorkbookServices constants. Workbook names use textContent at line 209. No workbook or arbitrary page input was found in the interpolated HTML. No suppression or change needed for this warning.
@@ -87,9 +87,9 @@ Fresh Windows profiles were created under ignored scratch paths and removed. The
 | Evidence | Outcome |
 | --- | --- |
 | Direct | All 16 Python tests passed and the generated website is current. Desktop Firefox 162.0.2 and Chrome 159 each passed 12 groups with 7,198 assertions. Firefox 140.0 and 153.9.0 each passed five focused groups with 4,583 assertions. These are local fixtures. |
-| Direct packaged checks | [Private session tests](#private-browsing). Current desktop Firefox also loaded the public Zoho grid signed out in a normal window, opened the floating panel and verified both sliders at 0, 100 and 40. [Inspected captures](screenshots/README.md). |
+| Direct packaged checks | [Private session tests](#private-browsing). Current desktop Firefox also loaded the public Zoho grid signed out in a normal window, opened the floating panel and verified both sliders at 0, 100 and 40. The current Firefox ZIP supplied the three [ONLYOFFICE gallery captures](screenshots/README.md) on 27 December 2026. |
 | Earlier evidence | Firefox 1.2.0 minimum and ESR settings tests established the 40% defaults, also verified in the candidate's normal current Firefox panel. The maintainer's live account reports and public WPS evidence predate this submission. |
-| Outstanding | Other live editor routes, editable-only gestures, real CryptPad toolbar, non-Windows systems, AMO validation, slug/ID ownership, signed install, updates and approval. See [field guide](listing-fields.md). |
+| Outstanding | Additional sharing routes, the full CryptPad popup workflow, non-Windows systems, interactive permission prompts and a future AMO update. See the [field guide](listing-fields.md). |
 
 [Mozilla policy and field sources](mozilla-requirements.md) · [Clean source](source-build.md) · [Machine-readable summary](validation-results.json)
 
@@ -104,3 +104,12 @@ In a fresh Firefox 162.0.2 profile, the signed-out Excel homepage redirected to 
 The new toolbar tests cover the three private scopes, shortcuts, reset, invalid owners, raw identifier exclusion, concurrent private windows, session purge and stale snapshots. Panel tests cover supported scopes and disabled popup memory. During the first Chrome pass the privacy fixture failed its combined page-content assertion. Its four expected strings were present in the HTML. The exact cause was not established. It passed in isolation and in a full rerun. The generated copy was then rebuilt and checked independently. The initial full Firefox fixture navigation timed out before completion. A separate clean run passed all 12 groups. No shipped script or assertion was changed between these retries.
 
 Excel checks and the matching source ZIP are under ignored .DEV/amo121-excel/. The earlier materials under .DEV/amo121-session/, .DEV/amo121/ and .DEV/amo120/ are for historical comparison only.
+
+
+## Listed Firefox build
+
+On 31 December 2026 the maintainer reported tentative approval. Mozilla's [public listing](https://addons.mozilla.org/addon/spreadsheet-crosshair/) and [API](https://addons.mozilla.org/api/v5/addons/addon/spreadsheet-crosshair/) identify LuMiCa Tools, version 1.2.1, desktop Firefox 140.0 or later, three previews and a public file. The stable Gecko ID matches the candidate. The API reports no required data collection.
+
+Mozilla's signed XPI was 301,306 bytes with SHA-256 77a5c6d72fcc799b4a03e51df0131e5364b452a1d62e6b5e86fd855a117fc531. The hash matched the AMO file record. All 93 runtime entries matched the uploaded ZIP, with only serialisation differences in manifest.json. The five additional files were under META-INF.
+
+Marionette installed the signed XPI as a permanent extension in an isolated Windows Firefox 162.0.2 profile with normal signature enforcement. Firefox reported signed state 2 and the expected ID and version. The settings panel displayed 1.2.1 both before and after quitting and relaunching with the same profile. This test did not exercise the store permission dialog or a future update.

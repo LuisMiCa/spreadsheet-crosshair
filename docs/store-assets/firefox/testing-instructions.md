@@ -1,29 +1,30 @@
 # Access and test plan for desktop Firefox
 
-**Hold before submission.** Mozilla requires test instructions and credentials for any part that needs an account. There is no extension login. The policy does not prescribe one account per provider. Give a working route to each advertised integration, including editing gestures unavailable in viewers. [Submission guidelines](https://extensionworkshop.com/documentation/publish/add-on-policies/)
+**Signed-out access verified on 27 December 2026.** The six samples support cell selection and range dragging with version 1.2.1 in desktop Firefox. [Mozilla requires instructions and credentials for features that require a login](https://extensionworkshop.com/documentation/publish/add-on-policies/). The guide tests below work without accounts.
 
 ## Signed-out test
 
 1. In a clean desktop Firefox profile, load the Firefox ZIP temporarily via about:debugging → This Firefox. Grant the relevant sites and reload the Zoho Sheet viewer linked in the private reviewer notes. Wait for the grid and coloured toolbar icon. The published viewer worked signed out on 25 December 2026.
 2. Move over a different cell from C7. Look for dashed row and column lines alongside the selected row tint. Open the floating panel. In Selected try **Selected area strength** at 40%, 0% and 100%. Compare the centre with the surrounding fill. In Hovered click the centre cell of the diagram for a filled crosshair, then repeat with **Hovered area strength**. Return to 40%. Each slider controls only its own guide.
-3. On a disposable editable sheet, click a new cell, drag a range and scroll. Compare frozen panes, zoom and sheet changes. Check that the guide moves without changing values or formatting. In Scope click the circle to apply Workbook or Worksheet. Change colour, reload, compare another sheet, then Reset settings. Use a normal window.
+3. On a multi-sheet sample such as Google Sheets or Excel, click a new cell, drag a range and scroll. Compare frozen panes, zoom and sheet changes. Check that the guide moves without changing values or formatting. In Scope click the circle to apply Workbook or Worksheet. Change colour, reload, compare another sheet, then Reset settings. Use a normal window.
 4. Open Recent / Open and check Open switching. Try Remove, Clear and turning off Remember recent spreadsheets. Use Firefox Add-ons and themes → gear → Manage Extension Shortcuts to assign a guide action and try it. The idle toolbar and Services can be explored on an ordinary tab without signing in.
 
-The public viewer worked signed out. The [private-session evidence](audit.md#private-browsing) includes live workbook controls, scope changes, reload, a second private window and cleanup. Live editing, private keyboard dispatch and the full Recent / Open sequence still need reviewer checks. The public sample can change. Replace a missing sample before submission.
+## Signed-out access checks
 
-## Access to prepare
+In a fresh Firefox profile with the unsigned package, cell selection and dragging a range worked on all six grids. The selection guides followed the range. Testing the extension requires no changes to the samples. For typing checks, entries were cancelled with Escape and the original contents verified.
 
-| Editor | Route to supply or verify in a fresh signed-out profile |
+| Service | Steps and observed limits |
 | --- | --- |
-| Google Sheets | Use a synthetic ordinary docs.google.com/spreadsheets/d/ workbook with anonymous selection if permitted. Published /d/e/ pages lack the supported editor. Supply a dedicated test login if needed. |
-| Microsoft Excel Online | Prepare a sample .xlsx via OneDrive or SharePoint. Confirm the share opens the actual Excel editor and permits selection in its frame. Provide a disposable Microsoft test account for sign-in gates. |
-| ONLYOFFICE DocSpace | Use a hosted tenant on *.onlyoffice.com and an editable sample via /doceditor?fileId=… with a guest role or test account. Confirm the spreadsheet frame loads. |
-| CryptPad | Try creating a guest sheet on cryptpad.fr/sheet/ and opening its sandbox. Check the native popup and scroll restoration. If necessary use a separate test account with access via its drive. Keep document keys out of notes and reports. |
-| Zoho Sheet | Use the public sample above. Supply a dedicated editable workbook if the viewer restricts selection or editing checks. Test the specific regional host offered. |
-| WPS Sheets | Try a disposable shared sheet on eu.wps.com or global.wps.com. Confirm the live grid opens after redirects. A launcher or generic preview alone is insufficient. Supply test access when required. |
+| Google Sheets | Use the regular editor. Switch between Orders and Parts inventory. Signed-out typing worked. |
+| Excel Online | Wait for the embedded Excel grid in OneDrive. Switch between Sheet1 and Sheet3. Signed-out typing worked. |
+| ONLYOFFICE DocSpace | Wait for the grid and cancel the collaboration name prompt. Switch between Parts inventory and Test measurements. Signed-out typing worked. |
+| CryptPad | Wait until the embedded editor accepts clicks. Drag a range on Sheet1. Settings use the native toolbar popup. The selection worked after loading. The full popup workflow still needs a manual check. |
+| WPS Sheets | Use the live /l/ link. Close Sign In and Edit with ×. Drag a range, switch worksheets and toggle Selected guides. Guest typing was blocked. After the profile update the preview and live grid labels both showed Lumica Tools. |
+| Zoho Sheet | The published viewer supports selection, dragging and guide controls. It has one worksheet. Use another sample for worksheet switching. |
 
-The extension can operate without a provider login wherever a supported live grid is accessible. Prior service reports do not establish that each guest path works today. For each gap, use provider-permitted least-privilege test access with synthetic data, no billing or personal files. Verify from a second clean profile without a maintainer approval prompt, one-time code or existing session. Use private AMO Notes for Reviewers for test details only. If a provider forbids shared logins, arrange a permitted guest route or ask Mozilla how to proceed. Keep access available through review, then retire it. Recheck access on updates.
+The maintainer created the five guest workbooks with synthetic data using Codex. Zoho provides the sixth sample as a public viewer. The Firefox gallery shows only the ONLYOFFICE sample.
 
+Keep the copy-ready notes and six URLs in the ignored local folder identified in the [field guide](listing-fields.md). Anyone with an edit link may be able to change a sample. Use disposable data and keep links available through review. Recheck signed out after replacing any link. The [private-session evidence](audit.md#private-browsing) covers reloads, a second private window and cleanup. Private shortcuts and the full Recent / Open sequence still need reviewer checks.
 
 ## Private-window check
 
