@@ -24,7 +24,9 @@ cd spreadsheet-crosshair
 There are no runtime dependencies to install. JavaScript and CSS are shipped
 directly. Load the directory using **Load unpacked** in Chrome, Microsoft Edge or
 Brave.
-For Firefox, use Python 3.10 or later to build the Firefox ZIP and load it as a
+
+For the signed release, use [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/).
+To test local changes in Firefox, use Python 3.10 or later to build the Firefox ZIP and load it as a
 temporary add-on at `about:debugging#/runtime/this-firefox`:
 
 ```sh
@@ -34,7 +36,7 @@ python tools/package.py --browser firefox
 Firefox removes temporary add-ons when it restarts. To test across restarts,
 follow the [persistent installation instructions](guides/installation.md#firefox-persistent-installation-for-testing)
 for Developer Edition or Nightly. The [GitHub installation guide](guides/installation.md#install-from-github)
-also explains release packages and signed Firefox builds.
+also explains how to load unsigned release packages.
 
 Reload the extension and the spreadsheet tab after making changes. See the [editor guide](guides/editors.md), [settings guide](guides/settings.md)
 and [live testing instructions](guides/development.md#live-testing-and-zoom).

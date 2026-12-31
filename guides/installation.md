@@ -2,7 +2,7 @@
 
 # Installation
 
-[Chrome Web Store](#install-from-the-chrome-web-store) · [GitHub downloads](#install-from-github) · [Firefox](#firefox-temporary-installation) · [Build from source](#building-from-source)
+[Chrome Web Store](#install-from-the-chrome-web-store) · [Firefox Add-ons](#install-from-firefox-add-ons) · [GitHub downloads](#install-from-github) · [Build from source](#building-from-source)
 
 ## Browser compatibility
 
@@ -36,6 +36,17 @@ generally take a few months to become trusted. The warning alone is not a malwar
 verdict. Review the extension's permissions and source when deciding whether to
 install it. See
 [Google's explanation](https://support.google.com/chrome/answer/2664769?hl=en#zippy=%2Cinstall-with-enhanced-protection).
+
+## Install from Firefox Add-ons
+
+1. Open [Spreadsheet Crosshair on Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/) in desktop Firefox 140 or later.
+2. Click **Add to Firefox**, review the requested permissions and confirm the installation.
+3. Open or reload a supported spreadsheet. Click the extension icon in the Firefox
+   toolbar to adjust the guides. If needed, grant access to the editor and reload the sheet.
+
+The signed extension stays installed across restarts. Firefox handles updates
+when automatic updates are enabled. To use the guides in private windows, enable
+**Run in Private Windows** in the extension's settings in Add-ons Manager.
 
 ## Install from GitHub
 
@@ -74,7 +85,7 @@ window in that browser profile closes.
 
 ### Firefox: temporary installation
 
-The current `-firefox.zip` release package is unsigned and can be loaded for
+The `-firefox.zip` package is unsigned and can be loaded for
 testing in ordinary Firefox:
 
 1. Download the `-firefox.zip` package and leave it zipped.
@@ -86,8 +97,8 @@ testing in ordinary Firefox:
 
 **Firefox removes temporary add-ons when it restarts.** Repeat steps 2–3 after
 each restart. Using **Load Temporary Add-on** has this behavior in Developer
-Edition and Nightly too. For a persistent installation, use one of the following
-methods.
+Edition and Nightly too. For everyday use, install the signed extension from
+[Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/).
 
 ### Firefox: persistent installation for testing
 
@@ -109,18 +120,11 @@ Use **Install Add-on From File** for this method. Loading the same build through
 `about:debugging` still creates a temporary installation. The Firefox package
 already includes the fixed add-on ID needed for persistent testing.
 
-### Firefox: signed GitHub releases
+### Firefox: signed release
 
-A **Mozilla-signed XPI** can stay installed in ordinary Firefox even before the
-extension has a public Firefox Add-ons listing. The maintainer can obtain signing
-for self-distribution through Mozilla's **unlisted** channel and publish that XPI
-as a GitHub release asset.
-
-When a signed XPI is provided, download it, open `about:addons`, and choose
-**gear menu → Install Add-on From File**. Select the signed XPI and accept the
-prompts. This is the recommended persistent installation for ordinary Firefox;
-it uses the browser's normal signature checks. The Firefox ZIP provided here is
-unsigned. Updates from GitHub are installed manually.
+The Firefox ZIP on GitHub is an unsigned test build. For the signed release,
+install from [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/). If you previously used a
+temporary copy, remove it in `about:debugging` before installing the listed version.
 
 ### Building from source
 

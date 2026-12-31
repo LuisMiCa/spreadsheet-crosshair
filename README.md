@@ -4,7 +4,7 @@ Follow a row across a wide table or a column down a long sheet without losing
 your place. One guide tracks your selection and a second follows your pointer.
 Neither changes the values or formatting in your spreadsheet.
 
-[**Install from the Chrome Web Store**](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) · [GitHub releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases) · [Watch the one-minute demo](https://luismica.github.io/spreadsheet-crosshair/#demo) · [Website](https://luismica.github.io/spreadsheet-crosshair/)
+[**Install from the Chrome Web Store**](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) · [**Install from Firefox Add-ons**](https://addons.mozilla.org/addon/spreadsheet-crosshair/) · [GitHub releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases) · [Watch the one-minute demo](https://luismica.github.io/spreadsheet-crosshair/#demo) · [Website](https://luismica.github.io/spreadsheet-crosshair/)
 
 [![Spreadsheet Crosshair in Google Sheets with a purple crosshair around G8 and separate lines at the pointer](docs/store-assets/chrome/screenshots/01-overview.png)](docs/store-assets/chrome/screenshots/01-overview.png)
 
@@ -17,7 +17,7 @@ Works with **Google Sheets**, **Microsoft Excel Online**, **ONLYOFFICE DocSpace*
 
 ## Get started
 
-1. Install in **Chrome**, **Edge** or **Brave** from the [Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp). In **Firefox**, use the [temporary installation steps](guides/installation.md#firefox-temporary-installation) after each restart.
+1. Install in **Chrome**, **Edge** or **Brave** from the [Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp). In **Firefox** 140 or later, install from [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/).
 2. Open or reload a spreadsheet. Select a cell, then move your pointer to another row. The filled row follows your selection and patterned lines follow your pointer.
 3. Click the coloured extension icon to open settings. Choose **Selected** or **Hovered**, then click a cell in the diagram for a filled highlight or an edge for a line.
 

@@ -69,6 +69,10 @@
     menuButton.click()
     menu.querySelector('[href="#screenshots"]').click()
     assert(menu.hidden, 'Selecting a section closes the mobile menu')
+    const firefoxListing = 'https://addons.mozilla.org/addon/spreadsheet-crosshair/'
+    for (const section of ['.hero-actions', '.setup-actions', '.installation-guide']) {
+      assert(doc.querySelector(section + ' a[href="' + firefoxListing + '"]'), 'Firefox listing linked from ' + section)
+    }
     for (const details of doc.querySelectorAll('.installation-guide')) details.querySelector('summary').click()
     assert([...doc.querySelectorAll('.installation-guide')].every(details => details.open) &&
       doc.getElementById('install').textContent.includes('Load Temporary Add-on') &&
