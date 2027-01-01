@@ -16,9 +16,17 @@ class WpsSdkGeometry {
   }
 
   static snapshot(app, point, root = document) {
+    const sheet = app?.getActiveSheet?.()
+    // AirPage and other non-grid views can leave the previous canvas mounted.
+    // WPS also reports isGridSheet() === false before it knows the sheet type.
+    const type = sheet?.getSheetType?.()
+    if (type && sheet.isGridSheet?.() === false) return { nonGrid: true }
+    if (type === 'xlEtDataBaseSheet' || type === 'xlEtDashBoardSheet' ||
+        type === 'xlDbDashBoardSheet' || type === 'xlEtAppSheet' ||
+        type === 'xlEtFlexPaperSheet' || type === 'xlEtWorkbenchSheet') return { nonGrid: true }
     const grid = root.getElementById('et_grid'), canvas = root.getElementById('et_canvas')
     if (!grid || !(canvas instanceof HTMLCanvasElement) || !grid.contains(canvas)) return null
-    const sheet = app?.getActiveSheet?.(), sheetView = app?.getActiveSheetView?.()
+    const sheetView = app?.getActiveSheetView?.()
     if (!sheet?.getIsComplete?.() || !sheetView || app.getLayoutRtl?.() || sheetView.isPaginatePreviewOn?.()) return null
     const layout = app.getRender?.()?.getGridLayout?.(), coordination = layout?.getCoordination?.()
     if (!coordination || !Array.isArray(layout._areas_grid) || layout._areas_grid.length > 16) return null

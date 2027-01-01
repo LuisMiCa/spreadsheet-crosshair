@@ -204,7 +204,35 @@
     assert(!locator.getSheetContainer() && visible('active').length === 0, 'RTL layouts fail closed')
     rtl = false; paginate = true; await notify()
     assert(!locator.getSheetContainer(), 'Print preview does not produce regular grid guides')
-    paginate = false; ready = false; await notify()
+    paginate = false
+    const nonGrid = () => {
+      let result = false
+      runtimeListeners.forEach(listener => listener({ type: 'wps:non-grid' }, {}, value => { result = value }))
+      return result
+    }
+    sheetType = 'anotherNonGridType'
+    await notify()
+    assert(nonGrid(), 'The native WPS grid check handles a new non-grid type')
+    const isGridSheet = sheet.isGridSheet
+    delete sheet.isGridSheet
+    for (const type of ['xlEtDataBaseSheet', 'xlEtDashBoardSheet', 'xlDbDashBoardSheet',
+      'xlEtAppSheet', 'xlEtWorkbenchSheet', 'xlEtFlexPaperSheet']) {
+      sheetType = type
+      await notify()
+      assert(nonGrid() && !SheetContext.read(locator) && !visible('active').length && !visible('hover').length,
+        type + ': the non-grid sheet takes precedence over a stale worksheet canvas')
+    }
+    const grid = document.getElementById('et_grid')
+    const container = grid.parentNode, following = grid.nextSibling
+    grid.remove()
+    await notify()
+    assert(nonGrid(), 'The app view remains identifiable after WPS removes the grid')
+    container.insertBefore(grid, following)
+    sheet.isGridSheet = isGridSheet
+    sheetType = null
+    ready = false; await notify()
+    assert(!nonGrid(), 'An unknown type during loading does not disable a worksheet')
+    sheetType = 'xlWorksheet'
     assert(!SheetContext.read(locator), 'Loading grids do not report false readiness')
     ready = true; await notify()
     assert(SheetContext.read(locator)?.provider === 'wps', 'The adapter recovers when the grid becomes ready')

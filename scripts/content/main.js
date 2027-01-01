@@ -16,6 +16,7 @@ extensionContext.claimRoot(appContainer, previous => previous.style.display === 
     !!previous.querySelector(':scope > div[data-layer="active"], :scope > div[data-layer="hover"]')))
 document.body.appendChild(appContainer)
 const locator = SheetContext.createLocator()
+const wpsLocator = typeof WpsActiveCellLocator !== 'undefined' && locator instanceof WpsActiveCellLocator ? locator : null
 const app = new RowHighlighterApp(appContainer, locator)
 // The browser-owned content stylesheet disappears on Firefox disable. Default
 // to hidden without it, including when the old script sandbox cannot clean up.
@@ -69,7 +70,9 @@ const watchTabs = () => {
 const refreshContext = (force = false) => {
   if (!extensionContext.available || !pageActive) return
   const next = SheetContext.read(locator)
-  const key = JSON.stringify(next)
+  // The start popup must also refresh when WPS finishes loading a non-grid
+  // view. Both that view and an unfinished worksheet lack an editor context.
+  const key = wpsLocator?.nonGrid ? 'wps:non-grid' : JSON.stringify(next)
   if (force || contextKey !== key) {
     const changed = contextKey !== key
     if (sheetContext?.bookKey !== next?.bookKey || sheetContext?.tabKey !== next?.tabKey) {
@@ -304,8 +307,16 @@ extensionContext.watch(() => chrome.runtime.onMessage, (message, _sender, sendRe
     if (locator instanceof ZohoActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
     return
   }
+  if (message.type === 'wps:non-grid') {
+    // Only the editor frame can identify the active WPS sheet type.
+    if (wpsLocator) {
+      refreshContext()
+      if (wpsLocator?.nonGrid) sendResponse(true)
+    }
+    return
+  }
   if (message.type === 'wps:document-changed') {
-    if (typeof WpsActiveCellLocator !== 'undefined' && locator instanceof WpsActiveCellLocator) { updateHighlight(); sendResponse({ ok: true }) }
+    if (wpsLocator) { updateHighlight(); sendResponse({ ok: true }) }
     return
   }
   if (message.type === 'private:changed') {

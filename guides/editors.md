@@ -109,6 +109,10 @@ Workbook override with Selected off if you prefer WPS's own selection highlighti
 Guides are drawn above the native grid. In same-origin shared viewers, settings
 open above the outer toolbar and continue to control the embedded spreadsheet.
 
+Data tables, dashboards and application (AirPage) sheets use their own views.
+On these tabs the toolbar opens the start page. Switch back to a normal worksheet
+to use the guides.
+
 The adapter reads WPS's native cell hit test and per-pane layout, including
 variable row/column sizes, merged cells, hidden columns, zoom, and frozen panes.
 It leaves the native selection and document data alone. A small geometry snapshot

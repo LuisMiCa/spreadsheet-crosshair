@@ -92,6 +92,11 @@ class ToolbarAction {
     const tab = await this.extension.tabs.get(tabId)
     if (!ToolbarAction.matchesURL(tab.url, this.extension.runtime.getManifest())) return 'default'
     if (tab.status === 'loading') return 'loading'
+    if (WpsLinks.isEditorURL(tab.url)) {
+      try {
+        if (await this.extension.tabs.sendMessage(tabId, { type: 'wps:non-grid' }) === true) return 'default'
+      } catch { /* The editor may still be starting or awaiting a reload. */ }
+    }
     const key = ToolbarAction.reloadKey(tabId)
     let reason = this.reloadNotices.get(tabId)
     if (!reason && !this.connectedTabs.has(tabId)) {

@@ -68,6 +68,7 @@
         if (message.type === 'guides:shortcut') { harness.guideShortcutFrames.push({ tabId, ...options }); return { ok: true } }
         if (message.type === 'cryptpad:document-changed') { harness.metadataRefreshes.push(tabId); return { ok: true } }
         if (message.type === 'zoho:document-changed') { harness.zohoRefreshes.push(tabId); return { ok: true } }
+        if (message.type === 'wps:non-grid') return harness.wpsNonGrid === true
         if (message.type === 'wps:document-changed') { harness.wpsRefreshes.push(tabId); return { ok: true } }
         const context = structuredClone(harness.tabs.get(tabId))
         if (message.type === 'sheet:title') return context?.bookName
@@ -534,6 +535,17 @@
       'WPS preview settings are sent to the owning spreadsheet frame')
     await api.tabs.onUpdated.emit(5, { url: 'https://eu.wps.com/l/another-workbook-1234?readonly=true' })
     assert(harness.wpsRefreshes.at(-1) === 5, 'URL-only WPS navigation refreshes document context')
+    harness.tabs.set(5, null)
+    harness.tabDetails.set(5, { url: 'https://global.wps.com/l/shared-workbook-1234', status: 'complete' })
+    harness.wpsNonGrid = true
+    assert((await request({ type: 'panel:open', tabId: 5 })).idleState === 'default',
+      'WPS data tables, dashboards and app sheets open the normal start page')
+    harness.wpsNonGrid = false
+    assert((await request({ type: 'panel:open', tabId: 5 })).idleState === 'loading',
+      'A WPS grid still starting on the same share keeps its loading message')
+    harness.tabs.set(5, wpsContext)
+    assert((await request({ type: 'panel:open', tabId: 5 })).opened,
+      'Returning to a WPS worksheet on the same URL reopens settings')
     const popupContext = { ...cryptpadContext, frameId: 12 }
     harness.tabs.set(6, popupContext)
     await toolbar.refresh(6)

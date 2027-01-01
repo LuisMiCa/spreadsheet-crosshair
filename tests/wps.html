@@ -75,7 +75,10 @@
             col: find(columns, (x - screen.left + logical.left) / zoom) }
         },
       }
+      let sheetType = 'xlWorksheet'
       const sheet = {
+        getSheetType: () => sheetType,
+        isGridSheet: () => sheetType === 'xlWorksheet',
         getIsComplete: () => ready, getStId: () => sheetId, getName: () => sheetName,
         getMergeCells: (row, col) => merged && row >= merged.rowFrom && row <= merged.rowTo &&
           col >= merged.colFrom && col <= merged.colTo ? [merged] : [],

@@ -6,6 +6,7 @@
 class WpsActiveCellLocator {
   changeEvent = 'spreadsheet-crosshair:wps-changed'
   _requestId = 0
+  nonGrid = false
   _snapshot = null
   _measurement = null
 
@@ -14,7 +15,7 @@ class WpsActiveCellLocator {
   _read(point) {
     const measurement = SheetGeometry._frame
     if (!point && measurement && this._measurement === measurement) return this._snapshot
-    let result = null
+    let result = null, nonGrid = false
     const id = ++this._requestId
     const validRect = rect => rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) &&
       rect.width >= 0 && rect.height >= 0 && Math.abs(rect.x) < 1e7 && Math.abs(rect.y) < 1e7 && rect.width < 1e7 && rect.height < 1e7
@@ -22,7 +23,9 @@ class WpsActiveCellLocator {
       try {
         if (typeof event.detail !== 'string' || event.detail.length > 65536) return
         const data = JSON.parse(event.detail)
-        if (data.id !== id || data.gridId !== 'et_grid' || !validRect(data.viewport) ||
+        if (data.id !== id) return
+        if (data.nonGrid === true) { nonGrid = true; return }
+        if (data.gridId !== 'et_grid' || !validRect(data.viewport) ||
           !Array.isArray(data.selected) || data.selected.length > 128 ||
           !data.selected.every(rect => validRect(rect) && validRect(rect.clip)) || !SheetGeometry.validSelectionGroups(data) ||
           (data.hovered && (!validRect(data.hovered) || !validRect(data.hovered.clip))) ||
@@ -37,7 +40,11 @@ class WpsActiveCellLocator {
         detail: JSON.stringify({ id, ...(point ? { point } : {}) }),
       }))
     } finally { document.removeEventListener('spreadsheet-crosshair:wps-geometry-response', receive) }
-    if (!point) { this._snapshot = result; this._measurement = measurement }
+    if (!point) {
+      this.nonGrid = nonGrid
+      this._snapshot = result
+      this._measurement = measurement
+    }
     return result
   }
 
