@@ -2,13 +2,15 @@
 
 ## GitHub release notes
 
-In private windows, the CryptPad settings popup now remembers the selected guide and scroll position when you reopen it in the same tab.
+Fixed an issue in private windows where switching worksheets while a save was in progress could show the previous sheet’s guide settings.
 
-The toolbar opens the start page on WPS data tables, dashboards and AirPage tabs. Switch back to a worksheet to use the guides.
+Fixed a CryptPad issue in private windows where reopening the settings popup in the same tab reset the selected guide and scroll position.
+
+Fixed the “Spreadsheet not ready yet” message on WPS data tables, dashboards and AirPage tabs. The toolbar now opens the start page on those tabs.
 
 Closing several tabs while their toolbar icons load no longer triggers a missing-tab warning in Chrome.
 
-The pattern spacing hint now explains how the slider changes the length of the black and white segments along cell borders.
+The Pattern spacing hint now explains how the slider changes the length of the black and white segments along cell borders.
 
 If you're updating from Chrome Web Store 1.2.0, you also get temporary Incognito guide settings. Allow Incognito access to share those settings across Incognito windows until you close the last one. The Excel home page now opens the start page immediately.
 

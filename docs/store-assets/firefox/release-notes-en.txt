@@ -1,5 +1,7 @@
-In private windows, the CryptPad settings popup now remembers the selected guide and scroll position when you reopen it in the same tab.
+Fixed an issue in private windows where switching worksheets while a save was in progress could show the previous sheet’s guide settings.
 
-The toolbar opens the start page on WPS data tables, dashboards and AirPage tabs. Switch back to a worksheet to use the guides.
+Fixed a CryptPad issue in private windows where reopening the settings popup in the same tab reset the selected guide and scroll position.
 
-The pattern spacing hint now explains how the slider changes the length of the black and white segments along cell borders.
+Fixed the “Spreadsheet not ready yet” message on WPS data tables, dashboards and AirPage tabs. The toolbar now opens the start page on those tabs.
+
+The Pattern spacing hint now explains how the slider changes the length of the black and white segments along cell borders.
