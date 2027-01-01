@@ -1,0 +1,40 @@
+無論是橫向查看寬表格中的一整列，還是沿著同一欄往下讀，都能輕鬆對準位置。選取儲存格，即可醒目提示所在的列、欄或兩者。想比較兩個數值時，只要將滑鼠游標移到第二個數值上，第一個數值仍會保持醒目提示。
+
+**相容性**
+
+Spreadsheet Crosshair 適用於 Firefox 140 以上版本的桌面瀏覽器，支援 Google Sheets™、Microsoft Excel Online、代管版 ONLYOFFICE DocSpace、cryptpad.fr 上的 CryptPad、Zoho Sheet，以及 eu.wps.com 或 global.wps.com 上的 WPS Sheets。
+
+開啟試算表，點選 Firefox 工具列上的 Spreadsheet Crosshair 圖示即可調整輔助線。如果沒有顯示輔助線，請確認擴充套件有權存取該網站，再重新載入工作表。部分服務需要登入或取得活頁簿的檢視權限。[查看支援的活頁簿連結](https://luismica.github.io/spreadsheet-crosshair/)。
+
+**自訂設定**
+
+- 開啟可移動的設定面板，為每組輔助線選擇沿著儲存格邊緣畫線，或以填色方式醒目提示。「**選取**」會跟著選取範圍移動，「**游標**」則會跟著滑鼠游標移動。在 CryptPad 中，設定會顯示在工具列的彈出式視窗中。
+- 調整顏色、不透明度、線條粗細和圖樣大小。
+- 分別調整「**選取範圍的醒目提示強度**」和「**游標下方儲存格的醒目提示強度**」，讓數字更容易閱讀。兩者的預設值都是 40%。在「**游標**」中選擇填色後，就會看到第二個滑桿。
+- 選擇拖曳滑鼠選取範圍時，是否持續顯示「**選取**」輔助線。
+- 儲存全域偏好設定，也可以為個別活頁簿或工作表另存設定。
+- 在 Firefox 設定鍵盤快速鍵，分別顯示或隱藏每組輔助線，或依序切換顯示模式。
+- 切換到已開啟的活頁簿，或重新開啟最近使用的試算表，最多可保留 10 筆記錄。
+- 沿用瀏覽器的語言設定，或從 11 種介面語言中選擇一種。
+
+**隱私權**
+
+Spreadsheet Crosshair 在格線上方繪製輔助線，不會變更儲存格的值或格式。工作表的版面配置資訊都在你的裝置上處理。偏好設定和最近使用的活頁簿資訊都留在瀏覽器中。你可以清空清單或關閉「**記住最近使用的試算表**」。
+
+如果你允許擴充套件在隱私視窗中執行，所有隱私視窗會共用一組暫時的輔助線設定。關閉最後一個隱私視窗時，這些設定就會清除。在隱私視窗中開啟的試算表不會出現在「最近」清單中。
+
+本擴充套件不會傳送任何資料給開發者，也不含廣告或使用情況分析工具。
+
+[閱讀隱私權政策](https://luismica.github.io/spreadsheet-crosshair/privacy/)。
+
+**支援**
+
+[在 GitHub 上回報問題](https://github.com/LuisMiCa/spreadsheet-crosshair/issues)。
+
+本擴充套件免費且開放原始碼，採用 MIT 授權條款。
+
+本專案由 LuMiCa Tools 獨立維護，以 matsu7089 開發的 Sheets Row Highlighter 為基礎。
+
+Google Sheets 是 Google LLC 的商標。使用此商標須遵守 Google Permissions 的規定。
+
+Microsoft 和 Excel 是 Microsoft 集團旗下公司的商標。

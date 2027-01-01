@@ -1,0 +1,40 @@
+Segui le righe nelle tabelle molto larghe e scorri le colonne più lunghe senza perdere il segno. Seleziona una cella per evidenziarne la riga, la colonna o entrambe. Per confrontare due valori, sposta il puntatore sul secondo: il primo rimane evidenziato.
+
+**Compatibilità**
+
+Spreadsheet Crosshair funziona su Firefox 140 o versioni successive per computer con Google Sheets™, Microsoft Excel Online, la versione ospitata di ONLYOFFICE DocSpace, CryptPad su cryptpad.fr, Zoho Sheet e WPS Sheets su eu.wps.com o global.wps.com.
+
+Apri un foglio di calcolo e fai clic sull’icona di Spreadsheet Crosshair nella barra degli strumenti di Firefox per regolare le guide. Se non compaiono, verifica che l’estensione abbia accesso al sito e ricarica il foglio. Alcuni servizi richiedono l’accesso con un account o l’autorizzazione a visualizzare il file. [Verifica quali link ai file sono supportati](https://luismica.github.io/spreadsheet-crosshair/).
+
+**Personalizzazione**
+
+- Apri il pannello delle impostazioni e spostalo dove preferisci. Per ogni guida puoi scegliere tra linee lungo i bordi delle celle e uno sfondo colorato. La guida **Selezione** segue la selezione, mentre la guida **Puntatore** segue il puntatore. In CryptPad le impostazioni si aprono in una finestra a comparsa nella barra degli strumenti.
+- Regola il colore, l’opacità, lo spessore delle linee e le dimensioni del motivo.
+- Per leggere meglio i valori, regola i cursori **Intensità nella selezione** e **Intensità nella cella sotto il puntatore**. Entrambi sono impostati inizialmente al 40%. Per visualizzare il secondo cursore, scegli uno sfondo colorato in **Puntatore**.
+- Scegli se mantenere visibile la guida **Selezione** mentre trascini il puntatore per selezionare un intervallo.
+- Salva le preferenze per tutti i file, per un singolo file o per un foglio specifico.
+- Imposta scorciatoie da tastiera in Firefox per mostrare o nascondere ciascuna guida o passare da una modalità all’altra.
+- Passa a un file aperto o riapri fino a 10 fogli di calcolo recenti.
+- Usa la lingua del browser o scegli una delle 11 lingue dell’interfaccia.
+
+**Privacy**
+
+Spreadsheet Crosshair sovrappone le guide alla griglia senza modificare i valori o la formattazione delle celle. Le informazioni sulla disposizione del foglio vengono elaborate sul tuo dispositivo. Le impostazioni e i dati dei file recenti rimangono nel browser. Puoi cancellare l’elenco o disattivare l’opzione **Ricorda i fogli di calcolo recenti**.
+
+Se autorizzi l’estensione a funzionare nelle finestre anonime, queste condividono le impostazioni temporanee delle guide. Le impostazioni vengono eliminate quando chiudi l’ultima finestra anonima. I fogli di calcolo aperti in modalità anonima non compaiono in «Recenti».
+
+L’estensione non invia dati allo sviluppatore e non contiene pubblicità né strumenti di analisi dell’utilizzo.
+
+[Leggi l’informativa sulla privacy](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+
+**Assistenza**
+
+[Segnala un problema su GitHub](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+Estensione gratuita e open source con licenza MIT.
+
+LuMiCa Tools cura il progetto in modo indipendente, a partire da Sheets Row Highlighter di matsu7089.
+
+Google Sheets è un marchio di Google LLC. L’uso del marchio è soggetto alle condizioni di Google Permissions.
+
+Microsoft ed Excel sono marchi del gruppo di società Microsoft.

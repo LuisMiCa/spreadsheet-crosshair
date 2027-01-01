@@ -1,0 +1,40 @@
+Suivez une ligne d’un bout à l’autre d’un tableau très large ou parcourez une longue colonne sans perdre le fil. Sélectionnez une cellule pour mettre en évidence sa ligne, sa colonne ou les deux. Pour comparer deux chiffres, survolez le second sans perdre le premier de vue.
+
+**Compatibilité**
+
+Spreadsheet Crosshair fonctionne avec Firefox 140 ou version ultérieure sur ordinateur et prend en charge Google Sheets™, Microsoft Excel Online, la version hébergée de ONLYOFFICE DocSpace, CryptPad sur cryptpad.fr, Zoho Sheet et WPS Sheets sur eu.wps.com ou global.wps.com.
+
+Ouvrez une feuille de calcul et cliquez sur l’icône de Spreadsheet Crosshair dans la barre d’outils de Firefox pour régler les repères. Si les repères ne s’affichent pas, vérifiez que l’extension a accès au site, puis rechargez la feuille. Certains services exigent une connexion ou une autorisation pour consulter un classeur. [Consultez les liens de classeurs pris en charge](https://luismica.github.io/spreadsheet-crosshair/).
+
+**Personnalisation**
+
+- Ouvrez le panneau de réglages et placez-le où vous le souhaitez. Pour chaque repère, choisissez des lignes le long des bordures des cellules ou un fond coloré. Le repère **Sélection** suit votre sélection et le repère **Survol** suit le pointeur. Dans CryptPad, les réglages s’affichent dans une fenêtre contextuelle de la barre d’outils.
+- Réglez la couleur, l’opacité, l’épaisseur des lignes et la taille du motif.
+- Pour faciliter la lecture des chiffres, ajustez les curseurs **Intensité dans la sélection** et **Intensité dans la cellule survolée**. Tous deux sont réglés sur 40 % par défaut. Pour afficher le second curseur, choisissez un fond coloré dans l’onglet **Survol**.
+- Choisissez de garder ou de masquer le repère **Sélection** lorsque vous faites glisser le pointeur pour sélectionner une plage.
+- Enregistrez vos préférences pour tous les classeurs, pour un classeur ou pour une feuille en particulier.
+- Définissez des raccourcis clavier dans Firefox pour afficher ou masquer chaque repère ou passer d’un mode à l’autre.
+- Passez à un classeur ouvert ou rouvrez jusqu’à 10 feuilles de calcul récentes.
+- Utilisez la langue du navigateur ou choisissez l’une des 11 langues de l’interface.
+
+**Vie privée**
+
+Spreadsheet Crosshair superpose les repères à la grille sans modifier les valeurs ni la mise en forme des cellules. Les informations de mise en page sont traitées sur votre appareil. Les réglages et les informations sur les classeurs récents restent dans votre navigateur. Vous pouvez effacer la liste ou désactiver l’option **Mémoriser les feuilles de calcul récentes**.
+
+Si vous autorisez l’extension à fonctionner dans les fenêtres de navigation privée, ces fenêtres partagent les réglages temporaires des repères. Ces réglages sont effacés à la fermeture de la dernière fenêtre privée. Les feuilles ouvertes en navigation privée ne figurent pas dans « Récents ».
+
+L’extension n’envoie aucune donnée au développeur et ne contient ni publicité ni outil d’analyse de l’utilisation.
+
+[Consulter la politique de confidentialité](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+
+**Assistance**
+
+[Signaler un problème sur GitHub](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+Extension gratuite et open source, sous licence MIT.
+
+LuMiCa Tools assure la maintenance de ce projet de manière indépendante, à partir de Sheets Row Highlighter de matsu7089.
+
+Google Sheets est une marque de Google LLC. Son utilisation est soumise aux conditions de Google Permissions.
+
+Microsoft et Excel sont des marques du groupe de sociétés Microsoft.

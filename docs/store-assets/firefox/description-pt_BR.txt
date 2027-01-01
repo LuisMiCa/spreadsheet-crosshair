@@ -1,0 +1,40 @@
+Acompanhe uma linha de ponta a ponta em tabelas largas ou percorra colunas compridas sem se perder. Selecione uma célula para destacar a linha, a coluna ou ambas. Para comparar dois valores, passe o ponteiro sobre o segundo sem perder o destaque do primeiro.
+
+**Compatibilidade**
+
+Use o Spreadsheet Crosshair no Firefox 140 ou posterior para computador com o Google Sheets™, o Microsoft Excel Online, a versão hospedada do ONLYOFFICE DocSpace, o CryptPad em cryptpad.fr, o Zoho Sheet e o WPS Sheets em eu.wps.com ou global.wps.com.
+
+Abra uma planilha e clique no ícone do Spreadsheet Crosshair na barra de ferramentas do Firefox para ajustar as guias. Se elas não aparecerem, verifique se a extensão tem acesso ao site e recarregue a planilha. Alguns serviços exigem login ou permissão para visualizar o arquivo. [Confira quais links de planilhas são compatíveis](https://luismica.github.io/spreadsheet-crosshair/).
+
+**Personalize as guias**
+
+- Abra o painel de configurações e mova-o para onde preferir. Para cada guia, escolha entre linhas nas bordas das células e destaques de fundo. A guia **Seleção** acompanha a seleção. A guia **Ponteiro** acompanha o ponteiro. No CryptPad, as configurações aparecem em uma janela pop-up na barra de ferramentas.
+- Ajuste a cor, a opacidade, a espessura das linhas e o tamanho do padrão.
+- Para facilitar a leitura dos valores, ajuste a **Intensidade na seleção** e a **Intensidade na célula sob o cursor**. O valor inicial de ambas é 40%. Para exibir o segundo controle deslizante, escolha um destaque de fundo em **Ponteiro**.
+- Escolha se a guia **Seleção** fica visível enquanto você arrasta o ponteiro para selecionar um intervalo.
+- Salve as preferências para todos os arquivos, para um arquivo ou para uma planilha específica.
+- Configure atalhos de teclado no Firefox para mostrar ou ocultar cada guia ou alternar entre os modos disponíveis.
+- Alterne para um arquivo aberto ou reabra até 10 planilhas recentes.
+- Use o idioma do navegador ou escolha um dos 11 idiomas da interface.
+
+**Privacidade**
+
+O Spreadsheet Crosshair desenha as guias sobre a grade sem alterar os valores nem a formatação das células. As informações sobre o layout são processadas no seu dispositivo. As configurações e os dados dos arquivos recentes ficam no navegador. Você pode limpar a lista ou desativar a opção **Lembrar planilhas recentes**.
+
+Se você permitir que a extensão funcione em janelas privativas, essas janelas compartilharão as configurações temporárias das guias. Ao fechar a última janela privativa, essas configurações serão apagadas. As planilhas abertas em janelas privativas não aparecem em Recentes.
+
+A extensão não envia dados ao desenvolvedor e não inclui anúncios nem ferramentas de análise de uso.
+
+[Leia a política de privacidade](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+
+**Suporte**
+
+[Relate um problema no GitHub](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+Gratuito e de código aberto, sob a licença MIT.
+
+Projeto mantido de forma independente por LuMiCa Tools, com base no Sheets Row Highlighter, de matsu7089.
+
+Google Sheets é uma marca comercial da Google LLC. O uso dessa marca está sujeito às regras do Google Permissions.
+
+Microsoft e Excel são marcas comerciais do grupo de empresas Microsoft.

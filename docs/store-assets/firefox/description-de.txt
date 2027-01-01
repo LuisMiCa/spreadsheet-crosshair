@@ -1,0 +1,40 @@
+Behalten Sie in breiten Tabellen die richtige Zeile im Blick und folgen Sie langen Spalten bis zum Ende. Wählen Sie eine Zelle aus, um ihre Zeile, ihre Spalte oder beides hervorzuheben. Zum Vergleichen zeigen Sie mit der Maus auf einen zweiten Wert. Der erste bleibt dabei hervorgehoben.
+
+**Kompatibilität**
+
+Spreadsheet Crosshair unterstützt in Firefox ab Version 140 auf dem Desktop folgende Dienste: Google Sheets™, Microsoft Excel Online, die gehostete Version von ONLYOFFICE DocSpace, CryptPad auf cryptpad.fr, Zoho Sheet und WPS Sheets auf eu.wps.com oder global.wps.com.
+
+Öffnen Sie eine Tabelle und klicken Sie in der Firefox-Symbolleiste auf das Symbol von Spreadsheet Crosshair, um die Hilfslinien einzustellen. Falls sie fehlen, prüfen Sie, ob die Erweiterung auf die Website zugreifen darf, und laden Sie die Tabelle neu. Bei manchen Diensten benötigen Sie eine Anmeldung oder eine Leseberechtigung für die Datei. [Welche Links zu Tabellen werden unterstützt?](https://luismica.github.io/spreadsheet-crosshair/)
+
+**Einstellungen**
+
+- Öffnen Sie das verschiebbare Einstellungsfenster. Wählen Sie für jede Markierung zwischen Linien an den Zellrändern und farbigen Flächen. **Auswahl** folgt Ihrer Auswahl, **Mauszeiger** der Mausbewegung. Bei CryptPad öffnen sich die Einstellungen in einem Popup in der Symbolleiste.
+- Passen Sie Farbe, Deckkraft, Linienstärke und Mustergröße an.
+- Passen Sie die Regler **Stärke im Auswahlbereich** und **Stärke in der Zelle unter dem Mauszeiger** an, damit die Zahlen gut lesbar bleiben. Beide Regler stehen anfangs auf 40 %. Der zweite Regler erscheint, wenn Sie unter **Mauszeiger** eine Flächenmarkierung wählen.
+- Legen Sie fest, ob die Markierung **Auswahl** sichtbar bleibt, während Sie mit der Maus einen Bereich auswählen.
+- Speichern Sie Einstellungen global, pro Datei oder pro Tabellenblatt.
+- Legen Sie in Firefox Tastenkürzel fest, um die Markierungen einzeln ein- und auszublenden oder zwischen ihren Modi zu wechseln.
+- Wechseln Sie zu einer geöffneten Datei oder öffnen Sie bis zu 10 zuletzt verwendete Tabellen erneut.
+- Übernehmen Sie die Sprache Ihres Browsers oder wählen Sie eine von 11 Sprachen für die Benutzeroberfläche.
+
+**Datenschutz**
+
+Spreadsheet Crosshair legt die Markierungen über das Zellraster. Werte und Formatierungen bleiben unverändert. Die Erweiterung verarbeitet Layoutinformationen auf Ihrem Gerät. Einstellungen und Angaben zu zuletzt geöffneten Dateien bleiben im Browser. Sie können die Liste leeren oder **Zuletzt verwendete Tabellen merken** deaktivieren.
+
+Wenn Sie die Erweiterung in privaten Fenstern erlauben, gelten die temporären Einstellungen für die Markierungen in allen privaten Fenstern. Beim Schließen des letzten privaten Fensters werden sie gelöscht. Privat geöffnete Tabellen erscheinen nicht unter „Zuletzt“.
+
+Die Erweiterung sendet keine Daten an den Entwickler und enthält weder Werbung noch Funktionen zur Nutzungsanalyse.
+
+[Datenschutzerklärung lesen](https://luismica.github.io/spreadsheet-crosshair/privacy/)
+
+**Support**
+
+[Problem auf GitHub melden](https://github.com/LuisMiCa/spreadsheet-crosshair/issues)
+
+Kostenlos und quelloffen unter der MIT-Lizenz.
+
+LuMiCa Tools pflegt dieses Projekt unabhängig. Es basiert auf Sheets Row Highlighter von matsu7089.
+
+Google Sheets ist eine Marke von Google LLC. Die Nutzung dieser Marke unterliegt den Vorgaben von Google Permissions.
+
+Microsoft und Excel sind Marken der Microsoft-Unternehmensgruppe.

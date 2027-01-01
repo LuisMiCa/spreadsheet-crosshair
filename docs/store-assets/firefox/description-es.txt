@@ -1,0 +1,40 @@
+Sigue una fila de un extremo a otro de una tabla ancha o recorre una columna larga sin perderte. Selecciona una celda para resaltar su fila, su columna o ambas. Para comparar dos cifras, sitúa el puntero sobre la segunda mientras la primera sigue resaltada.
+
+**Compatibilidad**
+
+Spreadsheet Crosshair funciona en Firefox 140 o posterior para ordenadores con Google Sheets™, Microsoft Excel Online, la versión alojada de ONLYOFFICE DocSpace, CryptPad en cryptpad.fr, Zoho Sheet y WPS Sheets en eu.wps.com o global.wps.com.
+
+Abre una hoja de cálculo y haz clic en el icono de Spreadsheet Crosshair de la barra de herramientas de Firefox para ajustar las guías. Si no aparecen, comprueba que la extensión tenga acceso al sitio y vuelve a cargar la hoja. Algunos servicios requieren que inicies sesión o que tengas permiso para ver el libro. [Consulta qué enlaces a libros son compatibles](https://luismica.github.io/spreadsheet-crosshair/).
+
+**Personalización**
+
+- Abre el panel de ajustes y muévelo adonde prefieras. Para cada guía, elige entre líneas en los bordes de las celdas o un fondo de color. La guía **Selección** sigue la selección y la guía **Puntero** sigue el puntero. En CryptPad, los ajustes se abren en una ventana emergente de la barra de herramientas.
+- Ajusta el color, la opacidad, el grosor de las líneas y el tamaño del patrón.
+- Para leer mejor las cifras, ajusta los controles **Intensidad en la selección** e **Intensidad en la celda bajo el puntero**. Ambos parten del 40%. Para ver el segundo control deslizante, elige un fondo de color en **Puntero**.
+- Decide si la guía **Selección** sigue visible mientras arrastras el puntero para seleccionar un intervalo.
+- Guarda tus preferencias para todos los libros, para un libro o para una hoja concreta.
+- Configura atajos de teclado en Firefox para mostrar u ocultar cada guía o alternar entre sus modos.
+- Cambia a un libro abierto o vuelve a abrir hasta 10 hojas de cálculo recientes.
+- Usa el idioma del navegador o elige uno de los 11 idiomas de la interfaz.
+
+**Privacidad**
+
+Spreadsheet Crosshair superpone las guías a la cuadrícula sin modificar los valores ni el formato de las celdas. La información sobre la disposición de la hoja se procesa en tu dispositivo. Los ajustes y los datos de los libros recientes se guardan en el navegador. Puedes borrar la lista o desactivar la opción **Recordar hojas de cálculo recientes**.
+
+Si permites que la extensión se ejecute en ventanas privadas, todas ellas compartirán los ajustes temporales de las guías. Esos ajustes se borran al cerrar la última ventana privada. Las hojas de cálculo abiertas en privado no aparecen en «Recientes».
+
+La extensión no envía datos al desarrollador ni incluye publicidad o herramientas de análisis de uso.
+
+[Lee la política de privacidad](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+
+**Asistencia**
+
+[Informa de un problema en GitHub](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
+
+Extensión gratuita y de código abierto con licencia MIT.
+
+LuMiCa Tools mantiene este proyecto de forma independiente a partir de Sheets Row Highlighter, de matsu7089.
+
+Google Sheets es una marca comercial de Google LLC. El uso de esta marca está sujeto a las condiciones de Google Permissions.
+
+Microsoft y Excel son marcas comerciales del grupo de empresas Microsoft.
