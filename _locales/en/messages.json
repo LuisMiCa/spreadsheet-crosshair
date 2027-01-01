@@ -342,7 +342,7 @@
     "message": "Pattern size"
   },
   "pattern_spacing_hint": {
-    "message": "Wider spacing leaves more room for text."
+    "message": "Adjust the length of the black and white segments along cell borders."
   },
   "pattern_size_hint": {
     "message": "Increase size for larger checks."
@@ -696,7 +696,7 @@
     "message": "Email support"
   },
   "email_support_hint": {
-    "message": "Email support is available if you don't have a GitHub account or prefer not to create one."
+    "message": "Email support is available if you don't have a GitHub account."
   },
   "translation_note": {
     "message": "Translations were made with AI. Corrections are welcome."

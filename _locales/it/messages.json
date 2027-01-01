@@ -342,7 +342,7 @@
     "message": "Dimensione del motivo"
   },
   "pattern_spacing_hint": {
-    "message": "Una spaziatura maggiore lascia più spazio al testo."
+    "message": "Regola la lunghezza dei tratti bianchi e neri lungo i bordi delle celle."
   },
   "pattern_size_hint": {
     "message": "Aumenta la dimensione per ottenere scacchi più grandi."
@@ -696,7 +696,7 @@
     "message": "Assistenza via email"
   },
   "email_support_hint": {
-    "message": "L'assistenza via email è disponibile se non hai un account GitHub o preferisci non crearne uno."
+    "message": "L'assistenza via email è disponibile se non hai un account GitHub."
   },
   "translation_note": {
     "message": "Le traduzioni sono state realizzate con l'IA. Le correzioni sono benvenute."

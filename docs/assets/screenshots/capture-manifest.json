@@ -26,11 +26,15 @@
       "sha256": "3b219e25b26d51a113e1392b7d5d9958dfec4273e571dd7569cc2e8feb7fb70e"
     },
     "selection-options.png": {
-      "captured_on": "2026-12-25",
+      "captured_on": "2026-12-31",
       "width": 720,
       "height": 1520,
-      "bytes": 124849,
-      "sha256": "8d1ecf943f76a56736892e17de9cf42d815138af2a1603d283ff0928c43fd61e"
+      "bytes": 120419,
+      "sha256": "335bcf40e0a0989c892f44ab47671f4a1b7890d4f69478d132188877b809eecd",
+      "extension_version": "1.2.1",
+      "browser": "Chrome/159.0.8154.113",
+      "package": "spreadsheet-crosshair-1.2.1-chrome.zip",
+      "package_sha256": "5ab6bfe61b3db8f0fb144cc755451cc1f8778f99b957520980e091fd2ad9c056"
     },
     "colour-modes.png": {
       "captured_on": "2026-12-25",

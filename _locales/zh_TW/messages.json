@@ -342,7 +342,7 @@
     "message": "圖樣大小"
   },
   "pattern_spacing_hint": {
-    "message": "加大間距可為文字保留更多空間。"
+    "message": "調整儲存格框線上黑白相間的線段長度。"
   },
   "pattern_size_hint": {
     "message": "加大尺寸可放大棋盤格。"
@@ -696,7 +696,7 @@
     "message": "電子郵件支援"
   },
   "email_support_hint": {
-    "message": "如果您沒有 GitHub 帳號或不想建立帳號，可以透過電子郵件取得支援。"
+    "message": "如果您沒有 GitHub 帳號，可以透過電子郵件取得支援。"
   },
   "translation_note": {
     "message": "翻譯由 AI 完成，歡迎提供修正建議。"

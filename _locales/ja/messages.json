@@ -342,7 +342,7 @@
     "message": "パターンの大きさ"
   },
   "pattern_spacing_hint": {
-    "message": "間隔を広げると文字が見やすくなります。"
+    "message": "セルの境界線に沿って交互に並ぶ黒と白の線分の長さを調整します。"
   },
   "pattern_size_hint": {
     "message": "大きくすると市松模様のマスが広がります。"
@@ -696,7 +696,7 @@
     "message": "メールサポート"
   },
   "email_support_hint": {
-    "message": "GitHubアカウントをお持ちでない場合や作成したくない場合は、メールでサポートを受けられます。"
+    "message": "GitHub アカウントをお持ちでない場合は、メールでサポートを受けられます。"
   },
   "translation_note": {
     "message": "翻訳にはAIを使用しています。修正のご提案を歓迎します。"

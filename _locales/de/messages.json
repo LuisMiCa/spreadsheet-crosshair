@@ -342,7 +342,7 @@
     "message": "Mustergröße"
   },
   "pattern_spacing_hint": {
-    "message": "Ein größerer Abstand lässt mehr Platz für Text."
+    "message": "Länge der schwarzen und weißen Abschnitte am Zellrand anpassen."
   },
   "pattern_size_hint": {
     "message": "Für größere Karos die Größe erhöhen."
@@ -696,7 +696,7 @@
     "message": "Support per E-Mail"
   },
   "email_support_hint": {
-    "message": "Support per E-Mail ist verfügbar, wenn Sie kein GitHub-Konto haben oder keines erstellen möchten."
+    "message": "Wenn du kein GitHub-Konto hast, kannst du den Support per E-Mail kontaktieren."
   },
   "translation_note": {
     "message": "Die Übersetzungen wurden mit KI erstellt. Korrekturen sind willkommen."

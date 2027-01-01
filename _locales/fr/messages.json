@@ -342,7 +342,7 @@
     "message": "Taille du motif"
   },
   "pattern_spacing_hint": {
-    "message": "Un espacement plus large laisse plus de place au texte."
+    "message": "Réglez la longueur des segments noirs et blancs sur les bordures des cellules."
   },
   "pattern_size_hint": {
     "message": "Augmentez la taille pour agrandir les carreaux."
@@ -696,7 +696,7 @@
     "message": "Assistance par e-mail"
   },
   "email_support_hint": {
-    "message": "L’assistance par e-mail est disponible si vous n’avez pas de compte GitHub ou préférez ne pas en créer un."
+    "message": "L’assistance par e-mail est disponible si vous n’avez pas de compte GitHub."
   },
   "translation_note": {
     "message": "Les traductions ont été réalisées avec l'IA. Vos corrections sont les bienvenues."

@@ -342,7 +342,7 @@
     "message": "Tamaño del patrón"
   },
   "pattern_spacing_hint": {
-    "message": "Una mayor separación deja más espacio para el texto."
+    "message": "Ajusta la longitud de los trazos blancos y negros en los bordes de las celdas."
   },
   "pattern_size_hint": {
     "message": "Aumenta el tamaño para obtener cuadros más grandes."
@@ -696,7 +696,7 @@
     "message": "Asistencia por correo electrónico"
   },
   "email_support_hint": {
-    "message": "Puedes recibir asistencia por correo electrónico si no tienes una cuenta de GitHub o prefieres no crear una."
+    "message": "Puedes recibir asistencia por correo electrónico si no tienes una cuenta de GitHub."
   },
   "translation_note": {
     "message": "Las traducciones se hicieron con IA. Agradecemos las correcciones."

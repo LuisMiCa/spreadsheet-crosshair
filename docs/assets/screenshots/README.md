@@ -1,6 +1,10 @@
 # Product screenshots
 
-## Chrome 1.2.0
+## Chrome
+
+The **Dragging and multiple selections** screenshot uses a local 1.2.1 build
+with the updated pattern spacing hint. The other five use 1.2.0. Image-specific
+capture details in the manifest override the gallery defaults.
 
 These six unmodified screenshots show the packaged extension running in English
 in isolated Chrome profiles. A public Zoho workbook supplied the workbook and

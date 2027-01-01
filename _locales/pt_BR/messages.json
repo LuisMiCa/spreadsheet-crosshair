@@ -342,7 +342,7 @@
     "message": "Tamanho do padrão"
   },
   "pattern_spacing_hint": {
-    "message": "Um espaçamento maior deixa mais espaço para o texto."
+    "message": "Ajuste o comprimento dos traços pretos e brancos nas bordas das células."
   },
   "pattern_size_hint": {
     "message": "Aumente o tamanho para obter quadrados maiores."
@@ -696,7 +696,7 @@
     "message": "Suporte por e-mail"
   },
   "email_support_hint": {
-    "message": "O suporte por e-mail está disponível se você não tiver uma conta no GitHub ou preferir não criar uma."
+    "message": "O suporte por e-mail está disponível se você não tiver uma conta no GitHub."
   },
   "translation_note": {
     "message": "As traduções foram feitas com IA. Correções são bem-vindas."

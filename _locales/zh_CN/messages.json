@@ -342,7 +342,7 @@
     "message": "图案大小"
   },
   "pattern_spacing_hint": {
-    "message": "增大间距可为文字留出更多空间。"
+    "message": "调整单元格边框上黑白相间的线段长度。"
   },
   "pattern_size_hint": {
     "message": "增大尺寸可放大棋盘格。"
@@ -696,7 +696,7 @@
     "message": "电子邮件支持"
   },
   "email_support_hint": {
-    "message": "如果您没有 GitHub 账号或不想创建账号，可以通过电子邮件获取支持。"
+    "message": "如果您没有 GitHub 账号，可以通过电子邮件获取支持。"
   },
   "translation_note": {
     "message": "翻译由 AI 完成，欢迎提出修正建议。"
