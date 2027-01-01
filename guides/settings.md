@@ -319,7 +319,9 @@ Reloading or reopening the same workbook restores its temporary preferences whil
 private window in that profile remains open. Closing the last private window
 clears them, even if a regular window stays open. Restarting the browser or
 reloading the extension also clears them. Recent is unavailable, Open lists
-only private tabs and the toolbar popup skips view memory.
+only private tabs. In CryptPad, reopening the toolbar popup on the same sheet
+and scope restores its guide tab and scroll position. Closing the browser tab
+clears that view.
 
 ## Workbook links and access
 

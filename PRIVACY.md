@@ -1,6 +1,6 @@
 # Spreadsheet Crosshair privacy policy
 
-Last updated: 25 December 2026
+Last updated: 31 December 2026
 
 Maintainer: Luis Carvalho
 
@@ -37,13 +37,13 @@ It does not transmit data to the maintainer or other third parties.
   geometry snapshot while the page is visible. It does not retrieve cell values,
   make document-data requests, or change the selection, values, or formatting.
 - **Pointer position:** mouse coordinates are used temporarily for hover guides.
-- **Temporary popup view:** native toolbar settings popups remember their
-  Hovered/Selected tab and scroll position in the browser's in-memory
-  session storage. A browser tab ID, editor frame ID, document/worksheet identifiers
-  and applied scope keep this view tied to the same workbook and worksheet.
-  This state is not written to local or sync storage and is not transmitted.
-  It is removed when the tab closes or the browser restarts.
-  Private windows skip this feature.
+- **Temporary popup view:** the toolbar settings popup remembers the guide tab
+  and scroll position for the same browser tab, editor frame, workbook, worksheet
+  and applied scope. Regular windows use document and worksheet identifiers.
+  Private windows use a salted digest instead, so the view record contains no
+  document link, title or worksheet name. The extension keeps the view in
+  browser-session memory and removes it when the tab closes or the browser
+  restarts. It never writes the view to local or sync storage or transmits it.
 - **Preferences:** independent Selected and Hovered guide directions, styles,
   row and column line positions, colours, opacity, area strength for filled guides, and line thickness are saved in
   the browser's local extension storage, not its sync storage. Settings can be
@@ -116,7 +116,7 @@ It does not transmit data to the maintainer or other third parties.
   private window closes. Restarting the browser or reloading, updating or
   disabling the extension can also clear the preferences. No private guide edits
   are written to local or sync storage. Private tabs are excluded from Recent,
-  Open shows only private tabs there, and private popups skip view memory.
+  Open shows only private tabs there.
 
 The extension draws overlays and does not edit spreadsheet values or formatting.
 Google Sheets, Microsoft Excel Online, ONLYOFFICE, CryptPad, Zoho, and WPS have their own privacy policies for
@@ -144,7 +144,7 @@ There is no developer-operated server holding a copy.
 ## Permissions
 
 - **storage:** saves preferences, document-specific settings, and recents locally,
-  and keeps private guide presets and regular popup views in browser-session memory.
+  and keeps private guide presets and popup views in browser-session memory.
 - **tabs:** reads tab URLs and titles to recognize open workbook tabs and focus
   them instead of opening duplicates. No browser-history API access is requested.
 - **Google Sheets and Excel Online site access:** runs the bundled content scripts
@@ -198,12 +198,12 @@ preferences remain in extension messaging and local storage.
 
 For privacy questions, email Luis Carvalho at `lumica.tools@gmail.com` or use the project's
 [GitHub issues](https://github.com/LuisMiCa/spreadsheet-crosshair/issues).
-Email support is available if you don't have a GitHub account or prefer not to create one.
+Email support is available if you don't have a GitHub account.
 The email link uses your configured email app; you choose what to include and send.
 The website, source-code, support and translation-correction links open external
 pages only when you choose them. The extension does not attach spreadsheet data
 or saved settings to these links. GitHub and the spreadsheet services handle
 visits to their sites under their own privacy policies.
 
-This fork is independently maintained; the original author's contact details are
-not its support channel.
+This extension is an independently maintained fork of Sheets Row Highlighter,
+created by matsu7089. For support with this extension, use the contact details above.

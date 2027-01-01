@@ -24,12 +24,12 @@ In a fresh Firefox profile with the unsigned package, cell selection and draggin
 
 The maintainer created the five guest workbooks with synthetic data using Codex. Zoho provides the sixth sample as a public viewer. The Firefox gallery shows only the ONLYOFFICE sample.
 
-Keep the copy-ready notes and six URLs in the ignored local folder identified in the [field guide](listing-fields.md). Anyone with an edit link may be able to change a sample. Use disposable data and keep links available through review. Recheck signed out after replacing any link. The [private-session evidence](audit.md#private-browsing) covers reloads, a second private window and cleanup. Private shortcuts and the full Recent / Open sequence still need reviewer checks.
+Keep the copy-ready notes and six URLs in the ignored local folder identified in the [field guide](listing-fields.md). Anyone with an edit link may be able to change a sample. Use disposable data and keep links available through review. Recheck signed out after replacing any link. The [1.2.1 private-session evidence](audit.md#private-browsing) covers reloads, a second private window and cleanup. Private shortcuts and the full Recent / Open sequence still need reviewer checks.
 
 ## Private-window check
 
 1. Keep a regular window open. Without private permission, confirm that no guides appear on a private sheet. In Firefox Add-ons and themes, allow **Run in Private Windows** and reload. For Chrome, use the extension's **Details** page and **Allow in incognito**.
 2. On the regular sheet, set a Workbook strength distinct from Global, for example 33% against Global 55%. In a private window open the same sheet. Check the temporary-settings note. Expect 55%, with the regular preset ignored.
 3. In private, activate Workbook and set 76%. Choose Worksheet and set 67%. Verify that a sibling sheet inherits the workbook unless customised and another workbook inherits private Global. Try hiding guides, a shortcut and the Hovered control. Check that the normal sheet keeps its own values.
-4. Reload the sheet. Open it again in a second private window. Both private views should share the overrides. Close the first private window and confirm the second still has them. Private Recent and popup view memory should remain empty.
+4. Reload the sheet. Open it again in a second private window. Both private views should share the overrides. Close the first private window and confirm the second still has them. Private Recent should stay empty. In CryptPad, scroll down in the toolbar popup and reopen it in the same private tab. Check that the guide tab and scroll position return.
 5. Close the last private window while the normal window stays open. Open a new private window and repeat the check. Expect 55% and no custom presets. In a separate trial press Reset settings privately and check that only the private session resets. Test the native CryptPad popup as well as a floating panel.

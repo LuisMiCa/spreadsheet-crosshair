@@ -21,7 +21,7 @@ class PrivateGuides {
       const items = await this.api.storage.local.get(CrosshairSettings.key)
       const state = CrosshairSettings.defaults()
       state.global = CrosshairSettings.fromStorage(items).global
-      return { windows, salt: crypto.randomUUID(), state }
+      return { windows, salt: crypto.randomUUID(), state, fresh: true }
     }
     if (windows.length !== saved.windows.length || !windows.every(id => saved.windows.includes(id))) {
       saved.windows = windows
@@ -47,10 +47,12 @@ class PrivateGuides {
   }
 
   async settings(owner, context, edit) {
-    const { windows, salt, state } = await this.reconcile(owner)
+    const { windows, salt, state, fresh } = await this.reconcile(owner)
     const targets = await this.target(salt, context)
-    if (edit) {
-      edit(state, targets)
+    // A native popup needs a stable session salt even before the first edit.
+    const popupIdentity = context?.panel === 'popup' ? targets.tabKey ?? targets.bookKey : null
+    if (edit) edit(state, targets)
+    if (edit || (popupIdentity && fresh)) {
       await this.memory.set({ [CrosshairSettings.privateKey]: { salt, windows, state } })
     }
 
@@ -62,6 +64,6 @@ class PrivateGuides {
       const record = CrosshairSettings.record(state, scope, targets)
       if (record) view[field] = { [CrosshairSettings.target(scope, context)]: record }
     }
-    return { state: view, privateEditor: true }
+    return { state: view, privateEditor: true, popupIdentity }
   }
 }

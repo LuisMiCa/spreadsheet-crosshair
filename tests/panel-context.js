@@ -60,7 +60,15 @@ function installPanelContextMock(seed) {
             CrosshairSettings.visibility(harness.state, message.scope, message.context, message.hidden)
           } else if (message.type === 'settings:reset') harness.state = CrosshairSettings.defaults()
         }
-        const response = { ok: true, state: structuredClone(harness.state), privateEditor: seed.privateEditor }
+        const response = { ok: true, state: structuredClone(harness.state), privateEditor: seed.privateEditor, popupIdentity: seed.popupIdentity }
+        // PrivateGuides returns only the records for the requesting worksheet.
+        if (seed.privateEditor && message.context) {
+          for (const [field, scope] of [['books', 'book'], ['tabs', 'tab']]) {
+            const key = CrosshairSettings.target(scope, message.context)
+            const record = response.state[field][key]
+            response.state[field] = record ? { [key]: record } : {}
+          }
+        }
         if (harness.holdSettingsReads && message.type === 'settings:get') {
           await new Promise(resolve => harness.settingsReads.push(resolve))
         }
@@ -182,6 +190,46 @@ function installPanelContextMock(seed) {
     assert(privatePanel.harness.writes[0].tabId === 10 && privatePanel.harness.writes[0].frameId === 0,
       'Settings messages carry the original editor identity even on reset')
     privatePanel.frame.remove()
+
+    const privateState = structuredClone(initial)
+    privateState.books[first.bookKey].enabled = true
+    const savingPanel = await createPanel(disabled, privateState, { privateEditor: true })
+    const { doc: privateDoc, harness: privateHarness } = savingPanel
+    const privateOpacity = privateDoc.getElementById('selected-opacity')
+    const privateScope = () => privateDoc.querySelector('[data-activate-scope]:checked').dataset.activateScope
+    privateDoc.getElementById('guide-tab-selected').click()
+    await tick()
+    assert(privateScope() === 'book' && privateOpacity.value === '40', 'Private sheet inherits the workbook preset')
+    privateHarness.holdWrites = true
+    privateOpacity.value = '25'
+    privateOpacity.dispatchEvent(new Event('input', { bubbles: true }))
+    await until(() => privateHarness.saves.length === 1, 'private workbook save')
+    privateHarness.switchTo(first)
+    await until(() => privateScope() === 'tab', 'switch to private worksheet during save')
+    assert(privateScope() === 'tab' && privateOpacity.value === '60',
+      'A private worksheet restores its own scope and opacity while the previous save is pending')
+    privateHarness.saves[0]()
+    await tick()
+    assert(privateScope() === 'tab' && privateOpacity.value === '60',
+      'The previous private save cannot replace the active worksheet preset')
+    privateHarness.switchTo(disabled)
+    await until(() => privateScope() === 'book', 'return to private workbook scope')
+    assert(privateScope() === 'book' && privateOpacity.value === '25',
+      'Returning to the original private worksheet shows the saved workbook opacity')
+
+    privateHarness.holdWrites = false
+    privateHarness.holdSettingsReads = true
+    privateHarness.switchTo(disabled)
+    await until(() => privateHarness.settingsReads.length === 1, 'delayed private settings read')
+    privateOpacity.value = '35'
+    privateOpacity.dispatchEvent(new Event('input', { bubbles: true }))
+    await until(() => privateHarness.writes.length === 2, 'newer private edit')
+    await tick()
+    privateHarness.settingsReads[0]()
+    await tick()
+    assert(privateOpacity.value === '35', 'A delayed private read cannot replace a newer completed edit')
+    savingPanel.frame.remove()
+
     const panel = await createPanel(second)
     const { doc, win, harness } = panel
     const selectedScope = () => doc.querySelector('[data-scope][aria-pressed="true"]')?.dataset.scope
@@ -1091,12 +1139,30 @@ function installPanelContextMock(seed) {
     popup.frame.remove()
     const popupMemory = window.popupSessionMemory = { items: {}, holdReads: false, reads: [], fail: false }
     const popupOptions = { popup: true, sessionMemory: true, frameHeight: 420 }
-    const privatePopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), { ...popupOptions, privateEditor: true })
+    const openPrivate = identity => createPanel(cryptpadContext, CrosshairSettings.defaults(),
+      { ...popupOptions, privateEditor: true, popupIdentity: identity })
+    const privatePopup = await openPrivate('temporary-sheet')
+    await until(() => privatePopup.doc.body.getBoundingClientRect().height === 420, 'private popup fit')
     privatePopup.doc.getElementById('guide-tab-selected').click()
     privatePopup.doc.getElementById('selected-opacity').scrollIntoView({ block: 'start' })
-    await tick()
-    assert(!Object.keys(popupMemory.items).length, 'Private popup never stores a workbook or worksheet key in session memory')
+    const viewKey = 'crosshairPopupView:10'
+    await until(() => popupMemory.items[viewKey]?.scrollTop > 100, 'private popup remembers scroll')
+    const privateScroll = popupMemory.items[viewKey].scrollTop
+    const savedPrivate = JSON.stringify(popupMemory.items)
+    assert(!savedPrivate.includes(cryptpadContext.bookKey) && !savedPrivate.includes(cryptpadContext.tabKey) &&
+      !savedPrivate.includes(cryptpadContext.bookName), 'Private view memory excludes raw CryptPad identities and names')
     privatePopup.frame.remove()
+    const reopenedPrivate = await openPrivate('temporary-sheet')
+    await until(() => reopenedPrivate.doc.getElementById('panel-scroll').scrollTop === privateScroll,
+      'reopened private popup scroll position')
+    assert(!reopenedPrivate.doc.getElementById('guide-panel-selected').hidden,
+      'A private popup reopens on the same guide in the same session')
+    reopenedPrivate.frame.remove()
+    const newSession = await openPrivate('new-private-session')
+    await tick()
+    assert(newSession.doc.getElementById('panel-scroll').scrollTop === 0 &&
+      newSession.doc.getElementById('guide-panel-selected').hidden, 'A new private session ignores old popup positions')
+    newSession.frame.remove()
     const originalPopup = await createPanel(cryptpadContext, CrosshairSettings.defaults(), popupOptions)
     await until(() => originalPopup.doc.body.getBoundingClientRect().height === 420, 'initial remembered popup fit')
     originalPopup.doc.getElementById('guide-tab-selected').click()

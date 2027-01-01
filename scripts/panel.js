@@ -53,6 +53,7 @@ let panelOpen = false
 let chooseActiveScope = false
 let initialized = false
 let privateEditor = false
+let privatePopupIdentity = null
 let contextRequest = 0
 let writeRequest = 0
 let pendingWrites = 0
@@ -75,12 +76,18 @@ let restoredPopupContext = null
 let popupViewRevision = 0
 let popupRestorePending = false
 let popupUserActed = false
-const popupContextKey = () => !privateEditor && context?.bookKey ? JSON.stringify([
-  owner.frameId, context.bookKey, context.tabKey ?? null, CrosshairSettings.resolve(state, context).scope,
-]) : null
+const popupContextKey = () => {
+  if (!context?.bookKey) return null
+  const applied = CrosshairSettings.resolve(state, context).scope
+  // The background provides a salted digest. Never store CryptPad keys or
+  // private document and worksheet identifiers in the popup view record.
+  if (privateEditor) return privatePopupIdentity ? JSON.stringify([owner.frameId, privatePopupIdentity, applied]) : null
+  return JSON.stringify([owner.frameId, context.bookKey, context.tabKey ?? null, applied])
+}
 const rememberPopupView = (userAction = false) => {
   if (userAction === true) popupUserActed = true
-  if (privateEditor || !popupViewKey || !extension.storage.session || !context?.bookKey ||
+  const key = popupContextKey()
+  if (!popupViewKey || !extension.storage.session || !key ||
     document.getElementById('settings-view').hidden || popupRestorePending && !popupUserActed) return
   const scroller = document.getElementById('panel-scroll')
   // Firefox can reset scrollTop after a popup's frame loses its layout during
@@ -89,7 +96,7 @@ const rememberPopupView = (userAction = false) => {
   popupViewRevision++
   // Only transient UI state goes into browser-session memory, never local/sync.
   void extension.storage.session.set({ [popupViewKey]: {
-    context: popupContextKey(), guide,
+    context: key, guide,
     scrollTop: scroller.scrollTop,
   } }).catch(() => {})
 }
@@ -318,8 +325,13 @@ const render = (force = false) => {
   } finally { rendering = false }
 }
 
+const sameWorksheet = (a, b) => a?.bookKey === b?.bookKey && a?.tabKey === b?.tabKey
+
 const persist = async (message, apply) => {
   const request = ++writeRequest
+  const target = context
+  // Private save replies only contain the scopes for the original worksheet.
+  const current = () => request === writeRequest && (!privateEditor || sameWorksheet(target, context))
   pendingWrites++
   try {
     apply()
@@ -327,14 +339,17 @@ const persist = async (message, apply) => {
     showError(null)
     document.getElementById('save-status').textContent = t('saving')
     const response = await send(message)
-    if (request === writeRequest) {
+    if (current()) {
       state = CrosshairSettings.normalize(response.state)
       render()
     }
   } catch (error) {
     showError(error)
-    if (request === writeRequest) {
-      try { state = (await send({ type: 'settings:get' })).state; render() } catch { /* Keep the error visible. */ }
+    if (current()) {
+      try {
+        const response = await send({ type: 'settings:get' })
+        if (current()) { state = CrosshairSettings.normalize(response.state); render() }
+      } catch { /* Keep the error visible. */ }
     }
   } finally {
     pendingWrites--
@@ -555,12 +570,22 @@ const refreshContext = async () => {
   try {
     const response = Number.isInteger(owner.tabId) && Number.isInteger(owner.frameId)
       ? await send({ type: 'context:get', ...owner }) : { context: null }
-    const temporary = privateEditor && !pendingWrites ? await send({ type: 'settings:get', context: response.context }) : null
     if (request !== contextRequest) return
-    if (temporary && !pendingWrites) state = CrosshairSettings.normalize(temporary.state)
     const nextContext = response.context ?? null
-    const changed = context?.bookKey !== nextContext?.bookKey ||
-      context?.tabKey !== nextContext?.tabKey
+    const changed = !sameWorksheet(context, nextContext)
+    // Saves and reads are serialised in the background. A new private sheet
+    // needs its own records even while the old sheet's save reply is pending.
+    if (privateEditor && (changed || !pendingWrites)) {
+      const writes = writeRequest
+      const temporary = await send({ type: 'settings:get', context: nextContext })
+      if (request !== contextRequest) return
+      if (writes !== writeRequest) {
+        if (changed) return refreshContext()
+        return
+      }
+      privatePopupIdentity = temporary.popupIdentity
+      state = CrosshairSettings.normalize(temporary.state)
+    }
     if (changed) { closeColorPicker(); clearGuidePreviews() }
     context = nextContext
     const reopenScroll = chooseActiveScope ? floatingScrollTop : null

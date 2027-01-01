@@ -302,6 +302,12 @@
     assert(privateRead.privateEditor && !Object.keys(privateRead.state.books).length &&
       !Object.keys(privateRead.state.tabs).length,
       'Private access starts with ordinary Global and no regular overrides')
+    const popupSheet = { ...workbook, panel: 'popup' }
+    const popupId = async context => (await temporary('get', { context })).popupIdentity
+    const firstIdentity = await popupId(popupSheet)
+    assert(firstIdentity && firstIdentity === await popupId(popupSheet) &&
+      firstIdentity !== await popupId({ ...popupSheet, tabKey: 'other-sheet' }),
+      'Private popup keys are stable before editing and specific to the worksheet')
     const privatePatch = (scope, areaStrength) => temporary('update', { scope, mode: 'selected', patch: { areaStrength } })
     assert((await privatePatch('global', 0.42)).ok, 'Private Global is editable')
     assert((await temporary('scope', { scope: 'book' })).ok && (await privatePatch('book', 0.26)).ok,
@@ -351,6 +357,7 @@
     harness.privateWindows = [23]
     harness.tabDetails.set(2, { incognito: true, windowId: 23 })
     assert((await privateOptions()).selected.areaStrength !== 0.63, 'Non-overlapping windows discard stale data before a late close event')
+    assert(firstIdentity !== await popupId(popupSheet), 'The next private session has a new popup identity')
     await temporary('reset')
     assert(!Object.keys((await temporary('get')).state.books).length, 'Private reset stays separate')
     harness.privateWindows = []
