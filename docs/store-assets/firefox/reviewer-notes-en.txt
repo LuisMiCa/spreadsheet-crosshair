@@ -1,7 +1,7 @@
-Spreadsheet Crosshair 1.2.1 is an independently maintained MIT-licensed fork of Sheets Row Highlighter 2.1.0 by matsu7089. See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
+Spreadsheet Crosshair 1.2.2 is an independently maintained MIT-licensed fork of Sheets Row Highlighter 2.1.0 by matsu7089. See LICENSE, NOTICE and THIRD_PARTY_NOTICES.md.
 
-Firefox 140+ desktop. Spanning, optional private access. Built from commit b03b451 based on v1.2.0.
-Readable JS/CSS. Python 3.10+ standard library: python tools/package.py --browser firefox --tag v1.2.1
+Firefox 140+ desktop. Spanning, optional private access. Update to the existing listing.
+Readable JS/CSS. Python 3.10+ standard library: python tools/package.py --browser firefox --tag v1.2.2
 Coloris 0.26.0, unchanged (MIT):
 https://github.com/mdbassit/Coloris/tree/v0.26.0/src
 https://github.com/mdbassit/Coloris/blob/v0.26.0/dist/coloris.js
@@ -18,6 +18,6 @@ Zoho Sheet (public viewer):
 
 Start with Zoho. Drag a range, then hover elsewhere. Check selection tint and dashed pointer guides. Click the coloured toolbar icon. Try Selected area strength at 0% (clear), 40% (default) and 100% (full). In Hovered click the centre of the diagram for a fill. Vary Hovered area strength independently.
 
-In Google Sheets or Excel, scroll, apply a Worksheet colour override with its circle, reload and switch sheets. Try Recent / Open. ONLYOFFICE: wait and cancel the guest name prompt. CryptPad uses the toolbar popup. WPS: dismiss Sign In and Edit with X, drag a range and switch sheets. WPS and Zoho: no typing required. Keep links private.
+In Google Sheets or Excel, scroll, apply a Worksheet colour override with its circle, reload and switch sheets. Try Recent / Open. ONLYOFFICE: wait and cancel the guest name prompt. CryptPad: scroll down in the toolbar popup, close it and reopen in the same private tab. Check the guide tab and scroll position. WPS: dismiss Sign In and Edit with X, drag a range and switch sheets. WPS and Zoho: no typing required. Keep links private.
 
-Allow Run in Private Windows. Set a private Workbook strength. Reload and reopen in a second private window. Close the first. The preset survives until the last private window closes. Reopen to check regular Global defaults. Private presets use storage.session. No private Recent entries or persistent guide edits.
+Allow Run in Private Windows. Set a private Workbook strength. Reload and reopen in a second private window. Close the first. The preset survives until the last private window closes. Reopen to check regular Global defaults. Private presets and popup positions use storage.session with salted identifiers. No private Recent entries or persistent guide edits.

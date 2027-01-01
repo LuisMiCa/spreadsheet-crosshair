@@ -37,6 +37,12 @@ used for the approved listing. Keep published release files and tags unchanged,
 and record the hashes of future uploads. Local commits do not publish a GitHub
 release or submit either package to a browser store.
 
+## Chrome Web Store update to 1.2.2
+
+The public item is on 1.2.0. Use the [release handoff](release-1.2.2.md) and
+[package checksums](firefox/source-build.md). Keep the existing listing and item ID.
+The 1.2.0 screenshots and translated descriptions remain applicable.
+
 ## Chrome Web Store assets for 1.2.0
 
 | File | Purpose | Specification |

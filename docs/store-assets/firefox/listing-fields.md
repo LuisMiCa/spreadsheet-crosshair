@@ -1,15 +1,15 @@
 # Developer Hub field map
 
-**Firefox 1.2.1 is listed.** Use this field map when editing the existing listing. [Mozilla instructions](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
+**Update the listed Firefox 1.2.1 add-on to 1.2.2.** Use this field map when editing the existing listing. [Mozilla instructions](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
 
 ## Upload and reviewer-only fields
 
 | Field | Entry |
 | --- | --- |
 | Distribution | On this site (listed). Desktop Firefox only. The Windows builds were exercised here. Confirm intended OS coverage. |
-| Upload Version | `.DEV/amo121-excel/packages/spreadsheet-crosshair-1.2.1-firefox.zip` (unsigned, 272,879 bytes). The signed download is available from the public listing. |
-| Source code | Select **No** for transformed or unreadable code. If asked to supply source, use `.DEV/amo121-excel/spreadsheet-crosshair-1.2.1-source.zip` in the separate source field. [Build](source-build.md) |
-| Notes to Reviewer | Paste the local file `.DEV/amo121-excel/AMO-reviewer-notes-PRIVATE.txt` (2,815/3,000 including CRLF line breaks after trimming). It includes all six share links. [Public template](reviewer-notes-en.txt) uses a placeholder for the Zoho viewer and omits the other five links. Keep all six URLs in the private field. |
+| Upload Version | `dist/spreadsheet-crosshair-1.2.2-firefox.zip` (unsigned, 273,873 bytes). Keep the existing add-on ID. |
+| Source code | The shipped JavaScript and CSS are readable. If requested, upload `.DEV/release-122/spreadsheet-crosshair-1.2.2-source.zip` in the separate source field. [Build instructions](source-build.md) |
+| Notes to Reviewer | Paste the local file `.DEV/release-122/AMO-reviewer-notes-PRIVATE.txt`. It includes the six sample links and private-window checks. The [public template](reviewer-notes-en.txt) omits the links. |
 
 Keep sign-in and recovery details private. Reviewer notes and the source submission are for Mozilla. Anyone can read files committed here and the tagged project. Use no personal login, private URL or document key in a project file. The maintainer's identity and support address already appear in the public policy and/or notices.
 
@@ -21,9 +21,7 @@ The last private window is the lifetime boundary. Only temporary guide preferenc
 
 ## Describe Add-on
 
-The listed submission form observed on 27 December 2026 accepts a 250-character summary and up to three categories. Its description guidance recommends putting the key features in the first 250 characters. Paste the Markdown source into the Description and Privacy Policy fields. Both editors show the markup while editing.
-
-The form ends with **Notes to Reviewer** and **Submit Version**. Before clicking, check that the policy includes the Questions section and the reviewer notes include six links and the private-window test. Treat this as the final submission. The observed form has no media, homepage or release notes fields. Check Edit Listing for the homepage, icon and screenshots, and Edit Version for release notes once the entry exists.
+Use the existing add-on’s **Upload New Version** action. Check the permissions and private-window choice. Use the private notes before submitting. Update the public privacy policy under Edit Listing and the release notes under Edit Version if those fields are absent from the upload form.
 
 ## Public fields
 
@@ -49,8 +47,6 @@ Use [summary-en.txt](summary-en.txt) for the short summary. Optional profile tex
 | Release notes / Version details | [release-notes-en.txt](release-notes-en.txt) |
 | Icon | [icon64.png](icons/icon64.png), or [icon128.png](icons/icon128.png) if the uploader requests a larger source. |
 | Screenshots | [Three PNGs and captions in order](screenshots/README.md). Check Edit Listing → Media if missing from the first wizard. |
-
-Public listing lengths measured after trimming. Name 21/50, slug 21/30, summary 48/250 with no URL, combined 69/70 for the alternative short form only. Description 2,691/15,000, privacy 14,289/150,000 and release notes 704/3,000. [Field sources and dashboard checks](mozilla-requirements.md)
 
 ## After publication
 

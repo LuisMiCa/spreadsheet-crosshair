@@ -1,7 +1,5 @@
-Version 1.2.1 is the first release of Spreadsheet Crosshair on Firefox Add-ons.
+In private windows, the CryptPad settings popup now remembers the selected guide and scroll position when you reopen it in the same tab.
 
-Select a cell to highlight its row and column, then move your pointer to compare another value without losing your place. You can use either guide on its own or give each a different colour and style.
+The toolbar opens the start page on WPS data tables, dashboards and AirPage tabs. Switch back to a worksheet to use the guides.
 
-To get started, open a supported spreadsheet and click the Spreadsheet Crosshair icon in the Firefox toolbar. Use Selected and Hovered to adjust the two guides independently. Save your settings for all spreadsheets, one workbook or a single worksheet.
-
-If you allow the extension to run in private windows, your private guide settings last until you close the last private window. Private spreadsheets stay out of Recent.
+The pattern spacing hint now explains how the slider changes the length of the black and white segments along cell borders.
