@@ -4,7 +4,11 @@ Follow a row across a wide table or a column down a long sheet without losing
 your place. One guide tracks your selection and a second follows your pointer.
 Neither changes the values or formatting in your spreadsheet.
 
-[**Install from the Chrome Web Store**](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) · [**Install from Firefox Add-ons**](https://addons.mozilla.org/addon/spreadsheet-crosshair/) · [GitHub releases](https://github.com/LuisMiCa/spreadsheet-crosshair/releases) · [Watch the one-minute demo](https://luismica.github.io/spreadsheet-crosshair/#demo) · [Website](https://luismica.github.io/spreadsheet-crosshair/)
+| Install | Explore |
+| --- | --- |
+| [**Chrome Web Store**](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) for Chrome, Edge and Brave | [Watch the one-minute demo](https://luismica.github.io/spreadsheet-crosshair/#demo) |
+| [**Firefox Add-ons**](https://addons.mozilla.org/addon/spreadsheet-crosshair/) for Firefox 140+ | [Visit the project website](https://luismica.github.io/spreadsheet-crosshair/) |
+| [**GitHub releases**](https://github.com/LuisMiCa/spreadsheet-crosshair/releases) for manual installation | [Browse the screenshot gallery](https://luismica.github.io/spreadsheet-crosshair/#screenshots) |
 
 [![Spreadsheet Crosshair in Google Sheets with a purple crosshair around G8 and separate lines at the pointer](docs/store-assets/chrome/screenshots/01-overview.png)](docs/store-assets/chrome/screenshots/01-overview.png)
 
@@ -17,7 +21,7 @@ Works with **Google Sheets**, **Microsoft Excel Online**, **ONLYOFFICE DocSpace*
 
 ## Get started
 
-1. Install in **Chrome**, **Edge** or **Brave** from the [Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp). In **Firefox** 140 or later, install from [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/).
+1. Install the extension from the store for your browser.
 2. Open or reload a spreadsheet. Select a cell, then move your pointer to another row. The filled row follows your selection and patterned lines follow your pointer.
 3. Click the coloured extension icon to open settings. Choose **Selected** or **Hovered**, then click a cell in the diagram for a filled highlight or an edge for a line.
 
@@ -25,7 +29,11 @@ Works with **Google Sheets**, **Microsoft Excel Online**, **ONLYOFFICE DocSpace*
 <a name="firefox-persistent-installation-for-testing"></a>
 <a name="enhanced-safe-browsing-warning"></a>
 
-[Manual installation from GitHub](guides/installation.md#install-from-github) · [Persistent Firefox testing](guides/installation.md#firefox-persistent-installation-for-testing) · [Chrome Safe Browsing warning](guides/installation.md#enhanced-safe-browsing-warning)
+**Other installation options**
+
+- [Manual installation from GitHub](guides/installation.md#install-from-github)
+- [Persistent Firefox testing](guides/installation.md#firefox-persistent-installation-for-testing)
+- [Chrome Safe Browsing warning](guides/installation.md#enhanced-safe-browsing-warning)
 
 <a name="features"></a>
 <a name="settings-panel-and-scopes"></a>
@@ -39,7 +47,8 @@ Works with **Google Sheets**, **Microsoft Excel Online**, **ONLYOFFICE DocSpace*
 | Switch between rows, columns and both | Assign [keyboard shortcuts](guides/settings.md#keyboard-shortcuts) to cycle each guide independently. |
 | Return to a workbook | Open **Recent / Open** to switch tabs or reopen up to 10 [recent spreadsheets](guides/settings.md#recent-and-open-spreadsheets). |
 
-[Full settings guide](guides/settings.md) · [Screenshot gallery](https://luismica.github.io/spreadsheet-crosshair/#screenshots) · [All five Chrome screenshots](docs/store-assets/chrome/screenshots/README.md)
+- [Full settings guide](guides/settings.md)
+- [All five Chrome screenshots](docs/store-assets/chrome/screenshots/README.md)
 
 ## Privacy and permissions
 
@@ -47,13 +56,22 @@ The extension processes spreadsheet layout on your device. Settings and recent
 workbook links stay in your browser. You can clear the list or turn off
 **Remember recent spreadsheets**. The extension sends no data to the developer.
 
-[How permissions are used](guides/editors.md#privacy-and-permissions) · [Privacy policy](PRIVACY.md)
+- [How permissions are used](guides/editors.md#privacy-and-permissions)
+- [Privacy policy](PRIVACY.md)
 
 ## Support and contributions
 
-[Report an issue](https://github.com/LuisMiCa/spreadsheet-crosshair/issues) · [Suggest a translation correction](https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml) · [Email support](mailto:lumica.tools@gmail.com)
+| Support | Project resources |
+| --- | --- |
+| [Report an issue](https://github.com/LuisMiCa/spreadsheet-crosshair/issues) | [Contributing](CONTRIBUTING.md) |
+| [Email support](mailto:lumica.tools@gmail.com) | [Development, testing and packaging](guides/development.md) |
+| [Suggest a translation correction](https://github.com/LuisMiCa/spreadsheet-crosshair/issues/new?template=translation.yml) | [Store materials](docs/store-assets/README.md) |
 
-[Contributing](CONTRIBUTING.md) · [Development, testing and packaging](guides/development.md) · [Store materials](docs/store-assets/README.md)
+## How this fork is developed
+
+Most of this fork was developed with AI coding assistants. I describe the
+changes I want, test them in spreadsheets and use what I find to guide the
+next round of edits.
 
 ## Licence and credits
 

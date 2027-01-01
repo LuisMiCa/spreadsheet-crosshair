@@ -18,13 +18,22 @@ In a fresh Firefox profile with the unsigned package, cell selection and draggin
 | Google Sheets | Use the regular editor. Switch between Orders and Parts inventory. Signed-out typing worked. |
 | Excel Online | Wait for the embedded Excel grid in OneDrive. Switch between Sheet1 and Sheet3. Signed-out typing worked. |
 | ONLYOFFICE DocSpace | Wait for the grid and cancel the collaboration name prompt. Switch between Parts inventory and Test measurements. Signed-out typing worked. |
-| CryptPad | Wait until the embedded editor accepts clicks. Drag a range on Sheet1. Settings use the native toolbar popup. The selection worked after loading. The full popup workflow still needs a manual check. |
+| CryptPad | Wait until the embedded editor accepts clicks. Drag a range on Sheet1. Settings use the native toolbar popup. The selection worked after loading. See the [private popup result](#firefox-122-manual-checks) below. |
 | WPS Sheets | Use the live /l/ link. Close Sign In and Edit with ×. Drag a range, switch worksheets and toggle Selected guides. Guest typing was blocked. After the profile update the preview and live grid labels both showed Lumica Tools. |
 | Zoho Sheet | The published viewer supports selection, dragging and guide controls. It has one worksheet. Use another sample for worksheet switching. |
 
 The maintainer created the five guest workbooks with synthetic data using Codex. Zoho provides the sixth sample as a public viewer. The Firefox gallery shows only the ONLYOFFICE sample.
 
-Keep the copy-ready notes and six URLs in the ignored local folder identified in the [field guide](listing-fields.md). Anyone with an edit link may be able to change a sample. Use disposable data and keep links available through review. Recheck signed out after replacing any link. The [1.2.1 private-session evidence](audit.md#private-browsing) covers reloads, a second private window and cleanup. Private shortcuts and the full Recent / Open sequence still need reviewer checks.
+Keep the copy-ready notes and six URLs in the ignored local folder identified in the [field guide](listing-fields.md). Anyone with an edit link may be able to change a sample. Use disposable data and keep links available through review. Recheck signed out after replacing any link. The [1.2.1 private-session evidence](audit.md#private-browsing) covers reloads, a second private window and cleanup.
+
+## Firefox 1.2.2 manual checks
+
+The maintainer confirmed the following in Firefox:
+
+- **CryptPad:** Reopening the toolbar popup in the same private tab restored both the active guide tab and the scroll position.
+- **Keyboard shortcuts:** Guide changes made by shortcut in a private window left regular settings intact, and vice versa.
+- **Recent:** Spreadsheets opened in private windows stayed out of the list.
+- **Recent / Open:** Switching to an existing workbook tab and then reopening a closed spreadsheet from Recent both worked.
 
 ## Private-window check
 
