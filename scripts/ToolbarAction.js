@@ -121,6 +121,20 @@ class ToolbarAction {
     return this.apply(tabId, false, revision)
   }
 
+  setIcon(details) {
+    // Chrome can resolve the promise even if the tab closes while it loads
+    // the icon. Read lastError in the callback so the update fails correctly.
+    const { action, runtime } = this.extension
+    if (!runtime.getManifest().background?.service_worker) return action.setIcon(details)
+    return new Promise((resolve, reject) => {
+      action.setIcon(details, () => {
+        const error = runtime.lastError
+        if (error) reject(new Error(error.message))
+        else resolve()
+      })
+    })
+  }
+
   async apply(tabId, ready, revision, context = null) {
     await ExtensionI18n.ready
     const previous = this.pending.get(tabId) ?? Promise.resolve()
@@ -139,7 +153,7 @@ class ToolbarAction {
       // the same icon again can visibly flash, so write only changed fields.
       await Promise.all([
         current?.popup === popup ? undefined : this.extension.action.setPopup({ tabId, popup }),
-        current?.ready === ready ? undefined : this.extension.action.setIcon({ tabId, path }),
+        current?.ready === ready ? undefined : this.setIcon({ tabId, path }),
         current?.title === title ? undefined : this.extension.action.setTitle({ tabId, title }),
       ])
       // Record only successful writes, and do not resurrect a closed tab's cache.

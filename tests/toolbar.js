@@ -32,7 +32,7 @@
       onClicked: event(),
       setPopup: details => setAction('popup', details, details.popup),
       setTitle: details => setAction('title', details, details.title),
-      async setIcon(details) {
+      async setIcon(details, callback) {
         // Load the real assets using a background script inside scripts/.
         // A relative images/ path must fail here, just as in a service worker.
         const base = new URL('../scripts/background.js', location.href)
@@ -42,7 +42,8 @@
           image.onerror = () => reject(new Error(`Could not load toolbar icon: ${image.src}`))
           image.src = new URL(path, base).href
         })))
-        return setAction('icon', details, details.path)
+        await setAction('icon', details, details.path)
+        callback?.()
       },
       async openPopup() { harness.popupOpens++; if (harness.rejectPopup) throw new Error('Popup unavailable') },
     },
@@ -768,6 +769,29 @@
       await activate()
       assert(await olderWorker.idleState(96) === reason, `Activation preserves the specific ${reason} notice`)
     }
+    // Chromium can report an icon failure only through the callback, even
+    // when the returned promise resolves. A failed write must remain retryable.
+    const iconAPI = {
+      ...api,
+      runtime: { ...api.runtime, getManifest: () => ({ background: { service_worker: 'background.js' } }) },
+      action: { ...api.action, setIcon(_details, callback) {
+        queueMicrotask(() => {
+          iconAPI.runtime.lastError = { message: 'No tab with id: 101.' }
+          callback?.()
+          delete iconAPI.runtime.lastError
+        })
+        return Promise.resolve()
+      } },
+    }
+    const iconWorker = new ToolbarAction(iconAPI, async () => null)
+    let iconError
+    try { await iconWorker.idle(101) } catch (error) { iconError = error }
+    assert(iconError?.message === 'No tab with id: 101.' && !iconWorker.applied.has(101) && !iconWorker.pending.has(101),
+      'A closed tab reports its icon error before Chrome clears lastError and leaves no cached write')
+    iconAPI.action.setIcon = (_details, callback) => queueMicrotask(callback)
+    await iconWorker.idle(101)
+    assert(iconWorker.applied.has(101), 'A successful icon retry records the toolbar state')
+
     const pageAPI = { ...fallbackAPI, runtime: { ...fallbackAPI.runtime, onInstalled: event() } }
     const backgroundPage = new ToolbarAction(pageAPI, async () => null)
     backgroundPage.watchLifecycle({})
