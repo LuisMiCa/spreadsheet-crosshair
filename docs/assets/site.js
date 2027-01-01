@@ -51,8 +51,61 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && menu && !menu.hidden) { event.preventDefault(); closeMenu(true) }
   })
-  const desktop = window.matchMedia('(min-width: 981px)')
-  desktop.addEventListener('change', event => { if (event.matches) closeMenu() })
+  // Measure the real links on each layout change. Keep the longest prefix
+  // that fits, reserving room for the plus button only when needed.
+  const primary = document.querySelector('.nav-links')
+  if (primary && menu && toggle) {
+    const bar = primary.parentElement
+    const brand = bar.querySelector('.brand')
+    const actions = toggle.parentElement
+    const links = [...primary.querySelectorAll('a')]
+    const ripple = toggle.querySelector('.section-ripple')
+    let visibleCount = null, animation
+    const fitLinks = () => {
+      const focused = document.activeElement
+      primary.append(...links)
+      toggle.hidden = true
+      const style = getComputedStyle(bar)
+      const space = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        - brand.getBoundingClientRect().width - 2 * parseFloat(style.columnGap)
+      const widths = links.map(link => link.getBoundingClientRect().width)
+      const gap = parseFloat(getComputedStyle(primary).columnGap)
+      let count = links.length
+      if (primary.getBoundingClientRect().width + actions.getBoundingClientRect().width > space) {
+        toggle.hidden = false
+        let remaining = space - actions.getBoundingClientRect().width
+        count = 0
+        for (const width of widths) {
+          if (width > remaining) break
+          remaining -= width + gap
+          count++
+        }
+        menu.append(...links.slice(count))
+      } else closeMenu()
+      if (links.includes(focused)) {
+        if (menu.hidden && menu.contains(focused)) toggle.focus()
+        else focused.focus({ preventScroll: true })
+      } else if (focused === toggle && toggle.hidden) links[visibleCount]?.focus({ preventScroll: true })
+      if (visibleCount !== null && count !== visibleCount) {
+        animation?.cancel()
+        if (!toggle.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const frames = count < visibleCount ? [
+            { transform: 'scale(1.55)', opacity: 0 },
+            { transform: 'scale(1.3)', opacity: .7, offset: .3 },
+            { transform: 'scale(1)', opacity: 0 },
+          ] : [
+            { transform: 'scale(1)', opacity: .7 },
+            { transform: 'scale(1.55)', opacity: 0 },
+          ]
+          animation = ripple.animate(frames, { duration: 360, easing: 'ease-out' })
+        }
+      }
+      visibleCount = count
+    }
+    fitLinks()
+    new ResizeObserver(fitLinks).observe(bar)
+    document.fonts.ready.then(fitLinks)
+  }
 
   const dialog = document.getElementById('image-dialog')
   if (!dialog) return

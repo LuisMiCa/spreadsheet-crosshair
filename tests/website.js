@@ -45,10 +45,31 @@
     doc = frame.contentDocument; win = frame.contentWindow
     await doc.fonts.ready
     assert(doc.documentElement.dataset.theme === nextTheme, 'The saved theme is restored on reopening')
+    const primary = doc.querySelector('.nav-links')
+    const menuButton = doc.getElementById('section-toggle'), menu = doc.getElementById('section-menu')
+    const destinations = [...primary.children, ...menu.children].map(link => link.href)
+    const verifyNav = (page, width) => {
+      const row = page.querySelector('.nav-links'), overflow = page.getElementById('section-menu')
+      const button = page.getElementById('section-toggle')
+      const links = [...row.children, ...overflow.children]
+      assert(links.length === 5 && new Set(links.map(link => link.href)).size === 5 &&
+        links.every((link, index) => link.href === destinations[index] || page !== doc),
+        width + 'px: each destination appears once in navigation order')
+      assert(button.hidden === !overflow.children.length &&
+        [...row.children].every(link => link.getBoundingClientRect().right <=
+          page.querySelector('.topbar-actions').getBoundingClientRect().left),
+        width + 'px: the overflow control is reserved only for hidden links')
+      assert(links.filter(link => link.querySelector('svg[aria-hidden="true"]')).map(link => link.textContent).join() === 'Privacy,GitHub',
+        'Only Privacy and GitHub carry a decorative outbound icon')
+    }
+    for (const field of ['google-site-verification', 'msvalidate.01']) {
+      assert(doc.head.querySelector('meta[name="' + field + '"]')?.content, field + ' is present on the homepage')
+    }
     for (const [width, columns] of [[320, 1], [375, 1], [768, 2], [1280, 3]]) {
       frame.style.width = width + 'px'
       await tick()
       assert(doc.documentElement.scrollWidth <= win.innerWidth, width + 'px: the website fits the viewport')
+      verifyNav(doc, width)
       const grid = doc.querySelector('.screenshot-grid')
       assert(win.getComputedStyle(grid).gridTemplateColumns.split(' ').length === columns,
         width + 'px: screenshots use ' + columns + ' columns')
@@ -57,9 +78,17 @@
         width + 'px: header controls remain visible and usable')
     }
     assert(win.getComputedStyle(doc.getElementById('topbar')).position === 'fixed', 'The template-style header stays fixed')
+    assert(menuButton.hidden && primary.children.length === 5, 'All links fit on desktop')
+    frame.style.width = '768px'
+    await until(() => menu.children.length && primary.children.length)
+    const visible = [...primary.children]
+    menuButton.click()
+    assert(!menu.hidden && visible.every(link => link.offsetWidth && !menu.contains(link)),
+      'Opening overflow keeps the links that fit in the primary navigation')
+    frame.style.width = '1280px'
+    await until(() => menuButton.hidden && menu.hidden && primary.children.length === 5)
     frame.style.width = '375px'
     await tick()
-    const menuButton = doc.getElementById('section-toggle'), menu = doc.getElementById('section-menu')
     menuButton.click()
     const bounds = menu.getBoundingClientRect()
     assert(!menu.hidden && menuButton.getAttribute('aria-expanded') === 'true' &&
@@ -91,6 +120,7 @@
     for (const width of [320, 1280]) {
       frame.style.width = width + 'px'
       await tick()
+      verifyNav(privacy, width)
       assert(privacy.documentElement.scrollWidth <= frame.contentWindow.innerWidth, width + 'px: the privacy page fits the viewport')
     }
     if (savedTheme === null) win.localStorage.removeItem('crosshair-site-theme')
