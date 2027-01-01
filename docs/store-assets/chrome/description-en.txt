@@ -4,17 +4,17 @@ COMPATIBILITY
 Use Spreadsheet Crosshair for Google Sheets™ and Microsoft Excel Online, plus four other online spreadsheet editors. The last screenshot in the gallery above shows all six. Check which workbook links are supported at https://luismica.github.io/spreadsheet-crosshair/
 
 MAKE IT YOURS
-- Choose edge lines or filled highlights for each guide in the movable settings panel. 'Selected' follows your selection. 'Hovered' follows your pointer.
+- Open the movable settings panel and choose edge lines or filled highlights for the selected or hovered cells.
 - Adjust colour, opacity, line thickness, and pattern size.
-- Lower the intensity of filled highlights inside the selected cell or range for a clearer view. You can adjust the intensity inside the hovered cell separately.
-- Choose whether the 'Selected' guide stays visible while you drag to select a range.
+- Lower the highlight intensity inside the selected cell or range and the cell under your pointer for a clearer view. Adjust each independently.
+- Choose whether the Selected guide stays visible while you drag to select a range.
 - Save preferences globally, by workbook, or by worksheet.
 - Set keyboard shortcuts to quickly toggle or cycle each guide.
-- Switch to an open workbook or reopen up to 10 recently used spreadsheets.
+- Switch to an open workbook or reopen up to 10 recently remembered spreadsheets.
 - Let Spreadsheet Crosshair pick a language based on your browser settings, or choose one of the 11 interface languages.
 
 PRIVACY
-Spreadsheet Crosshair draws visual overlays, leaving spreadsheet values and formatting intact. Layout information is processed on your device. Settings and recent workbook information stay in your browser, and you can clear the list or turn off 'Remember recent spreadsheets'. The extension sends no data to the developer and includes no advertising or analytics.
+Spreadsheet Crosshair draws visual overlays, leaving spreadsheet values and formatting intact. Layout information is processed on your device. Settings and recent workbook information stay in your browser, and you can clear the recent list or turn remembering off. The extension sends no data to the developer and includes no advertising or analytics.
 
 Read the privacy policy at https://luismica.github.io/spreadsheet-crosshair/privacy/
 

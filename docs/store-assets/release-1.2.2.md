@@ -16,7 +16,7 @@ If you're updating from Chrome Web Store 1.2.0, you also get temporary Incognito
 
 Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) or [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/). The Chrome ZIP also works in Edge and Brave. The unsigned Firefox ZIP is for temporary installation through about:debugging.
 
-## Pre-commit checks
+## Release checks
 
 Both 93-file ZIPs [rebuilt byte for byte](firefox/source-build.md) from the optional
 source archive. All 16 Python tests and 12 browser fixtures passed. Firefox's
@@ -36,10 +36,11 @@ checkerboard sizing assertion failed once at 260 px and passed on a full rerun.
 - **Firefox lint** — The extracted upload ZIP produced zero errors, two warnings
   and zero notices. The warnings cover Android manifest compatibility for the
   desktop build and the fixed workbook list template. The [previous audit](firefox/audit.md#licensing-and-lint)
-  explains both warnings. Check the actual upload results in the Add-ons Developer Hub.
+  explains both warnings. Mozilla lists the signed 1.2.2 build publicly.
 
-## Store handoff
+## Publication record
 
-- **Chrome Web Store** — Update the existing 1.2.0 item with the Chrome ZIP. The 11 listing descriptions have no older release number. Check the live policy link and privacy disclosures against the [policy](../../PRIVACY.md).
-- **Firefox Add-ons** — Update the listed 1.2.1 item with the unsigned Firefox ZIP. Use the [version notes](firefox/release-notes-en.txt), [policy](firefox/privacy-policy-en.md) and [reviewer instructions](firefox/listing-fields.md). Keep the working sample links in the private reviewer field.
-- **GitHub** — After tagging, check that the draft's two runtime ZIPs match the tested files. Publish only the GitHub release notes above. The Firefox listing provides the signed install.
+- **[Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp)** updated from 1.2.0 to 1.2.2. The listing offers 11 languages and five screenshots. Its privacy link opens the [published policy](https://luismica.github.io/spreadsheet-crosshair/privacy/).
+- **[Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/versions/)** updated from 1.2.1 to 1.2.2. The published [release notes](firefox/release-notes-en.txt) and [privacy policy](firefox/privacy-policy-en.md) match the prepared text. The signed XPI matches all 93 runtime files after parsing the manifest and excluding Mozilla's signature files.
+- **[GitHub release](https://github.com/LuisMiCa/spreadsheet-crosshair/releases/tag/v1.2.2)** is public. Both ZIPs match the [tested checksums](firefox/source-build.md). Use Firefox Add-ons for the signed installation.
+- **[Website](https://luismica.github.io/spreadsheet-crosshair/)** displays 1.2.2 and links to both stores. The [demo](../assets/videos/README.md) shows 1.2.0. The [gallery](../assets/screenshots/README.md) includes the refreshed pattern spacing hint.

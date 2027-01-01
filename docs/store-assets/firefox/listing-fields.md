@@ -1,13 +1,13 @@
 # Developer Hub field map
 
-**Update the listed Firefox 1.2.1 add-on to 1.2.2.** Use this field map when editing the existing listing. [Mozilla instructions](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
+**[Firefox 1.2.2](https://addons.mozilla.org/addon/spreadsheet-crosshair/versions/) is public.** The upload details below record that submission. Use the same listing and add-on ID for future versions. [Mozilla instructions](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
 
-## Upload and reviewer-only fields
+## 1.2.2 upload and reviewer-only fields
 
 | Field | Entry |
 | --- | --- |
-| Distribution | On this site (listed). Desktop Firefox only. The Windows builds were exercised here. Confirm intended OS coverage. |
-| Upload Version | `dist/spreadsheet-crosshair-1.2.2-firefox.zip` (unsigned, 273,873 bytes). Keep the existing add-on ID. |
+| Distribution | On this site (listed). Desktop Firefox 140 or later. |
+| Upload Version | `dist/spreadsheet-crosshair-1.2.2-firefox.zip` (unsigned, 273,873 bytes) |
 | Source code | The shipped JavaScript and CSS are readable. If requested, upload `.DEV/release-122/spreadsheet-crosshair-1.2.2-source.zip` in the separate source field. [Build instructions](source-build.md) |
 | Notes to Reviewer | Paste the local file `.DEV/release-122/AMO-reviewer-notes-PRIVATE.txt`. It includes the six sample links and private-window checks. The [public template](reviewer-notes-en.txt) omits the links. |
 
@@ -19,7 +19,7 @@ Allow Firefox to offer its standard **Run in Private Windows** choice. Users can
 
 The last private window is the lifetime boundary. Only temporary guide preferences are shared among private sheets. Include this behaviour in Notes for Reviewers. The dashboard permission remains a user choice.
 
-## Describe Add-on
+## Future updates
 
 Use the existing add-on’s **Upload New Version** action. Check the permissions and private-window choice. Use the private notes before submitting. Update the public privacy policy under Edit Listing and the release notes under Edit Version if those fields are absent from the upload form.
 
@@ -32,7 +32,7 @@ Use [summary-en.txt](summary-en.txt) for the short summary. Optional profile tex
 | Author | LuMiCa Tools (verified on the public AMO record). |
 | Language | English (US), en-US if offered. The packaged English catalogue uses en. |
 | Name | Spreadsheet Crosshair |
-| Summary | Highlight selected and hovered rows and columns. |
+| Summary | Customizable row and column guides for selected and hovered cells in online spreadsheets. |
 | Add-on URL | [Public Firefox listing](https://addons.mozilla.org/addon/spreadsheet-crosshair/) |
 | Description | [description-en.txt](description-en.txt) |
 | Categories | Choose Appearance. The form allows up to three. |
@@ -50,6 +50,6 @@ Use [summary-en.txt](summary-en.txt) for the short summary. Optional profile tex
 
 ## After publication
 
-- The [signed installation](audit.md#listed-firefox-build) survived restart. Check the interactive site permission prompts and the next listed update. Firefox handles listed updates when automatic updates are enabled. This manifest omits update_url. Future uploads belong on the existing AMO entry with the same ID and a higher version. [Signing and updates](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
+- The [1.2.1 signed installation](audit.md#listed-firefox-build) survived restart. Check the interactive site permission prompts and the next listed update. Firefox handles listed updates when automatic updates are enabled. This manifest omits update_url. Future uploads belong on the existing AMO entry with the same ID and a higher version. [Signing and updates](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
 - Use the [verified Firefox listing](https://addons.mozilla.org/addon/spreadsheet-crosshair/) in GitHub release notes. The README, homepage and installation guides link to AMO. Check the deployed site and updated privacy text after pushing.
 - If distributing a signed XPI on GitHub, use Mozilla's actual signed download for that listed version, verify it in a clean standard Firefox profile, and label its separate checksum. Never rename an unsigned ZIP as a signed build. Existing tag workflows publish unsigned builds and need a separate approved step for signed assets. An AMO link alone is sufficient.

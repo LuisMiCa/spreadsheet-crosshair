@@ -2,7 +2,7 @@
 
 The shipped first-party scripts and styles are directly readable. The packager selects files and normalises text. There is no transpilation, minification or generated executable bundle. On the [source question](https://extensionworkshop.com/documentation/publish/source-code-submission/), choose No for obscured or generated code. Keep the upstream release links in reviewer notes. If AMO asks for a separate source file, use the matching archive below.
 
-## 1.2.2 release candidate
+## 1.2.2 release packages
 
 Extract `.DEV/release-122/spreadsheet-crosshair-1.2.2-source.zip` (98 files) into an empty directory.
 From the extracted root run these commands with Python 3.10+ and its standard library.

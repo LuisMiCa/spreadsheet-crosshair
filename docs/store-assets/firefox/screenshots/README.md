@@ -18,6 +18,6 @@ The editor used its Light theme and 100% zoom. The extension used its packaged E
 | 2 | I17, blue fill at 34% opacity | Off |
 | 3 | G12, blue fill at 25% opacity | K20, orange fill at 32% opacity |
 
-Both area strengths are 40%. The settings panel sits to the right of the Length check column. The screenshots use the current Firefox ZIP identified in the [build guide](../source-build.md).
+Both area strengths are 40%. The settings panel sits to the right of the Length check column. The [1.2.1 audit](../audit.md) documents the build used for these captures.
 
 Retain the existing icon set. Upload [64 px](../icons/icon64.png) first. It is the previous browser-rendered export of [the vector master](../icons/icon.svg). The [32 px](../icons/icon32.png) and [128 px](../icons/icon128.png) copies match the tagged runtime PNGs. The SVG matches the working master. PNG dimensions checked and 64 px visually inspected. See [checksums](capture-manifest.json) and [Mozilla guidance](https://extensionworkshop.com/documentation/develop/create-an-appealing-listing/).

@@ -37,11 +37,17 @@ used for the approved listing. Keep published release files and tags unchanged,
 and record the hashes of future uploads. Local commits do not publish a GitHub
 release or submit either package to a browser store.
 
-## Chrome Web Store update to 1.2.2
+## Published version 1.2.2
 
-The public item is on 1.2.0. Use the [release handoff](release-1.2.2.md) and
-[package checksums](firefox/source-build.md). Keep the existing listing and item ID.
-The 1.2.0 screenshots and translated descriptions remain applicable.
+[Chrome Web Store](https://chromewebstore.google.com/detail/spreadsheet-crosshair/gcggdojfkjjdfgmihpbhmgnfhheedljp) updated from 1.2.0 and
+[Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/) updated from 1.2.1.
+The [release record](release-1.2.2.md) covers both stores, the
+[GitHub release](https://github.com/LuisMiCa/spreadsheet-crosshair/releases/tag/v1.2.2) and the website.
+
+The [English Chrome description](chrome/description-en.txt) and
+[English Firefox summary](firefox/summary-en.txt) match the published listings.
+Chrome kept the five 1.2.0 screenshots. Firefox kept the three
+[1.2.1 screenshots](firefox/screenshots/README.md).
 
 ## Chrome Web Store assets for 1.2.0
 

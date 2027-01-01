@@ -1,1 +1,1 @@
-Highlight selected and hovered rows and columns.
+Customizable row and column guides for selected and hovered cells in online spreadsheets.

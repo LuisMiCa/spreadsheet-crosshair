@@ -1,20 +1,27 @@
 # Spreadsheet Crosshair 1.2.2 · Firefox Add-ons
 
-Use the [update fields](listing-fields.md), [1.2.2 release notes](release-notes-en.txt)
-and [package checksums](source-build.md). The [access matrix](testing-instructions.md)
-records the previous signed-out checks. Keep the six sample links private.
+## Published on Firefox Add-ons (1.2.2)
+
+[Version 1.2.2](https://addons.mozilla.org/addon/spreadsheet-crosshair/versions/) is public for desktop Firefox 140 and later.
+The [release notes](release-notes-en.txt), [description](description-en.txt)
+and [privacy policy](privacy-policy-en.md) match the listing. The signed download
+contains the same extension files as the [unsigned build](source-build.md)
+after accounting for Mozilla's signature files and manifest formatting.
+
+See the [listing fields](listing-fields.md) and [test instructions](testing-instructions.md)
+for future updates. Keep the six sample links in the private reviewer field.
 
 ## Published on Firefox Add-ons (1.2.1)
 
 The maintainer reported tentative approval. On 31 December 2026 Mozilla listed [1.2.1](https://addons.mozilla.org/addon/spreadsheet-crosshair/) as public under LuMiCa Tools with three screenshots. The signed extension stayed active across a Firefox restart. See the [audit](audit.md) and [validation record](validation-results.json).
 
-Install the signed extension from [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/). The GitHub Firefox ZIP is an unsigned build for temporary testing. See the [build instructions and checksums](source-build.md) to reproduce both unsigned packages.
+Install the signed extension from [Firefox Add-ons](https://addons.mozilla.org/addon/spreadsheet-crosshair/). The GitHub Firefox ZIP is an unsigned build for temporary testing. See the [1.2.1 audit](audit.md) for the original checksums.
 
-## Follow-up
+## After publication
 
-1. Check Firefox's permissions and private-window prompt during an interactive install. Review the [public screenshots and captions](screenshots/README.md).
-2. Publish the revised [privacy policy](../../../PRIVACY.md) and Firefox installation links with the next website deployment. Check the live links after deployment.
-3. Keep the samples available for review. Upload future updates on the existing listing with the same ID and a higher version. Follow the [release checklist](listing-fields.md#after-publication).
+The [website privacy policy](../../../PRIVACY.md) and Firefox installation links are live.
+Keep the samples available for review. Use the existing listing for the next update
+and follow the [post-publication checks](listing-fields.md#after-publication).
 
 [1.2.1 audit](audit.md) · [Mozilla rules](mozilla-requirements.md) · [1.2.1 validation summary](validation-results.json)
 
